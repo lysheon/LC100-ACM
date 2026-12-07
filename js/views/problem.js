@@ -120,7 +120,7 @@ export function renderProblem(container, problem) {
       <button type="button" role="tab" id="mobile-tab-code" data-mobile-tab="code" aria-controls="code-pane">代码</button>
       <button type="button" role="tab" id="mobile-tab-result" data-mobile-tab="result" aria-controls="result-pane">结果</button>
     </div>
-    <div class="pmain">
+    <div class="pmain" id="pmain">
       <section class="panel problem-pane" id="problem-pane" role="tabpanel" aria-labelledby="mobile-tab-problem">
         <div class="panel-tabs" role="tablist" aria-label="题目内容">
           <button type="button" role="tab" id="content-tab-desc" aria-controls="panel-body" data-tab="desc" class="active">题目描述</button>
@@ -128,12 +128,20 @@ export function renderProblem(container, problem) {
         </div>
         <div class="panel-body" id="panel-body" role="tabpanel" aria-labelledby="content-tab-desc" tabindex="0"></div>
       </section>
+      <div class="split-gutter" id="split-gutter" role="separator" aria-orientation="vertical" aria-label="拖拽调整左右分栏宽度" title="拖拽调整左右宽度（双击重置）" tabindex="0"></div>
       <div class="work">
         <section class="code-pane" id="code-pane" role="tabpanel" aria-labelledby="mobile-tab-code">
           <div class="editor-wrap">
             <div class="editor-toolbar">
               <span class="hint" id="editor-hint"></span>
-              <button type="button" class="btn small ghost" id="reset-btn">重置</button>
+              <div class="toolbar-right">
+                <button type="button" class="timer-pill tabular" id="timer-toggle" title="点击开始 / 暂停计时" aria-label="做题计时器">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3M10 2h4"/></svg>
+                  <span id="timer-display">00:00</span>
+                </button>
+                <button type="button" class="btn small ghost" id="timer-reset" title="重置计时" aria-label="重置计时" hidden>↺</button>
+                <button type="button" class="btn small ghost" id="reset-btn">重置</button>
+              </div>
             </div>
             <div class="editor-host" id="editor-host" aria-label="代码编辑器"></div>
             <div class="editor-resize" id="editor-resize" role="separator" tabindex="0" aria-label="调整编辑器高度" aria-orientation="horizontal" aria-valuemin="200" title="拖拽或用方向键调整编辑器高度"></div>
@@ -1066,6 +1074,91 @@ export function renderProblem(container, problem) {
   resizeEl.addEventListener('pointercancel', onResizePointerEnd);
   resizeEl.addEventListener('keydown', onResizeKeydown);
 
+  // ---------- 左右分栏拖拽调宽（桌面端） ----------
+  const SPLIT_KEY = 'hot100_split_ratio_v1';
+  const pmainEl = $('#pmain');
+  const splitGutter = $('#split-gutter');
+  let splitDrag = null;
+
+  function applySplitRatio(ratio) {
+    const clamped = Math.min(68, Math.max(30, Number(ratio) || 46));
+    pmainEl.style.setProperty('--split-left', `${clamped}%`);
+    return clamped;
+  }
+  try {
+    const savedRatio = Number(localStorage.getItem(SPLIT_KEY));
+    if (Number.isFinite(savedRatio) && savedRatio >= 30 && savedRatio <= 68) applySplitRatio(savedRatio);
+  } catch {}
+
+  const onSplitDown = (event) => {
+    if (mobileMedia.matches) return;
+    event.preventDefault();
+    const rect = pmainEl.getBoundingClientRect();
+    splitDrag = { pointerId: event.pointerId, left: rect.left, width: rect.width };
+    splitGutter.setPointerCapture(event.pointerId);
+    splitGutter.classList.add('dragging');
+  };
+  const onSplitMove = (event) => {
+    if (!splitDrag || event.pointerId !== splitDrag.pointerId) return;
+    const pct = ((event.clientX - splitDrag.left) / splitDrag.width) * 100;
+    applySplitRatio(pct);
+    editor?.layout?.();
+  };
+  const onSplitEnd = (event) => {
+    if (!splitDrag || event.pointerId !== splitDrag.pointerId) return;
+    const pct = applySplitRatio(((event.clientX - splitDrag.left) / splitDrag.width) * 100);
+    splitDrag = null;
+    splitGutter.classList.remove('dragging');
+    if (splitGutter.hasPointerCapture(event.pointerId)) splitGutter.releasePointerCapture(event.pointerId);
+    try { localStorage.setItem(SPLIT_KEY, String(Math.round(pct))); } catch {}
+    editor?.layout?.();
+  };
+  const onSplitDblClick = () => {
+    applySplitRatio(46);
+    try { localStorage.removeItem(SPLIT_KEY); } catch {}
+    editor?.layout?.();
+  };
+  splitGutter.addEventListener('pointerdown', onSplitDown);
+  splitGutter.addEventListener('pointermove', onSplitMove);
+  splitGutter.addEventListener('pointerup', onSplitEnd);
+  splitGutter.addEventListener('pointercancel', onSplitEnd);
+  splitGutter.addEventListener('dblclick', onSplitDblClick);
+
+  // ---------- 极简做题计时器 ----------
+  const timerToggle = $('#timer-toggle');
+  const timerDisplay = $('#timer-display');
+  const timerReset = $('#timer-reset');
+  let timerSec = 0;
+  let timerInterval = null;
+
+  function renderTimer() {
+    const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+    const s = String(timerSec % 60).padStart(2, '0');
+    timerDisplay.textContent = `${m}:${s}`;
+    timerToggle.classList.toggle('running', Boolean(timerInterval));
+    timerReset.hidden = timerSec === 0;
+  }
+  timerToggle.addEventListener('click', () => {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    } else {
+      timerInterval = setInterval(() => {
+        timerSec += 1;
+        renderTimer();
+      }, 1000);
+    }
+    renderTimer();
+  });
+  timerReset.addEventListener('click', () => {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    timerSec = 0;
+    renderTimer();
+  });
+
   // 快捷键：Cmd/Ctrl + Enter 判题；Alt+←/→ 切换上/下一题（焦点在编辑器或输入框时不劫持）
   const onKeydown = (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
@@ -1137,6 +1230,12 @@ export function renderProblem(container, problem) {
     resizeEl.removeEventListener('pointerup', onResizePointerEnd);
     resizeEl.removeEventListener('pointercancel', onResizePointerEnd);
     resizeEl.removeEventListener('keydown', onResizeKeydown);
+    splitGutter.removeEventListener('pointerdown', onSplitDown);
+    splitGutter.removeEventListener('pointermove', onSplitMove);
+    splitGutter.removeEventListener('pointerup', onSplitEnd);
+    splitGutter.removeEventListener('pointercancel', onSplitEnd);
+    splitGutter.removeEventListener('dblclick', onSplitDblClick);
+    if (timerInterval) clearInterval(timerInterval);
     clearTimeout(draftTimer);
     clearTimeout(syntaxTimer);
     container.classList.remove('app-wide');

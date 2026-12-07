@@ -6,6 +6,14 @@
   <meta name="theme-color" content="#fbfcfe">
   <title>LC100 ACM</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230f172a'/><text x='50' y='66' font-size='44' font-weight='700' text-anchor='middle' fill='%2338bdf8' font-family='ui-monospace,SFMono-Regular,Menlo,monospace'>LC</text></svg>">
+  <script>
+    try {
+      var t = localStorage.getItem('hot100_theme_v1') || 'light';
+      document.documentElement.dataset.theme = t;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = t === 'dark' ? '#0b0f17' : '#fbfcfe';
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>

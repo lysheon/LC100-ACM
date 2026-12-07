@@ -1,9 +1,27 @@
-// 共享顶栏：桌面端单行、手机端 (<640px) 自动双行（品牌+图标 / 平铺导航 Tab）
+// 共享顶栏：桌面端单行、手机端 (<640px) 自动双行，内置 ⌘K 搜索、主题切换与本地备份入口
 
-import { getLearningState, getMistakes } from '../store.js';
+import { getLearningState, getMistakes, getThemePref, setThemePref } from '../store.js';
 import { isReviewDue } from '../review.js';
 import { openCmdK } from '../components/cmdk.js';
 import { openDataBackupDrawer } from '../components/drawer.js';
+
+const SUN_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+const MOON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = theme === 'dark' ? '#0b0f17' : '#fbfcfe';
+  if (window.monaco) {
+    window.monaco.editor.setTheme(theme === 'dark' ? 'vs-dark' : 'vs');
+  }
+  document.querySelectorAll('[data-toggle-theme]').forEach((btn) => {
+    const dark = theme === 'dark';
+    btn.innerHTML = dark ? SUN_SVG : MOON_SVG;
+    btn.title = dark ? '切换到浅色模式' : '切换到深色模式';
+    btn.setAttribute('aria-label', btn.title);
+  });
+}
 
 export function topbarHtml(active) {
   const mistakes = getMistakes();
@@ -13,6 +31,7 @@ export function topbarHtml(active) {
     isReviewDue(learning.problems[String(id)]?.review, now)
   ).length;
   const current = (name) => (active === name ? ' aria-current="page"' : '');
+  const isDark = getThemePref() === 'dark';
 
   return `
     <div class="topbar-wrap">
@@ -35,6 +54,9 @@ export function topbarHtml(active) {
             <span class="cmdk-label">搜索</span>
             <span class="kbd-pill">⌘K</span>
           </button>
+          <button type="button" class="top-btn icon-only" data-toggle-theme title="${isDark ? '切换到浅色模式' : '切换到深色模式'}" aria-label="${isDark ? '切换到浅色模式' : '切换到深色模式'}">
+            ${isDark ? SUN_SVG : MOON_SVG}
+          </button>
           <button type="button" class="top-btn icon-only" data-open-backup title="本地数据导出与导入" aria-label="本地数据备份">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </button>
@@ -47,6 +69,12 @@ export function bindTopbar(container) {
   const onClick = (e) => {
     if (e.target.closest('[data-open-cmdk]')) {
       openCmdK();
+      return;
+    }
+    if (e.target.closest('[data-toggle-theme]')) {
+      const next = getThemePref() === 'dark' ? 'light' : 'dark';
+      setThemePref(next);
+      applyTheme(next);
       return;
     }
     if (e.target.closest('[data-open-backup]')) {
