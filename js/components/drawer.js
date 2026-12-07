@@ -4,6 +4,7 @@ import { loadProblem } from '../../problems/index.js';
 import { md } from '../md.js';
 import { exportAll, importAll, MAX_BACKUP_BYTES } from '../store.js';
 import { enhanceSelects } from './select.js';
+import { confirmDialog } from './confirm.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
 
@@ -60,7 +61,9 @@ export function openDrawer({ title, bodyHtml, footerHtml = '', onMount = null })
 
   const backdrop = root.querySelector('.drawer-backdrop');
   const onKeydown = (e) => {
-    if (e.key === 'Escape') closeDrawer();
+    if (e.key !== 'Escape') return;
+    if (document.querySelector('.confirm-backdrop, .cselect.open')) return;
+    closeDrawer();
   };
   const onBackdropClick = (e) => {
     if (e.target === backdrop || e.target.closest('[data-drawer-close]')) closeDrawer();
@@ -272,7 +275,13 @@ export function openDataBackupDrawer() {
           const payload = JSON.parse(await file.text());
           const mode = modeSelect.value;
           const desc = mode === 'replace' ? '替换模式会清空当前本地数据。' : '合并模式会保留未冲突的本地数据。';
-          if (!confirm(`确定导入 ${file.name}？\n${desc}`)) return;
+          const ok = await confirmDialog({
+            title: `导入 ${file.name}？`,
+            message: desc,
+            confirmText: mode === 'replace' ? '确认替换' : '确认导入',
+            danger: mode === 'replace',
+          });
+          if (!ok) return;
           const result = importAll(payload, { mode });
           showTip(`导入成功（${result.imported} 项），即将刷新…`);
           setTimeout(() => location.reload(), 650);

@@ -32,9 +32,24 @@ function ensureGlobalListeners() {
       if (!inst.wrap.contains(e.target)) inst.close();
     }
   });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeAll();
-  });
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key !== 'Escape') return;
+      let closedAny = false;
+      for (const inst of activeInstances) {
+        if (inst.isOpen()) {
+          inst.close({ restoreFocus: true });
+          closedAny = true;
+        }
+      }
+      if (closedAny) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    },
+    true
+  );
 }
 
 export function enhanceSelect(selectEl) {
@@ -94,9 +109,15 @@ export function enhanceSelect(selectEl) {
     closeAll(inst);
     renderOptions();
     isOpen = true;
+    menu.classList.remove('align-right');
     menu.hidden = false;
     wrap.classList.add('open');
     trigger.setAttribute('aria-expanded', 'true');
+    const boundaryEl = wrap.closest('.drawer-panel');
+    const maxRight = boundaryEl ? boundaryEl.getBoundingClientRect().right : window.innerWidth;
+    if (menu.getBoundingClientRect().right > maxRight - 12) {
+      menu.classList.add('align-right');
+    }
     const opts = [...menu.querySelectorAll('.cselect-opt')];
     focusIdx = Math.max(0, opts.findIndex((o) => o.classList.contains('selected')));
     menu.querySelector('.cselect-opt.selected')?.scrollIntoView({ block: 'nearest' });
@@ -165,7 +186,7 @@ export function enhanceSelect(selectEl) {
     commitValue(opt.dataset.val);
   });
 
-  const inst = { wrap, close };
+  const inst = { wrap, close, isOpen: () => isOpen };
   activeInstances.add(inst);
   renderOptions();
 
@@ -173,6 +194,8 @@ export function enhanceSelect(selectEl) {
     activeInstances.delete(inst);
     delete selectEl.value;
     delete selectEl.dataset.enhanced;
+    selectEl.removeAttribute('aria-hidden');
+    selectEl.tabIndex = 0;
   };
 }
 

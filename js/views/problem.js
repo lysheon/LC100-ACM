@@ -4,6 +4,7 @@ import { judge, runCustom, debugPython, isPythonReady, checkPythonSyntax } from 
 import { compareAcmOutput } from '../compare.js';
 import { createEditor } from '../editor.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
+import { confirmDialog } from '../components/confirm.js';
 import { md } from '../md.js';
 import { mountDirectory } from '../directory.js';
 import { problems } from '../../problems/index.js';
@@ -349,7 +350,8 @@ export function renderProblem(container, problem) {
       ? `<div class="debug-vars">${entries
           .map(([k, v]) => {
             const changed = dbgIdx > 0 && prevLocals[k] !== v;
-            return `<div class="debug-var${changed ? ' changed' : ''}"><span class="debug-k">${escapeHtml(k)}</span><span class="debug-v">${escapeHtml(v)}</span></div>`;
+            const full = `${k} = ${v}`;
+            return `<button type="button" class="debug-var${changed ? ' changed' : ''}" title="${escapeHtml(full)}（点击展开/收起）" aria-expanded="false"><span class="debug-k">${escapeHtml(k)}</span><span class="debug-v">${escapeHtml(v)}</span></button>`;
           })
           .join('')}</div>`
       : '<div class="debug-empty">当前行暂无局部变量</div>';
@@ -421,6 +423,12 @@ export function renderProblem(container, problem) {
 
   debugBtn.addEventListener('click', startDebug);
   $('#dbg-stop').addEventListener('click', stopDebug);
+  debugBodyEl.addEventListener('click', (e) => {
+    const card = e.target.closest('.debug-var');
+    if (!card) return;
+    const expanded = card.classList.toggle('expanded');
+    card.setAttribute('aria-expanded', String(expanded));
+  });
   $('#dbg-prev').addEventListener('click', () => {
     if (dbgTrace && dbgIdx > 0) {
       dbgIdx -= 1;
@@ -1195,8 +1203,15 @@ export function renderProblem(container, problem) {
     else return;
     event.preventDefault();
   });
-  $('#reset-btn').addEventListener('click', () => {
-    if (!editor || !confirm('重置为模板代码？当前代码草稿将被清除。')) return;
+  $('#reset-btn').addEventListener('click', async () => {
+    if (!editor) return;
+    const ok = await confirmDialog({
+      title: '重置代码',
+      message: '确定重置为初始模板代码吗？当前代码草稿将被清除。',
+      confirmText: '确认重置',
+      danger: true,
+    });
+    if (!ok) return;
     invalidateAsync();
     reportStorage(clearDraft(problem.id, state.mode, state.lang), '清除草稿');
     editor.setValue(templateCode());

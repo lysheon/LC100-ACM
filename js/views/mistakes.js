@@ -11,6 +11,7 @@ import {
 import { isReviewDue } from '../review.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
 import { openDrawer, closeDrawer } from '../components/drawer.js';
+import { confirmDialog } from '../components/confirm.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
 const GROUPS = [
@@ -197,7 +198,7 @@ export function renderMistakes(container) {
 
   const unbindTopbar = bindTopbar(container);
 
-  function onClick(event) {
+  async function onClick(event) {
     const reviewGroupButton = event.target.closest('[data-review-group]');
     if (reviewGroupButton) {
       const ids = lastGroupIds[reviewGroupButton.dataset.reviewGroup] || [];
@@ -224,7 +225,13 @@ export function renderMistakes(container) {
     if (removeButton) {
       const pid = Number(removeButton.dataset.remove);
       const p = problems.find((item) => item.id === pid);
-      if (!confirm(`确定移除「${p?.title || pid}」吗？`)) return;
+      const ok = await confirmDialog({
+        title: '移除错题',
+        message: `确定从错题集中移除「${p?.title || pid}」吗？`,
+        confirmText: '确认移除',
+        danger: true,
+      });
+      if (!ok) return;
       removeMistake(pid);
       selectedIds.delete(pid);
       render();
@@ -242,7 +249,13 @@ export function renderMistakes(container) {
     const batchButton = event.target.closest('#remove-selected');
     if (batchButton && selectedIds.size) {
       const ids = [...selectedIds];
-      if (!confirm(`确定移除选中的 ${ids.length} 道错题吗？`)) return;
+      const ok = await confirmDialog({
+        title: '批量移除错题',
+        message: `确定移除选中的 ${ids.length} 道错题吗？`,
+        confirmText: '确认移除',
+        danger: true,
+      });
+      if (!ok) return;
       for (const pid of ids) {
         removeMistake(pid);
         selectedIds.delete(pid);

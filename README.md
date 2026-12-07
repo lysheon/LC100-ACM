@@ -7,12 +7,12 @@
 - **官方 17 章节索引榜单**：对照力扣「Hot 100」官方学习计划按 17 个专题（哈希、双指针、滑动窗口、子串、普通数组、矩阵、链表、二叉树、图论、回溯、二分查找、栈、堆、贪心算法、动态规划、多维动态规划、技巧）整理全部 100 道题，桌面端配有支持滚动高亮（Scroll-Spy）的右侧吸顶索引目录、筛选一键「重置」与「显示标签」开关，移动端提供横向快速跳转胶囊。
 - **核心代码 / ACM 双模式多语言判题**：
   - **JavaScript**：浏览器 Web Worker 本地沙箱执行，离线可用。
-  - **Python**：基于 Pyodide 在浏览器端本地执行，并支持实时语法检查。
-  - **C++**：支持核心代码与 ACM 双模式，通过远程编译服务（Judge0，主接口不可用时自动回退 Wandbox）编译执行。
-  - **Java (JDK 17) & Go**：支持 ACM 模式，内置对应语言 ACM 输入输出模板、IntelliSense 补全与远程编译判题。
+  - **Python**：基于 Pyodide 在浏览器端本地执行，支持实时语法检查与**断点单步调试器**（点击编辑器行号左侧打断点，支持继续 / 上一步 / 下一步回溯查看局部变量变化与调用栈）。
+  - **C++**：支持核心代码与 ACM 双模式，通过远程编译服务（Judge0，不可用时自动回退 Wandbox）编译执行。
+  - **Java (JDK 17) & Go**：支持 ACM 模式，内置对应语言 ACM 输入输出模板、IntelliSense 补全与远程编译判题（Judge0，不可用时自动回退 Wandbox）。
 - **高效工作台与智能编码**：
   - **Monaco 编辑器增强**：集成 VS Code 风格 IntelliSense 自动补全、常用算法/ACM 代码片段与悬停文档提示，并支持浅/深色主题无缝切换。
-  - **可拖拽分栏与计时器**：做题页支持左右分栏拖拽调整宽度，工具栏内置极简做题计时器（开始 / 暂停 / 重置）与结构化题解分析卡片（核心思路 / 代码拆解 / 参考代码）。
+  - **可拖拽分栏与计时器**：做题页支持左右分栏拖拽调整宽度，工具栏内置极简做题计时器（全部通过 AC 后自动暂停并展示耗时）与结构化题解分析卡片（核心思路 / 代码拆解 / 参考代码）。
 - **全局深色模式与高效浮层**：顶栏支持浅色 / 深色（中性炭灰调）主题一键切换；全局 `⌘K` / `Ctrl+K` 命令面板支持按题号、题名、专题章节、标签与知识文章瞬时检索（展示完成状态图标与所属章节徽章）；列表页点击「速览」可在右侧滑出抽屉（Drawer）直接查看题面与结构化解析。
 - **错题闭环与知识补充**：判题失败自动收录错题，按「已逾期 / 今日复习 / 后续计划 / 已掌握」分组推进三轮复习；内置 13 篇算法专题文档、关联题目掌握进度条与可运行代码示例。
 - **全端自适应**：桌面端与 iOS / Android 窄屏自适应布局，支持 `viewport-fit=cover`、`env(safe-area-inset-*)`、`100dvh` 动态视口与 `overflow-x: clip`。
@@ -41,7 +41,9 @@
 │   ├── recommend.js         # 今日推荐算法
 │   ├── components/
 │   │   ├── cmdk.js          # 全局 ⌘K 命令面板弹窗
-│   │   └── drawer.js        # 右侧滑出抽屉（题目速览 / 笔记 / 备份）
+│   │   ├── confirm.js       # 轻量内置确认弹窗（适配浅/深色与危险操作）
+│   │   ├── drawer.js        # 右侧滑出抽屉（题目速览 / 笔记 / 备份）
+│   │   └── select.js        # 自定义无障碍下拉选择组件
 │   └── views/
 │       ├── topbar.js        # 响应式顶栏
 │       ├── list.js          # 官方榜单与筛选列表页
@@ -85,14 +87,18 @@ node tools/serve.js 8940
 
 - 默认情况下，仓库不包含体积较大的第三方构建产物（`.gitignore` 已忽略 `vendor/`）：
   - **Monaco Editor**：优先尝试 `/vendor/monaco/vs`，缺失时自动回退 jsDelivr CDN（`monaco-editor@0.52.2`）；若完全断网则降级为支持 `Tab` 缩进的纯文本框。
-  - **Pyodide（Python 判题）**：优先尝试 `/vendor/pyodide/`，缺失时自动回退 jsDelivr CDN（`pyodide@0.28.2`）。
-- 如需完全离线使用 Python 判题与 Monaco 编辑器，将 `monaco/` 与 `pyodide/` 放入项目根目录的 `vendor/` 下即可。
+  - **Pyodide（Python 判题与断点调试）**：优先尝试 `/vendor/pyodide/`，缺失时自动回退 jsDelivr CDN（`pyodide@0.28.2`）。
+- 如需完全离线使用 Python 判题、断点调试与 Monaco 编辑器，可运行一键拉取脚本下载全部依赖到 `vendor/`：
+
+```bash
+npm run fetch-vendor
+```
 
 ### 2. C++ / Java / Go 远程编译判题
 
 - 浏览器无法在本地直接编译 C++、Java 与 Go，提交对应语言代码时会发送至公共远程编译接口：
   - 主接口：`https://ce.judge0.com/submissions?base64_encoded=true&wait=true`
-  - 备用接口（C++）：`https://wandbox.org/api/compile.json`
+  - 备用接口（C++ / Java / Go）：`https://wandbox.org/api/compile.json`
 - 如需更换为自建 Judge0 实例，修改 `js/judge.js` 中的 `JUDGE0_URL` 常量即可。
 
 ### 3. 本地数据与跨设备迁移
