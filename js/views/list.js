@@ -206,7 +206,10 @@ export function renderList(container) {
               ${VIEWS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}
             </select>
           </div>
-          <button type="button" class="tool-btn" id="toggle-groups" aria-expanded="true">全部折叠</button>
+          <div class="filter-actions">
+            <button type="button" class="tool-btn" id="reset-filters" hidden>重置</button>
+            <button type="button" class="tool-btn" id="toggle-groups" aria-expanded="true">全部折叠</button>
+          </div>
         </div>
 
         <div class="plan-mobile-index" id="plan-mobile-index" aria-label="榜单章节快速索引"></div>
@@ -258,7 +261,9 @@ export function renderList(container) {
   const statusSel = container.querySelector('#f-status');
   const viewSel = container.querySelector('#f-view');
   const toggleBtn = container.querySelector('#toggle-groups');
+  const resetFiltersBtn = container.querySelector('#reset-filters');
   const showTagsToggle = container.querySelector('#show-tags-toggle');
+  let spyObserver = null;
 
   diffSel.value = state.diff;
   tagSel.value = state.tag;
@@ -448,6 +453,37 @@ export function renderList(container) {
 
     lastGroupKeys = groups.map(([key]) => key);
     syncToggleGroupsBtn();
+    syncResetFiltersBtn();
+    bindScrollSpy();
+  }
+
+  function syncResetFiltersBtn() {
+    const hasFilter = Boolean(state.q.trim() || state.diff || state.tag || state.status);
+    resetFiltersBtn.hidden = !hasFilter;
+  }
+
+  function bindScrollSpy() {
+    spyObserver?.disconnect();
+    spyObserver = null;
+    if (state.view !== 'plan' || !('IntersectionObserver' in window)) return;
+    const sections = [...wrapEl.querySelectorAll('.pgroup[data-group]')];
+    if (!sections.length) return;
+    const setActive = (key) => {
+      railNavEl.querySelectorAll('.rail-item').forEach((item) => {
+        item.classList.toggle('active', item.dataset.jump === key);
+      });
+    };
+    setActive(sections[0].dataset.group);
+    spyObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length) setActive(visible[0].target.dataset.group);
+      },
+      { rootMargin: '-76px 0px -65% 0px', threshold: 0 }
+    );
+    sections.forEach((sec) => spyObserver.observe(sec));
   }
 
   function jumpToGroup(key) {
@@ -512,6 +548,19 @@ export function renderList(container) {
     location.hash = `#/problem/${pick.id}`;
   });
 
+  resetFiltersBtn.addEventListener('click', () => {
+    state.q = '';
+    state.diff = '';
+    state.tag = '';
+    state.status = '';
+    container.querySelector('#f-q').value = '';
+    diffSel.value = '';
+    tagSel.value = '';
+    statusSel.value = '';
+    persistFilters();
+    renderRows();
+  });
+
   toggleBtn.addEventListener('click', () => {
     const allCollapsed = lastGroupKeys.length > 0 && lastGroupKeys.every((k) => isGroupCollapsed(k));
     if (allCollapsed) {
@@ -552,6 +601,7 @@ export function renderList(container) {
   }
 
   return () => {
+    spyObserver?.disconnect();
     unbindTopbar();
     railNavEl.removeEventListener('click', onJumpClick);
     mobileIndexEl.removeEventListener('click', onJumpClick);
