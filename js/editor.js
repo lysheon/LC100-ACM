@@ -169,6 +169,8 @@ export async function createEditor(container, { language, value, onChange, lazy 
   let currentLanguage = language;
   let currentValue = String(value ?? '');
   let currentError = null;
+  let currentDebugLine = null;
+  const breakpoints = new Set();
   let disposed = false;
   let upgradePromise = null;
   let backend = null;
@@ -276,6 +278,7 @@ export async function createEditor(container, { language, value, onChange, lazy 
           model,
           theme: getThemePref() === 'dark' ? 'vs-dark' : 'vs',
           minimap: { enabled: false },
+          glyphMargin: true,
           fontSize: 13.5,
           lineHeight: 22,
           automaticLayout: true,
@@ -294,11 +297,44 @@ export async function createEditor(container, { language, value, onChange, lazy 
           cursorSmoothCaretAnimation: 'on',
           padding: { top: 10, bottom: 10 },
         });
+        let debugDecs = [];
+        let bpDecs = [];
+        const renderDecorations = () => {
+          const maxLine = model.getLineCount();
+          for (const ln of [...breakpoints]) {
+            if (ln < 1 || ln > maxLine) breakpoints.delete(ln);
+          }
+          bpDecs = editor.deltaDecorations(
+            bpDecs,
+            [...breakpoints].map((ln) => ({
+              range: new monaco.Range(ln, 1, ln, 1),
+              options: { isWholeLine: false, glyphMarginClassName: 'debug-bp-dot', glyphMarginHoverMessage: { value: '断点（点击移除）' } },
+            }))
+          );
+          debugDecs = editor.deltaDecorations(
+            debugDecs,
+            currentDebugLine && currentDebugLine >= 1 && currentDebugLine <= maxLine
+              ? [{
+                  range: new monaco.Range(currentDebugLine, 1, currentDebugLine, 1),
+                  options: { isWholeLine: true, className: 'debug-active-line', glyphMarginClassName: 'debug-active-arrow' },
+                }]
+              : []
+          );
+        };
+        const mouseDisposable = editor.onMouseDown((e) => {
+          if (e.target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN && e.target.position) {
+            const ln = e.target.position.lineNumber;
+            if (breakpoints.has(ln)) breakpoints.delete(ln);
+            else breakpoints.add(ln);
+            renderDecorations();
+          }
+        });
         contentDisposable = editor.onDidChangeModelContent(() => {
           currentValue = editor.getValue();
           if (typeof onChange === 'function') onChange(currentValue);
         });
-        backend = { monaco, mount, model, editor, contentDisposable };
+        backend = { monaco, mount, model, editor, contentDisposable, mouseDisposable, renderDecorations };
+        renderDecorations();
         applyMonacoError();
 
         textarea.removeEventListener('input', emitChange);
@@ -353,6 +389,18 @@ export async function createEditor(container, { language, value, onChange, lazy 
       if (backend) backend.monaco.editor.setModelMarkers(backend.model, 'judge', []);
       else applyFallbackError();
     },
+    getBreakpoints: () => new Set(breakpoints),
+    setDebugLine: (line) => {
+      currentDebugLine = line || null;
+      if (backend) {
+        backend.renderDecorations();
+        if (currentDebugLine) backend.editor.revealLineInCenterIfOutsideViewport(currentDebugLine);
+      }
+    },
+    clearDebugLine: () => {
+      currentDebugLine = null;
+      if (backend) backend.renderDecorations();
+    },
     layout: () => backend?.editor.layout(),
     retry,
     upgrade,
@@ -368,10 +416,11 @@ export async function createEditor(container, { language, value, onChange, lazy 
       restoreContainerPosition();
 
       if (!backend) return;
-      const { monaco, mount, model, editor, contentDisposable } = backend;
+      const { monaco, mount, model, editor, contentDisposable, mouseDisposable } = backend;
       backend = null;
       monaco.editor.setModelMarkers(model, 'judge', []);
       contentDisposable.dispose();
+      mouseDisposable?.dispose();
       editor.dispose();
       model.dispose();
       mount.remove();

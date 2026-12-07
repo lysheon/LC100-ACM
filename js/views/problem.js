@@ -1,6 +1,6 @@
 // 做题页：题面/题解 + 编辑器 + 判题结果
 
-import { judge, runCustom, isPythonReady, checkPythonSyntax } from '../judge.js';
+import { judge, runCustom, debugPython, isPythonReady, checkPythonSyntax } from '../judge.js';
 import { compareAcmOutput } from '../compare.js';
 import { createEditor } from '../editor.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
@@ -180,12 +180,25 @@ export function renderProblem(container, problem) {
                   <span id="timer-display">00:00</span>
                 </button>
                 <button type="button" class="btn small ghost" id="timer-reset" title="重置计时" aria-label="重置计时" hidden>↺</button>
+                <button type="button" class="btn small ghost" id="debug-btn" title="Python 断点单步调试（点击行号左侧可打断点）">调试</button>
                 <button type="button" class="btn small ghost" id="reset-btn">重置</button>
               </div>
             </div>
             <div class="editor-host" id="editor-host" aria-label="代码编辑器"></div>
             <div class="editor-resize" id="editor-resize" role="separator" tabindex="0" aria-label="调整编辑器高度" aria-orientation="horizontal" aria-valuemin="200" title="拖拽或用方向键调整编辑器高度"></div>
           </div>
+          <section class="debug-panel" id="debug-panel" aria-label="Python 单步调试" hidden>
+            <div class="debug-head">
+              <span class="debug-step tabular" id="debug-step">步 0/0</span>
+              <div class="debug-controls">
+                <button type="button" class="btn small" id="dbg-continue">继续</button>
+                <button type="button" class="btn small" id="dbg-prev">上一步</button>
+                <button type="button" class="btn small primary" id="dbg-next">下一步</button>
+                <button type="button" class="btn small ghost" id="dbg-stop">停止</button>
+              </div>
+            </div>
+            <div class="debug-body" id="debug-body"></div>
+          </section>
           <div class="actions">
             <button type="button" class="btn primary" id="run-btn">▶ 执行并判题</button>
             <button type="button" class="btn" id="mistake-btn"></button>
@@ -291,9 +304,141 @@ export function renderProblem(container, problem) {
       resultEmpty.hidden = false;
     }
     editor?.clearError();
+    stopDebug();
   }
 
+  // ---------- Python 断点单步调试 ----------
+  const debugBtn = $('#debug-btn');
+  const debugPanel = $('#debug-panel');
+  const debugStepEl = $('#debug-step');
+  const debugBodyEl = $('#debug-body');
+  let dbgTrace = null;
+  let dbgIdx = 0;
+
+  function stopDebug() {
+    dbgTrace = null;
+    dbgIdx = 0;
+    debugPanel.hidden = true;
+    editor?.clearDebugLine?.();
+  }
+
+  function renderDebugStep() {
+    if (!dbgTrace || !dbgTrace.steps.length) return;
+    const step = dbgTrace.steps[dbgIdx];
+    const prevLocals = dbgIdx > 0 ? dbgTrace.steps[dbgIdx - 1].locals : {};
+    editor?.setDebugLine?.(step.line);
+    const total = dbgTrace.steps.length;
+    const trunc = dbgTrace.truncated ? ' (已截断)' : '';
+    debugStepEl.textContent = `第 ${step.line} 行 · 步 ${dbgIdx + 1}/${total}${trunc}`;
+    $('#dbg-prev').disabled = dbgIdx <= 0;
+    $('#dbg-next').disabled = dbgIdx >= total - 1;
+    $('#dbg-continue').disabled = dbgIdx >= total - 1;
+
+    const entries = Object.entries(step.locals || {});
+    const varsHtml = entries.length
+      ? `<div class="debug-vars">${entries
+          .map(([k, v]) => {
+            const changed = dbgIdx > 0 && prevLocals[k] !== v;
+            return `<div class="debug-var${changed ? ' changed' : ''}"><span class="debug-k">${escapeHtml(k)}</span><span class="debug-v">${escapeHtml(v)}</span></div>`;
+          })
+          .join('')}</div>`
+      : '<div class="debug-empty">当前行暂无局部变量</div>';
+    const stackHtml = step.stack && step.stack.length > 1
+      ? `<div class="debug-meta">调用栈：<code>${step.stack.map(escapeHtml).join(' → ')}</code></div>`
+      : '';
+    const outHtml = step.stdout
+      ? `<div class="debug-meta">输出：<pre class="stdout" style="margin-top:4px">${escapeHtml(step.stdout)}</pre></div>`
+      : '';
+    const endHtml = dbgIdx === total - 1
+      ? (dbgTrace.error
+          ? `<div class="debug-meta has-fail">运行异常：${escapeHtml(dbgTrace.error)}</div>`
+          : dbgTrace.result !== null && dbgTrace.result !== undefined
+            ? `<div class="debug-meta all-pass">返回值：<code>${escapeHtml(dbgTrace.result)}</code></div>`
+            : '')
+      : '';
+    debugBodyEl.innerHTML = stackHtml + varsHtml + outHtml + endHtml;
+  }
+
+  async function startDebug() {
+    if (state.lang !== 'python' || !editor || state.running) return;
+    cancelSyntaxCheck();
+    flushDraft();
+    stopDebug();
+    debugBtn.disabled = true;
+    runStatus.textContent = '正在采集单步轨迹…';
+    try {
+      const res = await debugPython({
+        code: editor.getValue(),
+        problem,
+        mode: state.mode,
+        customInput: $('#custom-input')?.value || '',
+        onStatus: (stage) => {
+          runStatus.textContent = stage === 'loading' ? '正在加载 Python 环境…' : '正在采集单步轨迹…';
+        },
+      });
+      if (disposed) return;
+      if (res.compileError) {
+        debugPanel.hidden = false;
+        debugStepEl.textContent = '调试出错';
+        debugBodyEl.innerHTML = `<div class="has-fail">${escapeHtml(res.compileError)}</div>`;
+        if (res.errorLine) editor.setError(res.errorLine, res.compileError);
+        return;
+      }
+      const steps = Array.isArray(res.steps) ? res.steps : [];
+      if (!steps.length) {
+        debugPanel.hidden = false;
+        debugStepEl.textContent = '无可调试步骤';
+        debugBodyEl.innerHTML = '<div class="debug-empty">代码未执行到任何语句。</div>';
+        return;
+      }
+      dbgTrace = res;
+      const bps = editor.getBreakpoints ? editor.getBreakpoints() : new Set();
+      const firstHit = bps.size ? steps.findIndex((s) => bps.has(s.line)) : -1;
+      dbgIdx = firstHit >= 0 ? firstHit : 0;
+      debugPanel.hidden = false;
+      renderDebugStep();
+    } catch (err) {
+      debugPanel.hidden = false;
+      debugStepEl.textContent = '调试失败';
+      debugBodyEl.innerHTML = `<div class="has-fail">${escapeHtml(String(err))}</div>`;
+    } finally {
+      if (!disposed) {
+        debugBtn.disabled = false;
+        runStatus.textContent = '';
+      }
+    }
+  }
+
+  debugBtn.addEventListener('click', startDebug);
+  $('#dbg-stop').addEventListener('click', stopDebug);
+  $('#dbg-prev').addEventListener('click', () => {
+    if (dbgTrace && dbgIdx > 0) {
+      dbgIdx -= 1;
+      renderDebugStep();
+    }
+  });
+  $('#dbg-next').addEventListener('click', () => {
+    if (dbgTrace && dbgIdx < dbgTrace.steps.length - 1) {
+      dbgIdx += 1;
+      renderDebugStep();
+    }
+  });
+  $('#dbg-continue').addEventListener('click', () => {
+    if (!dbgTrace) return;
+    const bps = editor?.getBreakpoints ? editor.getBreakpoints() : new Set();
+    let nextHit = -1;
+    for (let i = dbgIdx + 1; i < dbgTrace.steps.length; i++) {
+      if (bps.has(dbgTrace.steps[i].line)) {
+        nextHit = i;
+        break;
+      }
+    }
+    dbgIdx = nextHit >= 0 ? nextHit : dbgTrace.steps.length - 1;
+    renderDebugStep();
+  });
+
   function updateHint() {
+    debugBtn.hidden = state.lang !== 'python';
     const hint = $('#editor-hint');
     if (state.mode === 'core') {
       hint.textContent = problem.design
