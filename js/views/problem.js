@@ -32,7 +32,44 @@ import {
 } from '../store.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
-const LANG_LABEL = { javascript: 'JavaScript', python: 'Python', cpp: 'C++' };
+const LANG_LABEL = { javascript: 'JavaScript', python: 'Python', cpp: 'C++', java: 'Java', go: 'Go' };
+const ACM_ONLY_LANGS = new Set(['java', 'go']);
+
+function defaultAcmTemplate(lang) {
+  if (lang === 'java') {
+    return `import java.io.*;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        // 在这里读取输入并输出结果
+        
+    }
+}
+`;
+  }
+  if (lang === 'go') {
+    return `package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+)
+
+func main() {
+	in := bufio.NewReader(os.Stdin)
+	out := bufio.NewWriter(os.Stdout)
+	defer out.Flush()
+	_, _ = in, out
+	// 在这里读取输入并输出结果
+	_ = fmt.Fprintln
+}
+`;
+  }
+  return '';
+}
 
 function escapeHtml(s) {
   return String(s)
@@ -45,9 +82,10 @@ function escapeHtml(s) {
 export function renderProblem(container, problem) {
   container.classList.add('app-wide'); // 做题页放宽布局
   const savedAssist = getAssistState(problem.id);
+  const initialLang = getLangPref();
   const state = {
-    mode: 'core', // core | acm
-    lang: getLangPref(), // javascript | python | cpp（跟随全局语言偏好，默认 Python）
+    mode: ACM_ONLY_LANGS.has(initialLang) ? 'acm' : 'core', // core | acm
+    lang: initialLang, // javascript | python | cpp | java | go
     tab: 'desc', // desc | solution
     mobileTab: 'problem', // problem | code | result
     revealed: savedAssist.revealed,
@@ -103,8 +141,10 @@ export function renderProblem(container, problem) {
       </div>
       <div class="seg" id="lang-seg" role="group" aria-label="编程语言">
         <button type="button" data-lang="python">Python</button>
-        <button type="button" data-lang="javascript">JavaScript</button>
+        <button type="button" data-lang="javascript">JS</button>
         <button type="button" data-lang="cpp">C++</button>
+        <button type="button" data-lang="java">Java</button>
+        <button type="button" data-lang="go">Go</button>
       </div>
     </div>
     ${
@@ -207,7 +247,7 @@ export function renderProblem(container, problem) {
   // ---------- 代码与草稿 ----------
 
   function templateCode() {
-    return problem.templates[state.mode][state.lang];
+    return problem.templates[state.mode]?.[state.lang] ?? defaultAcmTemplate(state.lang);
   }
 
   function initialCode() {
@@ -263,6 +303,10 @@ export function renderProblem(container, problem) {
       hint.textContent = '从 input 变量读取全部输入（字符串），用 console.log 输出答案';
     } else if (state.lang === 'cpp') {
       hint.textContent = '用 cin 读取输入，用 cout 输出答案（C++ 判题需联网，走远程编译）';
+    } else if (state.lang === 'java') {
+      hint.textContent = '主类须命名为 Main，用 System.in 读取输入、System.out 输出（需联网）';
+    } else if (state.lang === 'go') {
+      hint.textContent = '使用 package main 与 fmt/bufio 读写标准输入输出（需联网）';
     } else {
       hint.textContent = '用 input() 或 sys.stdin 读取输入，并用 print 输出答案';
     }
@@ -408,8 +452,11 @@ export function renderProblem(container, problem) {
   // ---------- 左侧：题目描述 / 提示 / 题解 ----------
 
   function solutionHtml() {
-    const code = problem.solutions[state.mode][state.lang];
+    const hasDirect = Boolean(problem.solutions[state.mode]?.[state.lang]);
+    const refLang = hasDirect ? state.lang : 'cpp';
+    const code = problem.solutions[state.mode]?.[refLang] || '';
     const modeLabel = state.mode === 'core' ? '核心代码' : 'ACM 模式';
+    const langBadge = hasDirect ? `${modeLabel} · ${LANG_LABEL[state.lang]}` : `${modeLabel} · ${LANG_LABEL[refLang]} 参考`;
     return `
       <div class="solution-block sol-sections">
         <section class="sol-card">
@@ -427,7 +474,7 @@ export function renderProblem(container, problem) {
         <section class="sol-card">
           <div class="sol-card-head">
             <span class="sol-card-title"><span class="sol-step">03</span>参考代码</span>
-            <span class="tag">${modeLabel} · ${LANG_LABEL[state.lang]}</span>
+            <span class="tag">${langBadge}</span>
           </div>
           <div class="code-with-copy">
             <button type="button" class="copy-btn" data-copy-code aria-label="复制参考代码">复制</button>
@@ -945,6 +992,10 @@ export function renderProblem(container, problem) {
     if (!mode || mode === state.mode) return;
     flushDraft();
     state.mode = mode;
+    if (mode === 'core' && ACM_ONLY_LANGS.has(state.lang)) {
+      state.lang = 'python';
+      reportStorage(setLangPref('python'), '保存语言偏好');
+    }
     switchTarget();
   });
   $('#lang-seg').addEventListener('click', (event) => {
@@ -952,6 +1003,7 @@ export function renderProblem(container, problem) {
     if (!lang || lang === state.lang) return;
     flushDraft();
     state.lang = lang;
+    if (ACM_ONLY_LANGS.has(lang)) state.mode = 'acm';
     reportStorage(setLangPref(lang), '保存语言偏好');
     switchTarget();
   });

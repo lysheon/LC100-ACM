@@ -406,7 +406,65 @@ export function registerAlgoIntelliSense(monaco) {
     registerHover(monaco, lang);
   };
 
+const JAVA_ITEMS = [
+  {
+    label: 'acm',
+    kind: 'Snippet',
+    snippet: true,
+    sortText: '00_acm',
+    detail: 'ACM 快读模板 (BufferedReader)',
+    insertText: [
+      'import java.io.*;',
+      'import java.util.*;',
+      '',
+      'public class Main {',
+      '    public static void main(String[] args) throws Exception {',
+      '        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));',
+      '        StringTokenizer st = new StringTokenizer(br.readLine());',
+      '        int n = Integer.parseInt(st.nextToken());',
+      '        $0',
+      '    }',
+      '}',
+    ].join('\n'),
+  },
+  { label: 'HashMap', kind: 'Class', snippet: true, detail: 'java.util.HashMap', insertText: 'Map<${1:Integer}, ${2:Integer}> ${3:map} = new HashMap<>();' },
+  { label: 'ArrayDeque', kind: 'Class', snippet: true, detail: '队列/栈首选 (O(1))', insertText: 'Deque<${1:Integer}> ${2:q} = new ArrayDeque<>();' },
+  { label: 'PriorityQueue', kind: 'Class', snippet: true, detail: '小根堆 (O(log n))', insertText: 'PriorityQueue<${1:Integer}> ${2:pq} = new PriorityQueue<>();' },
+];
+
+const GO_ITEMS = [
+  {
+    label: 'acm',
+    kind: 'Snippet',
+    snippet: true,
+    sortText: '00_acm',
+    detail: 'ACM 快读快写模板 (bufio)',
+    insertText: [
+      'package main',
+      '',
+      'import (',
+      '\t"bufio"',
+      '\t"fmt"',
+      '\t"os"',
+      ')',
+      '',
+      'func main() {',
+      '\tin := bufio.NewReader(os.Stdin)',
+      '\tout := bufio.NewWriter(os.Stdout)',
+      '\tdefer out.Flush()',
+      '\tvar n int',
+      '\tfmt.Fscan(in, &n)',
+      '\t$0',
+      '}',
+    ].join('\n'),
+  },
+  { label: 'sort.Slice', kind: 'Function', snippet: true, detail: '自定义切片排序 O(n log n)', insertText: 'sort.Slice(${1:nums}, func(i, j int) bool { return ${1:nums}[i] < ${1:nums}[j] })' },
+  { label: 'makeMap', kind: 'Snippet', detail: '创建哈希表', insertText: '${1:mp} := make(map[${2:int}]${3:int})' },
+];
+
   registerLang('python', PYTHON_ITEMS);
   registerLang('cpp', CPP_ITEMS);
   registerLang('javascript', JS_ITEMS);
+  registerLang('java', JAVA_ITEMS);
+  registerLang('go', GO_ITEMS);
 }
