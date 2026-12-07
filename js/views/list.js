@@ -178,7 +178,6 @@ export function renderList(container) {
               <h2 class="card-title" id="today-title">今日推荐</h2>
               <p class="card-subtitle">结合学习进度与复习节奏挑出的优先题目</p>
             </div>
-            <span class="pgroup-count">${todayItems.length} 题</span>
           </div>
           <div class="pgroup-body">
             ${todayItems.length ? todayItems.map(({ p, reason }) => rowHtml(p, reason)).join('') : '<div class="empty-tip">暂无可推荐题目</div>'}
@@ -460,6 +459,8 @@ export function renderList(container) {
   function syncResetFiltersBtn() {
     const hasFilter = Boolean(state.q.trim() || state.diff || state.tag || state.status);
     resetFiltersBtn.hidden = !hasFilter;
+    const todaySec = container.querySelector('#today-section');
+    if (todaySec) todaySec.hidden = hasFilter;
   }
 
   function bindScrollSpy() {

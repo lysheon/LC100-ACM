@@ -105,7 +105,6 @@ export function renderKnowledgeDetail(container, article) {
       <div class="head-tags">${article.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}</div>
       <button class="btn" id="knowledge-status">${status === 'completed' ? '✓ 已完成' : '标记为已完成'}</button>
       <div class="spacer"></div>
-      <span class="klang-label">代码语言</span>
       <div class="seg" id="clang-seg">
         <button data-clang="python">Python</button>
         <button data-clang="javascript">JavaScript</button>

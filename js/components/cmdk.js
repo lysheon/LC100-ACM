@@ -1,10 +1,16 @@
-// 全局 ⌘K / Ctrl+K 命令面板弹窗：瞬时检索 100 道题目与 13 篇知识文章
+// 全局 ⌘K / Ctrl+K 命令面板弹窗：瞬时检索 100 道题目、17 专题章节与 13 篇知识文章
 
 import { problems } from '../../problems/index.js';
 import { articles } from '../../knowledge/index.js';
+import { STUDY_PLAN_SECTIONS } from '../studyplan.js';
 import { problemStatus } from '../store.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
+
+const chapterByProblemId = new Map();
+for (const sec of STUDY_PLAN_SECTIONS) {
+  for (const id of sec.problemIds) chapterByProblemId.set(id, sec.title);
+}
 
 let isOpen = false;
 let activeIndex = 0;
@@ -16,6 +22,17 @@ function escapeHtml(s) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function statusSvg(id) {
+  const st = problemStatus(id);
+  if (st === 'solved') {
+    return '<span class="status-icon solved"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="rgba(16,185,129,0.12)" stroke="currentColor" stroke-width="1.6"/><path d="m8.5 12.5 2.3 2.3 4.7-5"/></svg></span>';
+  }
+  if (st === 'attempted') {
+    return '<span class="status-icon attempted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke-dasharray="28 10"/></svg></span>';
+  }
+  return '<span class="status-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/></svg></span>';
 }
 
 function getRoot() {
@@ -31,10 +48,12 @@ function renderList(query) {
   const matchedProblems = problems
     .filter((p) => {
       if (!q) return true;
+      const chapter = (chapterByProblemId.get(p.id) || '').toLowerCase();
       return (
         String(p.id).includes(q) ||
         p.title.toLowerCase().includes(q) ||
         p.slug.toLowerCase().includes(q) ||
+        chapter.includes(q) ||
         p.tags.some((t) => t.toLowerCase().includes(q))
       );
     })
@@ -67,14 +86,14 @@ function renderList(query) {
   if (matchedProblems.length) {
     html += '<div class="cmdk-group-label">题目</div>';
     for (const p of matchedProblems) {
-      const st = problemStatus(p.id);
-      const mark = st === 'solved' ? '<span class="solved">✓</span>' : st === 'attempted' ? '<span class="attempted">◐</span>' : '—';
       const cur = idx++;
+      const chapter = chapterByProblemId.get(p.id) || '';
       html += `
         <button type="button" class="cmdk-item${cur === activeIndex ? ' active' : ''}" data-cmdk-idx="${cur}">
-          <span class="status" style="width:16px">${mark}</span>
-          <span class="pid" style="width:32px">${p.id}</span>
+          ${statusSvg(p.id)}
+          <span class="pid" style="width:30px">${p.id}</span>
           <span class="cmdk-item-title">${escapeHtml(p.title)}</span>
+          ${chapter ? `<span class="cmdk-chapter">${escapeHtml(chapter)}</span>` : ''}
           <span class="diff ${p.difficulty}">${DIFF_LABEL[p.difficulty]}</span>
         </button>`;
     }
@@ -85,12 +104,13 @@ function renderList(query) {
       const cur = idx++;
       html += `
         <button type="button" class="cmdk-item${cur === activeIndex ? ' active' : ''}" data-cmdk-idx="${cur}">
-          <span style="color:var(--sky);font-size:12px">文档</span>
+          <span class="cmdk-doc-pill">文档</span>
           <span class="cmdk-item-title">${escapeHtml(a.title)}</span>
         </button>`;
     }
   }
   listEl.innerHTML = html;
+  listEl.querySelector('.cmdk-item.active')?.scrollIntoView({ block: 'nearest' });
 }
 
 export function closeCmdK() {
@@ -111,10 +131,15 @@ export function openCmdK() {
       <div class="cmdk-dialog">
         <div class="cmdk-input-wrap">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--text-muted);flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="search" id="cmdk-input" placeholder="搜索题号、题名、标签或知识文章…" autocomplete="off" spellcheck="false">
+          <input type="search" id="cmdk-input" placeholder="搜索题号、题名、专题或知识文档…" autocomplete="off" spellcheck="false">
           <span class="kbd-pill">ESC</span>
         </div>
         <div class="cmdk-list" id="cmdk-list"></div>
+        <div class="cmdk-foot">
+          <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+          <span><kbd>↵</kbd> 打开</span>
+          <span><kbd>Esc</kbd> 关闭</span>
+        </div>
       </div>
     </div>
   `;

@@ -2720,4 +2720,112 @@ div.pgroup-head {
   .kgrid {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .filter-actions {
+    width: 100%;
+    display: flex;
+  }
+
+  .filter-actions .tool-btn {
+    flex: 1;
+  }
+
+  .cmdk-chapter {
+    display: none;
+  }
+}
+
+/* ---------- Final Craft Polish: CmdK Footer, Scrollbars & Workspace Alignment ---------- */
+
+.cmdk-chapter {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cmdk-doc-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--sky-soft);
+  color: var(--sky);
+  font-size: 11px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.cmdk-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.cmdk-foot kbd {
+  padding: 1px 5px;
+  margin-right: 3px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-body);
+}
+
+.phead .btn,
+.phead .seg {
+  height: 32px;
+}
+
+.desc {
+  line-height: 1.72;
+}
+
+.desc blockquote {
+  margin: 12px 0;
+  padding: 8px 14px;
+  border-left: 3px solid var(--border-strong);
+  background: var(--surface-subtle);
+  border-radius: 0 10px 10px 0;
+  color: var(--text-body);
+}
+
+.panel-body::-webkit-scrollbar,
+.rail-nav::-webkit-scrollbar,
+.cmdk-list::-webkit-scrollbar,
+.drawer-body::-webkit-scrollbar,
+.dir-body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.panel-body::-webkit-scrollbar-track,
+.rail-nav::-webkit-scrollbar-track,
+.cmdk-list::-webkit-scrollbar-track,
+.drawer-body::-webkit-scrollbar-track,
+.dir-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.panel-body::-webkit-scrollbar-thumb,
+.rail-nav::-webkit-scrollbar-thumb,
+.cmdk-list::-webkit-scrollbar-thumb,
+.drawer-body::-webkit-scrollbar-thumb,
+.dir-body::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+.panel-body::-webkit-scrollbar-thumb:hover,
+.rail-nav::-webkit-scrollbar-thumb:hover,
+.cmdk-list::-webkit-scrollbar-thumb:hover,
+.drawer-body::-webkit-scrollbar-thumb:hover,
+.dir-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.5);
 }

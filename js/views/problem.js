@@ -89,8 +89,9 @@ export function renderProblem(container, problem) {
       <a class="btn small" href="#/">← 题库</a>
       <h1>${problem.id}. ${escapeHtml(problem.title)}</h1>
       <div class="head-tags">
-        <span class="diff ${problem.difficulty}" style="width:auto">${DIFF_LABEL[problem.difficulty]}</span>
+        <span class="diff ${problem.difficulty}">${DIFF_LABEL[problem.difficulty]}</span>
         ${problem.tags
+          .slice(0, 3)
           .map((t) => `<a class="tag" href="${articleByTag.has(t) ? `#/knowledge/${articleByTag.get(t)}` : '#/knowledge'}" aria-label="查看与 ${escapeHtml(t)} 相关的知识">${escapeHtml(t)}</a>`)
           .join('')}
         <a class="lc-link" href="https://leetcode.cn/problems/${encodeURIComponent(problem.slug)}/" target="_blank" rel="noopener noreferrer" title="在力扣官网查看本题（新标签页打开）">力扣原题 ↗</a>
@@ -98,7 +99,7 @@ export function renderProblem(container, problem) {
       <div class="spacer"></div>
       <div class="seg" id="mode-seg" role="group" aria-label="代码模式">
         <button type="button" data-mode="core" class="active">核心代码</button>
-        <button type="button" data-mode="acm">ACM 模式</button>
+        <button type="button" data-mode="acm">ACM</button>
       </div>
       <div class="seg" id="lang-seg" role="group" aria-label="编程语言">
         <button type="button" data-lang="python">Python</button>
@@ -109,7 +110,7 @@ export function renderProblem(container, problem) {
     ${
       relatedArticles.length
         ? `<div class="related-knowledge" aria-label="相关知识文章">${relatedArticles
-            .map((a) => `<a href="#/knowledge/${a.slug}">📖 先补基础：${escapeHtml(a.title)}</a>`)
+            .map((a) => `<a href="#/knowledge/${a.slug}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg><span>${escapeHtml(a.title)}</span></a>`)
             .join('')}</div>`
         : ''
     }
@@ -132,7 +133,7 @@ export function renderProblem(container, problem) {
           <div class="editor-wrap">
             <div class="editor-toolbar">
               <span class="hint" id="editor-hint"></span>
-              <button type="button" class="btn" id="reset-btn">重置代码</button>
+              <button type="button" class="btn small ghost" id="reset-btn">重置</button>
             </div>
             <div class="editor-host" id="editor-host" aria-label="代码编辑器"></div>
             <div class="editor-resize" id="editor-resize" role="separator" tabindex="0" aria-label="调整编辑器高度" aria-orientation="horizontal" aria-valuemin="200" title="拖拽或用方向键调整编辑器高度"></div>
