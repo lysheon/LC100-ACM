@@ -16,6 +16,7 @@ import {
   stageDraft,
 } from '../store.js';
 import { getKnowledgeStatus, relatedProblems } from './knowledge.js';
+import { topbarHtml, bindTopbar } from './topbar.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
 const RELATION_LABEL = { core: '核心', practice: '练习', supplement: '补充' };
@@ -96,8 +97,10 @@ export function renderKnowledgeDetail(container, article) {
   }
 
   container.innerHTML = `
+    ${topbarHtml('knowledge')}
+    <div class="page-shell">
     <div class="phead">
-      <a class="back" href="#/knowledge">← 知识补充</a>
+      <a class="btn small" href="#/knowledge">← 知识补充</a>
       <h1>${escapeHtml(article.title)}</h1>
       <div class="head-tags">${article.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}</div>
       <button class="btn" id="knowledge-status">${status === 'completed' ? '✓ 已完成' : '标记为已完成'}</button>
@@ -143,8 +146,10 @@ export function renderKnowledgeDetail(container, article) {
         </div>
       </div>
     </div>
+    </div>
   `;
 
+  const unbindTopbar = bindTopbar(container);
   let disposed = false;
   let runGeneration = 0;
   let saveTimer = null;
@@ -358,6 +363,7 @@ export function renderKnowledgeDetail(container, article) {
   const directory = mountDirectory({ kind: 'articles', currentId: article.slug });
 
   return () => {
+    unbindTopbar();
     disposed = true;
     runGeneration += 1;
     clearTimeout(saveTimer);
