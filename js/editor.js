@@ -272,7 +272,7 @@ export async function createEditor(container, { language, value, onChange, lazy 
         model = monaco.editor.createModel(currentValue, currentLanguage);
         editor = monaco.editor.create(mount, {
           model,
-          theme: getThemePref() === 'dark' ? 'vs-dark' : 'vs',
+          theme: 'vs',
           minimap: { enabled: false },
           fontSize: 13,
           automaticLayout: true,
