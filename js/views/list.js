@@ -18,6 +18,7 @@ import { recommendTodayDetailed, RECOMMEND_REASONS } from '../recommend.js';
 import { isReviewDue } from '../review.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
 import { openProblemPreviewDrawer } from '../components/drawer.js';
+import { enhanceSelects } from '../components/select.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
 const DIFF_ORDER = ['easy', 'medium', 'hard'];
@@ -268,6 +269,7 @@ export function renderList(container) {
   tagSel.value = state.tag;
   statusSel.value = state.status;
   viewSel.value = state.view;
+  const cleanupSelects = enhanceSelects(container);
 
   function match(p) {
     const q = state.q.trim().toLowerCase();
@@ -602,6 +604,7 @@ export function renderList(container) {
   }
 
   return () => {
+    cleanupSelects();
     spyObserver?.disconnect();
     unbindTopbar();
     railNavEl.removeEventListener('click', onJumpClick);

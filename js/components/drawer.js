@@ -3,6 +3,7 @@
 import { loadProblem } from '../../problems/index.js';
 import { md } from '../md.js';
 import { exportAll, importAll, MAX_BACKUP_BYTES } from '../store.js';
+import { enhanceSelects } from './select.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
 
@@ -235,6 +236,7 @@ export function openDataBackupDrawer() {
       </div>
     `,
     onMount(panel) {
+      const cleanupSelects = enhanceSelects(panel);
       const tip = panel.querySelector('#drawer-backup-tip');
       const showTip = (msg, isError = false) => {
         tip.style.color = isError ? 'var(--rose)' : 'var(--emerald)';
@@ -278,6 +280,7 @@ export function openDataBackupDrawer() {
           showTip(`导入失败：${err?.message || '文件格式无效'}`, true);
         }
       });
+      return cleanupSelects;
     },
   });
 }
