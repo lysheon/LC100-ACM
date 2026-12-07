@@ -17,9 +17,9 @@ export function topbarHtml(active) {
   return `
     <div class="topbar-wrap">
       <header class="topbar">
-        <a class="brand" href="#/" aria-label="LeetCode 100 首页">
-          <span class="brand-mark">100</span>
-          <span>LeetCode 100</span>
+        <a class="brand" href="#/" aria-label="LC100 ACM 首页">
+          <span class="brand-mark">LC</span>
+          <span>LC100 ACM</span>
         </a>
         <nav class="nav" aria-label="主导航">
           <a href="#/" class="${active === 'list' ? 'active' : ''}"${current('list')}>题库</a>

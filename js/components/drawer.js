@@ -169,7 +169,7 @@ export function openDataBackupDrawer() {
           const blob = new Blob([JSON.stringify(exportAll(), null, 2)], { type: 'application/json' });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
-          a.download = `leetcode-100-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.download = `lc100-acm-backup-${new Date().toISOString().slice(0, 10)}.json`;
           a.click();
           URL.revokeObjectURL(a.href);
           showTip('已导出备份文件。');

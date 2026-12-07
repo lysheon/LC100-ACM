@@ -1,4 +1,4 @@
-# LeetCode 100
+# LC100 ACM
 
 极简浅色技术文档风格的本地 LeetCode Hot 100 刷题应用（无 AI 功能），支持核心代码 / ACM 双模式本地判题（Python、JavaScript、C++）、错题三轮复习、知识补充与 `⌘K` 全局快速搜索。
 
