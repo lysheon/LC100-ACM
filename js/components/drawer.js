@@ -97,7 +97,7 @@ export async function openProblemPreviewDrawer(problemId) {
       </div>
       <div class="seg" id="drawer-tab-seg" style="margin-bottom:16px">
         <button type="button" data-dtab="desc" class="active">题面</button>
-        <button type="button" data-dtab="idea">思路解析</button>
+        <button type="button" data-dtab="idea">结构化解析</button>
       </div>
       <div id="drawer-problem-content" class="desc">${md(p.description)}</div>
     `;
@@ -106,6 +106,58 @@ export async function openProblemPreviewDrawer(problemId) {
       <button type="button" class="btn" data-drawer-close>关闭</button>
       <a class="btn primary" href="#/problem/${p.id}" data-drawer-close>进入做题 →</a>
     `;
+
+    let solLang = 'python';
+    function renderStructuredAnalysis() {
+      const code = p.solutions?.core?.[solLang] || p.solutions?.acm?.[solLang] || '';
+      const hints = Array.isArray(p.hints) ? p.hints : [];
+      return `
+        <div class="sol-sections">
+          <section class="sol-card">
+            <div class="sol-card-head">
+              <span class="sol-card-title"><span class="sol-step">01</span>核心思路</span>
+            </div>
+            <div class="sol-card-body">${md(p.idea)}</div>
+          </section>
+          <section class="sol-card">
+            <div class="sol-card-head">
+              <span class="sol-card-title"><span class="sol-step">02</span>代码拆解</span>
+            </div>
+            <div class="sol-card-body">${md(p.explanation)}</div>
+          </section>
+          ${
+            hints.length
+              ? `<section class="sol-card">
+                  <div class="sol-card-head">
+                    <span class="sol-card-title"><span class="sol-step">03</span>关键要点</span>
+                  </div>
+                  <div class="sol-card-body">
+                    <ol class="sol-hints">${hints.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}</ol>
+                  </div>
+                </section>`
+              : ''
+          }
+          ${
+            code
+              ? `<section class="sol-card">
+                  <div class="sol-card-head">
+                    <span class="sol-card-title"><span class="sol-step">${hints.length ? '04' : '03'}</span>参考实现</span>
+                    <div class="seg sol-lang-seg" id="drawer-sol-lang">
+                      <button type="button" data-slang="python" class="${solLang === 'python' ? 'active' : ''}">Python</button>
+                      <button type="button" data-slang="javascript" class="${solLang === 'javascript' ? 'active' : ''}">JS</button>
+                      <button type="button" data-slang="cpp" class="${solLang === 'cpp' ? 'active' : ''}">C++</button>
+                    </div>
+                  </div>
+                  <div class="code-with-copy">
+                    <button type="button" class="copy-btn" data-drawer-copy>复制</button>
+                    <pre><code>${escapeHtml(code)}</code></pre>
+                  </div>
+                </section>`
+              : ''
+          }
+        </div>`;
+    }
+
     openDrawer({
       title: `${p.id}. ${p.title}`,
       bodyHtml,
@@ -113,14 +165,38 @@ export async function openProblemPreviewDrawer(problemId) {
       onMount(panel) {
         const seg = panel.querySelector('#drawer-tab-seg');
         const content = panel.querySelector('#drawer-problem-content');
+
+        const bindSolEvents = () => {
+          content.querySelector('#drawer-sol-lang')?.addEventListener('click', (ev) => {
+            const lang = ev.target.dataset.slang;
+            if (!lang || lang === solLang) return;
+            solLang = lang;
+            content.innerHTML = renderStructuredAnalysis();
+            bindSolEvents();
+          });
+          const copyBtn = content.querySelector('[data-drawer-copy]');
+          copyBtn?.addEventListener('click', async () => {
+            const text = content.querySelector('.code-with-copy code')?.textContent || '';
+            try {
+              await navigator.clipboard.writeText(text);
+              copyBtn.textContent = '已复制 ✓';
+            } catch {
+              copyBtn.textContent = '复制失败';
+            }
+            setTimeout(() => { copyBtn.textContent = '复制'; }, 1400);
+          });
+        };
+
         seg?.addEventListener('click', (e) => {
           const tab = e.target.dataset.dtab;
           if (!tab) return;
           seg.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.dtab === tab));
-          content.innerHTML =
-            tab === 'desc'
-              ? md(p.description)
-              : `<h3>核心思路</h3>${md(p.idea)}<h3>代码解析</h3>${md(p.explanation)}`;
+          if (tab === 'desc') {
+            content.innerHTML = md(p.description);
+          } else {
+            content.innerHTML = renderStructuredAnalysis();
+            bindSolEvents();
+          }
         });
       },
     });

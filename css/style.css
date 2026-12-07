@@ -71,6 +71,14 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+[hidden] {
+  display: none !important;
+}
+
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -2781,6 +2789,88 @@ div.pgroup-head {
 .phead .btn,
 .phead .seg {
   height: 32px;
+}
+
+/* ---------- Structured Solution / Analysis Cards ---------- */
+
+.sol-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sol-card {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+.sol-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sol-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sol-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sky);
+  font-variant-numeric: tabular-nums;
+}
+
+.sol-card-body {
+  font-size: 13.5px;
+  color: var(--text-body);
+  line-height: 1.7;
+}
+
+.sol-card-body > :first-child { margin-top: 0; }
+.sol-card-body > :last-child { margin-bottom: 0; }
+
+.sol-card .code-with-copy pre {
+  margin: 0;
+  background: var(--surface);
+}
+
+.sol-hints {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sol-lang-seg {
+  height: 26px;
+  padding: 2px;
+}
+
+.sol-lang-seg button {
+  padding: 0 8px;
+  font-size: 11.5px;
 }
 
 .desc {

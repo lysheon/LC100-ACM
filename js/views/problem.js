@@ -403,16 +403,29 @@ export function renderProblem(container, problem) {
     const code = problem.solutions[state.mode][state.lang];
     const modeLabel = state.mode === 'core' ? '核心代码' : 'ACM 模式';
     return `
-      <div class="solution-block">
-        <h3>思路</h3>
-        ${md(problem.idea)}
-        <h3>参考代码（${modeLabel} · ${LANG_LABEL[state.lang]}）</h3>
-        <div class="code-with-copy">
-          <button type="button" class="copy-btn" data-copy-code aria-label="复制参考代码">复制</button>
-          <pre><code>${escapeHtml(code)}</code></pre>
-        </div>
-        <h3>代码解析</h3>
-        ${md(problem.explanation)}
+      <div class="solution-block sol-sections">
+        <section class="sol-card">
+          <div class="sol-card-head">
+            <span class="sol-card-title"><span class="sol-step">01</span>核心思路</span>
+          </div>
+          <div class="sol-card-body">${md(problem.idea)}</div>
+        </section>
+        <section class="sol-card">
+          <div class="sol-card-head">
+            <span class="sol-card-title"><span class="sol-step">02</span>代码拆解</span>
+          </div>
+          <div class="sol-card-body">${md(problem.explanation)}</div>
+        </section>
+        <section class="sol-card">
+          <div class="sol-card-head">
+            <span class="sol-card-title"><span class="sol-step">03</span>参考代码</span>
+            <span class="tag">${modeLabel} · ${LANG_LABEL[state.lang]}</span>
+          </div>
+          <div class="code-with-copy">
+            <button type="button" class="copy-btn" data-copy-code aria-label="复制参考代码">复制</button>
+            <pre><code>${escapeHtml(code)}</code></pre>
+          </div>
+        </section>
       </div>`;
   }
 
