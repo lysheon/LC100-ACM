@@ -99,12 +99,12 @@ export function renderMistakes(container) {
     const checked = selectedIds.has(p.id) ? ' checked' : '';
     const actions =
       groupId === 'mastered'
-        ? `<button class="btn small" type="button" data-note="${p.id}">笔记</button>
-           <button class="btn small" type="button" data-remove="${p.id}">移除</button>`
-        : `<button class="btn small" type="button" data-review="pass" data-pid="${p.id}">通过</button>
-           <button class="btn small" type="button" data-review="fail" data-pid="${p.id}">未过</button>
-           <button class="btn small" type="button" data-note="${p.id}">笔记</button>
-           <button class="btn small" type="button" data-remove="${p.id}">移除</button>`;
+        ? `<button class="btn small ghost" type="button" data-note="${p.id}">笔记</button>
+           <button class="btn small ghost btn-fail" type="button" data-remove="${p.id}">移除</button>`
+        : `<button class="btn small btn-pass" type="button" data-review="pass" data-pid="${p.id}">通过</button>
+           <button class="btn small btn-fail" type="button" data-review="fail" data-pid="${p.id}">未过</button>
+           <button class="btn small ghost" type="button" data-note="${p.id}">笔记</button>
+           <button class="btn small ghost btn-fail" type="button" data-remove="${p.id}">移除</button>`;
 
     return `
       <div class="mistake-row" data-pid="${p.id}">

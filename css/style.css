@@ -2381,8 +2381,77 @@ div.pgroup-head {
   color: var(--text-primary);
 }
 
+.rail-item.active {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+  box-shadow: inset 2px 0 0 var(--sky);
+}
+
+.rail-item.active .rail-num {
+  color: var(--sky);
+}
+
 .rail-item.done .rail-num {
   color: var(--emerald);
+}
+
+.filter-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: var(--border-strong);
+}
+
+.status-dot.done {
+  background: var(--emerald);
+}
+
+.kcard {
+  overflow: hidden;
+}
+
+.kcard-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(226, 232, 240, 0.55);
+}
+
+.kcard-progress > div {
+  height: 100%;
+  background: linear-gradient(90deg, #0ea5e9, #10b981);
+  transition: width 0.25s ease;
+}
+
+.btn-pass:hover:not(:disabled) {
+  border-color: var(--emerald-border);
+  background: var(--emerald-soft);
+  color: var(--emerald);
+}
+
+.btn-fail:hover:not(:disabled) {
+  border-color: rgba(244, 63, 94, 0.28);
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+.pgroup {
+  transition: border-color 0.16s ease;
+}
+
+.pgroup:hover {
+  border-color: rgba(203, 213, 225, 0.9);
 }
 
 .rail-num {

@@ -77,11 +77,12 @@ export function renderKnowledge(container) {
           .map((article, index) => {
             const related = relatedProblems(article);
             const solved = related.filter((problem) => problemStatus(problem.id) === 'solved').length;
+            const pct = related.length ? Math.round((solved / related.length) * 100) : 0;
             const status = getKnowledgeStatus(article.slug);
             return `
           <a class="kcard" href="#/knowledge/${escapeHtml(article.slug)}">
             <div class="kcard-top">
-              <span class="kcard-step">${String(index + 1).padStart(2, '0')} · ${STATUS_LABEL[status]}</span>
+              <span class="kcard-step">${status === 'completed' ? '<span class="status-dot done"></span>' : ''}${String(index + 1).padStart(2, '0')} · ${STATUS_LABEL[status]}</span>
               <span class="kcard-count">${related.length ? `${solved}/${related.length} 题` : '基础'}</span>
             </div>
             <div class="kcard-title">${escapeHtml(article.title)}</div>
@@ -91,6 +92,7 @@ export function renderKnowledge(container) {
                 ${article.tags.slice(0, 3).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}
               </div>
             </div>
+            ${related.length ? `<div class="kcard-progress" aria-hidden="true"><div style="width:${pct}%"></div></div>` : ''}
           </a>`;
           })
           .join('')}
