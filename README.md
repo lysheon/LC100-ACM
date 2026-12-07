@@ -1,6 +1,6 @@
 # LC100 ACM
 
-极简浅色技术文档风格（参考 Linear / Vercel / Notion）的本地 **LeetCode Hot 100** 刷题应用，支持**核心代码 / ACM 双模式判题**、官方 17 章节索引榜单、错题三轮复习与算法知识补充。零依赖、零构建，无需 AI 模块即可专注刷题。
+极简技术文档风格（参考 Linear / Vercel / Notion，支持浅色与中性炭灰深色双主题）的本地 **LeetCode Hot 100** 刷题应用，支持**核心代码 / ACM 双模式多语言判题**、官方 17 章节索引榜单、错题三轮复习与算法知识补充。零依赖、零构建，无需 AI 模块即可专注刷题。
 
 ## 核心特性
 
@@ -8,8 +8,12 @@
 - **核心代码 / ACM 双模式多语言判题**：
   - **JavaScript**：浏览器 Web Worker 本地沙箱执行，离线可用。
   - **Python**：基于 Pyodide 在浏览器端本地执行，并支持实时语法检查。
-  - **C++**：通过远程编译服务（Judge0，主接口不可用时自动回退 Wandbox）编译执行。
-- **高效浮层交互**：全局 `⌘K` / `Ctrl+K` 命令面板支持按题号、题名、专题章节、标签与知识文章瞬时检索（展示完成状态图标与所属章节徽章）；列表页点击「速览」可在右侧滑出抽屉（Drawer）直接查看题面与思路解析。
+  - **C++**：支持核心代码与 ACM 双模式，通过远程编译服务（Judge0，主接口不可用时自动回退 Wandbox）编译执行。
+  - **Java (JDK 17) & Go**：支持 ACM 模式，内置对应语言 ACM 输入输出模板、IntelliSense 补全与远程编译判题。
+- **高效工作台与智能编码**：
+  - **Monaco 编辑器增强**：集成 VS Code 风格 IntelliSense 自动补全、常用算法/ACM 代码片段与悬停文档提示，并支持浅/深色主题无缝切换。
+  - **可拖拽分栏与计时器**：做题页支持左右分栏拖拽调整宽度，工具栏内置极简做题计时器（开始 / 暂停 / 重置）与结构化题解分析卡片（核心思路 / 代码拆解 / 参考代码）。
+- **全局深色模式与高效浮层**：顶栏支持浅色 / 深色（中性炭灰调）主题一键切换；全局 `⌘K` / `Ctrl+K` 命令面板支持按题号、题名、专题章节、标签与知识文章瞬时检索（展示完成状态图标与所属章节徽章）；列表页点击「速览」可在右侧滑出抽屉（Drawer）直接查看题面与结构化解析。
 - **错题闭环与知识补充**：判题失败自动收录错题，按「已逾期 / 今日复习 / 后续计划 / 已掌握」分组推进三轮复习；内置 13 篇算法专题文档、关联题目掌握进度条与可运行代码示例。
 - **全端自适应**：桌面端与 iOS / Android 窄屏自适应布局，支持 `viewport-fit=cover`、`env(safe-area-inset-*)`、`100dvh` 动态视口与 `overflow-x: clip`。
 
@@ -19,16 +23,17 @@
 .
 ├── index.html               # 应用入口（含 Drawer 与 ⌘K 挂载点）
 ├── css/
-│   └── style.css            # 极简浅色设计系统与响应式样式
+│   └── style.css            # 浅色 / 深色双主题设计系统与响应式样式
 ├── js/
 │   ├── app.js               # Hash 路由入口
 │   ├── studyplan.js         # 官方 Hot 100 17 章节索引数据
 │   ├── store.js             # localStorage 持久化与备份导入导出
-│   ├── judge.js             # 核心代码 / ACM 判题引擎（JS / Python / C++）
+│   ├── judge.js             # 核心代码 / ACM 判题引擎（JS / Python / C++ / Java / Go）
 │   ├── judge-cpp.js         # C++ 判题代码拼装与结果解析
 │   ├── judge-contract.js    # 判题结果契约定义
 │   ├── compare.js           # 核心模式与 ACM 输出比对规则
-│   ├── editor.js            # 浅色 Monaco 编辑器封装（失败自动降级 textarea）
+│   ├── editor.js            # 浅/深色 Monaco 编辑器封装（失败自动降级 textarea）
+│   ├── intellisense.js      # VS Code 风格智能补全、算法/ACM 代码片段与悬停提示
 │   ├── directory.js         # 做题页 / 知识页左侧悬浮目录
 │   ├── md.js                # 轻量 Markdown 与 Callout 渲染器
 │   ├── learning.js          # 学习掌握度状态机
@@ -83,11 +88,11 @@ node tools/serve.js 8940
   - **Pyodide（Python 判题）**：优先尝试 `/vendor/pyodide/`，缺失时自动回退 jsDelivr CDN（`pyodide@0.28.2`）。
 - 如需完全离线使用 Python 判题与 Monaco 编辑器，将 `monaco/` 与 `pyodide/` 放入项目根目录的 `vendor/` 下即可。
 
-### 2. C++ 远程编译判题
+### 2. C++ / Java / Go 远程编译判题
 
-- 浏览器无法在本地直接编译 C++，提交 C++ 代码时会发送至公共远程编译接口：
+- 浏览器无法在本地直接编译 C++、Java 与 Go，提交对应语言代码时会发送至公共远程编译接口：
   - 主接口：`https://ce.judge0.com/submissions?base64_encoded=true&wait=true`
-  - 备用接口：`https://wandbox.org/api/compile.json`
+  - 备用接口（C++）：`https://wandbox.org/api/compile.json`
 - 如需更换为自建 Judge0 实例，修改 `js/judge.js` 中的 `JUDGE0_URL` 常量即可。
 
 ### 3. 本地数据与跨设备迁移
