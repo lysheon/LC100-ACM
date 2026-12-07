@@ -103,16 +103,26 @@ export function renderProblem(container, problem) {
   let syntaxToken = 0;
   const routeAtMount = location.hash;
 
-  // 相关知识：按题目标签与文章标签的交集数排序，取匹配度最高的 1-2 篇
-  const relatedArticles = articles
-    .map((article) => ({
-      article,
-      score: problem.tags.filter((tag) => article.tags.includes(tag)).length,
-    }))
-    .filter((entry) => entry.score > 0)
-    .sort((a, b) => b.score - a.score || a.article.title.localeCompare(b.article.title, 'zh'))
-    .slice(0, 2)
-    .map((entry) => entry.article);
+  // 相关知识：优先匹配显式关联本题的文章，其次按特定技巧标签（排除过宽泛的基础标签）匹配
+  const GENERIC_TAGS = new Set(['数组', '字符串', '数学']);
+  const explicitMatches = articles.filter(
+    (article) =>
+      article.slug !== 'complexity' &&
+      Array.isArray(article.relatedProblems) &&
+      article.relatedProblems.some((entry) => (typeof entry === 'number' ? entry : entry?.id) === problem.id)
+  );
+  const relatedArticles = explicitMatches.length
+    ? explicitMatches.slice(0, 2)
+    : articles
+        .filter((article) => article.slug !== 'complexity')
+        .map((article) => ({
+          article,
+          score: problem.tags.filter((tag) => !GENERIC_TAGS.has(tag) && article.tags.includes(tag)).length,
+        }))
+        .filter((entry) => entry.score > 0)
+        .sort((a, b) => b.score - a.score || a.article.title.localeCompare(b.article.title, 'zh'))
+        .slice(0, 2)
+        .map((entry) => entry.article);
   const articleByTag = new Map();
   for (const tag of problem.tags) {
     const match = articles.find((article) => article.tags.includes(tag));
@@ -143,8 +153,8 @@ export function renderProblem(container, problem) {
         <button type="button" data-lang="python">Python</button>
         <button type="button" data-lang="javascript">JS</button>
         <button type="button" data-lang="cpp">C++</button>
-        <button type="button" data-lang="java">Java</button>
-        <button type="button" data-lang="go">Go</button>
+        <button type="button" data-lang="java" title="Java（仅支持 ACM 模式）">Java</button>
+        <button type="button" data-lang="go" title="Go（仅支持 ACM 模式）">Go</button>
       </div>
     </div>
     ${
@@ -441,22 +451,17 @@ export function renderProblem(container, problem) {
     debugBtn.hidden = state.lang !== 'python';
     const hint = $('#editor-hint');
     if (state.mode === 'core') {
-      hint.textContent = problem.design
-        ? `实现类 ${problem.className}，判题器会按操作序列调用并比对每步返回值`
-        : `实现函数 ${problem.functionName}，判题器会自动调用并比对返回值`;
+      hint.textContent = problem.design ? `实现类 ${problem.className}` : `实现函数 ${problem.functionName}`;
     } else if (state.lang === 'javascript') {
-      hint.textContent = '从 input 变量读取全部输入（字符串），用 console.log 输出答案';
+      hint.textContent = 'input 读取输入 · console.log 输出';
     } else if (state.lang === 'cpp') {
-      hint.textContent = '用 cin 读取输入，用 cout 输出答案（C++ 判题需联网，走远程编译）';
+      hint.textContent = 'cin / cout 标准读写（远程编译）';
     } else if (state.lang === 'java') {
-      hint.textContent = '主类须命名为 Main，用 System.in 读取输入、System.out 输出（需联网）';
+      hint.textContent = 'Main 类 · System.in / System.out（远程）';
     } else if (state.lang === 'go') {
-      hint.textContent = '使用 package main 与 fmt/bufio 读写标准输入输出（需联网）';
+      hint.textContent = 'package main · stdin / stdout（远程）';
     } else {
-      hint.textContent = '用 input() 或 sys.stdin 读取输入，并用 print 输出答案';
-    }
-    if (state.lang === 'python' && !isPythonReady()) {
-      hint.textContent += ' · 运行一次后开启实时语法检查';
+      hint.textContent = 'sys.stdin 读取 · print 输出';
     }
   }
 
@@ -974,12 +979,25 @@ export function renderProblem(container, problem) {
     }
     const passed = verdict.cases.filter((c) => c.pass).length;
     const total = verdict.cases.length;
+    let timeNote = '';
+    if (verdict.status === 'pass') {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        renderTimer();
+      }
+      if (timerSec > 0) {
+        const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+        const s = String(timerSec % 60).padStart(2, '0');
+        timeNote = ` · 用时 ${m}:${s}`;
+      }
+    }
     const nextLink = verdict.status === 'pass' && nextProblem
       ? ` <a class="btn primary result-next" href="#/problem/${nextProblem.id}">下一题 →</a>`
       : '';
     resultsHead.innerHTML =
       (verdict.status === 'pass'
-        ? `<span class="all-pass">✓ 全部通过（${total}/${total}）</span>`
+        ? `<span class="all-pass">✓ 全部通过（${total}/${total}${timeNote}）</span>`
         : `<span class="has-fail">✗ 通过 ${passed}/${total} 个用例</span>`) + nextLink;
 
     const caseCard = (c) => {
@@ -1132,25 +1150,37 @@ export function renderProblem(container, problem) {
 
   // ---------- 事件绑定 ----------
 
+  let modeNoticeTimer = 0;
+  function flashNotice(text) {
+    clearTimeout(modeNoticeTimer);
+    runStatus.textContent = text;
+    modeNoticeTimer = setTimeout(() => {
+      if (!disposed && runStatus.textContent === text) runStatus.textContent = '';
+    }, 2800);
+  }
   $('#mode-seg').addEventListener('click', (event) => {
     const mode = event.target.dataset.mode;
     if (!mode || mode === state.mode) return;
     flushDraft();
+    const autoSwitched = mode === 'core' && ACM_ONLY_LANGS.has(state.lang);
     state.mode = mode;
-    if (mode === 'core' && ACM_ONLY_LANGS.has(state.lang)) {
+    if (autoSwitched) {
       state.lang = 'python';
       reportStorage(setLangPref('python'), '保存语言偏好');
     }
     switchTarget();
+    if (autoSwitched) flashNotice('核心代码模式已自动切回 Python');
   });
   $('#lang-seg').addEventListener('click', (event) => {
     const lang = event.target.dataset.lang;
     if (!lang || lang === state.lang) return;
     flushDraft();
+    const autoSwitched = ACM_ONLY_LANGS.has(lang) && state.mode !== 'acm';
     state.lang = lang;
     if (ACM_ONLY_LANGS.has(lang)) state.mode = 'acm';
     reportStorage(setLangPref(lang), '保存语言偏好');
     switchTarget();
+    if (autoSwitched) flashNotice(`${LANG_LABEL[lang]} 当前仅支持 ACM 模式，已自动切换`);
   });
   container.querySelectorAll('.panel-tabs button').forEach((button) => {
     button.addEventListener('click', () => {
