@@ -2616,6 +2616,7 @@ div.pgroup-head {
   input[type="search"],
   input[type="text"],
   select,
+  .cselect-trigger,
   textarea {
     font-size: 16px;
   }
@@ -2699,7 +2700,9 @@ div.pgroup-head {
     min-width: 0;
   }
 
-  .filter-selects select {
+  .filter-selects select,
+  .filter-selects .cselect,
+  .filter-selects .cselect-trigger {
     width: 100%;
   }
 
@@ -3273,4 +3276,154 @@ html[data-theme="dark"] .debug-active-line {
 .debug-empty {
   font-size: 12.5px;
   color: var(--text-muted);
+}
+
+/* ---------- Custom Dropdown Component (.cselect) ---------- */
+
+.native-select-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.cselect {
+  position: relative;
+  display: inline-block;
+  min-width: 0;
+}
+
+.cselect-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: var(--h-control);
+  padding: 0 10px 0 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  min-width: 0;
+  text-align: left;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.cselect-trigger:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-subtle);
+}
+
+.cselect-trigger:focus-visible,
+.cselect.open .cselect-trigger {
+  outline: none;
+  border-color: #38bdf8;
+  box-shadow: var(--sky-ring);
+}
+
+.cselect-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cselect-arrow {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: transform 0.16s ease, color 0.15s ease;
+}
+
+.cselect.open .cselect-arrow {
+  transform: rotate(180deg);
+  color: var(--text-primary);
+}
+
+.cselect-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(260px, 82vw);
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 5px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cselect-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-body);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.cselect-opt:hover,
+.cselect-opt.focused {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.cselect-opt.selected {
+  background: var(--sky-soft);
+  color: var(--sky);
+}
+
+.cselect-check {
+  flex-shrink: 0;
+  color: var(--sky);
+}
+
+.cselect-check-spacer {
+  width: 13px;
+  flex-shrink: 0;
+}
+
+.drawer-body .card {
+  overflow: visible;
+}
+
+.cselect-menu::-webkit-scrollbar {
+  width: 6px;
+}
+
+.cselect-menu::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+html[data-theme="dark"] .cselect-menu::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
 }
