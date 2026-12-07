@@ -769,13 +769,32 @@ function runPythonJob(payload, onStatus) {
   });
 }
 
-// ---------- C++ 运行（远程编译服务，需联网） ----------
+// ---------- C++ / Java / Go 远程编译运行（需联网） ----------
 
 const JUDGE0_URL = 'https://ce.judge0.com/submissions?base64_encoded=true&wait=true';
-const JUDGE0_CPP_LANG_ID = 105; // C++ (GCC 14.1.0)
 const WANDBOX_URL = 'https://wandbox.org/api/compile.json';
-const CPP_NET_TIMEOUT = 60000;
-const CPP_OFFLINE_MSG = 'C++ 判题需要联网访问远程编译服务，请检查网络后重试（JavaScript / Python 不受影响）';
+const REMOTE_NET_TIMEOUT = 60000;
+
+const REMOTE_LANGS = {
+  cpp: {
+    label: 'C++',
+    judge0Id: 105, // GCC 14.1.0
+    wandbox: { compiler: 'gcc-13.2.0', options: 'gnu++17' },
+    lineRegex: /solution:(\d+)/,
+  },
+  java: {
+    label: 'Java',
+    judge0Id: 91, // Java (JDK 17.0.6)
+    wandbox: { compiler: 'openjdk-jdk-22+36', options: '' },
+    lineRegex: /Main\.java:(\d+)/,
+  },
+  go: {
+    label: 'Go',
+    judge0Id: 95, // Go (1.18.5)
+    wandbox: { compiler: 'go-head', options: '' },
+    lineRegex: /\.go:(\d+)/,
+  },
+};
 
 function b64FromText(text) {
   const bytes = new TextEncoder().encode(text);
@@ -794,17 +813,17 @@ function textFromB64(b64) {
   return new TextDecoder().decode(bytes);
 }
 
-// 规范化结果：{ ok, stdout, stderr } / { compileError } / { timeout } / { runtimeError, stdout, stderr }
-async function cppJudge0(source, stdin) {
+async function remoteJudge0(lang, source, stdin) {
+  const cfg = REMOTE_LANGS[lang];
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), CPP_NET_TIMEOUT);
+  const timer = setTimeout(() => controller.abort(), REMOTE_NET_TIMEOUT);
   try {
     const resp = await fetch(JUDGE0_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         source_code: b64FromText(source),
-        language_id: JUDGE0_CPP_LANG_ID,
+        language_id: cfg.judge0Id,
         stdin: b64FromText(stdin || ''),
         cpu_time_limit: 5,
         wall_time_limit: 15,
@@ -829,14 +848,17 @@ async function cppJudge0(source, stdin) {
   }
 }
 
-async function cppWandbox(source, stdin) {
+async function remoteWandbox(lang, source, stdin) {
+  const cfg = REMOTE_LANGS[lang];
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), CPP_NET_TIMEOUT);
+  const timer = setTimeout(() => controller.abort(), REMOTE_NET_TIMEOUT);
   try {
+    const payload = { code: source, compiler: cfg.wandbox.compiler, stdin: stdin || '' };
+    if (cfg.wandbox.options) payload.options = cfg.wandbox.options;
     const resp = await fetch(WANDBOX_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: source, compiler: 'gcc-13.2.0', options: 'gnu++17', stdin: stdin || '' }),
+      body: JSON.stringify(payload),
       signal: controller.signal,
     });
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
@@ -851,17 +873,55 @@ async function cppWandbox(source, stdin) {
   }
 }
 
-// Judge0 优先，网络失败回退 Wandbox；两者都不可达返回离线提示
-async function cppRemote(source, stdin) {
+async function remoteExec(lang, source, stdin) {
+  const label = REMOTE_LANGS[lang]?.label || lang;
   try {
-    return await cppJudge0(source, stdin);
+    return await remoteJudge0(lang, source, stdin);
   } catch {
     try {
-      return await cppWandbox(source, stdin);
+      return await remoteWandbox(lang, source, stdin);
     } catch {
-      return { compileError: CPP_OFFLINE_MSG };
+      return { compileError: `${label} 判题需要联网访问远程编译服务，请检查网络后重试（JavaScript / Python 不受影响）` };
     }
   }
+}
+
+function cppRemote(source, stdin) {
+  return remoteExec('cpp', source, stdin);
+}
+
+function remoteErrorInfo(lang, compileError) {
+  if (lang === 'cpp') return cppErrorInfo(compileError);
+  const text = String(compileError);
+  const cfg = REMOTE_LANGS[lang];
+  const m = cfg?.lineRegex ? text.match(cfg.lineRegex) : null;
+  const line = m ? Number(m[1]) : null;
+  const lines = text.split('\n').filter((l) => l.trim());
+  return { message: lines.slice(0, 10).join('\n'), line };
+}
+
+async function runRemoteAcm(lang, problem, code, onStatus) {
+  const results = [];
+  const tests = problem.acmTests || [];
+  const source = lang === 'cpp' ? cppAcmSource(code) : code;
+  for (const t of tests) {
+    onStatus?.('compiling');
+    const r = await remoteExec(lang, source, t.input || '');
+    if (r.compileError) {
+      const info = remoteErrorInfo(lang, r.compileError);
+      return { compileError: info.message, errorLine: info.line };
+    }
+    if (r.timeout) {
+      results.push({ ok: false, stdout: r.stdout || '', error: '执行超时（疑似死循环）' });
+      continue;
+    }
+    if (r.runtimeError) {
+      results.push({ ok: false, stdout: r.stdout || '', error: r.runtimeError });
+      continue;
+    }
+    results.push({ ok: true, stdout: r.stdout || '' });
+  }
+  return { results };
 }
 
 // 从 g++ 报错文本中提取用户代码行号（harness 用 #line 1 "solution" 标注过用户代码段）
@@ -1009,7 +1069,10 @@ export async function judge({ code, problem, mode, lang, onStatus }) {
       raw.errorLine = Math.max(1, raw.line - JS_CORE_PREAMBLE.split('\n').length);
     }
   } else if (lang === 'cpp') {
-    raw = mode === 'core' ? await runCppCore(problem, code, onStatus) : await runCppAcm(problem, code, onStatus);
+    raw = mode === 'core' ? await runCppCore(problem, code, onStatus) : await runRemoteAcm('cpp', problem, code, onStatus);
+  } else if (lang === 'java' || lang === 'go') {
+    if (mode !== 'acm') return { status: 'compileError', error: `${REMOTE_LANGS[lang].label} 当前仅支持 ACM 模式`, cases: [] };
+    raw = await runRemoteAcm(lang, problem, code, onStatus);
   } else {
     raw = await runPythonJob(
       {
@@ -1114,8 +1177,8 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus }) 
   let raw;
   if (lang === 'javascript') {
     raw = await runJsWorker(jsAcmSource(cp, code), JS_TIMEOUT);
-  } else if (lang === 'cpp') {
-    raw = await runCppAcm(cp, code, onStatus);
+  } else if (lang === 'cpp' || lang === 'java' || lang === 'go') {
+    raw = await runRemoteAcm(lang, cp, code, onStatus);
   } else {
     raw = await runPythonJob(
       {
