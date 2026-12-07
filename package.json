@@ -1,0 +1,12 @@
+{
+  "name": "leetcode-100",
+  "type": "module",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "generate": "node tools/generate-manifests.mjs",
+    "check:manifests": "node tools/generate-manifests.mjs --check && node tools/test-manifests.mjs",
+    "validate": "node tools/validate.mjs",
+    "start": "bash start.sh"
+  }
+}
