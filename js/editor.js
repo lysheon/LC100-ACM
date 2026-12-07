@@ -3,7 +3,7 @@
 // - setError/clearError：判题报错时在指定行标红并跳转
 // - retry/upgrade：加载失败后可重试，并将降级编辑区中的内容无损升级到 Monaco
 
-import { getThemePref } from './store.js';
+import { registerAlgoIntelliSense } from './intellisense.js';
 
 const MONACO_CDN = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs';
 // 本地自托管的 Monaco（vendor/monaco/vs），离线可用；缺失或加载失败时回退 CDN。
@@ -72,6 +72,7 @@ function configureMonaco(monaco) {
     target: monaco.languages.typescript.ScriptTarget.ESNext,
     allowNonTsExtensions: true,
   });
+  registerAlgoIntelliSense(monaco);
   configuredMonaco.add(monaco);
 }
 
@@ -274,11 +275,23 @@ export async function createEditor(container, { language, value, onChange, lazy 
           model,
           theme: 'vs',
           minimap: { enabled: false },
-          fontSize: 13,
+          fontSize: 13.5,
+          lineHeight: 22,
           automaticLayout: true,
           scrollBeyondLastLine: false,
           tabSize: 4,
           renderWhitespace: 'none',
+          quickSuggestions: { other: true, comments: false, strings: false },
+          suggestOnTriggerCharacters: true,
+          snippetSuggestions: 'top',
+          tabCompletion: 'on',
+          autoClosingBrackets: 'always',
+          autoClosingQuotes: 'always',
+          bracketPairColorization: { enabled: true },
+          renderLineHighlight: 'line',
+          smoothScrolling: true,
+          cursorSmoothCaretAnimation: 'on',
+          padding: { top: 10, bottom: 10 },
         });
         contentDisposable = editor.onDidChangeModelContent(() => {
           currentValue = editor.getValue();
