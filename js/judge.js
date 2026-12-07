@@ -1016,12 +1016,21 @@ async function remoteWandbox(lang, source, stdin) {
 
 async function remoteExec(lang, source, stdin) {
   const label = REMOTE_LANGS[lang]?.label || lang;
+  let primaryErr = null;
   try {
     return await remoteJudge0(lang, source, stdin);
-  } catch {
+  } catch (err) {
+    primaryErr = err;
     try {
       return await remoteWandbox(lang, source, stdin);
-    } catch {
+    } catch (fallbackErr) {
+      const msg = `${primaryErr?.message || ''} ${fallbackErr?.message || ''}`;
+      if (/429|503|rate/i.test(msg)) {
+        return { compileError: `${label} 远程编译服务当前限流或繁忙，请稍后重试` };
+      }
+      if (primaryErr?.name === 'AbortError' || fallbackErr?.name === 'AbortError') {
+        return { compileError: `${label} 远程编译请求超时，请稍后重试` };
+      }
       return { compileError: `${label} 判题需要联网访问远程编译服务，请检查网络后重试（JavaScript / Python 不受影响）` };
     }
   }

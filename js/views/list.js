@@ -187,7 +187,7 @@ export function renderList(container) {
         <div class="filter-bar" role="search" aria-label="题目筛选">
           <div class="search-field">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="search" id="f-q" aria-label="搜索题目" placeholder="筛选编号、题名或 slug" value="${escapeHtml(state.q)}">
+            <input type="search" id="f-q" aria-label="搜索题目" placeholder="搜索编号或题名" value="${escapeHtml(state.q)}">
           </div>
           <div class="filter-selects">
             <select id="f-diff" aria-label="按难度筛选">

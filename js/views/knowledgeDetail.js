@@ -329,7 +329,8 @@ export function renderKnowledgeDetail(container, article) {
       try {
         const result = await runSnippet(currentCode, lang, (stage) => {
           if (!disposed && currentRun === runGeneration) {
-            output.textContent = stage === 'loading' ? '正在加载 Python 环境（首次较慢）…' : stage === 'compiling' ? '正在远程编译运行 C++（需联网）…' : '运行中…';
+            const langName = lang === 'cpp' ? 'C++' : lang === 'java' ? 'Java' : lang === 'go' ? 'Go' : lang;
+            output.textContent = stage === 'loading' ? '正在加载 Python 环境（首次较慢）…' : stage === 'compiling' ? `正在远程编译运行 ${langName}（需联网）…` : '运行中…';
           }
         });
         if (disposed || currentRun !== runGeneration) return;

@@ -139,7 +139,7 @@ textarea {
 
 #app.app-wide .page-shell {
   max-width: 1440px;
-  padding: 0 20px 40px;
+  padding: 0 20px 40px 36px;
 }
 
 /* ---------- Topbar (Desktop 1-row / Mobile <640px 2-row) ---------- */
@@ -493,10 +493,14 @@ textarea {
 }
 
 /* Native <select> unified styling: no native arrow, custom SVG chevron, pr-8 */
+select::-ms-expand {
+  display: none;
+}
+
 select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
   height: var(--h-control);
   padding: 0 2rem 0 12px;
   border-radius: var(--radius-control);
@@ -1803,14 +1807,15 @@ div.pgroup-head {
   top: 50%;
   transform: translateY(-50%);
   z-index: 50;
-  padding: 10px 7px;
+  padding: 8px 5px;
   writing-mode: vertical-rl;
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 9px 9px 0;
   border: 1px solid var(--border);
   border-left: none;
   background: var(--surface);
-  color: var(--text-body);
-  font-size: 12px;
+  color: var(--text-muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
   box-shadow: var(--shadow-card);
   cursor: pointer;
 }
@@ -3127,6 +3132,28 @@ html[data-theme="dark"] .editor-fallback {
 html[data-theme="dark"] .drawer-backdrop,
 html[data-theme="dark"] .cmdk-backdrop {
   background: rgba(0, 0, 0, 0.62);
+}
+
+html[data-theme="dark"] .panel-body::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .rail-nav::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .cmdk-list::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .drawer-body::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .dir-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+html[data-theme="dark"] .panel-body::-webkit-scrollbar-thumb:hover,
+html[data-theme="dark"] .rail-nav::-webkit-scrollbar-thumb:hover,
+html[data-theme="dark"] .cmdk-list::-webkit-scrollbar-thumb:hover,
+html[data-theme="dark"] .drawer-body::-webkit-scrollbar-thumb:hover,
+html[data-theme="dark"] .dir-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+html[data-theme="dark"] .problem-storage-warning {
+  background: rgba(255, 55, 95, 0.16);
+  border: 1px solid rgba(255, 55, 95, 0.28);
+  color: #ff6b86;
 }
 
 /* ---------- Python Breakpoint Debugger & Variable Inspector ---------- */
