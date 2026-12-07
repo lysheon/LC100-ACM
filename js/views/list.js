@@ -126,24 +126,13 @@ export function renderList(container) {
 
   function statusIcon(id) {
     const st = problemStatus(id);
-    if (st === 'solved') return '<span class="solved" aria-label="已通过" title="已通过">✓</span>';
-    if (st === 'attempted') return '<span class="attempted" aria-label="已尝试" title="已尝试">◐</span>';
-    return '<span aria-label="未开始">—</span>';
-  }
-
-  function modeBadges(id) {
-    const p = progress[id] || {};
-    const learned = learning.problems[String(id)];
-    const coreDone = p.core && p.core.solved;
-    const acmDone = p.acm && p.acm.solved;
-    const review = isReviewDue(learned?.review, now)
-      ? '<span class="mode-badge due">待复习</span>'
-      : '';
-    return `<div class="mode-badges">
-      ${review}
-      <span class="mode-badge ${coreDone ? 'done' : ''}">核心</span>
-      <span class="mode-badge ${acmDone ? 'done' : ''}">ACM</span>
-    </div>`;
+    if (st === 'solved') {
+      return '<span class="status-icon solved" aria-label="已通过" title="已通过"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="rgba(16,185,129,0.12)" stroke="currentColor" stroke-width="1.6"/><path d="m8.5 12.5 2.3 2.3 4.7-5"/></svg></span>';
+    }
+    if (st === 'attempted') {
+      return '<span class="status-icon attempted" aria-label="已尝试" title="已尝试"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke-dasharray="28 10"/></svg></span>';
+    }
+    return '<span class="status-icon" aria-label="未开始" title="未开始"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/></svg></span>';
   }
 
   function rowHtml(p, reason = '') {
@@ -155,11 +144,10 @@ export function renderList(container) {
         <div class="status">${statusIcon(p.id)}</div>
         <div class="pid">${p.id}</div>
         <div class="ptitle"><a href="#/problem/${p.id}">${escapeHtml(p.title)}</a>${reasonBadge}</div>
-        ${modeBadges(p.id)}
         <div class="row-tags">${p.tags.slice(0, 2).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
-        <div style="display:inline-flex;align-items:center;gap:6px;justify-self:end">
-          <span class="diff ${p.difficulty}">${DIFF_LABEL[p.difficulty]}</span>
+        <div class="row-end">
           <button type="button" class="row-peek" data-peek="${p.id}" aria-label="速览 ${escapeHtml(p.title)}">速览</button>
+          <span class="diff ${p.difficulty}">${DIFF_LABEL[p.difficulty]}</span>
         </div>
       </div>`;
   }
@@ -338,11 +326,13 @@ export function renderList(container) {
     return `
       <section class="pgroup" data-group="${escapeHtml(key)}" id="sec-${escapeHtml(key.replace(':', '-'))}">
         <button type="button" class="pgroup-head" aria-expanded="${!isCollapsed}">
-          <span class="pgroup-arrow" aria-hidden="true">${isCollapsed ? '▸' : '▾'}</span>
+          <span class="pgroup-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
           ${numBadge}
           <span class="pgroup-name">${escapeHtml(label)}</span>
-          ${progressEl}
-          <span class="pgroup-count">${solved}/${list.length}</span>
+          <span class="pgroup-meta">
+            ${progressEl}
+            <span class="pgroup-count">${solved}/${list.length}</span>
+          </span>
         </button>
         <div class="pgroup-body" ${isCollapsed ? 'hidden' : ''}>
           ${list.map((p) => rowHtml(p)).join('')}

@@ -2098,12 +2098,124 @@ div.pgroup-head {
 
 /* ---------- Hot 100 Study Plan Index Layout & Sticky Rail ---------- */
 
+/* Minimalist row & micro-component polish */
+.pgroup-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+  transition: transform 0.16s ease, color 0.15s ease;
+}
+
+.pgroup-head[aria-expanded="false"] .pgroup-arrow {
+  transform: rotate(-90deg);
+}
+
+.pgroup-head:hover .pgroup-arrow {
+  color: var(--text-body);
+}
+
+.pgroup-meta {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.pgroup-meta .pgroup-count {
+  margin-left: 0;
+}
+
+.status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #cbd5e1;
+}
+
+.status-icon.solved {
+  color: var(--emerald);
+}
+
+.status-icon.attempted {
+  color: var(--sky);
+}
+
+.plist-row {
+  grid-template-columns: 20px 38px minmax(0, 1fr) auto auto;
+  gap: 12px;
+  padding: 11px 18px;
+}
+
 .tags-hidden .row-tags {
   display: none;
 }
 
 .tags-hidden .plist-row {
-  grid-template-columns: 22px 42px minmax(0, 1fr) auto auto;
+  grid-template-columns: 20px 38px minmax(0, 1fr) auto;
+}
+
+.row-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: end;
+}
+
+.row-peek {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease, color 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.plist-row:hover .row-peek,
+.plist-row:focus-within .row-peek {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.row-peek:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: var(--surface-subtle);
+}
+
+.diff {
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.diff.easy {
+  background: var(--emerald-soft);
+  border-color: rgba(16, 185, 129, 0.2);
+  color: var(--emerald);
+}
+
+.diff.medium {
+  background: var(--sky-soft);
+  border-color: rgba(14, 165, 233, 0.2);
+  color: var(--sky);
+}
+
+.diff.hard {
+  background: var(--rose-soft);
+  border-color: rgba(244, 63, 94, 0.2);
+  color: var(--rose);
 }
 
 .plan-layout {
