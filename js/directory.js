@@ -9,6 +9,7 @@ import { problems } from '../problems/index.js';
 import { articles } from '../knowledge/index.js';
 import { getListView, problemStatus } from './store.js';
 import { primaryCategory, TOPIC_RANK, TOPIC_ORDER } from './views/list.js';
+import { STUDY_PLAN_SECTIONS } from './studyplan.js';
 
 const OPEN_KEY = 'hot100_dir_open_v1';
 const COLLAPSED_KEY = 'hot100_dir_collapsed_v1';
@@ -51,6 +52,14 @@ function statusIcon(id) {
 // 分组数据：{ key, label, list }；平铺视图返回空 key 的单组（不渲染组头、不可折叠）
 function problemGroups(currentId) {
   const view = getListView();
+  if (view === 'plan') {
+    const byId = new Map(problems.map((p) => [p.id, p]));
+    return STUDY_PLAN_SECTIONS.map((sec) => ({
+      key: `plan:${sec.id}`,
+      label: sec.title,
+      list: sec.problemIds.map((id) => byId.get(id)).filter(Boolean),
+    })).filter((g) => g.list.length);
+  }
   if (view === 'flat') {
     return [{ key: '', label: '', list: problems }];
   }

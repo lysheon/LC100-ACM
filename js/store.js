@@ -26,8 +26,8 @@ const ONBOARDING_DISMISSED_KEY = 'hot100_onboarding_dismissed_v1';
 const ASSISTANT_KEY = 'hot100_assistant_v1';
 const NAMESPACE = 'hot100_';
 
-const DEFAULT_LIST_VIEW = 'diff';
-const LIST_VIEWS = ['diff', 'flat', 'tags'];
+const DEFAULT_LIST_VIEW = 'plan';
+const LIST_VIEWS = ['plan', 'diff', 'flat', 'tags'];
 const DEFAULT_EDITOR_HEIGHT = 400;
 const MIN_EDITOR_HEIGHT = 200;
 const MAX_EDITOR_HEIGHT = 1200;

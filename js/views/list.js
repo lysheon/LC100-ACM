@@ -1,4 +1,4 @@
-// 题库列表页：极简 Hero + 今日推荐 + 对称筛选栏 + 分组/平铺列表 + 右侧 Drawer 速览
+// 题库列表页：参考力扣 Hot 100 官方 17 章节索引榜单 + 右侧吸顶目录 + 显示标签开关 + 速览抽屉
 
 import { problems, allTags } from '../../problems/index.js';
 import {
@@ -13,6 +13,7 @@ import {
   getListFilters,
   setListFilters,
 } from '../store.js';
+import { STUDY_PLAN_SECTIONS, getShowTags, setShowTags } from '../studyplan.js';
 import { recommendTodayDetailed, RECOMMEND_REASONS } from '../recommend.js';
 import { isReviewDue } from '../review.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
@@ -22,6 +23,7 @@ const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
 const DIFF_ORDER = ['easy', 'medium', 'hard'];
 const DIFF_RANK = { easy: 0, medium: 1, hard: 2 };
 const VIEWS = [
+  ['plan', '官方榜单'],
   ['diff', '按难度分组'],
   ['tags', '按专题分组'],
   ['flat', '平铺列表'],
@@ -93,6 +95,7 @@ export function renderList(container) {
     tag: allTags.includes(savedFilters.tag) ? savedFilters.tag : '',
     status: STATUS_FILTERS.some(([v]) => v === savedFilters.status) ? savedFilters.status : '',
     view: getListView(),
+    showTags: getShowTags(),
   };
   const collapsed = new Set(getCollapsedGroups());
 
@@ -103,15 +106,22 @@ export function renderList(container) {
   const solvedCount = problems.filter((p) => problemStatus(p.id) === 'solved').length;
   const pct = total ? Math.round((solvedCount / total) * 100) : 0;
 
-  const problemById = new Map(problems.map((p) => [String(p.id), p]));
+  const diffStats = DIFF_ORDER.map((d) => {
+    const list = problems.filter((p) => p.difficulty === d);
+    const solved = list.filter((p) => problemStatus(p.id) === 'solved').length;
+    return { d, label: DIFF_LABEL[d], solved, total: list.length };
+  });
+
+  const problemById = new Map(problems.map((p) => [p.id, p]));
+  const problemByStrId = new Map(problems.map((p) => [String(p.id), p]));
   const isNewUser = Object.keys(learning.problems).length === 0;
   const todayItems = isNewUser
-    ? [...problems]
-        .sort((a, b) => DIFF_ORDER.indexOf(a.difficulty) - DIFF_ORDER.indexOf(b.difficulty) || a.id - b.id)
+    ? STUDY_PLAN_SECTIONS[0].problemIds
         .slice(0, 3)
-        .map((p) => ({ p, reason: 'new' }))
+        .map((id) => ({ p: problemById.get(id), reason: 'new' }))
+        .filter((item) => item.p)
     : recommendTodayDetailed(problems.map((p) => p.id), learning, { at: now, limit: 3 })
-        .map(({ id, reason }) => ({ p: problemById.get(String(id)), reason }))
+        .map(({ id, reason }) => ({ p: problemByStrId.get(String(id)), reason }))
         .filter((item) => item.p);
 
   function statusIcon(id) {
@@ -160,11 +170,11 @@ export function renderList(container) {
       <div class="hero-inner">
         <div class="hero-copy">
           <h1 class="hero-title">LeetCode <span class="accent-grad">Hot 100</span></h1>
-          <p class="hero-sub">专注高频算法题的极简本地刷题空间，支持核心代码与 ACM 双模式判题。</p>
+          <p class="hero-sub">按官方 17 专题索引整理的本地刷题榜单，支持核心代码与 ACM 双模式判题。</p>
         </div>
         <div class="hero-actions">
           <div class="progress-pill" aria-label="完成进度">
-            <span>进度 <strong>${solvedCount} / ${total}</strong></span>
+            <span>已通过 <strong>${solvedCount} / ${total}</strong></span>
             <div class="mini-bar"><div style="width:${pct}%"></div></div>
           </div>
           <button type="button" class="btn primary" id="random-btn">随机一题</button>
@@ -172,13 +182,13 @@ export function renderList(container) {
       </div>
     </section>
 
-    <div class="page-shell">
+    <div class="page-shell${state.showTags ? '' : ' tags-hidden'}" id="list-shell">
       <div class="section-stack">
         <section class="card" id="today-section" aria-labelledby="today-title">
           <div class="card-head">
             <div class="card-title-group">
               <h2 class="card-title" id="today-title">今日推荐</h2>
-              <p class="card-subtitle">按当前掌握度与复习节奏自动挑出 3 道优先题</p>
+              <p class="card-subtitle">结合学习进度与复习节奏挑出的优先题目</p>
             </div>
             <span class="pgroup-count">${todayItems.length} 题</span>
           </div>
@@ -211,18 +221,56 @@ export function renderList(container) {
           <button type="button" class="tool-btn" id="toggle-groups" aria-expanded="true">全部折叠</button>
         </div>
 
-        <div id="plist-wrap" class="section-stack" style="padding-top:0;gap:14px"></div>
+        <div class="plan-mobile-index" id="plan-mobile-index" aria-label="榜单章节快速索引"></div>
+
+        <div class="plan-layout" id="plan-layout">
+          <div id="plist-wrap" class="section-stack" style="padding-top:0;gap:14px"></div>
+          <aside class="plan-rail" id="plan-rail" aria-label="Hot 100 榜单目录">
+            <div class="card rail-card">
+              <div class="rail-summary">
+                <div class="rail-summary-top">
+                  <span class="rail-title">榜单索引</span>
+                  <span class="rail-pct tabular">${pct}%</span>
+                </div>
+                <div class="mini-bar" style="width:100%;height:6px"><div style="width:${pct}%"></div></div>
+                <div class="rail-diffs">
+                  ${diffStats
+                    .map(
+                      (s) => `
+                    <div class="rail-diff-item">
+                      <span class="rail-diff-label ${s.d}">${s.label}</span>
+                      <span class="rail-diff-val tabular">${s.solved}/${s.total}</span>
+                    </div>`
+                    )
+                    .join('')}
+                </div>
+                <label class="rail-toggle">
+                  <span>显示标签</span>
+                  <input type="checkbox" id="show-tags-toggle"${state.showTags ? ' checked' : ''}>
+                  <span class="switch-track" aria-hidden="true"></span>
+                </label>
+              </div>
+              <nav class="rail-nav" id="rail-nav" aria-label="17 专题章节目录"></nav>
+            </div>
+          </aside>
+        </div>
       </div>
     </div>
   `;
 
   const unbindTopbar = bindTopbar(container);
+  const shellEl = container.querySelector('#list-shell');
   const wrapEl = container.querySelector('#plist-wrap');
+  const planLayoutEl = container.querySelector('#plan-layout');
+  const planRailEl = container.querySelector('#plan-rail');
+  const railNavEl = container.querySelector('#rail-nav');
+  const mobileIndexEl = container.querySelector('#plan-mobile-index');
   const diffSel = container.querySelector('#f-diff');
   const tagSel = container.querySelector('#f-tag');
   const statusSel = container.querySelector('#f-status');
   const viewSel = container.querySelector('#f-view');
   const toggleBtn = container.querySelector('#toggle-groups');
+  const showTagsToggle = container.querySelector('#show-tags-toggle');
 
   diffSel.value = state.diff;
   tagSel.value = state.tag;
@@ -244,9 +292,23 @@ export function renderList(container) {
     return true;
   }
 
+  function orderedFilteredProblems() {
+    if (state.view === 'plan') {
+      const list = [];
+      for (const sec of STUDY_PLAN_SECTIONS) {
+        for (const id of sec.problemIds) {
+          const p = problemById.get(id);
+          if (p && match(p)) list.push(p);
+        }
+      }
+      return list;
+    }
+    return problems.filter(match);
+  }
+
   function writeListQueue() {
     try {
-      sessionStorage.setItem(LIST_QUEUE_KEY, JSON.stringify(problems.filter(match).map((p) => p.id)));
+      sessionStorage.setItem(LIST_QUEUE_KEY, JSON.stringify(orderedFilteredProblems().map((p) => p.id)));
     } catch {
       // ignore
     }
@@ -256,34 +318,36 @@ export function renderList(container) {
     setListFilters({ q: state.q, diff: state.diff, tag: state.tag, status: state.status });
   }
 
+  // diff 视图默认折叠；plan 和 tags 视图默认展开
   function isGroupCollapsed(key) {
     return state.view === 'diff' ? !collapsed.has(key) : collapsed.has(key);
   }
 
-  function groupHtml(key, label, list) {
+  function groupHtml(key, label, list, chapterIdx = null) {
     const solved = list.filter((p) => problemStatus(p.id) === 'solved').length;
+    const groupPct = list.length ? Math.round((solved / list.length) * 100) : 0;
     const isCollapsed = isGroupCollapsed(key);
-    const diffText = key.startsWith('diff:')
-      ? ''
-      : (() => {
-          const diffCount = { easy: 0, medium: 0, hard: 0 };
-          for (const p of list) diffCount[p.difficulty] += 1;
-          return DIFF_ORDER.filter((d) => diffCount[d])
-            .map((d) => `${DIFF_LABEL[d]} ${diffCount[d]}`)
-            .join(' · ');
-        })();
+    const numBadge =
+      chapterIdx !== null
+        ? `<span class="chapter-num tabular">${String(chapterIdx + 1).padStart(2, '0')}</span>`
+        : '';
+    const progressEl =
+      chapterIdx !== null
+        ? `<span class="chapter-bar" aria-hidden="true"><span style="width:${groupPct}%"></span></span>`
+        : '';
     return `
-      <div class="pgroup" data-group="${escapeHtml(key)}">
+      <section class="pgroup" data-group="${escapeHtml(key)}" id="sec-${escapeHtml(key.replace(':', '-'))}">
         <button type="button" class="pgroup-head" aria-expanded="${!isCollapsed}">
           <span class="pgroup-arrow" aria-hidden="true">${isCollapsed ? '▸' : '▾'}</span>
+          ${numBadge}
           <span class="pgroup-name">${escapeHtml(label)}</span>
-          ${diffText ? `<span class="pgroup-diff">${diffText}</span>` : ''}
+          ${progressEl}
           <span class="pgroup-count">${solved}/${list.length}</span>
         </button>
         <div class="pgroup-body" ${isCollapsed ? 'hidden' : ''}>
           ${list.map((p) => rowHtml(p)).join('')}
         </div>
-      </div>`;
+      </section>`;
   }
 
   let lastGroupKeys = [];
@@ -296,9 +360,43 @@ export function renderList(container) {
     toggleBtn.setAttribute('aria-expanded', String(!allCollapsed));
   }
 
+  function renderPlanIndices(planGroups) {
+    const isPlan = state.view === 'plan';
+    planLayoutEl.classList.toggle('has-rail', isPlan);
+    planRailEl.hidden = !isPlan;
+    mobileIndexEl.hidden = !isPlan || planGroups.length === 0;
+    if (!isPlan) return;
+
+    railNavEl.innerHTML = planGroups
+      .map(([key, label, list, idx]) => {
+        const solved = list.filter((p) => problemStatus(p.id) === 'solved').length;
+        const done = list.length > 0 && solved === list.length;
+        return `
+          <button type="button" class="rail-item${done ? ' done' : ''}" data-jump="${escapeHtml(key)}">
+            <span class="rail-num tabular">${String(idx + 1).padStart(2, '0')}</span>
+            <span class="rail-label">${escapeHtml(label)}</span>
+            <span class="rail-count tabular">${solved}/${list.length}</span>
+          </button>`;
+      })
+      .join('');
+
+    mobileIndexEl.innerHTML = planGroups
+      .map(([key, label, list, idx]) => {
+        const solved = list.filter((p) => problemStatus(p.id) === 'solved').length;
+        return `
+          <button type="button" class="mobile-idx-pill" data-jump="${escapeHtml(key)}">
+            <span class="tabular">${String(idx + 1).padStart(2, '0')}</span>
+            <span>${escapeHtml(label)}</span>
+            <span class="mobile-idx-cnt tabular">${solved}/${list.length}</span>
+          </button>`;
+      })
+      .join('');
+  }
+
   function renderRows() {
-    const rows = problems.filter(match);
     if (state.view === 'flat') {
+      const rows = problems.filter(match);
+      renderPlanIndices([]);
       wrapEl.innerHTML = `<div class="plist">${
         rows.length ? rows.map((p) => rowHtml(p)).join('') : '<div class="empty-tip">没有匹配的题目</div>'
       }</div>`;
@@ -308,11 +406,23 @@ export function renderList(container) {
     }
 
     let groups;
-    if (state.view === 'diff') {
+    if (state.view === 'plan') {
+      groups = STUDY_PLAN_SECTIONS.map((sec, idx) => [
+        `plan:${sec.id}`,
+        sec.title,
+        sec.problemIds.map((id) => problemById.get(id)).filter((p) => p && match(p)),
+        idx,
+      ]).filter(([, , list]) => list.length > 0);
+      renderPlanIndices(groups);
+    } else if (state.view === 'diff') {
+      const rows = problems.filter(match);
+      renderPlanIndices([]);
       groups = DIFF_ORDER
-        .map((d) => [`diff:${d}`, DIFF_LABEL[d], rows.filter((p) => p.difficulty === d)])
+        .map((d) => [`diff:${d}`, DIFF_LABEL[d], rows.filter((p) => p.difficulty === d), null])
         .filter(([, , list]) => list.length);
     } else {
+      const rows = problems.filter(match);
+      renderPlanIndices([]);
       const map = new Map();
       for (const p of rows) {
         const cat = primaryCategory(p);
@@ -324,6 +434,7 @@ export function renderList(container) {
           `tag:${t}`,
           t,
           list.sort((x, y) => DIFF_RANK[x.difficulty] - DIFF_RANK[y.difficulty] || x.id - y.id),
+          null,
         ])
         .sort(
           (a, b) =>
@@ -332,7 +443,7 @@ export function renderList(container) {
     }
 
     wrapEl.innerHTML = groups.length
-      ? groups.map(([key, label, list]) => groupHtml(key, label, list)).join('')
+      ? groups.map(([key, label, list, idx]) => groupHtml(key, label, list, idx)).join('')
       : '<div class="plist"><div class="empty-tip">没有匹配的题目</div></div>';
 
     wrapEl.querySelectorAll('.pgroup-head').forEach((btn) =>
@@ -348,6 +459,33 @@ export function renderList(container) {
     lastGroupKeys = groups.map(([key]) => key);
     syncToggleGroupsBtn();
   }
+
+  function jumpToGroup(key) {
+    if (isGroupCollapsed(key)) {
+      if (state.view === 'diff') collapsed.add(key);
+      else collapsed.delete(key);
+      setCollapsedGroups([...collapsed]);
+      renderRows();
+    }
+    const target = container.querySelector(`#sec-${CSS.escape(key.replace(':', '-'))}`);
+    if (target) {
+      const top = target.getBoundingClientRect().top + window.scrollY - 76;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+  }
+
+  const onJumpClick = (e) => {
+    const btn = e.target.closest('[data-jump]');
+    if (btn) jumpToGroup(btn.dataset.jump);
+  };
+  railNavEl.addEventListener('click', onJumpClick);
+  mobileIndexEl.addEventListener('click', onJumpClick);
+
+  showTagsToggle.addEventListener('change', (e) => {
+    state.showTags = e.target.checked;
+    setShowTags(state.showTags);
+    shellEl.classList.toggle('tags-hidden', !state.showTags);
+  });
 
   container.querySelector('#f-q').addEventListener('input', (e) => {
     state.q = e.target.value;
@@ -376,7 +514,7 @@ export function renderList(container) {
   });
 
   container.querySelector('#random-btn').addEventListener('click', () => {
-    const rows = problems.filter(match);
+    const rows = orderedFilteredProblems();
     const pool = rows.filter((p) => problemStatus(p.id) !== 'solved');
     const finalPool = pool.length ? pool : rows.length ? rows : problems;
     const pick = finalPool[Math.floor(Math.random() * finalPool.length)];
@@ -425,6 +563,8 @@ export function renderList(container) {
 
   return () => {
     unbindTopbar();
+    railNavEl.removeEventListener('click', onJumpClick);
+    mobileIndexEl.removeEventListener('click', onJumpClick);
     try {
       sessionStorage.setItem(LIST_SCROLL_KEY, String(window.scrollY || 0));
     } catch {
