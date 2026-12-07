@@ -1894,7 +1894,207 @@ div.pgroup-head {
 
 .dir-row:hover { background: var(--surface-subtle); }
 .dir-row.active { background: var(--sky-soft); color: var(--sky); font-weight: 600; }
+.dir-row .ptitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 500; }
+.dir-group { margin-bottom: 4px; }
+.dir-group-arrow { color: var(--text-muted); font-size: 10px; width: 12px; text-align: center; flex-shrink: 0; }
+.dir-group-body[hidden] { display: none; }
 .dir-intro { display: none; }
+
+/* ---------- Knowledge Detail Multi-Language, Callouts & Tables ---------- */
+
+.karticle[data-clang] pre[data-lang] { display: none; }
+.karticle[data-clang='python'] pre[data-lang='python'],
+.karticle[data-clang='javascript'] pre[data-lang='javascript'],
+.karticle[data-clang='cpp'] pre[data-lang='cpp'] { display: block; }
+
+.karticle-layout {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.karticle-main {
+  width: 100%;
+  max-width: 780px;
+  min-width: 0;
+}
+
+.karticle-related {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.krelated-title {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.karticle-related .plist-row {
+  grid-template-columns: 20px 38px minmax(0, 1fr) auto auto;
+}
+
+.callout {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--sky);
+  background: var(--surface-subtle);
+}
+
+.callout-tip { border-left-color: var(--emerald); }
+.callout-warn { border-left-color: var(--amber); }
+.callout-important { border-left-color: var(--sky); }
+.callout-example { border-left-color: var(--border-strong); }
+
+.callout-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.callout-body p { margin: 4px 0; }
+
+.desc table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.desc th,
+.desc td {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.desc th {
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* ---------- Problem Workspace Edge-Case & Judge Result Polish ---------- */
+
+.problem-pane,
+.code-pane,
+.result-pane {
+  min-width: 0;
+}
+
+.error-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--rose-soft);
+  color: var(--rose);
+  font-size: 11px;
+  font-weight: 500;
+  margin-left: 6px;
+}
+
+.passed-cases,
+.raw-error-wrap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 8px 12px;
+  background: var(--surface-subtle);
+  font-size: 12.5px;
+}
+
+.passed-cases summary,
+.raw-error-wrap summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--text-body);
+}
+
+.raw-error,
+.stdout {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.stdout-label {
+  margin-top: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.custom-verdict {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.custom-diff {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.custom-ws-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-body);
+  cursor: pointer;
+}
+
+.whitespace {
+  color: var(--sky);
+  opacity: 0.7;
+}
+
+.diff-blank {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.mode-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.review-next {
+  color: var(--sky);
+  font-weight: 600;
+}
+
+.independent-redo {
+  margin-top: 8px;
+}
+
+.result-long details {
+  min-width: 0;
+}
+
+.result-long summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
 
 /* ---------- Responsive: Tablet (< 900px) ---------- */
 
@@ -2020,7 +2220,8 @@ div.pgroup-head {
     width: 100%;
   }
 
-  .plist-row {
+  .plist-row,
+  .karticle-related .plist-row {
     grid-template-columns: 18px 34px minmax(0, 1fr) auto;
     gap: 8px;
     padding: 11px 14px;
