@@ -1,4 +1,29 @@
+# macOS & OS
 .DS_Store
-.playwright-mcp/
+._*
+Thumbs.db
+
+# Dependencies & large third-party offline bundles
 node_modules/
+vendor/
+
+# Logs & test artifacts
 *.log
+npm-debug.log*
+.playwright-mcp/
+coverage/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Editor & IDE
+.vscode/
+.idea/
+*.swp
+*.swo
