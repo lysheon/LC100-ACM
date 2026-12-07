@@ -409,7 +409,7 @@ export function renderProblem(container, problem) {
         input,
         onStatus: (stage) => {
           if (!validRoute(token, customToken)) return;
-          status.textContent = stage === 'loading' ? '正在加载 Python 环境…' : stage === 'compiling' ? '正在远程编译运行 C++…' : '运行中…';
+          status.textContent = stage === 'loading' ? '正在加载 Python 环境…' : stage === 'compiling' ? `正在远程编译运行 ${LANG_LABEL[snapshot.lang] || snapshot.lang}…` : '运行中…';
         },
       });
       if (!validRoute(token, customToken)) return;
@@ -902,7 +902,7 @@ export function renderProblem(container, problem) {
         lang: snapshot.lang,
         onStatus: (stage) => {
           if (!validRoute(token, runToken)) return;
-          runStatus.textContent = stage === 'loading' ? '正在加载 Python 环境（首次约需几秒）…' : stage === 'compiling' ? '正在远程编译运行 C++（需联网）…' : '运行中…';
+          runStatus.textContent = stage === 'loading' ? '正在加载 Python 环境（首次约需几秒）…' : stage === 'compiling' ? `正在远程编译运行 ${LANG_LABEL[snapshot.lang] || snapshot.lang}（需联网）…` : '运行中…';
         },
       });
       if (!validRoute(token, runToken)) return;
