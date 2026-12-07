@@ -11,7 +11,7 @@ const MOON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" st
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = theme === 'dark' ? '#0b0f17' : '#fbfcfe';
+  if (meta) meta.content = theme === 'dark' ? '#1a1a1a' : '#fbfcfe';
   if (window.monaco) {
     window.monaco.editor.setTheme(theme === 'dark' ? 'vs-dark' : 'vs');
   }

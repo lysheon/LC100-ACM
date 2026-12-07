@@ -11,7 +11,7 @@
       var t = localStorage.getItem('hot100_theme_v1') || 'light';
       document.documentElement.dataset.theme = t;
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.content = t === 'dark' ? '#0b0f17' : '#fbfcfe';
+      if (meta) meta.content = t === 'dark' ? '#1a1a1a' : '#fbfcfe';
     } catch (e) {}
   </script>
   <link rel="stylesheet" href="css/style.css">
