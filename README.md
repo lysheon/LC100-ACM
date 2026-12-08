@@ -61,6 +61,14 @@
 
 ## 快速启动
 
+### Windows 桌面版
+
+双击 `LC100-ACM.exe` 即可打开线上刷题界面，登录网站账号就能继续原来的进度。桌面版需要联网，优先用 Edge 或 Chrome 的独立窗口打开。[下载 Windows 桌面版](https://github.com/lysheon/LC100-ACM/releases/latest/download/LC100-ACM.exe)
+
+从源码生成启动器时，在项目根目录的 PowerShell 运行 `.\desktop\build.ps1`。生成的 `desktop\dist\LC100-ACM.exe` 可单独分发。
+
+### 本机开发
+
 使用 Node.js 18 或更新版本，在项目目录运行以下命令即可启动。
 
 ```bash

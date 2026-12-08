@@ -8,6 +8,7 @@ node_modules/
 vendor/
 .toolchains/
 .data/
+/desktop/dist/
 
 # Logs & test artifacts
 *.log
