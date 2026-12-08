@@ -294,7 +294,7 @@ export async function createEditor(container, { language, value, onChange, lazy 
           bracketPairColorization: { enabled: true },
           renderLineHighlight: 'line',
           smoothScrolling: true,
-          cursorSmoothCaretAnimation: 'on',
+          cursorSmoothCaretAnimation: 'off',
           padding: { top: 10, bottom: 10 },
         });
         let debugDecs = [];
