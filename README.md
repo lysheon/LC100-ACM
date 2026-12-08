@@ -1,6 +1,6 @@
 # LC100 ACM
 
-极简技术文档风格（参考 Linear / Vercel / Notion，支持浅色与中性炭灰深色双主题）的本地 **LeetCode Hot 100** 刷题应用，支持**核心代码 / ACM 双模式多语言判题**、官方 17 章节索引榜单、错题三轮复习与算法知识补充。零依赖、零构建，无需 AI 模块即可专注刷题。
+极简技术文档风格（参考 Linear / Vercel / Notion，支持浅色与中性炭灰深色双主题）的本地 **LeetCode Hot 100** 刷题应用，支持**核心代码 / ACM 双模式多语言判题**、官方 17 章节索引榜单、错题三轮复习与算法知识补充。前端无需构建，支持游客练习与本机账号登录。
 
 ## 核心特性
 
@@ -8,8 +8,9 @@
 - **核心代码 / ACM 双模式多语言判题**：
   - **JavaScript**：浏览器 Web Worker 本地沙箱执行，离线可用。
   - **Python**：基于 Pyodide 在浏览器端本地执行，支持实时语法检查与**断点单步调试器**（点击编辑器行号左侧打断点，支持继续 / 上一步 / 下一步回溯查看局部变量变化与调用栈）。
-  - **C++**：支持核心代码与 ACM 双模式，通过远程编译服务（Judge0，不可用时自动回退 Wandbox）编译执行。
-  - **Java (JDK 17) & Go**：支持 ACM 模式，内置对应语言 ACM 输入输出模板、IntelliSense 补全与远程编译判题（Judge0，不可用时自动回退 Wandbox）。
+  - **C++**：支持核心代码与 ACM 双模式，默认使用本机 g++ 编译执行。
+  - **Java (JDK 17) & Go**：支持 ACM 模式，内置输入输出模板与补全，默认使用本机 JDK 或 Go 工具链。
+- **个人刷题记录**：在顶栏注册或登录，各账号独立保存进度、错题、复习记录与草稿。点击用户名可看统计和最近 15 条记录。
 - **高效工作台与智能编码**：
   - **Monaco 编辑器增强**：集成 VS Code 风格 IntelliSense 自动补全、常用算法/ACM 代码片段与悬停文档提示，并支持浅/深色主题无缝切换。
   - **可拖拽分栏与计时器**：做题页支持左右分栏拖拽调整宽度，工具栏内置极简做题计时器（全部通过 AC 后自动暂停并展示耗时）与结构化题解分析卡片（核心思路 / 代码拆解 / 参考代码）。
@@ -27,7 +28,7 @@
 ├── js/
 │   ├── app.js               # Hash 路由入口
 │   ├── studyplan.js         # 官方 Hot 100 17 章节索引数据
-│   ├── store.js             # localStorage 持久化与备份导入导出
+│   ├── store.js             # 刷题记录与备份导入导出
 │   ├── judge.js             # 核心代码 / ACM 判题引擎（JS / Python / C++ / Java / Go）
 │   ├── judge-cpp.js         # C++ 判题代码拼装与结果解析
 │   ├── judge-contract.js    # 判题结果契约定义
@@ -53,33 +54,21 @@
 │       └── knowledgeDetail.js # 知识详情与可运行示例页
 ├── problems/                # 100 道题目数据、测试用例与参考题解
 ├── knowledge/               # 13 篇算法知识文章
-├── tools/                   # 本地静态服务与索引校验脚本
+├── tools/                   # 本地 HTTP 服务、编译判题与题库校验
 ├── start.sh                 # 一键本地启动脚本
 └── package.json             # 项目元信息与校验命令
 ```
 
 ## 快速启动
 
-### 环境要求
-
-- 本机安装 **Python 3** 或 **Node.js**（macOS 默认自带 Python 3）。
-- 请通过本地 HTTP 服务访问，**不要直接双击 `index.html`**（浏览器在 `file://` 协议下会拦截 ES Module 与 Worker）。
-
-### 启动命令
+使用 Node.js 18 或更新版本，在项目目录运行以下命令即可启动。
 
 ```bash
-bash start.sh
+npm ci        # 首次安装 SQLite 依赖
+npm start
 ```
 
-脚本会自动检测 `8940–8960` 之间的空闲端口启动本地服务器（默认 `http://127.0.0.1:8940`）。按 `Ctrl + C` 停止服务。
-
-也可以手动指定端口启动：
-
-```bash
-python3 -m http.server 8940 --bind 127.0.0.1
-# 或使用 Node.js
-node tools/serve.js 8940
-```
+打开终端打印的地址，默认是 `http://127.0.0.1:8940`。端口占用时依次尝试到 8960。按 Ctrl+C 停止服务。固定端口可运行 `node tools/serve.js 8940`。仅需静态页面时也可运行 `python -m http.server 8940 --bind 127.0.0.1`。
 
 ## 配置说明
 
@@ -94,23 +83,41 @@ node tools/serve.js 8940
 npm run fetch-vendor
 ```
 
-### 2. C++ / Java / Go 远程编译判题
+### 2. C++ / Java / Go 本地判题
 
-- 浏览器无法在本地直接编译 C++、Java 与 Go，提交对应语言代码时会发送至公共远程编译接口：
-  - 主接口：`https://ce.judge0.com/submissions?base64_encoded=true&wait=true`
-  - 备用接口（C++ / Java / Go）：`https://wandbox.org/api/compile.json`
-- 如需更换为自建 Judge0 实例，修改 `js/judge.js` 中的 `JUDGE0_URL` 常量即可。
+- C++ 使用支持 C++17 的 `g++`，Java 使用 JDK 17+ 的 `javac` 和 `java`，Go 使用 `go` 和标准库。按使用的语言配好工具链即可。Windows 也会搜索项目里的 `.toolchains/w64devkit/bin` 和 `.toolchains/go/bin`。便携包来自 [w64devkit](https://github.com/skeeto/w64devkit/releases) 和 [Go](https://go.dev/dl/)。
+- 运行题目、自定义输入和 C++ 知识示例都使用同一个本机接口。每份 ACM 提交编译一次，每组输入启动独立进程。服务只监听回环地址，程序以当前用户权限执行，适合运行自己信任的代码。
+- 如需公共编译服务，在地址的 `#` 前加 `?judge=remote`，例如 `/?judge=remote#/problem/1`。此模式将代码和输入发送到 Judge0，服务故障时尝试 Wandbox。本地模式缺少编译器时会提示具体原因。
 
-### 3. 本地数据与跨设备迁移
+### 3. 账号与数据备份
 
-- 所有刷题进度、草稿代码、错题复盘笔记与视图偏好均保存在当前浏览器的 `localStorage` 中（命名空间前缀 `hot100_`）。
-- 点击顶栏右上角**下载图标**可打开「本地数据备份」抽屉，支持一键导出 `lc100-acm-backup-YYYY-MM-DD.json` 并在新设备选择「合并」或「替换」导入。
+- 游客记录保存在当前浏览器。注册时可勾选「将此浏览器的游客记录复制到新账号」，原记录会保留。已有账号可在备份抽屉导入先前导出的 JSON。
+- 登录后的记录保存在系统应用数据目录的 `LC100-ACM/accounts.sqlite3`。Windows 的目录是 `%LOCALAPPDATA%\LC100-ACM`。账号密码使用独立盐值和 scrypt 派生后保存。连接同一服务的浏览器登录同一账号即可恢复进度和草稿。点顶栏用户名查看最近提交或退出。
+- 顶栏的备份按钮导出当前使用的账号或游客数据。备份整套账号库时先停止服务，再复制数据库所在目录。可用 `LC100_DATA_DIR` 指定存储位置。
+- 本机判题以启动服务的系统用户身份执行代码。账号隔离适用于共用本机的可信练习者。向外部用户开放编译执行需要独立的执行沙箱。
 
-### 4. 开发与索引校验
+#### 多人部署
+
+线上由 Nginx 提供 HTTPS，再转发到回环地址上的 `lc100-web`。登录后的账号和刷题记录保存在 `/var/lib/lc100-acm/accounts.sqlite3`，应用版本放在 `/opt/lc100-acm/releases/`。可信网站来源在 `/etc/lc100-acm/site.env` 的 `LC100_PUBLIC_ORIGINS` 中配置，多个 HTTPS 来源用逗号分隔。
+
+C++、Java 和 Go 需要先登录。每份提交通过 Unix 套接字启动一个独立的 gVisor 沙箱，仅加载工具链和本次提交。沙箱关闭网络，限制为一个 CPU 核、640 MiB 内存，整次执行最长 125 秒。可用 `systemctl status lc100-web lc100-judge.socket lc100-certificate.timer` 检查网站、判题入口和证书续期。服务配置位于 `deploy/`。
+
+### 4. 新增本地题目
+
+以 `problems/p001-two-sum.js` 为模板，在 `problems/` 新建题目文件，如 `p10001-my-sum.js`。使用唯一的题号、标题和 slug，把题面、模板与参考解改为自己的内容。`tests` 存核心模式的参数与期望值，`acmTests` 存标准输入与期望输出，C++、Java、Go 共用这些 ACM 用例。期望输出应保留程序最后打印的换行。
 
 ```bash
-npm run check:manifests   # 校验 problems/index.js 与 knowledge/index.js 清单一致性
-npm run validate          # 校验题库结构与参考答案（需本机安装 Node.js / python3 / g++）
+npm run generate
+npm run validate -- problems/p10001-my-sum.js
+```
+
+刷新后可在榜单末尾的「本地题目」找到新题。官方 17 个专题保留原有顺序。
+
+```bash
+npm run check:manifests   # 核对索引
+npm run validate          # 校验全题库及参考解，使用 Python 3 和 g++
+npm run test:accounts     # 校验账号隔离、并发与重启持久化
+npm run test:judge        # 实际编译运行 C++、Java、Go，验证本机判题接口
 ```
 
 ## 快捷键

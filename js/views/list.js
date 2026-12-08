@@ -1,18 +1,19 @@
 // 题库列表页：参考力扣 Hot 100 官方 17 章节索引榜单 + 右侧吸顶目录 + 显示标签开关 + 速览抽屉
 
+import { sessionKey } from '../account.js';
 import { problems, allTags } from '../../problems/index.js';
 import {
   getProgress,
   getLearningState,
   problemStatus,
-  isMistake,
+  getMistakes,
   getListView,
   setListView,
   getCollapsedGroups,
   setCollapsedGroups,
   getListFilters,
   setListFilters,
-} from '../store.js';
+} from '../account.js';
 import { STUDY_PLAN_SECTIONS, getShowTags, setShowTags } from '../studyplan.js';
 import { recommendTodayDetailed, RECOMMEND_REASONS } from '../recommend.js';
 import { isReviewDue } from '../review.js';
@@ -100,16 +101,17 @@ export function renderList(container) {
   };
   const collapsed = new Set(getCollapsedGroups());
 
-  const progress = getProgress();
+  let progress = getProgress();
+  let mistakes;
   const learning = getLearningState();
   const now = Date.now();
   const total = problems.length;
-  const solvedCount = problems.filter((p) => problemStatus(p.id) === 'solved').length;
+  const solvedCount = problems.filter((p) => problemStatus(p.id, progress) === 'solved').length;
   const pct = total ? Math.round((solvedCount / total) * 100) : 0;
 
   const diffStats = DIFF_ORDER.map((d) => {
     const list = problems.filter((p) => p.difficulty === d);
-    const solved = list.filter((p) => problemStatus(p.id) === 'solved').length;
+    const solved = list.filter((p) => problemStatus(p.id, progress) === 'solved').length;
     return { d, label: DIFF_LABEL[d], solved, total: list.length };
   });
 
@@ -126,7 +128,7 @@ export function renderList(container) {
         .filter((item) => item.p);
 
   function statusIcon(id) {
-    const st = problemStatus(id);
+    const st = problemStatus(id, progress);
     if (st === 'solved') {
       return '<span class="status-icon solved" aria-label="已通过" title="已通过"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="rgba(16,185,129,0.12)" stroke="currentColor" stroke-width="1.6"/><path d="m8.5 12.5 2.3 2.3 4.7-5"/></svg></span>';
     }
@@ -276,10 +278,10 @@ export function renderList(container) {
     if (state.diff && p.difficulty !== state.diff) return false;
     if (state.tag && !p.tags.includes(state.tag)) return false;
     if (state.status === 'mistake') {
-      if (!isMistake(p.id)) return false;
+      if (!mistakes[p.id]) return false;
     } else if (state.status === 'review') {
       if (!isReviewDue(learning.problems[String(p.id)]?.review, now)) return false;
-    } else if (state.status && problemStatus(p.id) !== state.status) {
+    } else if (state.status && problemStatus(p.id, progress) !== state.status) {
       return false;
     }
     if (q && !(`${p.id}`.includes(q) || p.title.toLowerCase().includes(q) || p.slug.includes(q))) return false;
@@ -302,7 +304,7 @@ export function renderList(container) {
 
   function writeListQueue() {
     try {
-      sessionStorage.setItem(LIST_QUEUE_KEY, JSON.stringify(orderedFilteredProblems().map((p) => p.id)));
+      sessionStorage.setItem(sessionKey(LIST_QUEUE_KEY), JSON.stringify(orderedFilteredProblems().map((p) => p.id)));
     } catch {
       // ignore
     }
@@ -318,7 +320,7 @@ export function renderList(container) {
   }
 
   function groupHtml(key, label, list, chapterIdx = null) {
-    const solved = list.filter((p) => problemStatus(p.id) === 'solved').length;
+    const solved = list.filter((p) => problemStatus(p.id, progress) === 'solved').length;
     const groupPct = list.length ? Math.round((solved / list.length) * 100) : 0;
     const isCollapsed = isGroupCollapsed(key);
     const numBadge =
@@ -365,7 +367,7 @@ export function renderList(container) {
 
     railNavEl.innerHTML = planGroups
       .map(([key, label, list, idx]) => {
-        const solved = list.filter((p) => problemStatus(p.id) === 'solved').length;
+        const solved = list.filter((p) => problemStatus(p.id, progress) === 'solved').length;
         const done = list.length > 0 && solved === list.length;
         return `
           <button type="button" class="rail-item${done ? ' done' : ''}" data-jump="${escapeHtml(key)}">
@@ -378,7 +380,7 @@ export function renderList(container) {
 
     mobileIndexEl.innerHTML = planGroups
       .map(([key, label, list, idx]) => {
-        const solved = list.filter((p) => problemStatus(p.id) === 'solved').length;
+        const solved = list.filter((p) => problemStatus(p.id, progress) === 'solved').length;
         return `
           <button type="button" class="mobile-idx-pill" data-jump="${escapeHtml(key)}">
             <span class="tabular">${String(idx + 1).padStart(2, '0')}</span>
@@ -389,7 +391,9 @@ export function renderList(container) {
       .join('');
   }
 
-  function renderRows() {
+  function renderRows(currentProgress = getProgress()) {
+    progress = currentProgress;
+    mistakes = state.status === 'mistake' ? getMistakes() : null;
     if (state.view === 'flat') {
       const rows = problems.filter(match);
       renderPlanIndices([]);
@@ -544,7 +548,7 @@ export function renderList(container) {
 
   container.querySelector('#random-btn').addEventListener('click', () => {
     const rows = orderedFilteredProblems();
-    const pool = rows.filter((p) => problemStatus(p.id) !== 'solved');
+    const pool = rows.filter((p) => problemStatus(p.id, progress) !== 'solved');
     const finalPool = pool.length ? pool : rows.length ? rows : problems;
     const pick = finalPool[Math.floor(Math.random() * finalPool.length)];
     writeListQueue();
@@ -593,11 +597,11 @@ export function renderList(container) {
   container.querySelector('#today-section').addEventListener('click', handleRowInteraction);
   wrapEl.addEventListener('click', handleRowInteraction);
 
-  renderRows();
+  renderRows(progress);
 
   try {
-    const scrollY = Number(sessionStorage.getItem(LIST_SCROLL_KEY));
-    sessionStorage.removeItem(LIST_SCROLL_KEY);
+    const scrollY = Number(sessionStorage.getItem(sessionKey(LIST_SCROLL_KEY)));
+    sessionStorage.removeItem(sessionKey(LIST_SCROLL_KEY));
     if (Number.isFinite(scrollY) && scrollY > 0) window.scrollTo(0, scrollY);
   } catch {
     // ignore
@@ -610,7 +614,7 @@ export function renderList(container) {
     railNavEl.removeEventListener('click', onJumpClick);
     mobileIndexEl.removeEventListener('click', onJumpClick);
     try {
-      sessionStorage.setItem(LIST_SCROLL_KEY, String(window.scrollY || 0));
+      sessionStorage.setItem(sessionKey(LIST_SCROLL_KEY), String(window.scrollY || 0));
     } catch {
       // ignore
     }

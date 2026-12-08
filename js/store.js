@@ -42,6 +42,15 @@ const LIST_FILTER_FIELDS = ['q', 'diff', 'tag', 'status'];
 
 const encoder = new TextEncoder();
 const pendingDrafts = new Map();
+let recordStorage;
+
+export function bindRecordStorage(storage) {
+  recordStorage = storage;
+}
+
+function storage() {
+  return recordStorage ?? globalThis.localStorage;
+}
 
 function byteLength(value) {
   return encoder.encode(value).byteLength;
@@ -53,7 +62,7 @@ function storageError(error, operation, key) {
 
 function readRaw(key) {
   try {
-    return { ok: true, value: localStorage.getItem(key) };
+    return { ok: true, value: storage().getItem(key) };
   } catch (error) {
     return storageError(error, 'read', key);
   }
@@ -61,8 +70,8 @@ function readRaw(key) {
 
 function writeRaw(key, value) {
   try {
-    localStorage.setItem(key, value);
-    if (localStorage.getItem(key) !== value) throw new Error('存储回读校验失败');
+    storage().setItem(key, value);
+    if (storage().getItem(key) !== value) throw new Error('存储回读校验失败');
     return { ok: true };
   } catch (error) {
     return storageError(error, 'write', key);
@@ -71,8 +80,8 @@ function writeRaw(key, value) {
 
 function removeRaw(key) {
   try {
-    localStorage.removeItem(key);
-    if (localStorage.getItem(key) !== null) throw new Error('删除回读校验失败');
+    storage().removeItem(key);
+    if (storage().getItem(key) !== null) throw new Error('删除回读校验失败');
     return { ok: true };
   } catch (error) {
     return storageError(error, 'remove', key);
@@ -106,9 +115,10 @@ function writeJson(key, value) {
 function listNamespace() {
   const entries = {};
   try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith(NAMESPACE)) entries[key] = localStorage.getItem(key);
+    if (recordStorage) return { ok: true, entries: Object.fromEntries(recordStorage.entries()) };
+    for (let i = 0; i < storage().length; i++) {
+      const key = storage().key(i);
+      if (key && key.startsWith(NAMESPACE)) entries[key] = storage().getItem(key);
     }
     return { ok: true, entries };
   } catch (error) {
@@ -116,28 +126,23 @@ function listNamespace() {
   }
 }
 
-function restoreSnapshot(snapshot) {
-  const current = listNamespace();
-  if (!current.ok) return current;
-  for (const key of Object.keys(current.entries)) {
-    const removed = removeRaw(key);
-    if (!removed.ok) return removed;
-  }
-  for (const [key, value] of Object.entries(snapshot)) {
-    const written = writeRaw(key, value);
-    if (!written.ok) return written;
-  }
-  return { ok: true };
-}
-
 function transact(changes) {
-  const snapshotResult = listNamespace();
-  if (!snapshotResult.ok) return snapshotResult;
+  const original = new Map();
+  for (const [key] of changes) {
+    if (original.has(key)) continue;
+    const read = readRaw(key);
+    if (!read.ok) return read;
+    original.set(key, read.value);
+  }
   for (const [key, value] of changes) {
     const result = value === null ? removeRaw(key) : writeRaw(key, value);
     if (!result.ok) {
-      const rollback = restoreSnapshot(snapshotResult.entries);
-      return { ...result, rolledBack: rollback.ok, rollbackError: rollback.ok ? undefined : rollback.error };
+      let rollbackError;
+      for (const [changedKey, previous] of original) {
+        const rollback = previous === null ? removeRaw(changedKey) : writeRaw(changedKey, previous);
+        if (!rollback.ok) rollbackError = rollback.error;
+      }
+      return { ...result, rolledBack: !rollbackError, rollbackError };
     }
   }
   return { ok: true };
@@ -290,7 +295,7 @@ export function getLearningState() {
 }
 
 // 新接口可区分独立通过和借助通过；旧 recordAttempt 默认按独立作答处理。
-export function recordLearningAttempt(problemId, mode, outcome, { assisted = false, at = Date.now() } = {}) {
+export function recordLearningAttempt(problemId, mode, outcome, { assisted = false, at = Date.now(), lang } = {}) {
   const progress = getProgress();
   const p = (progress[problemId] = progress[problemId] || {});
   const m = (p[mode] = p[mode] || { solved: false, attempts: 0 });
@@ -300,7 +305,7 @@ export function recordLearningAttempt(problemId, mode, outcome, { assisted = fal
   let mistakes = getMistakes();
   const current = getLearningState();
   const assistMap = collectAssistMap(current);
-  let learning = applyLearningAttempt(current, { problemId, mode, outcome, assisted, at });
+  let learning = applyLearningAttempt(current, { problemId, mode, outcome, assisted, at, lang });
   if (outcome === 'fail') {
     const existing = mistakes[problemId];
     mistakes[problemId] = existing
@@ -327,8 +332,8 @@ export function recordAttempt(problemId, mode, outcome) {
   return recordLearningAttempt(problemId, mode, outcome);
 }
 
-export function problemStatus(problemId) {
-  const p = getProgress()[problemId];
+export function problemStatus(problemId, progress = getProgress()) {
+  const p = progress[problemId];
   if (!p) return 'none';
   if ((p.core && p.core.solved) || (p.acm && p.acm.solved)) return 'solved';
   if ((p.core && p.core.attempts > 0) || (p.acm && p.acm.attempts > 0)) return 'attempted';
@@ -387,17 +392,30 @@ export function clearDraft(problemId, mode, lang) {
 export function stageDraft(problemId, mode, lang, code) {
   const value = String(code);
   if (byteLength(value) > MAX_DRAFT_BYTES) return { ok: false, error: new Error('草稿超过 1 MiB 限制') };
-  pendingDrafts.set(draftId(problemId, mode, lang), value);
+  const id = draftId(problemId, mode, lang);
+  if (!pendingDrafts.has(id) && readRaw(draftKeyFromId(id)).value === value) return { ok: true };
+  pendingDrafts.set(id, value);
   return { ok: true };
 }
 
-export function flushDrafts() {
-  if (pendingDrafts.size === 0) return { ok: true, flushed: 0 };
-  migrateLegacyDrafts();
-  const changes = [...pendingDrafts].map(([id, code]) => [draftKeyFromId(id), code]);
-  const result = transact(changes);
+export function saveDraftBatch(drafts) {
+  const changes = [];
+  for (const [id, code] of drafts) {
+    if (typeof id !== 'string' || typeof code !== 'string' || byteLength(code) > MAX_DRAFT_BYTES) {
+      return { ok: false, error: new Error('草稿格式或大小无效') };
+    }
+    changes.push([draftKeyFromId(id), code]);
+  }
+  const migration = migrateLegacyDrafts();
+  return migration.ok ? transact(changes) : migration;
+}
+
+export function flushDrafts(save = saveDraftBatch) {
+  const drafts = [...pendingDrafts];
+  if (!drafts.length) return { ok: true, flushed: 0 };
+  const result = save(drafts);
   if (result.ok) pendingDrafts.clear();
-  return result.ok ? { ok: true, flushed: changes.length } : { ...result, flushed: 0 };
+  return { ...result, flushed: result.ok ? drafts.length : 0 };
 }
 
 export function getMistakes() {

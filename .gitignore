@@ -6,6 +6,8 @@ Thumbs.db
 # Dependencies & large third-party offline bundles
 node_modules/
 vendor/
+.toolchains/
+.data/
 
 # Logs & test artifacts
 *.log

@@ -1,5 +1,6 @@
 // 错题集页面：按复习节奏分组，编辑复盘笔记使用右侧滑出抽屉
 
+import { sessionKey } from '../account.js';
 import { problems } from '../../problems/index.js';
 import {
   getLearningState,
@@ -7,7 +8,7 @@ import {
   recordProblemReview,
   removeMistake,
   updateMistakeDetails,
-} from '../store.js';
+} from '../account.js';
 import { isReviewDue } from '../review.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
 import { openDrawer, closeDrawer } from '../components/drawer.js';
@@ -204,7 +205,7 @@ export function renderMistakes(container) {
       const ids = lastGroupIds[reviewGroupButton.dataset.reviewGroup] || [];
       if (!ids.length) return;
       try {
-        sessionStorage.setItem(REVIEW_QUEUE_KEY, JSON.stringify(ids));
+        sessionStorage.setItem(sessionKey(REVIEW_QUEUE_KEY), JSON.stringify(ids));
       } catch {
         // ignore
       }

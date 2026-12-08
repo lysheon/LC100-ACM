@@ -7,7 +7,7 @@
 
 import { problems } from '../problems/index.js';
 import { articles } from '../knowledge/index.js';
-import { getListView, problemStatus } from './store.js';
+import { getListView, getProgress, problemStatus } from './store.js';
 import { primaryCategory, TOPIC_RANK, TOPIC_ORDER } from './views/list.js';
 import { STUDY_PLAN_SECTIONS } from './studyplan.js';
 
@@ -42,8 +42,7 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
-function statusIcon(id) {
-  const st = problemStatus(id);
+function statusIcon(st) {
   if (st === 'solved') return '<span class="solved" title="已通过">✓</span>';
   if (st === 'attempted') return '<span class="attempted" title="已尝试">◐</span>';
   return '<span title="未开始">—</span>';
@@ -130,10 +129,10 @@ export function mountDirectory({ kind, currentId }) {
     writeJson(COLLAPSED_KEY, [...collapsedSet]);
   }
 
-  function problemRowHtml(p) {
+  function problemRowHtml(p, progress) {
     return `
       <button type="button" class="dir-row${p.id === currentId ? ' active' : ''}" data-hash="#/problem/${p.id}">
-        <span class="status">${statusIcon(p.id)}</span>
+        <span class="status">${statusIcon(problemStatus(p.id, progress))}</span>
         <span class="pid">${p.id}</span>
         <span class="ptitle">${escapeHtml(p.title)}</span>
         <span class="diff ${p.difficulty}">${DIFF_LABEL[p.difficulty]}</span>
@@ -145,10 +144,11 @@ export function mountDirectory({ kind, currentId }) {
       body.innerHTML = `<div class="dir-group">${articleRows(currentId)}</div>`;
       return;
     }
+    const progress = getProgress();
     body.innerHTML = groups
       .map((g) => {
-        if (!g.key) return `<div class="dir-group">${g.list.map(problemRowHtml).join('')}</div>`;
-        const solved = g.list.filter((p) => problemStatus(p.id) === 'solved').length;
+        if (!g.key) return `<div class="dir-group">${g.list.map(p => problemRowHtml(p, progress)).join('')}</div>`;
+        const solved = g.list.filter((p) => problemStatus(p.id, progress) === 'solved').length;
         const isCollapsed = collapsedSet.has(g.key);
         return `
           <div class="dir-group" data-group="${escapeHtml(g.key)}">
@@ -157,7 +157,7 @@ export function mountDirectory({ kind, currentId }) {
               <span>${escapeHtml(g.label)}</span>
               <span class="dir-group-count">${solved}/${g.list.length}</span>
             </button>
-            <div class="dir-group-body"${isCollapsed ? ' hidden' : ''}>${g.list.map(problemRowHtml).join('')}</div>
+            <div class="dir-group-body"${isCollapsed ? ' hidden' : ''}>${isCollapsed ? '' : g.list.map(p => problemRowHtml(p, progress)).join('')}</div>
           </div>`;
       })
       .join('');
@@ -174,8 +174,8 @@ export function mountDirectory({ kind, currentId }) {
     if (currentGroupKey && collapsedSet.has(currentGroupKey)) {
       collapsedSet.delete(currentGroupKey);
       persistCollapsed();
-      render();
     }
+    render();
     panel.querySelector('.dir-row.active')?.scrollIntoView({ block: 'center' });
   }
 
@@ -215,7 +215,6 @@ export function mountDirectory({ kind, currentId }) {
   document.addEventListener('click', onDocClick, true);
   document.addEventListener('keydown', onKeydown);
 
-  render();
   setOpen(readJson(OPEN_KEY, false) === true, { persist: false });
   if (!panel.hidden) locateCurrent();
 

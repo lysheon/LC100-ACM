@@ -1,6 +1,8 @@
 // 做题页：题面/题解 + 编辑器 + 判题结果
 
-import { judge, runCustom, debugPython, isPythonReady, checkPythonSyntax } from '../judge.js';
+import { sessionKey, syncRecords } from '../account.js';
+import { officialProblemIds } from '../studyplan.js';
+import { compilerLocation, judge, runCustom, debugPython, isPythonReady, checkPythonSyntax } from '../judge.js';
 import { compareAcmOutput } from '../compare.js';
 import { createEditor } from '../editor.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
@@ -30,7 +32,7 @@ import {
   saveCustomInput,
   recordProblemReview,
   getLearningState,
-} from '../store.js';
+} from '../account.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
 const LANG_LABEL = { javascript: 'JavaScript', python: 'Python', cpp: 'C++', java: 'Java', go: 'Go' };
@@ -143,7 +145,7 @@ export function renderProblem(container, problem) {
           .slice(0, 3)
           .map((t) => `<a class="tag" href="${articleByTag.has(t) ? `#/knowledge/${articleByTag.get(t)}` : '#/knowledge'}" aria-label="查看与 ${escapeHtml(t)} 相关的知识">${escapeHtml(t)}</a>`)
           .join('')}
-        <a class="lc-link" href="https://leetcode.cn/problems/${encodeURIComponent(problem.slug)}/" target="_blank" rel="noopener noreferrer" title="在力扣官网查看本题（新标签页打开）">力扣原题 ↗</a>
+        ${officialProblemIds.has(problem.id) ? `<a class="lc-link" href="https://leetcode.cn/problems/${encodeURIComponent(problem.slug)}/" target="_blank" rel="noopener noreferrer" title="在力扣官网查看本题（新标签页打开）">力扣原题 ↗</a>` : ''}
       </div>
       <div class="spacer"></div>
       <div class="seg" id="mode-seg" role="group" aria-label="代码模式">
@@ -463,11 +465,11 @@ export function renderProblem(container, problem) {
     } else if (state.lang === 'javascript') {
       hint.textContent = 'input 读取输入 · console.log 输出';
     } else if (state.lang === 'cpp') {
-      hint.textContent = 'cin / cout 标准读写（远程编译）';
+      hint.textContent = `cin / cout（${compilerLocation}编译）`;
     } else if (state.lang === 'java') {
-      hint.textContent = 'Main 类 · System.in / System.out（远程）';
+      hint.textContent = `Main 类 · System.in / System.out（${compilerLocation}编译）`;
     } else if (state.lang === 'go') {
-      hint.textContent = 'package main · stdin / stdout（远程）';
+      hint.textContent = `package main · stdin / stdout（${compilerLocation}编译）`;
     } else {
       hint.textContent = 'sys.stdin 读取 · print 输出';
     }
@@ -567,7 +569,7 @@ export function renderProblem(container, problem) {
         input,
         onStatus: (stage) => {
           if (!validRoute(token, customToken)) return;
-          status.textContent = stage === 'loading' ? '正在加载 Python 环境…' : stage === 'compiling' ? `正在远程编译运行 ${LANG_LABEL[snapshot.lang] || snapshot.lang}…` : '运行中…';
+          status.textContent = stage === 'loading' ? '正在加载 Python 环境…' : stage === 'compiling' ? `正在${compilerLocation}编译运行 ${LANG_LABEL[snapshot.lang] || snapshot.lang}…` : '运行中…';
         },
       });
       if (!validRoute(token, customToken)) return;
@@ -818,7 +820,7 @@ export function renderProblem(container, problem) {
 
   function readQueue(key) {
     try {
-      const raw = sessionStorage.getItem(key);
+      const raw = sessionStorage.getItem(sessionKey(key));
       const list = raw ? JSON.parse(raw) : null;
       return Array.isArray(list) ? list.map(Number).filter(Number.isFinite) : null;
     } catch {
@@ -875,7 +877,7 @@ export function renderProblem(container, problem) {
       if (q && q.next !== undefined) {
         status.innerHTML = `${escapeHtml(text)} · <a class="review-next" href="#/problem/${q.next}">继续下一道错题 →</a>`;
       } else if (q) {
-        try { sessionStorage.removeItem('hot100_review_queue'); } catch { /* 忽略 */ }
+        try { sessionStorage.removeItem(sessionKey('hot100_review_queue')); } catch { /* 忽略 */ }
         status.textContent = `${text} · 复习队列已完成`;
       } else {
         status.textContent = text;
@@ -961,6 +963,13 @@ export function renderProblem(container, problem) {
   function renderVerdict(verdict, runLang, assisted) {
     resultEmpty.hidden = true;
     resultsEl.hidden = false;
+    if (verdict.status === 'unavailable') {
+      editor?.clearError();
+      resultsHead.textContent = '判题环境不可用';
+      resultsBody.innerHTML = resultValue('提示', verdict.error);
+      focusResults();
+      return;
+    }
     if (verdict.status === 'compileError') {
       resultsHead.innerHTML =
         '<span class="has-fail">✗ 编译 / 运行错误' + (verdict.errorLine ? `（第 ${verdict.errorLine} 行）` : '') + '</span>';
@@ -1073,15 +1082,17 @@ export function renderProblem(container, problem) {
         lang: snapshot.lang,
         onStatus: (stage) => {
           if (!validRoute(token, runToken)) return;
-          runStatus.textContent = stage === 'loading' ? '正在加载 Python 环境（首次约需几秒）…' : stage === 'compiling' ? `正在远程编译运行 ${LANG_LABEL[snapshot.lang] || snapshot.lang}（需联网）…` : '运行中…';
+          runStatus.textContent = stage === 'loading' ? '正在加载 Python 环境（首次约需几秒）…' : stage === 'compiling' ? `正在${compilerLocation}编译运行 ${LANG_LABEL[snapshot.lang] || snapshot.lang}…` : '运行中…';
         },
       });
       if (!validRoute(token, runToken)) return;
       renderVerdict(verdict, snapshot.lang, snapshot.assisted);
+      if (verdict.status === 'unavailable') return;
       const outcome = verdict.status === 'pass' ? 'pass' : verdict.status === 'fail' ? 'fail' : 'error';
-      reportStorage(recordLearningAttempt(problem.id, snapshot.mode, outcome, { assisted: snapshot.assisted }), '保存学习记录');
+      reportStorage(recordLearningAttempt(problem.id, snapshot.mode, outcome, { assisted: snapshot.assisted, lang: snapshot.lang }), '保存学习记录');
       updateMistakeBtn();
       renderMistakeInfo();
+      await syncRecords().catch(() => {});
     } catch (err) {
       if (!validRoute(token, runToken)) return;
       renderVerdict({ status: 'compileError', error: String(err), cases: [] }, snapshot.lang, snapshot.assisted);

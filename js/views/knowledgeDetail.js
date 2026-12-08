@@ -3,7 +3,7 @@
 import { articles } from '../../knowledge/index.js';
 import { md } from '../md.js';
 import { mountDirectory } from '../directory.js';
-import { runSnippet } from '../judge.js';
+import { compilerLocation, runSnippet } from '../judge.js';
 import { createEditor } from '../editor.js';
 import {
   clearDraft,
@@ -14,7 +14,7 @@ import {
   saveDraft,
   setLangPref,
   stageDraft,
-} from '../store.js';
+} from '../account.js';
 import { getKnowledgeStatus, relatedProblems } from './knowledge.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
 
@@ -330,7 +330,7 @@ export function renderKnowledgeDetail(container, article) {
         const result = await runSnippet(currentCode, lang, (stage) => {
           if (!disposed && currentRun === runGeneration) {
             const langName = lang === 'cpp' ? 'C++' : lang === 'java' ? 'Java' : lang === 'go' ? 'Go' : lang;
-            output.textContent = stage === 'loading' ? '正在加载 Python 环境（首次较慢）…' : stage === 'compiling' ? `正在远程编译运行 ${langName}（需联网）…` : '运行中…';
+            output.textContent = stage === 'loading' ? '正在加载 Python 环境（首次较慢）…' : stage === 'compiling' ? `正在${compilerLocation}编译运行 ${langName}…` : '运行中…';
           }
         });
         if (disposed || currentRun !== runGeneration) return;

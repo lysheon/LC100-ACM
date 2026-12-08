@@ -1,7 +1,9 @@
 // 力扣官方「LeetCode 热题 100」学习计划（https://leetcode.cn/studyplan/top-100-liked/）
 // 共 17 个专题章节、100 道题，严格按官方题单顺序排列。
 
-export const STUDY_PLAN_SECTIONS = [
+import { problems } from '../problems/index.js';
+
+const OFFICIAL_SECTIONS = [
   {
     id: 'hash',
     title: '哈希',
@@ -88,6 +90,12 @@ export const STUDY_PLAN_SECTIONS = [
     problemIds: [136, 169, 75, 31, 287],
   },
 ];
+
+export const officialProblemIds = new Set(OFFICIAL_SECTIONS.flatMap(section => section.problemIds));
+const localIds = problems.map(problem => problem.id).filter(id => !officialProblemIds.has(id));
+export const STUDY_PLAN_SECTIONS = localIds.length
+  ? [...OFFICIAL_SECTIONS, { id: 'local', title: '本地题目', problemIds: localIds }]
+  : OFFICIAL_SECTIONS;
 
 const SHOW_TAGS_KEY = 'hot100_show_tags_v1';
 

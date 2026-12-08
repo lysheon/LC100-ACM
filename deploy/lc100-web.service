@@ -1,0 +1,33 @@
+[Unit]
+Description=LC100 practice site and accounts
+Requires=lc100-judge.socket
+After=network.target lc100-judge.socket
+
+[Service]
+User=lc100-web
+Group=lc100-web
+WorkingDirectory=/opt/lc100-acm/current
+EnvironmentFile=/etc/lc100-acm/site.env
+Environment=LC100_DATA_DIR=/var/lib/lc100-acm
+Environment=UV_THREADPOOL_SIZE=2
+ExecStartPre=/bin/sh -c 'test -n "$LC100_PUBLIC_ORIGINS"'
+ExecStart=/usr/bin/node tools/serve.js 8940
+StateDirectory=lc100-acm
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=384M
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

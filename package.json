@@ -7,7 +7,12 @@
     "generate": "node tools/generate-manifests.mjs",
     "check:manifests": "node tools/generate-manifests.mjs --check && node tools/test-manifests.mjs",
     "validate": "node tools/validate.mjs",
+    "test:judge": "node tools/test-local-judge.mjs",
+    "test:accounts": "node tools/test-accounts.mjs",
     "fetch-vendor": "node tools/fetch-vendor.mjs",
-    "start": "bash start.sh"
+    "start": "node tools/serve.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "11.10.0"
   }
 }

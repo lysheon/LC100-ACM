@@ -1,5 +1,6 @@
 // 应用入口：hash 路由 + 全局 ⌘K 命令面板（无 AI 功能、极简浅色风格）
 
+import { initAccounts } from './account.js';
 import { articles, loadArticle } from '../knowledge/index.js';
 import { loadProblem, problems } from '../problems/index.js';
 import { initCmdK } from './components/cmdk.js';
@@ -9,7 +10,6 @@ const app = document.getElementById('app');
 let cleanup = null;
 let routeSequence = 0;
 
-initCmdK();
 
 function disposeCurrentView() {
   closeDrawer();
@@ -129,5 +129,16 @@ async function route() {
   }
 }
 
-window.addEventListener('hashchange', route);
-route();
+try {
+  await initAccounts();
+  initCmdK();
+  window.addEventListener('hashchange', route);
+  route();
+} catch (error) {
+  renderMessage('账号服务暂时不可用', error.message);
+  const retry = document.createElement('button');
+  retry.className = 'btn primary';
+  retry.textContent = '重新加载';
+  retry.onclick = () => location.reload();
+  app.querySelector('.empty-tip').append(retry);
+}

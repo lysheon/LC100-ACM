@@ -1,0 +1,21 @@
+[Unit]
+Description=Isolated LC100 submission %i
+
+[Service]
+ExecStart=/bin/bash /opt/lc100-acm/current/deploy/run-job.sh
+RuntimeDirectory=lc100-job-%i
+RuntimeDirectoryMode=0700
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+PrivateTmp=yes
+PrivateNetwork=yes
+ProtectHome=yes
+CPUQuota=100%
+MemoryMax=640M
+MemorySwapMax=0
+TasksMax=192
+RuntimeMaxSec=125
+TimeoutStopSec=3
+KillMode=control-group
+OOMPolicy=kill

@@ -1,0 +1,40 @@
+{
+  "ociVersion": "1.0.2",
+  "hostname": "lc100-judge",
+  "root": { "path": "rootfs", "readonly": true },
+  "process": {
+    "terminal": false,
+    "user": { "uid": 65534, "gid": 65534 },
+    "args": ["/usr/bin/node", "--max-old-space-size=128", "/opt/lc100/tools/sandbox-entry.js"],
+    "cwd": "/tmp",
+    "env": [
+      "PATH=/usr/bin:/bin",
+      "HOME=/tmp",
+      "LANG=C.UTF-8",
+      "GOROOT=/usr/lib/go",
+      "GOMAXPROCS=1",
+      "GOCACHE=/tmp/go-cache",
+      "LC100_GO_CACHE_SEED=/var/cache/lc100-go",
+      "GODEBUG=installgoroot=all",
+      "GOMEMLIMIT=256MiB",
+      "JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=1 -XX:+UseSerialGC -Xms16m -Xmx160m -XX:ReservedCodeCacheSize=32m -XX:MaxMetaspaceSize=96m"
+    ],
+    "noNewPrivileges": true,
+    "capabilities": { "bounding": [], "effective": [], "inheritable": [], "permitted": [], "ambient": [] },
+    "rlimits": [
+      { "type": "RLIMIT_NOFILE", "hard": 256, "soft": 256 },
+      { "type": "RLIMIT_FSIZE", "hard": 33554432, "soft": 33554432 },
+      { "type": "RLIMIT_NPROC", "hard": 96, "soft": 96 },
+      { "type": "RLIMIT_CORE", "hard": 0, "soft": 0 }
+    ]
+  },
+  "mounts": [
+    { "destination": "/proc", "type": "proc", "source": "proc", "options": ["nosuid", "nodev", "noexec"] },
+    { "destination": "/dev", "type": "tmpfs", "source": "tmpfs", "options": ["nosuid", "mode=755", "size=4m"] },
+    { "destination": "/tmp", "type": "tmpfs", "source": "tmpfs", "options": ["nosuid", "nodev", "mode=1777", "size=256m"] }
+  ],
+  "linux": { "namespaces": [
+    { "type": "pid" }, { "type": "mount" }, { "type": "ipc" },
+    { "type": "uts" }, { "type": "network" }
+  ] }
+}

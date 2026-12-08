@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the LC100 short-lived IP certificate twice a day
+
+[Timer]
+OnCalendar=*-*-* 01,13:00:00
+RandomizedDelaySec=45m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

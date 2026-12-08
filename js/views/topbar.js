@@ -1,7 +1,8 @@
 // 共享顶栏：桌面端单行、手机端 (<640px) 自动双行，内置 ⌘K 搜索、主题切换与本地备份入口
 
-import { getLearningState, getMistakes, getThemePref, setThemePref } from '../store.js';
+import { accountsAvailable, syncError, user, getLearningState, getMistakes, getThemePref, setThemePref } from '../account.js';
 import { isReviewDue } from '../review.js';
+import { openAccountDrawer } from '../components/account-drawer.js';
 import { openCmdK } from '../components/cmdk.js';
 import { openDataBackupDrawer } from '../components/drawer.js';
 
@@ -60,13 +61,28 @@ export function topbarHtml(active) {
           <button type="button" class="top-btn icon-only" data-open-backup title="本地数据导出与导入" aria-label="本地数据备份">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </button>
+          ${accountsAvailable ? '<button type="button" class="top-btn account-trigger" data-open-account>登录</button>' : ''}
         </div>
       </header>
     </div>`;
 }
 
 export function bindTopbar(container) {
+  if (document.documentElement.dataset.theme !== getThemePref()) applyTheme(getThemePref());
+  const account = container.querySelector('[data-open-account]');
+  const updateAccount = () => {
+    if (!account) return;
+    account.textContent = user ? user.name + (syncError ? ' · 待同步' : '') : '登录';
+    account.title = user ? user.name + '的刷题记录' : '登录或注册';
+    account.setAttribute('aria-label', account.title);
+  };
+  updateAccount();
+  window.addEventListener('lc100-sync', updateAccount);
   const onClick = (e) => {
+    if (e.target.closest('[data-open-account]')) {
+      openAccountDrawer();
+      return;
+    }
     if (e.target.closest('[data-open-cmdk]')) {
       openCmdK();
       return;
@@ -82,5 +98,8 @@ export function bindTopbar(container) {
     }
   };
   container.addEventListener('click', onClick);
-  return () => container.removeEventListener('click', onClick);
+  return () => {
+    container.removeEventListener('click', onClick);
+    window.removeEventListener('lc100-sync', updateAccount);
+  };
 }

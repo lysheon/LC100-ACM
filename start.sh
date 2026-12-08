@@ -13,10 +13,10 @@ done
 
 URL="http://127.0.0.1:$PORT"
 
-if command -v python3 >/dev/null 2>&1; then
-  CMD=(python3 -m http.server "$PORT" --bind 127.0.0.1)
-elif command -v node >/dev/null 2>&1; then
+if command -v node >/dev/null 2>&1; then
   CMD=(node tools/serve.js "$PORT")
+elif command -v python3 >/dev/null 2>&1; then
+  CMD=(python3 -m http.server "$PORT" --bind 127.0.0.1)
 else
   echo "错误：未找到 Python 3 或 Node.js，请先安装其一。"
   exit 1

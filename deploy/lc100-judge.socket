@@ -1,0 +1,13 @@
+[Unit]
+Description=Private LC100 submission socket
+
+[Socket]
+ListenStream=/run/lc100-judge.sock
+SocketUser=lc100-web
+SocketMode=0600
+Accept=yes
+MaxConnections=1
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

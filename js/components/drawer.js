@@ -1,8 +1,9 @@
 // 右侧滑出抽屉（Drawer）：承载题目速览解析、知识摘要与数据备份等深度/低频内容
 
+import { officialProblemIds } from '../studyplan.js';
 import { loadProblem } from '../../problems/index.js';
 import { md } from '../md.js';
-import { exportAll, importAll, MAX_BACKUP_BYTES } from '../store.js';
+import { exportAll, importAll, flushDrafts, syncRecords, user, MAX_BACKUP_BYTES } from '../account.js';
 import { enhanceSelects } from './select.js';
 import { confirmDialog } from './confirm.js';
 
@@ -31,9 +32,7 @@ export function closeDrawer() {
     activeCleanup();
     activeCleanup = null;
   }
-  setTimeout(() => {
-    if (!root.querySelector('.drawer-backdrop.open')) root.innerHTML = '';
-  }, 210);
+  if (backdrop) setTimeout(() => backdrop.remove(), 210);
 }
 
 export function openDrawer({ title, bodyHtml, footerHtml = '', onMount = null }) {
@@ -106,7 +105,7 @@ export async function openProblemPreviewDrawer(problemId) {
       <div id="drawer-problem-content" class="desc">${md(p.description)}</div>
     `;
     const footerHtml = `
-      <a class="btn ghost" style="margin-right:auto" href="https://leetcode.cn/problems/${encodeURIComponent(p.slug)}/" target="_blank" rel="noopener noreferrer">力扣原题 ↗</a>
+      ${officialProblemIds.has(p.id) ? `<a class="btn ghost" style="margin-right:auto" href="https://leetcode.cn/problems/${encodeURIComponent(p.slug)}/" target="_blank" rel="noopener noreferrer">力扣原题 ↗</a>` : ''}
       <button type="button" class="btn" data-drawer-close>关闭</button>
       <a class="btn primary" href="#/problem/${p.id}" data-drawer-close>进入做题 →</a>
     `;
@@ -216,7 +215,7 @@ export function openDataBackupDrawer() {
   openDrawer({
     title: '本地数据备份',
     bodyHtml: `
-      <p style="margin-top:0;color:var(--text-body)">刷题进度、草稿与错题均保存在当前浏览器中，可随时导出为 JSON 迁移到其他设备。</p>
+      <p style="margin-top:0;color:var(--text-body)">${user ? '导出或导入当前账号的刷题进度、草稿与错题。' : '游客进度保存在当前浏览器，可导出 JSON 备份。'}</p>
       <div style="display:flex;flex-direction:column;gap:14px;margin-top:18px">
         <div class="card" style="padding:16px">
           <div class="card-title">导出备份</div>
@@ -248,6 +247,8 @@ export function openDataBackupDrawer() {
 
       panel.querySelector('#drawer-export-btn').addEventListener('click', () => {
         try {
+          const saved = flushDrafts();
+          if (!saved.ok) throw saved.error;
           const blob = new Blob([JSON.stringify(exportAll(), null, 2)], { type: 'application/json' });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
@@ -274,7 +275,7 @@ export function openDataBackupDrawer() {
         try {
           const payload = JSON.parse(await file.text());
           const mode = modeSelect.value;
-          const desc = mode === 'replace' ? '替换模式会清空当前本地数据。' : '合并模式会保留未冲突的本地数据。';
+          const desc = mode === 'replace' ? '替换模式会替换当前使用的刷题记录。' : '合并模式会保留未冲突的刷题记录。';
           const ok = await confirmDialog({
             title: `导入 ${file.name}？`,
             message: desc,
@@ -283,6 +284,7 @@ export function openDataBackupDrawer() {
           });
           if (!ok) return;
           const result = importAll(payload, { mode });
+          await syncRecords();
           showTip(`导入成功（${result.imported} 项），即将刷新…`);
           setTimeout(() => location.reload(), 650);
         } catch (err) {

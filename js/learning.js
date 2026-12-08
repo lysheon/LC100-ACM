@@ -86,7 +86,7 @@ export function migrateLegacyLearning(progress, mistakes) {
   return state;
 }
 
-export function applyLearningAttempt(current, { problemId, mode, outcome, assisted = false, at = Date.now() }) {
+export function applyLearningAttempt(current, { problemId, mode, outcome, assisted = false, at = Date.now(), lang }) {
   if (mode !== 'core' && mode !== 'acm') throw new TypeError('mode 必须是 core 或 acm');
   if (!['pass', 'fail', 'error'].includes(outcome)) throw new TypeError('outcome 无效');
   const state = normalizeLearningState(current);
@@ -97,7 +97,7 @@ export function applyLearningAttempt(current, { problemId, mode, outcome, assist
     problem.modes[mode].solved = true;
     if (!assisted || problem.mastery !== 'independent') problem.mastery = assisted ? 'assisted' : 'independent';
   }
-  problem.history.push({ at: finiteTime(at, Date.now()), mode, outcome, assisted: Boolean(assisted) });
+  problem.history.push({ at: finiteTime(at, Date.now()), mode, outcome, assisted: Boolean(assisted), ...(lang ? { lang } : {}) });
   problem.history = problem.history.slice(-MAX_HISTORY);
   state.revision += 1;
   return state;

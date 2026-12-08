@@ -101,7 +101,7 @@ async function update(path, expected) {
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }
-  if (current === expected) return false;
+  if (current.replace(/\r\n/g, '\n') === expected) return false;
   if (checkOnly) {
     console.error(`${relative(root, path)} 不是最新生成结果`);
     process.exitCode = 1;

@@ -1,7 +1,7 @@
 // 判题引擎：
 // - JavaScript：每次运行在独立 Web Worker 中执行（超时直接 terminate）
 // - Python：常驻 Pyodide Web Worker（浏览器内跑 CPython），超时则销毁重建
-// - C++：远程编译执行（Judge0 公共实例，失败回退 Wandbox），需联网
+// - C++ / Java / Go：默认通过本机 Node 服务编译运行
 // - 核心代码模式：调用用户函数，结构化比对返回值
 // - ACM 模式：喂 stdin、捕获 stdout，按文本比对
 
@@ -910,222 +910,71 @@ function runPythonJob(payload, onStatus) {
   });
 }
 
-// ---------- C++ / Java / Go 远程编译运行（需联网） ----------
+// ---------- C++ / Java / Go ----------
+const remoteRequested = new URLSearchParams(globalThis.location?.search).get('judge') === 'remote';
+const onLocalhost = ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname);
+export const compilerLocation = remoteRequested ? '远程' : onLocalhost ? '本地' : '站内';
+const nativeLabels = { cpp: 'C++', java: 'Java', go: 'Go' };
+const linePatterns = { cpp: /(?:solution|main\.cpp):(\d+)/, java: /Main\.java:(\d+)/, go: /\.go:(\d+)/ };
+let sandboxConfirmed = false;
 
-const JUDGE0_URL = 'https://ce.judge0.com/submissions?base64_encoded=true&wait=true';
-const WANDBOX_URL = 'https://wandbox.org/api/compile.json';
-const REMOTE_NET_TIMEOUT = 60000;
-
-const REMOTE_LANGS = {
-  cpp: {
-    label: 'C++',
-    judge0Id: 105, // GCC 14.1.0
-    wandbox: { compiler: 'gcc-13.2.0', options: 'gnu++17' },
-    lineRegex: /solution:(\d+)/,
-  },
-  java: {
-    label: 'Java',
-    judge0Id: 91, // Java (JDK 17.0.6)
-    wandbox: { compiler: 'openjdk-jdk-22+36', options: '' },
-    lineRegex: /Main\.java:(\d+)/,
-  },
-  go: {
-    label: 'Go',
-    judge0Id: 95, // Go (1.18.5)
-    wandbox: { compiler: 'go-head', options: '' },
-    lineRegex: /\.go:(\d+)/,
-  },
-};
-
-function b64FromText(text) {
-  const bytes = new TextEncoder().encode(text);
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-  }
-  return btoa(bin);
-}
-
-function textFromB64(b64) {
-  if (!b64) return '';
-  const bin = atob(b64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
-}
-
-async function remoteJudge0(lang, source, stdin) {
-  const cfg = REMOTE_LANGS[lang];
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REMOTE_NET_TIMEOUT);
-  try {
-    const resp = await fetch(JUDGE0_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        source_code: b64FromText(source),
-        language_id: cfg.judge0Id,
-        stdin: b64FromText(stdin || ''),
-        cpu_time_limit: 5,
-        wall_time_limit: 15,
-      }),
-      signal: controller.signal,
-    });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const data = await resp.json();
-    if (data.message && !data.status) return { compileError: '远程判题服务返回错误：' + data.message };
-    const stdout = textFromB64(data.stdout);
-    const stderr = textFromB64(data.stderr);
-    const compileOutput = textFromB64(data.compile_output);
-    const statusId = data.status && data.status.id;
-    if (statusId === 6) return { compileError: compileOutput || '编译失败' };
-    if (statusId === 5) return { timeout: true, stdout };
-    if (statusId === 3 || statusId === 4) return { ok: true, stdout, stderr };
-    if (statusId === 1 || statusId === 2) return { compileError: '远程判题服务繁忙，请稍后重试' };
-    const desc = (data.status && data.status.description) || '未知错误';
-    return { runtimeError: '运行时错误（' + desc + '）' + (stderr ? '：' + stderr.slice(-500) : ''), stdout, stderr };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function remoteWandbox(lang, source, stdin) {
-  const cfg = REMOTE_LANGS[lang];
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REMOTE_NET_TIMEOUT);
-  try {
-    const payload = { code: source, compiler: cfg.wandbox.compiler, stdin: stdin || '' };
-    if (cfg.wandbox.options) payload.options = cfg.wandbox.options;
-    const resp = await fetch(WANDBOX_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const data = await resp.json();
-    if (data.compiler_error) return { compileError: data.compiler_error };
-    const stdout = data.program_message || '';
-    if (data.signal) return { timeout: /time/i.test(data.signal), runtimeError: /time/i.test(data.signal) ? null : '运行时错误（' + data.signal + '）', stdout };
-    if (data.status !== '0') return { runtimeError: '运行时错误（退出码 ' + data.status + '）', stdout };
-    return { ok: true, stdout, stderr: '' };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function remoteExec(lang, source, stdin) {
-  const label = REMOTE_LANGS[lang]?.label || lang;
-  let primaryErr = null;
-  try {
-    return await remoteJudge0(lang, source, stdin);
-  } catch (err) {
-    primaryErr = err;
-    try {
-      return await remoteWandbox(lang, source, stdin);
-    } catch (fallbackErr) {
-      const msg = `${primaryErr?.message || ''} ${fallbackErr?.message || ''}`;
-      if (/429|503|rate/i.test(msg)) {
-        return { compileError: `${label} 远程编译服务当前限流或繁忙，请稍后重试` };
-      }
-      if (primaryErr?.name === 'AbortError' || fallbackErr?.name === 'AbortError') {
-        return { compileError: `${label} 远程编译请求超时，请稍后重试` };
-      }
-      return { compileError: `${label} 判题需要联网访问远程编译服务，请检查网络后重试（JavaScript / Python 不受影响）` };
-    }
-  }
-}
-
-function cppRemote(source, stdin) {
-  return remoteExec('cpp', source, stdin);
-}
-
-function remoteErrorInfo(lang, compileError) {
-  if (lang === 'cpp') return cppErrorInfo(compileError);
-  const text = String(compileError);
-  const cfg = REMOTE_LANGS[lang];
-  const m = cfg?.lineRegex ? text.match(cfg.lineRegex) : null;
-  const line = m ? Number(m[1]) : null;
-  const lines = text.split('\n').filter((l) => l.trim());
-  return { message: lines.slice(0, 10).join('\n'), line };
-}
-
-async function runRemoteAcm(lang, problem, code, onStatus) {
-  const results = [];
-  const tests = problem.acmTests || [];
-  const source = lang === 'cpp' ? cppAcmSource(code) : code;
-  for (const t of tests) {
-    onStatus?.('compiling');
-    const r = await remoteExec(lang, source, t.input || '');
-    if (r.compileError) {
-      const info = remoteErrorInfo(lang, r.compileError);
-      return { compileError: info.message, errorLine: info.line };
-    }
-    if (r.timeout) {
-      results.push({ ok: false, stdout: r.stdout || '', error: '执行超时（疑似死循环）' });
-      continue;
-    }
-    if (r.runtimeError) {
-      results.push({ ok: false, stdout: r.stdout || '', error: r.runtimeError });
-      continue;
-    }
-    results.push({ ok: true, stdout: r.stdout || '' });
-  }
-  return { results };
-}
-
-// 从 g++ 报错文本中提取用户代码行号（harness 用 #line 1 "solution" 标注过用户代码段）
-function cppErrorInfo(compileError) {
-  const text = String(compileError);
-  const m = text.match(/solution:(\d+)/);
-  const line = m ? Number(m[1]) : null;
-  // 只保留与用户代码相关的诊断行，去掉编译器噪音
-  const lines = text.split('\n').filter((l) => l.trim());
-  const kept = lines.filter((l) => /solution:\d+|error/.test(l)).slice(0, 8);
-  return { message: kept.length ? kept.join('\n') : lines.slice(-8).join('\n'), line };
-}
-
-// core/design：一次编译运行全部用例，解析 sentinel 行还原 per-test 结果
-async function runCppCore(problem, code, onStatus) {
+async function compileAndRun(lang, source, inputs, onStatus) {
   onStatus?.('compiling');
-  const r = await cppRemote(cppCoreSource(problem, code), '');
-  if (r.compileError) {
-    const info = cppErrorInfo(r.compileError);
-    return { compileError: info.message, errorLine: info.line };
+  let batch;
+  if (remoteRequested) {
+    const { runRemoteBatch } = await import('./judge-remote.js');
+    batch = await runRemoteBatch(lang, source, inputs);
+  } else {
+    const startHint = onLocalhost ? '请在项目目录运行 npm start，然后打开终端显示的本机地址。' : '本站的隔离判题服务暂时不可用。';
+    try {
+      if (!onLocalhost && !sandboxConfirmed) {
+        if (globalThis.location?.protocol !== 'https:') return { environmentError: '请使用 HTTPS 地址打开刷题网站。' };
+        const capabilities = await fetch('/api/judge', { redirect: 'error', signal: AbortSignal.timeout(5000) });
+        if (!capabilities.ok || (await capabilities.json()).mode !== 'sandbox') return { environmentError: startHint };
+        sandboxConfirmed = true;
+      }
+      const response = await fetch('/api/judge', {
+        method: 'POST', redirect: 'error', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lang, source, inputs }), signal: AbortSignal.timeout(130000),
+      });
+      if (!response.headers.get('content-type')?.includes('application/json')) return { environmentError: startHint };
+      batch = await response.json();
+      if (!response.ok) return { environmentError: batch.error || startHint };
+    } catch (error) {
+      return { environmentError: error.name === 'TimeoutError' ? '判题请求超时' : startHint };
+    }
   }
-  if (r.timeout) return { timeout: true };
-  const { results } = parseCppJudgeOutput(r.stdout);
-  const total = (problem.tests || []).length;
-  if (r.runtimeError) {
-    // 进程崩溃：已产出的用例结果保留，其余标记为运行时错误
-    while (results.length < total) results.push({ ok: false, error: r.runtimeError, stdout: '' });
+  if (batch?.compileError) {
+    const diagnostic = String(batch.compileError).trim();
+    const lines = diagnostic.split('\n');
+    const line = diagnostic.match(linePatterns[lang])?.[1];
+    const diagnostics = lang === 'cpp' ? lines.filter(text => /solution:\d+|main\.cpp:\d+|error/.test(text)) : lines;
+    return { compileError: (diagnostics.length ? diagnostics : lines).slice(0, 10).join('\n'), errorLine: Number(line) || null };
   }
-  if (results.length !== total) {
-    while (results.length < total) results.push({ ok: false, error: '程序未产出判题结果（可能提前退出）', stdout: '' });
-  }
-  return { results };
+  if (batch?.environmentError) return batch;
+  if (!Array.isArray(batch?.runs) || batch.runs.length !== inputs.length) return { environmentError: '判题服务返回的用例数量无效' };
+  return batch;
 }
 
-// ACM：每个用例一次远程编译运行（stdin 只能整份喂入）
-async function runCppAcm(problem, code, onStatus) {
-  const results = [];
-  const tests = problem.acmTests || [];
-  for (const t of tests) {
-    onStatus?.('compiling');
-    const r = await cppRemote(cppAcmSource(code), t.input || '');
-    if (r.compileError) {
-      const info = cppErrorInfo(r.compileError);
-      return { compileError: info.message, errorLine: info.line };
-    }
-    if (r.timeout) {
-      results.push({ ok: false, stdout: r.stdout || '', error: '执行超时（疑似死循环）' });
-      continue;
-    }
-    if (r.runtimeError) {
-      results.push({ ok: false, stdout: r.stdout || '', error: r.runtimeError });
-      continue;
-    }
-    results.push({ ok: true, stdout: r.stdout || '' });
+async function runNativeAcm(lang, problem, code, onStatus) {
+  const inputs = problem.acmTests.map(test => test.input || '');
+  const batch = await compileAndRun(lang, code, inputs, onStatus);
+  if (!batch.runs) return batch;
+  return { results: batch.runs.map(run => ({
+    ok: !!run.ok, stdout: run.stdout || '',
+    error: run.timeout ? '执行超时（疑似死循环）' : run.runtimeError,
+  })) };
+}
+
+async function runCppCore(problem, code, onStatus) {
+  const batch = await compileAndRun('cpp', cppCoreSource(problem, code), [''], onStatus);
+  if (!batch.runs) return batch;
+  const run = batch.runs[0];
+  if (run.timeout) return { timeout: true };
+  const { results, corrupted } = parseCppJudgeOutput(run.stdout);
+  if (corrupted) return { compileError: 'C++ 判题输出格式无效' };
+  while (results.length < problem.tests.length) {
+    results.push({ ok: false, error: run.runtimeError || '程序未产出判题结果（可能提前退出）', stdout: '' });
   }
   return { results };
 }
@@ -1136,6 +985,7 @@ function buildVerdict(raw, problem, mode, tests) {
   if (!raw || typeof raw !== 'object') {
     return { status: 'compileError', error: '判题器返回了无效状态', cases: [] };
   }
+  if (raw.environmentError) return { status: 'unavailable', error: raw.environmentError, cases: [] };
   if (raw.timeout) {
     return { status: 'timeout', loading: !!raw.loading, cases: [] };
   }
@@ -1219,10 +1069,10 @@ export async function judge({ code, problem, mode, lang, onStatus }) {
       raw.errorLine = Math.max(1, raw.line - JS_CORE_PREAMBLE.split('\n').length);
     }
   } else if (lang === 'cpp') {
-    raw = mode === 'core' ? await runCppCore(problem, code, onStatus) : await runRemoteAcm('cpp', problem, code, onStatus);
+    raw = mode === 'core' ? await runCppCore(problem, code, onStatus) : await runNativeAcm('cpp', problem, code, onStatus);
   } else if (lang === 'java' || lang === 'go') {
-    if (mode !== 'acm') return { status: 'compileError', error: `${REMOTE_LANGS[lang].label} 当前仅支持 ACM 模式`, cases: [] };
-    raw = await runRemoteAcm(lang, problem, code, onStatus);
+    if (mode !== 'acm') return { status: 'compileError', error: `${nativeLabels[lang]} 当前仅支持 ACM 模式`, cases: [] };
+    raw = await runNativeAcm(lang, problem, code, onStatus);
   } else {
     raw = await runPythonJob(
       {
@@ -1258,18 +1108,13 @@ export async function runSnippet(code, lang, onStatus) {
       },
       onStatus
     );
-  } else if (lang === 'cpp') {
-    onStatus?.('compiling');
-    const r = await cppRemote(cppAcmSource(code), '');
-    if (r.compileError) return { ok: false, stdout: '', error: cppErrorInfo(r.compileError).message };
-    if (r.timeout) return { ok: false, stdout: '', error: '执行超时（疑似死循环）' };
-    if (r.runtimeError) return { ok: false, stdout: r.stdout || '', error: r.runtimeError };
-    return { ok: true, stdout: r.stdout || '', error: null };
+  } else if (Object.hasOwn(nativeLabels, lang)) {
+    raw = await runNativeAcm(lang, { acmTests: tests }, code, onStatus);
   } else {
     raw = await runJsWorker(jsAcmSource({ acmTests: tests }, code), JS_TIMEOUT);
   }
   if (raw.timeout) return { ok: false, stdout: '', error: '执行超时（疑似死循环）' + (lang === 'python' ? '，Python 环境已自动重置' : '') };
-  if (raw.compileError) return { ok: false, stdout: '', error: raw.compileError };
+  if (raw.environmentError || raw.compileError) return { ok: false, stdout: '', error: raw.environmentError || raw.compileError };
   const r = raw.results[0];
   return { ok: r.ok, stdout: r.stdout || '', error: r.error || null };
 }
@@ -1282,6 +1127,7 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus }) 
   const rawRequestError = validateJudgeRequest(code, [{ input }], 'acm');
   if (rawRequestError) return { error: rawRequestError, stdout: '' };
   if (mode === 'core') {
+    if (lang === 'java' || lang === 'go') return { error: nativeLabels[lang] + ' 当前仅支持 ACM 模式', stdout: '' };
     let args;
     try {
       args = JSON.parse(input);
@@ -1315,7 +1161,7 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus }) 
       );
     }
     if (raw.timeout) return { error: '执行超时（疑似死循环）' + (lang === 'python' ? '，Python 环境已自动重置' : ''), stdout: '' };
-    if (raw.compileError) return { error: raw.compileError, stdout: '' };
+    if (raw.environmentError || raw.compileError) return { error: raw.environmentError || raw.compileError, stdout: '' };
     const r = raw.results[0];
     if (!r.ok) return { error: r.error, stdout: r.stdout || '' };
     return { output: fmtValue(r.got), stdout: r.stdout || '' };
@@ -1328,7 +1174,7 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus }) 
   if (lang === 'javascript') {
     raw = await runJsWorker(jsAcmSource(cp, code), JS_TIMEOUT);
   } else if (lang === 'cpp' || lang === 'java' || lang === 'go') {
-    raw = await runRemoteAcm(lang, cp, code, onStatus);
+    raw = await runNativeAcm(lang, cp, code, onStatus);
   } else {
     raw = await runPythonJob(
       {
@@ -1346,7 +1192,7 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus }) 
     );
   }
   if (raw.timeout) return { error: '执行超时（疑似死循环）' + (lang === 'python' ? '，Python 环境已自动重置' : ''), stdout: '' };
-  if (raw.compileError) return { error: raw.compileError, stdout: '' };
+  if (raw.environmentError || raw.compileError) return { error: raw.environmentError || raw.compileError, stdout: '' };
   const r = raw.results[0];
   if (!r.ok) return { error: r.error, output: r.stdout, stdout: r.stdout || '' };
   return { output: r.stdout || '（无输出）', stdout: r.stdout || '' };

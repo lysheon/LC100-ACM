@@ -12,12 +12,18 @@ import { readdir } from 'node:fs/promises';
 import { basename, dirname, resolve, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { compareResult, compareAcmOutput } from '../js/compare.js';
 import { runJavascriptCore } from './validation-runtime.mjs';
 import { cppCoreSource, parseCppJudgeOutput } from '../js/judge-cpp.js';
 
+import { officialProblemIds } from '../js/studyplan.js';
+import { useProjectToolchains } from './local-judge.js';
+
+useProjectToolchains();
+if (process.platform === 'win32') process.env.PYTHONIOENCODING = 'utf-8';
+const python = process.platform === 'win32' && spawnSync('python', ['--version']).status === 0 ? 'python' : 'python3';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PROBLEM_BASELINE = 100;
 const CORE_CASE_BASELINE = 960;
@@ -467,7 +473,7 @@ function runPythonCore(p) {
     design: !!p.design,
     className: p.className || null,
   });
-  const r = spawnSync('python3', ['-c', PY_RUNNER], {
+  const r = spawnSync(python, ['-c', PY_RUNNER], {
     input: payload,
     encoding: 'utf8',
     timeout: TIMEOUT_MS,
@@ -482,7 +488,7 @@ function runPythonCore(p) {
 }
 
 function runPythonAcm(code, input) {
-  const r = spawnSync('python3', ['-c', code], {
+  const r = spawnSync(python, ['-c', code], {
     input,
     encoding: 'utf8',
     timeout: TIMEOUT_MS,
@@ -738,7 +744,7 @@ function checkTemplateSyntax(p) {
     } catch (e) {
       fail(p, `模板 templates.${mode}.javascript 语法错误: ${e.message}`);
     }
-    const r = spawnSync('python3', ['-c', `compile(${JSON.stringify(p.templates[mode].python)}, '<t>', 'exec')`], {
+    const r = spawnSync(python, ['-c', `compile(${JSON.stringify(p.templates[mode].python)}, '<t>', 'exec')`], {
       encoding: 'utf8',
       timeout: TIMEOUT_MS,
     });
@@ -780,8 +786,8 @@ async function scanProblemFiles() {
 }
 
 function checkProblemManifest(entries, manifest, allTags) {
-  if (entries.length !== PROBLEM_BASELINE) globalFail(`题目文件应恰好 ${PROBLEM_BASELINE} 个，实际 ${entries.length}`);
-  if (manifest.length !== PROBLEM_BASELINE) globalFail(`题目 manifest 应恰好 ${PROBLEM_BASELINE} 项，实际 ${manifest.length}`);
+  const official = entries.filter(({ problem }) => officialProblemIds.has(problem.id));
+  if (officialProblemIds.size !== PROBLEM_BASELINE || official.length !== PROBLEM_BASELINE) globalFail('官方 Hot 100 题目不完整');
   assertUnique(entries, 'id', '题号');
   assertUnique(entries, 'slug', 'slug');
   assertUnique(entries, 'title', '标题');
@@ -803,11 +809,11 @@ function checkProblemManifest(entries, manifest, allTags) {
   const expectedTags = [...new Set(entries.flatMap(({ problem }) => problem.tags))].sort();
   if (JSON.stringify(allTags) !== JSON.stringify(expectedTags)) globalFail('allTags 与完整题目标签集合不一致');
 
-  const coreCases = entries.reduce((sum, { problem }) => sum + problem.tests.length, 0);
-  const acmCases = entries.reduce((sum, { problem }) => sum + problem.acmTests.length, 0);
+  const coreCases = official.reduce((sum, { problem }) => sum + problem.tests.length, 0);
+  const acmCases = official.reduce((sum, { problem }) => sum + problem.acmTests.length, 0);
   if (coreCases < CORE_CASE_BASELINE) globalFail(`core 用例低于基线 ${CORE_CASE_BASELINE}，实际 ${coreCases}`);
   if (acmCases < ACM_CASE_BASELINE) globalFail(`ACM 用例低于基线 ${ACM_CASE_BASELINE}，实际 ${acmCases}`);
-  notes.push(`题库基线：${entries.length} 题，core ${coreCases} 例，ACM ${acmCases} 例`);
+  notes.push(`官方题库：${official.length} 题，core ${coreCases} 例，ACM ${acmCases} 例`);
 }
 
 function checkRunnableExamples(article, file, exampleOwners) {
@@ -832,7 +838,7 @@ function checkRunnableExamples(article, file, exampleOwners) {
         globalFail(`${basename(file)} 运行示例 ${exampleId} 失败: ${error.message}`);
       }
     } else if (language === 'python') {
-      const result = spawnSync('python3', ['-c', match[3]], { encoding: 'utf8', timeout: TIMEOUT_MS });
+      const result = spawnSync(python, ['-c', match[3]], { encoding: 'utf8', timeout: TIMEOUT_MS });
       if (result.error || result.status !== 0) globalFail(`${basename(file)} 运行示例 ${exampleId} 失败: ${result.error?.message || result.stderr.slice(0, 300)}`);
     } else if (hasGxx) {
       const { binary, compileError } = cppCompile(match[3], `k-${exampleId}`);
@@ -927,4 +933,8 @@ async function main() {
   console.log(`\n全部 ${entries.length} 道题校验通过 ✓`);
 }
 
-await main();
+try {
+  await main();
+} finally {
+  if (cppTmpDir) rmSync(cppTmpDir, { recursive: true, force: true, maxRetries: 3 });
+}
