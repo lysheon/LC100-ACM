@@ -233,7 +233,6 @@ export function renderProblem(container, problem) {
         <section class="code-pane" id="code-pane" role="tabpanel" aria-labelledby="mobile-tab-code">
           <div class="editor-wrap">
             <div class="editor-toolbar">
-              <span class="hint" id="editor-hint"></span>
               <div class="toolbar-right">
                 <button type="button" class="timer-pill tabular" id="timer-toggle" title="点击开始 / 暂停计时" aria-label="做题计时器">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3M10 2h4"/></svg>
@@ -631,20 +630,6 @@ export function renderProblem(container, problem) {
     debugBtn.hidden = !isPy;
     $('#console-tab-debug').hidden = !isPy;
     if (!isPy && state.consoleTab === 'debug') setConsoleTab('result', { expand: false });
-    const hint = $('#editor-hint');
-    if (state.mode === 'core') {
-      hint.textContent = problem.design ? `实现类 ${problem.className}` : `实现函数 ${problem.functionName}`;
-    } else if (state.lang === 'javascript') {
-      hint.textContent = 'input 读取输入 · console.log 输出';
-    } else if (state.lang === 'cpp') {
-      hint.textContent = `cin / cout（${compilerLocation}编译）`;
-    } else if (state.lang === 'java') {
-      hint.textContent = `Main 类 · System.in / System.out（${compilerLocation}编译）`;
-    } else if (state.lang === 'go') {
-      hint.textContent = `package main · stdin / stdout（${compilerLocation}编译）`;
-    } else {
-      hint.textContent = 'sys.stdin 读取 · print 输出';
-    }
   }
 
   // ---------- 自测输入 ----------
