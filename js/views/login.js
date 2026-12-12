@@ -40,7 +40,7 @@ export function renderLogin(container, { next = '#/' } = {}) {
         <div class="login-head">
           <span class="brand-mark login-mark" aria-hidden="true">LC</span>
           <div>
-            <h1 id="login-heading" data-login-title>登录 LC100 ACM</h1>
+            <h1 id="login-heading" data-login-title>登录 LeetCode Hot100</h1>
             <p class="account-lead" data-login-sub>${defaultSub}</p>
           </div>
         </div>
@@ -125,7 +125,7 @@ export function renderLogin(container, { next = '#/' } = {}) {
     tab.addEventListener('click', () => {
       path = tab.dataset.authTab;
       const register = path === 'register';
-      titleEl.textContent = register ? '创建刷题账号' : '登录 LC100 ACM';
+      titleEl.textContent = register ? '创建刷题账号' : '登录 LeetCode Hot100';
       subEl.textContent = register
         ? '每位用户的答题记录、代码草稿与错题本完全独立保存。'
         : defaultSub;

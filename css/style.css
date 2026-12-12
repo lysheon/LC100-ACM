@@ -3551,11 +3551,30 @@ html[data-theme="dark"] .confirm-backdrop {
 }
 
 .account-trigger {
-  display: block;
-  max-width: clamp(4.5em, 12vw, 10em);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: clamp(6em, 14vw, 12em);
+  padding: 0 10px 0 6px;
+}
+
+.top-account-name {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.top-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--sky-soft);
+  color: var(--sky);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 /* ---------- Standalone Login Page & Account Drawer ---------- */
 
@@ -4797,6 +4816,208 @@ html[data-theme="dark"] .console-collapse-btn {
 
 html[data-theme="dark"] .io-box {
   background: var(--surface-subtle);
+}
+
+/* ---------- Judge Mode Switcher (Practice / Exam) & Tactile Button Polish ---------- */
+
+.judge-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.judge-mode-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.judge-mode-seg button {
+  height: 24px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease, transform 0.1s ease;
+}
+
+.judge-mode-seg button:hover:not(.active) {
+  color: var(--text-primary);
+}
+
+.judge-mode-seg button.active {
+  background: var(--surface);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.judge-mode-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.verdict-banner.info {
+  background: var(--sky-soft);
+  border-color: var(--sky-border);
+}
+
+.verdict-banner.info .verdict-title {
+  color: var(--sky);
+}
+
+.custom-result-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.exam-hidden-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-control);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exam-hidden-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.exam-hidden-head svg {
+  color: var(--amber);
+  flex-shrink: 0;
+}
+
+.exam-hidden-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-body);
+}
+
+.exam-hidden-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+/* Tactile Button & Icon Refinements */
+
+.top-btn.icon-only {
+  border-color: transparent;
+  background: transparent;
+  border-radius: 10px;
+  color: var(--text-muted);
+}
+
+.top-btn.icon-only:hover {
+  border-color: transparent;
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.topbar-actions {
+  gap: 4px;
+}
+
+.topbar-actions .cmdk-trigger {
+  margin-right: 2px;
+}
+
+.topbar-actions .account-trigger {
+  margin-left: 4px;
+}
+
+.btn,
+.top-btn,
+.console-icon-btn,
+.timer-pill,
+.console-tabs button {
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.btn:active:not(:disabled),
+.top-btn:active:not(:disabled),
+.console-icon-btn:active:not(:disabled),
+.timer-pill:active:not(:disabled),
+.console-tabs button:active,
+.judge-mode-seg button:active {
+  transform: scale(0.97);
+}
+
+.btn.primary:hover:not(:disabled) {
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.28);
+}
+
+.btn.submit-btn {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn.submit-btn:hover:not(:disabled) {
+  background: #047857;
+  border-color: #047857;
+  box-shadow: 0 4px 12px -4px rgba(5, 150, 105, 0.36);
+}
+
+html[data-theme="dark"] .btn.submit-btn {
+  background: #00b8a3;
+  border-color: #00b8a3;
+  color: #0f172a;
+}
+
+html[data-theme="dark"] .btn.submit-btn:hover:not(:disabled) {
+  background: #0fd1bb;
+  border-color: #0fd1bb;
+  box-shadow: 0 4px 14px -4px rgba(0, 184, 163, 0.38);
+}
+
+.btn.icon-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+}
+
+.back-btn {
+  padding: 0 8px 0 6px;
+  gap: 3px;
+}
+
+.lc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.lc-link:hover {
+  background: rgba(14, 165, 233, 0.16);
+}
+
+#custom-run svg {
+  color: var(--emerald);
 }
 
 @media (max-width: 639.98px) {

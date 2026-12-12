@@ -39,9 +39,31 @@ const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
 const LANG_LABEL = { javascript: 'JavaScript', python: 'Python', cpp: 'C++', java: 'Java', go: 'Go' };
 const ACM_ONLY_LANGS = new Set(['java', 'go']);
 
-const CLOCK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-const BUG_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 1.88 1.88M14.12 3.88 16 2M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9M6.53 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.97 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>';
-const CHEVRON_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const CLOCK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const BUG_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 1.88 1.88M14.12 3.88 16 2M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9M6.53 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.97 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>';
+const CHEVRON_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const ARROW_LEFT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+const EXT_LINK_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
+const STAR_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+const STAR_FILLED_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+const RESET_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+const PLAY_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+const SUBMIT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const SHIELD_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M9 12h6"/></svg>';
+
+const JUDGE_MODE_KEY = 'hot100_judge_mode_v1';
+function getJudgeMode() {
+  try {
+    return localStorage.getItem(JUDGE_MODE_KEY) === 'exam' ? 'exam' : 'practice';
+  } catch {
+    return 'practice';
+  }
+}
+function setJudgeModePref(mode) {
+  try {
+    localStorage.setItem(JUDGE_MODE_KEY, mode === 'exam' ? 'exam' : 'practice');
+  } catch {}
+}
 
 function defaultAcmTemplate(lang) {
   if (lang === 'java') {
@@ -112,12 +134,15 @@ export function renderProblem(container, problem) {
     tab: 'desc',
     consoleTab: 'result', // result | input | history | debug
     consoleCollapsed: false,
+    judgeMode: getJudgeMode(), // practice | exam
     mobileTab: 'problem',
     revealed: savedAssist.revealed,
     hintLevel: savedAssist.hintLevel,
     assisted: savedAssist.assisted,
     running: false,
   };
+  let lastSubmission = null; // { verdict, runLang, assisted }
+  let lastCustomRun = null;  // { res, snapshot, input, expected, elapsedMs }
   let editor = null;
   let draftTimer = null;
   let syntaxTimer = null;
@@ -159,7 +184,7 @@ export function renderProblem(container, problem) {
     <div class="page-shell">
     <div class="problem-storage-warning" id="storage-warning" role="alert" aria-live="assertive" hidden></div>
     <div class="phead">
-      <a class="btn small" href="#/">← 题库</a>
+      <a class="btn small ghost back-btn" href="#/">${ARROW_LEFT_SVG}<span>题库</span></a>
       <h1>${problem.id}. ${escapeHtml(problem.title)}</h1>
       <div class="head-tags">
         <span class="diff ${problem.difficulty}">${DIFF_LABEL[problem.difficulty]}</span>
@@ -167,7 +192,7 @@ export function renderProblem(container, problem) {
           .slice(0, 3)
           .map((t) => `<a class="tag" href="${articleByTag.has(t) ? `#/knowledge/${articleByTag.get(t)}` : '#/knowledge'}" aria-label="查看与 ${escapeHtml(t)} 相关的知识">${escapeHtml(t)}</a>`)
           .join('')}
-        ${officialProblemIds.has(problem.id) ? `<a class="lc-link" href="https://leetcode.cn/problems/${encodeURIComponent(problem.slug)}/" target="_blank" rel="noopener noreferrer" title="在力扣官网查看本题（新标签页打开）">力扣原题 ↗</a>` : ''}
+        ${officialProblemIds.has(problem.id) ? `<a class="lc-link" href="https://leetcode.cn/problems/${encodeURIComponent(problem.slug)}/" target="_blank" rel="noopener noreferrer" title="在力扣官网查看本题（新标签页打开）"><span>力扣原题</span>${EXT_LINK_SVG}</a>` : ''}
       </div>
       <div class="spacer"></div>
       <div class="seg" id="mode-seg" role="group" aria-label="代码模式">
@@ -214,9 +239,9 @@ export function renderProblem(container, problem) {
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3M10 2h4"/></svg>
                   <span id="timer-display">00:00</span>
                 </button>
-                <button type="button" class="btn small ghost" id="timer-reset" title="重置计时" aria-label="重置计时" hidden>↺</button>
+                <button type="button" class="btn small ghost icon-btn" id="timer-reset" title="重置计时" aria-label="重置计时" hidden>${RESET_SVG}</button>
                 <button type="button" class="btn small ghost" id="mistake-btn" title="加入或移出错题集"></button>
-                <button type="button" class="btn small ghost" id="reset-btn">重置</button>
+                <button type="button" class="btn small ghost" id="reset-btn" title="重置为初始模板">${RESET_SVG}<span>重置</span></button>
               </div>
             </div>
             <div class="editor-host" id="editor-host" aria-label="代码编辑器"></div>
@@ -239,14 +264,21 @@ export function renderProblem(container, problem) {
               <div class="console-actions">
                 <span class="run-status" id="run-status" role="status" aria-live="polite"></span>
                 <button type="button" class="console-icon-btn" id="debug-btn" title="Python 断点单步调试（点击行号左侧可打断点）" aria-label="Python 单步调试">${BUG_SVG}</button>
-                <button type="button" class="btn small" id="custom-run">自测运行</button>
-                <button type="button" class="btn small primary" id="run-btn" title="⌘/Ctrl + Enter">执行并判题</button>
+                <button type="button" class="btn small" id="custom-run">${PLAY_SVG}<span>自测运行</span></button>
+                <button type="button" class="btn small submit-btn" id="run-btn" title="⌘/Ctrl + Enter">${SUBMIT_SVG}<span>保存并提交</span></button>
               </div>
             </div>
             <div class="console-body" id="console-body">
               <div class="console-pane" id="console-pane-result" role="tabpanel" aria-labelledby="console-tab-result">
+                <div class="judge-mode-bar" id="judge-mode-bar">
+                  <div class="judge-mode-seg" id="judge-mode-seg" role="group" aria-label="判题显示模式">
+                    <button type="button" data-judge-mode="practice" class="${state.judgeMode === 'practice' ? 'active' : ''}" aria-pressed="${state.judgeMode === 'practice'}">练习模式</button>
+                    <button type="button" data-judge-mode="exam" class="${state.judgeMode === 'exam' ? 'active' : ''}" aria-pressed="${state.judgeMode === 'exam'}">考试模式</button>
+                  </div>
+                  <span class="judge-mode-desc" id="judge-mode-desc">${state.judgeMode === 'exam' ? '隐藏未通过用例详情，模拟真实机考' : '提示未通过的测试用例，便于代码调试'}</span>
+                </div>
                 <div class="console-empty" id="result-empty" role="status">
-                  点击「执行并判题」或按 <kbd>⌘/Ctrl</kbd>+<kbd>Enter</kbd> 运行全部测试用例；如需调试单组输入，可切换到「自测输入」或点击「自测运行」。
+                  点击「自测运行」调试单组输入；点击「保存并提交」或按 <kbd>⌘/Ctrl</kbd>+<kbd>Enter</kbd> 运行全部测试用例。
                 </div>
                 <div class="console-results" id="results" aria-live="polite" hidden>
                   <div class="verdict-banner" id="results-head"></div>
@@ -268,7 +300,6 @@ export function renderProblem(container, problem) {
                   <textarea id="custom-expected" rows="2" spellcheck="false"></textarea>
                   <label class="custom-ws-toggle"><input type="checkbox" id="custom-ws-toggle"> 可视化行尾空格（·）与换行（⏎）</label>
                 </div>
-                <div class="custom-out" id="custom-out" role="status" aria-live="polite" tabindex="-1" hidden></div>
               </div>
 
               <div class="console-pane" id="console-pane-history" role="tabpanel" aria-labelledby="console-tab-history" hidden>
@@ -357,6 +388,30 @@ export function renderProblem(container, problem) {
     setConsoleTab(btn.dataset.consoleTab, { expand: true });
   });
 
+  function setJudgeMode(mode) {
+    const nextMode = mode === 'exam' ? 'exam' : 'practice';
+    if (state.judgeMode === nextMode) return;
+    state.judgeMode = nextMode;
+    setJudgeModePref(nextMode);
+    container.querySelectorAll('[data-judge-mode]').forEach((btn) => {
+      const active = btn.dataset.judgeMode === nextMode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    const desc = $('#judge-mode-desc');
+    if (desc) {
+      desc.textContent = nextMode === 'exam' ? '隐藏未通过用例详情，模拟真实机考' : '提示未通过的测试用例，便于代码调试';
+    }
+    if (lastSubmission && !resultsEl.hidden) {
+      renderVerdict(lastSubmission.verdict, lastSubmission.runLang, lastSubmission.assisted, { focus: false });
+    }
+  }
+
+  $('#judge-mode-seg').addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-judge-mode]');
+    if (btn) setJudgeMode(btn.dataset.judgeMode);
+  });
+
   function renderProblemHistory() {
     const host = $('#console-history-list');
     const record = getLearningState().problems[String(problem.id)];
@@ -421,8 +476,9 @@ export function renderProblem(container, problem) {
     $('#custom-run').disabled = false;
     runStatus.textContent = '';
     $('#custom-status').textContent = '';
-    $('#custom-out').hidden = true;
     if (clearResults) {
+      lastSubmission = null;
+      lastCustomRun = null;
       resultsEl.hidden = true;
       resultEmpty.hidden = false;
     }
@@ -632,30 +688,70 @@ export function renderProblem(container, problem) {
     return { expectedHtml: mark(d.expectedHtml), gotHtml: mark(d.gotHtml) };
   }
 
-  function renderCustomOutput(res, snapshot, expected) {
-    const out = $('#custom-out');
+  function renderCustomResult({ res, snapshot, input, expected, elapsedMs }, { focus = true } = {}) {
+    lastCustomRun = { res, snapshot, input, expected, elapsedMs };
+    lastSubmission = null;
+    resultEmpty.hidden = true;
+    resultsEl.hidden = false;
+    resultsHead.className = 'verdict-banner';
+    editor?.clearError();
+
     const wsOn = $('#custom-ws-toggle').checked;
     const fmt = (text) => (wsOn ? visualizeWhitespace(text) : escapeHtml(text));
-    let html = '';
-    if (snapshot.mode === 'acm' && expected.trim()) {
-      const pass = compareAcmOutput(expected, res.output ?? '', problem.numericTolerance ?? null);
-      html += `<div class="custom-verdict ${pass ? 'all-pass' : 'has-fail'}">${pass ? '✓ 与期望输出一致' : '✗ 与期望输出不一致'}</div>`;
-      if (!pass) {
-        const d = wsOn ? diffPairVisual(expected, res.output ?? '') : diffPair(expected, res.output ?? '');
-        html += `<div class="custom-diff"><div><strong>预期输出</strong></div>${d.expectedHtml}<div><strong>实际输出</strong></div>${d.gotHtml}</div>`;
-      }
-      html += '<div class="mode-note">ACM 比对规则：忽略行尾空格，空行有意义。</div>';
-    }
+    const hasExpected = snapshot.mode === 'acm' && Boolean(expected && expected.trim());
+    const acmPass = hasExpected && !res.error ? compareAcmOutput(expected, res.output ?? '', problem.numericTolerance ?? null) : null;
+
+    let bannerCls = 'info';
+    let bannerTitle = '自测完成';
     if (res.error) {
-      const partial = res.output ? fmt(res.output) + '\n' : '';
-      html += `${partial}<span class="run-err">${escapeHtml(res.error)}</span>`;
-    } else if (!(snapshot.mode === 'acm' && expected.trim())) {
-      html += snapshot.mode === 'core' ? `实际输出：${fmt(res.output ?? '')}` : fmt(res.output ?? '');
+      bannerCls = 'fail';
+      bannerTitle = '自测运行错误';
+    } else if (acmPass === true) {
+      bannerCls = 'pass';
+      bannerTitle = '自测通过';
+    } else if (acmPass === false) {
+      bannerCls = 'fail';
+      bannerTitle = '与期望输出不一致';
     }
-    if (res.stdout && snapshot.mode === 'core') {
-      html += `<div class="stdout-label">控制台输出</div><pre class="stdout">${fmt(res.stdout)}</pre>`;
+    const runMsMeta = typeof elapsedMs === 'number'
+      ? `<span class="verdict-metric tabular">${CLOCK_SVG} 运行时间 <strong>${elapsedMs}ms</strong></span>`
+      : '';
+    resultsHead.classList.add(bannerCls);
+    resultsHead.innerHTML = `
+      <div class="verdict-left">
+        <span class="verdict-title">${bannerTitle}</span>
+        ${runMsMeta}
+      </div>
+      <button type="button" class="btn small ghost" id="edit-custom-input-btn">修改自测输入</button>
+    `;
+
+    let expectedHtml;
+    let gotHtml;
+    if (acmPass === false) {
+      const d = wsOn ? diffPairVisual(expected, res.output ?? '') : diffPair(expected, res.output ?? '');
+      expectedHtml = d.expectedHtml;
+      gotHtml = d.gotHtml;
+    } else if (wsOn) {
+      if (hasExpected) expectedHtml = visualizeWhitespace(expected);
+      gotHtml = visualizeWhitespace(res.output ?? '');
     }
-    out.innerHTML = html;
+
+    const rows = [
+      resultValue('自测输入', input || '（空）'),
+      hasExpected ? resultValue('预期输出', expected, expectedHtml) : '',
+      !res.error || res.output ? resultValue('实际输出', res.output ?? '', gotHtml) : '',
+      res.stdout && snapshot.mode === 'core' ? resultValue('控制台', res.stdout, wsOn ? fmt(res.stdout) : undefined) : '',
+      res.error ? resultValue('错误信息', res.error) : '',
+      hasExpected ? '<div class="mode-note">ACM 比对规则：忽略行尾空格，空行有意义。</div>' : '',
+    ].join('');
+
+    resultsBody.innerHTML = `<div class="custom-result-wrap">${rows}</div>`;
+    resultsHead.querySelector('#edit-custom-input-btn')?.addEventListener('click', () => {
+      setConsoleTab('input', { expand: true });
+      $('#custom-input')?.focus();
+    });
+    bindResultActions({ status: 'sample' });
+    if (focus) focusResults();
   }
 
   function fillSampleInputIfEmpty() {
@@ -679,24 +775,20 @@ export function renderProblem(container, problem) {
     cancelSyntaxCheck();
     flushDraft();
     fillSampleInputIfEmpty();
-    setConsoleTab('input', { expand: true });
     reportStorage(saveCustomInput(problem.id, state.mode, $('#custom-input').value), '保存自测输入');
-    const out = $('#custom-out');
     const status = $('#custom-status');
     const input = $('#custom-input').value;
     const expected = state.mode === 'acm' ? $('#custom-expected').value : '';
     const snapshot = Object.freeze({ code: editor.getValue(), problem, mode: state.mode, lang: state.lang });
     if (snapshot.mode === 'core' && !input.trim()) {
-      out.hidden = false;
-      out.innerHTML = '<span class="run-err">请填写函数参数（JSON 数组格式）</span>';
-      out.focus();
+      renderCustomResult({ res: { error: '请填写函数参数（JSON 数组格式）' }, snapshot, input, expected, elapsedMs: null });
       return;
     }
     const token = ++customToken;
     $('#custom-run').disabled = true;
     status.textContent = '运行中…';
     runStatus.textContent = '自测运行中…';
-    out.hidden = true;
+    const t0 = performance.now();
     try {
       const res = await runCustom({
         ...snapshot,
@@ -709,17 +801,14 @@ export function renderProblem(container, problem) {
         },
       });
       if (!validRoute(token, customToken)) return;
-      out.hidden = false;
-      renderCustomOutput(res, snapshot, expected);
-      out.focus();
+      const elapsedMs = typeof res.timeMs === 'number' ? res.timeMs : Math.max(1, Math.round(performance.now() - t0));
+      renderCustomResult({ res, snapshot, input, expected, elapsedMs });
       reportStorage(recordSampleRun(problem.id, snapshot.mode, { lang: snapshot.lang }), '保存运行记录');
       if (state.consoleTab === 'history') renderProblemHistory();
       syncRecords().catch(() => {});
     } catch (err) {
       if (!validRoute(token, customToken)) return;
-      out.hidden = false;
-      out.innerHTML = `<span class="run-err">${escapeHtml(String(err))}</span>`;
-      out.focus();
+      renderCustomResult({ res: { error: String(err) }, snapshot, input, expected, elapsedMs: null });
     } finally {
       if (validRoute(token, customToken)) {
         $('#custom-run').disabled = false;
@@ -732,8 +821,7 @@ export function renderProblem(container, problem) {
   $('#custom-run').addEventListener('click', runCustomTest);
   $('#custom-input').addEventListener('input', scheduleCustomInputSave);
   $('#custom-ws-toggle').addEventListener('change', () => {
-    const out = $('#custom-out');
-    if (!out.hidden) $('#custom-run').click();
+    if (lastCustomRun && !resultsEl.hidden) renderCustomResult(lastCustomRun, { focus: false });
   });
   $('#custom-sample').addEventListener('click', () => {
     const ta = $('#custom-input');
@@ -1094,7 +1182,9 @@ export function renderProblem(container, problem) {
     if (!visible) consolePanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  function renderVerdict(verdict, runLang, assisted) {
+  function renderVerdict(verdict, runLang, assisted, { focus = true } = {}) {
+    lastSubmission = { verdict, runLang, assisted };
+    lastCustomRun = null;
     resultEmpty.hidden = true;
     resultsEl.hidden = false;
     resultsHead.className = 'verdict-banner';
@@ -1103,7 +1193,7 @@ export function renderProblem(container, problem) {
       resultsHead.classList.add('warn');
       resultsHead.innerHTML = '<span class="verdict-title">判题环境不可用</span>';
       resultsBody.innerHTML = resultValue('提示', verdict.error);
-      focusResults();
+      if (focus) focusResults();
       return;
     }
     if (verdict.status === 'compileError') {
@@ -1114,7 +1204,7 @@ export function renderProblem(container, problem) {
         (verdict.rawError ? `<details class="raw-error-wrap"><summary>原始错误堆栈</summary><pre class="raw-error">${escapeHtml(verdict.rawError)}</pre></details>` : '');
       if (editor && verdict.errorLine) editor.setError(verdict.errorLine, verdict.error);
       bindResultActions(verdict);
-      focusResults();
+      if (focus) focusResults();
       return;
     }
     editor?.clearError();
@@ -1128,11 +1218,13 @@ export function renderProblem(container, problem) {
       resultsHead.innerHTML = '<span class="verdict-title">执行超时</span>';
       resultsBody.innerHTML = resultValue('错误信息', message);
       bindResultActions(verdict);
-      focusResults();
+      if (focus) focusResults();
       return;
     }
     const passed = verdict.cases.filter((c) => c.pass).length;
     const total = verdict.cases.length;
+    const passPct = total ? Math.round((passed / total) * 100) : 0;
+    const isExam = state.judgeMode === 'exam';
     let timeMeta = '';
     if (verdict.status === 'pass') {
       if (timerInterval) {
@@ -1154,9 +1246,12 @@ export function renderProblem(container, problem) {
       ? `<a class="btn small primary result-next" href="#/problem/${nextProblem.id}">下一题 →</a>`
       : '';
     resultsHead.classList.add(verdict.status === 'pass' ? 'pass' : 'fail');
+    const failHeadline = isExam
+      ? `答案错误 · 通过 ${passed}/${total} (${passPct}%)`
+      : `答案错误 (${passed}/${total})`;
     resultsHead.innerHTML = `
       <div class="verdict-left">
-        <span class="verdict-title">${verdict.status === 'pass' ? `全部通过 (${total}/${total})` : `答案错误 (${passed}/${total})`}</span>
+        <span class="verdict-title">${verdict.status === 'pass' ? `全部通过 (${total}/${total})` : failHeadline}</span>
         ${runMsMeta}
         ${timeMeta}
       </div>
@@ -1190,20 +1285,50 @@ export function renderProblem(container, problem) {
 
     const passedCases = verdict.cases.filter((c) => c.pass);
     const failedCases = verdict.cases.filter((c) => !c.pass);
-    const passedSummary = passedCases.length
-      ? `<details class="passed-cases"><summary>✓ ${passedCases.length} 个通过（用例 ${passedCases.map((c) => c.index + 1).join(', ')}，点击展开）</summary>${passedCases.map(caseCard).join('')}</details>`
-      : '';
-    resultsBody.innerHTML =
-      reviewBannerHtml(verdict, assisted) +
-      passedSummary +
-      failedCases.map(caseCard).join('') +
-      (verdict.status === 'fail' ? failureReviewHtml() : '');
+    if (isExam && verdict.status === 'fail') {
+      const firstFail = failedCases[0];
+      const firstFailNote = firstFail
+        ? `第 ${firstFail.index + 1} 组用例未通过${firstFail.errorType ? `（${escapeHtml(firstFail.errorType)}）` : ''}`
+        : '';
+      const examCard = `
+        <div class="exam-hidden-card">
+          <div class="exam-hidden-head">
+            ${SHIELD_SVG}
+            <strong>考试模式已隐藏未通过用例详情</strong>
+          </div>
+          <p class="exam-hidden-text">共 ${total} 组测试，通过 ${passed} 组（${passPct}%）${firstFailNote ? ` · ${firstFailNote}` : ''}。可切换到「自测输入」自行构造边界数据排查，或切回「练习模式」查看失败用例。</p>
+          <div class="exam-hidden-actions">
+            ${!(problem.design && state.mode === 'core') ? '<button type="button" class="btn small" id="exam-goto-input">去自测输入排查</button>' : ''}
+            <button type="button" class="btn small ghost" id="exam-switch-practice">切回练习模式查看</button>
+          </div>
+        </div>`;
+      resultsBody.innerHTML =
+        reviewBannerHtml(verdict, assisted) +
+        examCard +
+        failureReviewHtml();
+      resultsBody.querySelector('#exam-goto-input')?.addEventListener('click', () => {
+        setConsoleTab('input', { expand: true });
+        $('#custom-input')?.focus();
+      });
+      resultsBody.querySelector('#exam-switch-practice')?.addEventListener('click', () => {
+        setJudgeMode('practice');
+      });
+    } else {
+      const passedSummary = passedCases.length
+        ? `<details class="passed-cases"><summary>✓ ${passedCases.length} 个通过（用例 ${passedCases.map((c) => c.index + 1).join(', ')}，点击展开）</summary>${passedCases.map(caseCard).join('')}</details>`
+        : '';
+      resultsBody.innerHTML =
+        reviewBannerHtml(verdict, assisted) +
+        passedSummary +
+        failedCases.map(caseCard).join('') +
+        (verdict.status === 'fail' ? failureReviewHtml() : '');
+    }
     if (verdict.status === 'fail' && verdict.errorLine && editor) {
       const failing = verdict.cases.find((c) => !c.pass && c.errorLine);
       editor.setError(verdict.errorLine, failing ? failing.error : '此行出错');
     }
     bindResultActions(verdict);
-    focusResults();
+    if (focus) focusResults();
   }
 
   async function run() {
@@ -1388,7 +1513,7 @@ export function renderProblem(container, problem) {
   function updateMistakeBtn() {
     const saved = isMistake(problem.id);
     const btn = $('#mistake-btn');
-    btn.textContent = saved ? '★ 错题' : '☆ 错题';
+    btn.innerHTML = `${saved ? STAR_FILLED_SVG : STAR_SVG}<span>错题</span>`;
     btn.title = saved ? '已在错题集（点击移除）' : '加入错题集';
     btn.classList.toggle('is-saved', saved);
     btn.setAttribute('aria-pressed', String(saved));

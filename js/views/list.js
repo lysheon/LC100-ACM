@@ -160,7 +160,7 @@ export function renderList(container) {
     <section class="hero-band">
       <div class="hero-inner">
         <div class="hero-copy">
-          <h1 class="hero-title">LC100 <span class="accent-grad">ACM</span></h1>
+          <h1 class="hero-title">LeetCode <span class="accent-grad">Hot100</span></h1>
           <p class="hero-sub">按官方 17 专题索引整理的本地刷题榜单，支持核心代码与 ACM 双模式判题。</p>
         </div>
         <div class="hero-actions">
@@ -218,7 +218,7 @@ export function renderList(container) {
 
         <div class="plan-layout" id="plan-layout">
           <div id="plist-wrap" class="section-stack" style="padding-top:0;gap:14px"></div>
-          <aside class="plan-rail" id="plan-rail" aria-label="LC100 ACM 榜单目录">
+          <aside class="plan-rail" id="plan-rail" aria-label="LeetCode Hot100 榜单目录">
             <div class="card rail-card">
               <div class="rail-summary">
                 <div class="rail-summary-top">

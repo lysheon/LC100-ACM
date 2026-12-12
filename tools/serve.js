@@ -137,5 +137,5 @@ server.on('error', error => {
     process.exitCode = 1;
   }
 });
-server.on('listening', () => console.log(`LC100 ACM  http://${bindHost}:${server.address().port}  (Ctrl+C 停止)`));
+server.on('listening', () => console.log(`LeetCode Hot100  http://${bindHost}:${server.address().port}  (Ctrl+C 停止)`));
 server.listen(listenPort, bindHost);

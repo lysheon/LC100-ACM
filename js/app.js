@@ -25,7 +25,7 @@ function disposeCurrentView() {
   app.classList.remove('app-wide');
 }
 
-const BASE_TITLE = 'LC100 ACM';
+const BASE_TITLE = 'LeetCode Hot100';
 
 function renderMessage(title, message, retry = false) {
   app.innerHTML = `
