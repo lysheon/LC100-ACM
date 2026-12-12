@@ -1,4 +1,4 @@
-// 做题页：题面/题解 + 编辑器 + 判题结果
+// 做题页：题面/题解 + 编辑器 + 底部可折叠控制台（执行结果 / 自测输入 / 提交记录 / 调试器）
 
 import { sessionKey, syncRecords } from '../account.js';
 import { officialProblemIds } from '../studyplan.js';
@@ -38,6 +38,10 @@ import {
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
 const LANG_LABEL = { javascript: 'JavaScript', python: 'Python', cpp: 'C++', java: 'Java', go: 'Go' };
 const ACM_ONLY_LANGS = new Set(['java', 'go']);
+
+const CLOCK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const BUG_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 1.88 1.88M14.12 3.88 16 2M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9M6.53 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.97 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>';
+const CHEVRON_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
 function defaultAcmTemplate(lang) {
   if (lang === 'java') {
@@ -83,15 +87,32 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
+function relativeTime(ts) {
+  const diff = Math.max(0, Date.now() - Number(ts || 0));
+  const sec = Math.floor(diff / 1000);
+  if (sec < 60) return '刚刚';
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `${min} 分钟前`;
+  const hour = Math.floor(min / 60);
+  if (hour < 24) return `${hour} 小时前`;
+  const day = Math.floor(hour / 24);
+  if (day < 30) return `${day} 天前`;
+  const month = Math.floor(day / 30);
+  if (month < 12) return `${month} 个月前`;
+  return `${Math.floor(day / 365)} 年前`;
+}
+
 export function renderProblem(container, problem) {
-  container.classList.add('app-wide'); // 做题页放宽布局
+  container.classList.add('app-wide');
   const savedAssist = getAssistState(problem.id);
   const initialLang = getLangPref();
   const state = {
-    mode: ACM_ONLY_LANGS.has(initialLang) ? 'acm' : 'core', // core | acm
-    lang: initialLang, // javascript | python | cpp | java | go
-    tab: 'desc', // desc | solution
-    mobileTab: 'problem', // problem | code | result
+    mode: ACM_ONLY_LANGS.has(initialLang) ? 'acm' : 'core',
+    lang: initialLang,
+    tab: 'desc',
+    consoleTab: 'result', // result | input | history | debug
+    consoleCollapsed: false,
+    mobileTab: 'problem',
     revealed: savedAssist.revealed,
     hintLevel: savedAssist.hintLevel,
     assisted: savedAssist.assisted,
@@ -107,7 +128,7 @@ export function renderProblem(container, problem) {
   let syntaxToken = 0;
   const routeAtMount = location.hash;
 
-  // 相关知识：优先匹配显式关联本题的文章，其次按特定技巧标签（排除过宽泛的基础标签）匹配
+  // 相关知识：优先匹配显式关联本题的文章，其次按特定技巧标签匹配
   const GENERIC_TAGS = new Set(['数组', '字符串', '数学']);
   const explicitMatches = articles.filter(
     (article) =>
@@ -194,52 +215,82 @@ export function renderProblem(container, problem) {
                   <span id="timer-display">00:00</span>
                 </button>
                 <button type="button" class="btn small ghost" id="timer-reset" title="重置计时" aria-label="重置计时" hidden>↺</button>
-                <button type="button" class="btn small ghost" id="debug-btn" title="Python 断点单步调试（点击行号左侧可打断点）">调试</button>
+                <button type="button" class="btn small ghost" id="mistake-btn" title="加入或移出错题集"></button>
                 <button type="button" class="btn small ghost" id="reset-btn">重置</button>
               </div>
             </div>
             <div class="editor-host" id="editor-host" aria-label="代码编辑器"></div>
             <div class="editor-resize" id="editor-resize" role="separator" tabindex="0" aria-label="调整编辑器高度" aria-orientation="horizontal" aria-valuemin="200" title="拖拽或用方向键调整编辑器高度"></div>
           </div>
-          <section class="debug-panel" id="debug-panel" aria-label="Python 单步调试" hidden>
-            <div class="debug-head">
-              <span class="debug-step tabular" id="debug-step">步 0/0</span>
-              <div class="debug-controls">
-                <button type="button" class="btn small" id="dbg-continue">继续</button>
-                <button type="button" class="btn small" id="dbg-prev">上一步</button>
-                <button type="button" class="btn small primary" id="dbg-next">下一步</button>
-                <button type="button" class="btn small ghost" id="dbg-stop">停止</button>
+        </section>
+
+        <section class="result-pane" id="result-pane" role="tabpanel" aria-labelledby="mobile-tab-result" tabindex="-1">
+          <div class="console-panel" id="console-panel">
+            <button type="button" class="console-collapse-btn" id="console-collapse-btn" aria-expanded="true" aria-label="收起或展开控制台" title="收起 / 展开控制台">
+              ${CHEVRON_SVG}
+            </button>
+            <div class="console-head">
+              <div class="console-tabs" id="console-tabs" role="tablist" aria-label="运行控制台">
+                <button type="button" role="tab" id="console-tab-result" data-console-tab="result" class="active" aria-selected="true">执行结果</button>
+                <button type="button" role="tab" id="console-tab-input" data-console-tab="input" aria-selected="false">自测输入</button>
+                <button type="button" role="tab" id="console-tab-history" data-console-tab="history" aria-selected="false">提交记录</button>
+                <button type="button" role="tab" id="console-tab-debug" data-console-tab="debug" aria-selected="false">调试器</button>
+              </div>
+              <div class="console-actions">
+                <span class="run-status" id="run-status" role="status" aria-live="polite"></span>
+                <button type="button" class="console-icon-btn" id="debug-btn" title="Python 断点单步调试（点击行号左侧可打断点）" aria-label="Python 单步调试">${BUG_SVG}</button>
+                <button type="button" class="btn small" id="custom-run">自测运行</button>
+                <button type="button" class="btn small primary" id="run-btn" title="⌘/Ctrl + Enter">执行并判题</button>
               </div>
             </div>
-            <div class="debug-body" id="debug-body"></div>
-          </section>
-          <div class="actions">
-            <button type="button" class="btn primary" id="run-btn">▶ 执行并判题</button>
-            <button type="button" class="btn" id="mistake-btn"></button>
-            <span class="kbd-hint"><kbd>⌘/Ctrl</kbd>+<kbd>Enter</kbd> 判题 · <kbd>Alt</kbd>+<kbd>←/→</kbd> 上/下一题</span>
-            <span class="run-status" id="run-status" role="status" aria-live="polite"></span>
-          </div>
-          <details class="custom-test" id="custom-test">
-            <summary>自定义测试（只看运行结果，不计对错）</summary>
-            <textarea id="custom-input" rows="3" spellcheck="false" aria-label="自定义测试输入"></textarea>
-            <div id="custom-expected-wrap" hidden>
-              <label for="custom-expected">期望输出（可选，填写后按 ACM 规则比对）</label>
-              <textarea id="custom-expected" rows="3" spellcheck="false"></textarea>
-              <label class="custom-ws-toggle"><input type="checkbox" id="custom-ws-toggle"> 可视化行尾空格（·）与换行（⏎）</label>
+            <div class="console-body" id="console-body">
+              <div class="console-pane" id="console-pane-result" role="tabpanel" aria-labelledby="console-tab-result">
+                <div class="console-empty" id="result-empty" role="status">
+                  点击「执行并判题」或按 <kbd>⌘/Ctrl</kbd>+<kbd>Enter</kbd> 运行全部测试用例；如需调试单组输入，可切换到「自测输入」或点击「自测运行」。
+                </div>
+                <div class="console-results" id="results" aria-live="polite" hidden>
+                  <div class="verdict-banner" id="results-head"></div>
+                  <div class="results-body" id="results-body"></div>
+                </div>
+              </div>
+
+              <div class="console-pane" id="console-pane-input" role="tabpanel" aria-labelledby="console-tab-input" hidden>
+                <div class="console-input-bar">
+                  <span class="console-input-hint" id="custom-input-hint">标准输入 / 函数参数</span>
+                  <div class="console-input-tools">
+                    <span class="run-status" id="custom-status" role="status" aria-live="polite"></span>
+                    <button type="button" class="btn small ghost" id="custom-sample">填入样例</button>
+                  </div>
+                </div>
+                <textarea id="custom-input" rows="3" spellcheck="false" aria-label="自测输入"></textarea>
+                <div id="custom-expected-wrap" hidden>
+                  <label class="console-field-label" for="custom-expected">期望输出（可选，填写后按 ACM 规则比对）</label>
+                  <textarea id="custom-expected" rows="2" spellcheck="false"></textarea>
+                  <label class="custom-ws-toggle"><input type="checkbox" id="custom-ws-toggle"> 可视化行尾空格（·）与换行（⏎）</label>
+                </div>
+                <div class="custom-out" id="custom-out" role="status" aria-live="polite" tabindex="-1" hidden></div>
+              </div>
+
+              <div class="console-pane" id="console-pane-history" role="tabpanel" aria-labelledby="console-tab-history" hidden>
+                <div id="console-history-list"></div>
+              </div>
+
+              <div class="console-pane" id="console-pane-debug" role="tabpanel" aria-labelledby="console-tab-debug" hidden>
+                <div class="console-empty" id="debug-empty">点击代码行号左侧设置断点，再点击右上角调试图标启动 Python 单步调试。</div>
+                <div class="debug-panel-inner" id="debug-panel" aria-label="Python 单步调试" hidden>
+                  <div class="debug-head">
+                    <span class="debug-step tabular" id="debug-step">步 0/0</span>
+                    <div class="debug-controls">
+                      <button type="button" class="btn small" id="dbg-continue">继续</button>
+                      <button type="button" class="btn small" id="dbg-prev">上一步</button>
+                      <button type="button" class="btn small primary" id="dbg-next">下一步</button>
+                      <button type="button" class="btn small ghost" id="dbg-stop">停止</button>
+                    </div>
+                  </div>
+                  <div class="debug-body" id="debug-body"></div>
+                </div>
+              </div>
             </div>
-            <div class="custom-actions">
-              <button type="button" class="btn" id="custom-run">▶ 运行自定义测试</button>
-              <button type="button" class="btn" id="custom-sample">填入样例输入</button>
-              <span class="run-status" id="custom-status" role="status" aria-live="polite"></span>
-            </div>
-            <div class="custom-out" id="custom-out" role="status" aria-live="polite" tabindex="-1" hidden></div>
-          </details>
-        </section>
-        <section class="result-pane" id="result-pane" role="tabpanel" aria-labelledby="mobile-tab-result" tabindex="-1">
-          <div class="result-empty" id="result-empty" role="status">尚未运行代码。请切换到“代码”并执行判题。</div>
-          <div class="results" id="results" aria-live="polite" hidden>
-            <div class="results-head" id="results-head"></div>
-            <div class="results-body" id="results-body"></div>
           </div>
           <div class="pnav" id="pnav"></div>
         </section>
@@ -258,6 +309,8 @@ export function renderProblem(container, problem) {
   const resultsBody = $('#results-body');
   const resultEmpty = $('#result-empty');
   const storageWarning = $('#storage-warning');
+  const consolePanel = $('#console-panel');
+  const consoleCollapseBtn = $('#console-collapse-btn');
 
   function validRoute(token, currentToken) {
     return !disposed && location.hash === routeAtMount && token === currentToken;
@@ -269,6 +322,65 @@ export function renderProblem(container, problem) {
     storageWarning.hidden = false;
     storageWarning.textContent = `${action}失败：${detail}。请复制代码到安全位置后再离开页面。`;
     return false;
+  }
+
+  // ---------- 控制台 Tab 与折叠 ----------
+
+  function setConsoleCollapsed(collapsed) {
+    state.consoleCollapsed = Boolean(collapsed);
+    consolePanel.classList.toggle('collapsed', state.consoleCollapsed);
+    consoleCollapseBtn.setAttribute('aria-expanded', String(!state.consoleCollapsed));
+    $('#console-body').hidden = state.consoleCollapsed;
+  }
+
+  function setConsoleTab(tab, { expand = true } = {}) {
+    state.consoleTab = tab;
+    if (expand && state.consoleCollapsed) setConsoleCollapsed(false);
+    container.querySelectorAll('[data-console-tab]').forEach((btn) => {
+      const selected = btn.dataset.consoleTab === tab;
+      btn.classList.toggle('active', selected);
+      btn.setAttribute('aria-selected', String(selected));
+    });
+    for (const name of ['result', 'input', 'history', 'debug']) {
+      $(`#console-pane-${name}`).hidden = name !== tab;
+    }
+    if (tab === 'history') renderProblemHistory();
+  }
+
+  consoleCollapseBtn.addEventListener('click', () => {
+    setConsoleCollapsed(!state.consoleCollapsed);
+  });
+
+  $('#console-tabs').addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-console-tab]');
+    if (!btn) return;
+    setConsoleTab(btn.dataset.consoleTab, { expand: true });
+  });
+
+  function renderProblemHistory() {
+    const host = $('#console-history-list');
+    const record = getLearningState().problems[String(problem.id)];
+    const list = Array.isArray(record?.history) ? [...record.history].reverse() : [];
+    if (!list.length) {
+      host.innerHTML = '<div class="console-empty">暂无本题提交或自测记录。</div>';
+      return;
+    }
+    const OUTCOME_LABEL = { pass: '通过', fail: '未通过', error: '运行错误' };
+    host.innerHTML = `<div class="console-history-list">${list
+      .slice(0, 30)
+      .map((entry) => {
+        const isSample = entry.type === 'sample';
+        const badgeCls = isSample ? 'sample' : entry.outcome || 'error';
+        const badgeText = isSample ? '自测' : OUTCOME_LABEL[entry.outcome] || '错误';
+        const modeText = entry.mode === 'acm' ? 'ACM' : '核心代码';
+        const langText = entry.lang ? ` · ${LANG_LABEL[entry.lang] || entry.lang}` : '';
+        return `<div class="console-history-row">
+          <span class="account-outcome ${badgeCls}">${badgeText}</span>
+          <span class="console-history-meta">${modeText}${langText}</span>
+          <span class="console-history-time tabular">${relativeTime(entry.at)}</span>
+        </div>`;
+      })
+      .join('')}</div>`;
   }
 
   // ---------- 代码与草稿 ----------
@@ -294,9 +406,6 @@ export function renderProblem(container, problem) {
     return reportStorage(flushDrafts(), '保存草稿');
   }
 
-  // 判题/自定义运行开始前调用：取消待触发的语法检查，并使已发出的检查失效。
-  // 语法检查与判题共用串行 Pyodide Worker，排队中的检查可能在判题后才返回，
-  // 其回调不得再清除判题刚设置的错误 marker。
   function cancelSyntaxCheck() {
     syntaxToken += 1;
     clearTimeout(syntaxTimer);
@@ -324,6 +433,7 @@ export function renderProblem(container, problem) {
   // ---------- Python 断点单步调试 ----------
   const debugBtn = $('#debug-btn');
   const debugPanel = $('#debug-panel');
+  const debugEmpty = $('#debug-empty');
   const debugStepEl = $('#debug-step');
   const debugBodyEl = $('#debug-body');
   let dbgTrace = null;
@@ -333,6 +443,7 @@ export function renderProblem(container, problem) {
     dbgTrace = null;
     dbgIdx = 0;
     debugPanel.hidden = true;
+    debugEmpty.hidden = false;
     editor?.clearDebugLine?.();
   }
 
@@ -379,6 +490,7 @@ export function renderProblem(container, problem) {
     cancelSyntaxCheck();
     flushDraft();
     stopDebug();
+    setConsoleTab('debug', { expand: true });
     debugBtn.disabled = true;
     runStatus.textContent = '正在采集单步轨迹…';
     try {
@@ -392,8 +504,9 @@ export function renderProblem(container, problem) {
         },
       });
       if (disposed) return;
+      debugEmpty.hidden = true;
+      debugPanel.hidden = false;
       if (res.compileError) {
-        debugPanel.hidden = false;
         debugStepEl.textContent = '调试出错';
         debugBodyEl.innerHTML = `<div class="has-fail">${escapeHtml(res.compileError)}</div>`;
         if (res.errorLine) editor.setError(res.errorLine, res.compileError);
@@ -401,7 +514,6 @@ export function renderProblem(container, problem) {
       }
       const steps = Array.isArray(res.steps) ? res.steps : [];
       if (!steps.length) {
-        debugPanel.hidden = false;
         debugStepEl.textContent = '无可调试步骤';
         debugBodyEl.innerHTML = '<div class="debug-empty">代码未执行到任何语句。</div>';
         return;
@@ -410,9 +522,9 @@ export function renderProblem(container, problem) {
       const bps = editor.getBreakpoints ? editor.getBreakpoints() : new Set();
       const firstHit = bps.size ? steps.findIndex((s) => bps.has(s.line)) : -1;
       dbgIdx = firstHit >= 0 ? firstHit : 0;
-      debugPanel.hidden = false;
       renderDebugStep();
     } catch (err) {
+      debugEmpty.hidden = true;
       debugPanel.hidden = false;
       debugStepEl.textContent = '调试失败';
       debugBodyEl.innerHTML = `<div class="has-fail">${escapeHtml(String(err))}</div>`;
@@ -459,7 +571,10 @@ export function renderProblem(container, problem) {
   });
 
   function updateHint() {
-    debugBtn.hidden = state.lang !== 'python';
+    const isPy = state.lang === 'python';
+    debugBtn.hidden = !isPy;
+    $('#console-tab-debug').hidden = !isPy;
+    if (!isPy && state.consoleTab === 'debug') setConsoleTab('result', { expand: false });
     const hint = $('#editor-hint');
     if (state.mode === 'core') {
       hint.textContent = problem.design ? `实现类 ${problem.className}` : `实现函数 ${problem.functionName}`;
@@ -476,28 +591,28 @@ export function renderProblem(container, problem) {
     }
   }
 
-  // ---------- 自定义测试 ----------
+  // ---------- 自测输入 ----------
 
   function syncCustomTest() {
-    const box = $('#custom-test');
+    const disabled = Boolean(problem.design && state.mode === 'core');
+    $('#console-tab-input').hidden = disabled;
+    $('#custom-run').hidden = disabled;
+    if (disabled && state.consoleTab === 'input') setConsoleTab('result', { expand: false });
+    if (disabled) return;
     const ta = $('#custom-input');
-    if (problem.design && state.mode === 'core') {
-      box.hidden = true;
-      return;
-    }
-    box.hidden = false;
     ta.value = getCustomInput(problem.id, state.mode);
     $('#custom-expected-wrap').hidden = state.mode !== 'acm';
+    $('#custom-input-hint').textContent = state.mode === 'core' ? '函数参数（JSON 数组格式）' : '标准输入内容（原样作为 stdin）';
     ta.placeholder =
       state.mode === 'core'
-        ? `函数参数（JSON 数组），如 ${problem.argSpec ? '[[1,2,3,4,5]]' : '[[2,7,11,15], 9]'}`
-        : '标准输入内容（原样作为 stdin）';
+        ? `如 ${problem.argSpec ? '[[1,2,3,4,5]]' : '[[2,7,11,15], 9]'}`
+        : '输入测试数据，或点击右上角「填入样例」';
   }
 
   function scheduleCustomInputSave() {
     clearTimeout(customInputTimer);
     customInputTimer = setTimeout(() => {
-      reportStorage(saveCustomInput(problem.id, state.mode, $('#custom-input').value), '保存自定义输入');
+      reportStorage(saveCustomInput(problem.id, state.mode, $('#custom-input').value), '保存自测输入');
     }, 400);
   }
 
@@ -507,7 +622,6 @@ export function renderProblem(container, problem) {
       .replace(/\n/g, '<span class="whitespace">⏎</span>\n');
   }
 
-  // 空白可视化下的 diff：空行用占位符高亮，避免看不见的差异
   function diffPairVisual(expected, got) {
     const d = diffPair(expected, got);
     const mark = (html) =>
@@ -528,15 +642,15 @@ export function renderProblem(container, problem) {
       html += `<div class="custom-verdict ${pass ? 'all-pass' : 'has-fail'}">${pass ? '✓ 与期望输出一致' : '✗ 与期望输出不一致'}</div>`;
       if (!pass) {
         const d = wsOn ? diffPairVisual(expected, res.output ?? '') : diffPair(expected, res.output ?? '');
-        html += `<div class="custom-diff"><div><strong>期望</strong></div>${d.expectedHtml}<div><strong>你的输出</strong></div>${d.gotHtml}</div>`;
+        html += `<div class="custom-diff"><div><strong>预期输出</strong></div>${d.expectedHtml}<div><strong>实际输出</strong></div>${d.gotHtml}</div>`;
       }
-      html += '<div class="mode-note">ACM 比对规则：忽略行尾空格，空行有意义，数值默认严格（除非题目配置容差）。</div>';
+      html += '<div class="mode-note">ACM 比对规则：忽略行尾空格，空行有意义。</div>';
     }
     if (res.error) {
       const partial = res.output ? fmt(res.output) + '\n' : '';
       html += `${partial}<span class="run-err">${escapeHtml(res.error)}</span>`;
     } else if (!(snapshot.mode === 'acm' && expected.trim())) {
-      html += snapshot.mode === 'core' ? `返回：${fmt(res.output ?? '')}` : fmt(res.output ?? '');
+      html += snapshot.mode === 'core' ? `实际输出：${fmt(res.output ?? '')}` : fmt(res.output ?? '');
     }
     if (res.stdout && snapshot.mode === 'core') {
       html += `<div class="stdout-label">控制台输出</div><pre class="stdout">${fmt(res.stdout)}</pre>`;
@@ -544,11 +658,29 @@ export function renderProblem(container, problem) {
     out.innerHTML = html;
   }
 
+  function fillSampleInputIfEmpty() {
+    const ta = $('#custom-input');
+    if (ta.value.trim()) return;
+    if (state.mode === 'core') {
+      const sample = problem.tests && problem.tests[0];
+      if (sample) ta.value = JSON.stringify(sample.args);
+    } else {
+      const sample = problem.acmTests && problem.acmTests[0];
+      if (sample) {
+        ta.value = sample.input;
+        const expectedTa = $('#custom-expected');
+        if (!expectedTa.value) expectedTa.value = sample.output;
+      }
+    }
+  }
+
   async function runCustomTest() {
     if ($('#custom-run').disabled || !editor) return;
     cancelSyntaxCheck();
     flushDraft();
-    reportStorage(saveCustomInput(problem.id, state.mode, $('#custom-input').value), '保存自定义输入');
+    fillSampleInputIfEmpty();
+    setConsoleTab('input', { expand: true });
+    reportStorage(saveCustomInput(problem.id, state.mode, $('#custom-input').value), '保存自测输入');
     const out = $('#custom-out');
     const status = $('#custom-status');
     const input = $('#custom-input').value;
@@ -563,6 +695,7 @@ export function renderProblem(container, problem) {
     const token = ++customToken;
     $('#custom-run').disabled = true;
     status.textContent = '运行中…';
+    runStatus.textContent = '自测运行中…';
     out.hidden = true;
     try {
       const res = await runCustom({
@@ -570,7 +703,9 @@ export function renderProblem(container, problem) {
         input,
         onStatus: (stage) => {
           if (!validRoute(token, customToken)) return;
-          status.textContent = stage === 'loading' ? '正在加载 Python 环境…' : stage === 'compiling' ? `正在${compilerLocation}编译运行 ${LANG_LABEL[snapshot.lang] || snapshot.lang}…` : '运行中…';
+          const msg = stage === 'loading' ? '加载 Python 环境中…' : stage === 'compiling' ? `${compilerLocation}编译运行中…` : '运行中…';
+          status.textContent = msg;
+          runStatus.textContent = msg;
         },
       });
       if (!validRoute(token, customToken)) return;
@@ -578,6 +713,7 @@ export function renderProblem(container, problem) {
       renderCustomOutput(res, snapshot, expected);
       out.focus();
       reportStorage(recordSampleRun(problem.id, snapshot.mode, { lang: snapshot.lang }), '保存运行记录');
+      if (state.consoleTab === 'history') renderProblemHistory();
       syncRecords().catch(() => {});
     } catch (err) {
       if (!validRoute(token, customToken)) return;
@@ -588,6 +724,7 @@ export function renderProblem(container, problem) {
       if (validRoute(token, customToken)) {
         $('#custom-run').disabled = false;
         status.textContent = '';
+        runStatus.textContent = '';
       }
     }
   }
@@ -704,7 +841,6 @@ export function renderProblem(container, problem) {
         ? `<a class="hint-anchor" href="#progressive-hints" id="hint-anchor">没思路？本题有 ${hints.length} 条逐级提示 →</a>`
         : '';
       panelBody.innerHTML = `<div class="desc">${anchor}${md(problem.description)}</div>${assistanceHtml()}`;
-      // 渲染层映射：题面中“提示”小节实际展示的是数据范围，避免与逐级提示混淆
       panelBody.querySelectorAll('.desc h3').forEach((h) => {
         if (h.textContent.trim() === '提示') h.textContent = '数据范围';
       });
@@ -749,13 +885,10 @@ export function renderProblem(container, problem) {
     });
   }
 
-  // 左侧跳转目录：全部题目，排版跟随题库列表页视图偏好
   const directory = mountDirectory({ kind: 'problems', currentId: problem.id });
 
   // ---------- 判题结果 ----------
 
-  // 失败用例的「期望 vs 你的输出」差异高亮：
-  // 按行配对，公共前缀/后缀之外的中段分别标绿（期望）标红（你的输出）
   function diffPair(expected, got) {
     const eLines = String(expected).split('\n');
     const gLines = String(got).split('\n');
@@ -797,11 +930,10 @@ export function renderProblem(container, problem) {
     const text = String(value ?? '');
     const rendered = html ?? escapeHtml(text);
     if (text.length <= RESULT_TRUNC) {
-      return `<div class="kv"><span class="k">${label}</span><pre>${rendered}</pre><button type="button" class="result-copy" data-copy-result="${escapeHtml(text)}" aria-label="复制${label}">复制</button></div>`;
+      return `<div class="io-row"><span class="io-label">${label}</span><div class="io-box"><pre>${rendered}</pre><button type="button" class="result-copy io-copy" data-copy-result="${escapeHtml(text)}" aria-label="复制${label}">复制</button></div></div>`;
     }
-    return `<div class="kv result-long"><span class="k">${label}</span>
-      <details><summary>${escapeHtml(text.slice(0, RESULT_TRUNC))}\n…（共 ${text.length} 字符，展开全文）</summary><pre>${escapeHtml(text)}</pre></details>
-      <button type="button" class="result-copy" data-copy-result="${escapeHtml(text)}" aria-label="复制${label}全文">复制全文</button>
+    return `<div class="io-row result-long"><span class="io-label">${label}</span>
+      <div class="io-box"><details><summary>${escapeHtml(text.slice(0, RESULT_TRUNC))}\n…（共 ${text.length} 字符，展开全文）</summary><pre>${escapeHtml(text)}</pre></details><button type="button" class="result-copy io-copy" data-copy-result="${escapeHtml(text)}" aria-label="复制${label}全文">复制全文</button></div>
     </div>`;
   }
 
@@ -955,29 +1087,30 @@ export function renderProblem(container, problem) {
   }
 
   function focusResults() {
-    showMobileTab('result');
-    const pane = $('#result-pane');
-    const rect = pane.getBoundingClientRect();
-    const visible = rect.top >= 0 && rect.bottom <= window.innerHeight && rect.left >= 0 && rect.right <= window.innerWidth;
-    pane.focus({ preventScroll: true });
-    if (!visible) resultsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    setConsoleTab('result', { expand: true });
+    if (mobileMedia.matches) showMobileTab('result');
+    const rect = consolePanel.getBoundingClientRect();
+    const visible = rect.top >= 0 && rect.bottom <= window.innerHeight;
+    if (!visible) consolePanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function renderVerdict(verdict, runLang, assisted) {
     resultEmpty.hidden = true;
     resultsEl.hidden = false;
+    resultsHead.className = 'verdict-banner';
     if (verdict.status === 'unavailable') {
       editor?.clearError();
-      resultsHead.textContent = '判题环境不可用';
+      resultsHead.classList.add('warn');
+      resultsHead.innerHTML = '<span class="verdict-title">判题环境不可用</span>';
       resultsBody.innerHTML = resultValue('提示', verdict.error);
       focusResults();
       return;
     }
     if (verdict.status === 'compileError') {
-      resultsHead.innerHTML =
-        '<span class="has-fail">✗ 编译 / 运行错误' + (verdict.errorLine ? `（第 ${verdict.errorLine} 行）` : '') + '</span>';
+      resultsHead.classList.add('fail');
+      resultsHead.innerHTML = `<span class="verdict-title">编译 / 运行错误${verdict.errorLine ? `（第 ${verdict.errorLine} 行）` : ''}</span>`;
       resultsBody.innerHTML =
-        resultValue('错误', verdict.error) +
+        resultValue('错误信息', verdict.error) +
         (verdict.rawError ? `<details class="raw-error-wrap"><summary>原始错误堆栈</summary><pre class="raw-error">${escapeHtml(verdict.rawError)}</pre></details>` : '');
       if (editor && verdict.errorLine) editor.setError(verdict.errorLine, verdict.error);
       bindResultActions(verdict);
@@ -987,19 +1120,20 @@ export function renderProblem(container, problem) {
     editor?.clearError();
     if (verdict.status === 'timeout') {
       const message = verdict.loading
-        ? 'Python 运行环境加载超时，请检查网络（需访问 CDN）后重试。'
+        ? 'Python 运行环境加载超时，请检查网络后重试。'
         : runLang === 'python'
           ? '代码执行超时，可能存在死循环。Python 运行环境已自动重置。'
           : '代码执行超时，可能存在死循环。';
-      resultsHead.innerHTML = '<span class="has-fail">✗ 执行超时</span>';
-      resultsBody.innerHTML = resultValue('错误', message);
+      resultsHead.classList.add('fail');
+      resultsHead.innerHTML = '<span class="verdict-title">执行超时</span>';
+      resultsBody.innerHTML = resultValue('错误信息', message);
       bindResultActions(verdict);
       focusResults();
       return;
     }
     const passed = verdict.cases.filter((c) => c.pass).length;
     const total = verdict.cases.length;
-    let timeNote = '';
+    let timeMeta = '';
     if (verdict.status === 'pass') {
       if (timerInterval) {
         clearInterval(timerInterval);
@@ -1009,17 +1143,25 @@ export function renderProblem(container, problem) {
       if (timerSec > 0) {
         const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
         const s = String(timerSec % 60).padStart(2, '0');
-        timeNote = ` · 用时 ${m}:${s}`;
+        timeMeta = `<span class="verdict-metric">做题用时 <strong>${m}:${s}</strong></span>`;
       }
     }
-    const runMsNote = typeof verdict.totalTimeMs === 'number' ? ` · 耗时 ${verdict.totalTimeMs} ms` : '';
+    const runMsMeta =
+      typeof verdict.totalTimeMs === 'number'
+        ? `<span class="verdict-metric tabular">${CLOCK_SVG} 运行时间 <strong>${verdict.totalTimeMs}ms</strong></span>`
+        : '';
     const nextLink = verdict.status === 'pass' && nextProblem
-      ? ` <a class="btn primary result-next" href="#/problem/${nextProblem.id}">下一题 →</a>`
+      ? `<a class="btn small primary result-next" href="#/problem/${nextProblem.id}">下一题 →</a>`
       : '';
-    resultsHead.innerHTML =
-      (verdict.status === 'pass'
-        ? `<span class="all-pass">✓ 全部通过（${total}/${total}${runMsNote}${timeNote}）</span>`
-        : `<span class="has-fail">✗ 通过 ${passed}/${total} 个用例${runMsNote}</span>`) + nextLink;
+    resultsHead.classList.add(verdict.status === 'pass' ? 'pass' : 'fail');
+    resultsHead.innerHTML = `
+      <div class="verdict-left">
+        <span class="verdict-title">${verdict.status === 'pass' ? `全部通过 (${total}/${total})` : `答案错误 (${passed}/${total})`}</span>
+        ${runMsMeta}
+        ${timeMeta}
+      </div>
+      ${nextLink}
+    `;
 
     const caseCard = (c) => {
       let expectedHtml;
@@ -1034,14 +1176,14 @@ export function renderProblem(container, problem) {
       const rawError = c.rawError
         ? `<details class="raw-error-wrap"><summary>原始错误堆栈</summary><pre class="raw-error">${escapeHtml(c.rawError)}</pre></details>`
         : '';
-      const stdout = c.stdout ? `<div class="kv"><span class="k">控制台输出</span><pre class="stdout">${escapeHtml(c.stdout)}</pre></div>` : '';
+      const stdout = c.stdout ? resultValue('控制台', c.stdout) : '';
       return `<div class="case ${c.pass ? 'pass' : 'fail'}">
         <div class="case-title">${c.pass ? '<span class="ok">✓</span>' : '<span class="no">✗</span>'} 用例 ${c.index + 1} ${errorBadge}${timeBadge}</div>
         ${resultValue('输入', c.input)}
-        ${resultValue('期望', c.expected, expectedHtml)}
-        ${c.got !== undefined ? resultValue('你的输出', c.got, gotHtml) : ''}
+        ${resultValue('预期输出', c.expected, expectedHtml)}
+        ${c.got !== undefined ? resultValue('实际输出', c.got, gotHtml) : ''}
         ${stdout}
-        ${c.error ? resultValue('错误', c.error) : ''}
+        ${c.error ? resultValue('错误信息', c.error) : ''}
         ${rawError}
       </div>`;
     };
@@ -1078,7 +1220,7 @@ export function renderProblem(container, problem) {
     const token = ++runToken;
     state.running = true;
     runBtn.disabled = true;
-    runStatus.textContent = '运行中…';
+    runStatus.textContent = '判题中…';
     try {
       const verdict = await judge({
         code: snapshot.code,
@@ -1087,7 +1229,7 @@ export function renderProblem(container, problem) {
         lang: snapshot.lang,
         onStatus: (stage) => {
           if (!validRoute(token, runToken)) return;
-          runStatus.textContent = stage === 'loading' ? '正在加载 Python 环境（首次约需几秒）…' : stage === 'compiling' ? `正在${compilerLocation}编译运行 ${LANG_LABEL[snapshot.lang] || snapshot.lang}…` : '运行中…';
+          runStatus.textContent = stage === 'loading' ? '加载 Python 环境中…' : stage === 'compiling' ? `${compilerLocation}编译运行 ${LANG_LABEL[snapshot.lang] || snapshot.lang}…` : '判题中…';
         },
       });
       if (!validRoute(token, runToken)) return;
@@ -1097,6 +1239,7 @@ export function renderProblem(container, problem) {
       reportStorage(recordLearningAttempt(problem.id, snapshot.mode, outcome, { assisted: snapshot.assisted, lang: snapshot.lang }), '保存学习记录');
       updateMistakeBtn();
       renderMistakeInfo();
+      if (state.consoleTab === 'history') renderProblemHistory();
       await syncRecords().catch(() => {});
     } catch (err) {
       if (!validRoute(token, runToken)) return;
@@ -1138,12 +1281,16 @@ export function renderProblem(container, problem) {
       button.classList.toggle('active', selected);
       if (focus && selected) button.focus();
     });
-    for (const name of ['problem', 'code', 'result']) {
-      const pane = $(`#${name}-pane`);
-      const hidden = mobile && name !== tab;
-      pane.hidden = hidden;
-      pane.setAttribute('aria-hidden', String(hidden));
-    }
+    const problemPane = $('#problem-pane');
+    const codePane = $('#code-pane');
+    const resultPane = $('#result-pane');
+    problemPane.hidden = mobile && tab !== 'problem';
+    codePane.hidden = mobile && tab !== 'code';
+    // 移动端在「代码」页签下也保留底部控制台，便于直接点击「自测运行 / 执行并判题」
+    resultPane.hidden = mobile && tab === 'problem';
+    problemPane.setAttribute('aria-hidden', String(problemPane.hidden));
+    codePane.setAttribute('aria-hidden', String(codePane.hidden));
+    resultPane.setAttribute('aria-hidden', String(resultPane.hidden));
     if (!mobile || tab === 'code') requestAnimationFrame(() => editor?.layout?.());
   }
 
@@ -1240,13 +1387,17 @@ export function renderProblem(container, problem) {
 
   function updateMistakeBtn() {
     const saved = isMistake(problem.id);
-    $('#mistake-btn').textContent = saved ? '✓ 已在错题集（点击移除）' : '☆ 加入错题集';
-    $('#mistake-btn').setAttribute('aria-pressed', String(saved));
+    const btn = $('#mistake-btn');
+    btn.textContent = saved ? '★ 错题' : '☆ 错题';
+    btn.title = saved ? '已在错题集（点击移除）' : '加入错题集';
+    btn.classList.toggle('is-saved', saved);
+    btn.setAttribute('aria-pressed', String(saved));
   }
   $('#mistake-btn').addEventListener('click', () => {
     const result = isMistake(problem.id) ? removeMistake(problem.id) : addMistake(problem.id);
     reportStorage(result, '更新错题集');
     updateMistakeBtn();
+    renderMistakeInfo();
   });
 
   // ---------- 初始化 ----------
@@ -1260,7 +1411,7 @@ export function renderProblem(container, problem) {
   container.querySelectorAll('#mode-seg button').forEach((button) => button.classList.toggle('active', button.dataset.mode === state.mode));
   container.querySelectorAll('#lang-seg button').forEach((button) => button.classList.toggle('active', button.dataset.lang === state.lang));
 
-  // 上一题 / 下一题：优先按题库筛选队列（sessionStorage hot100_list_queue），无队列回退题号顺序
+  // 上一题 / 下一题
   const listQueue = readQueue('hot100_list_queue');
   let prev = null;
   let next = null;
@@ -1279,7 +1430,7 @@ export function renderProblem(container, problem) {
     ${next ? `<a class="btn" href="#/problem/${next.id}" aria-label="下一题：${escapeHtml(next.title)}">${next.id}. ${escapeHtml(next.title)} →</a>` : '<span></span>'}
   `;
 
-  // 编辑器高度：恢复上次高度，Pointer Events 拖拽并支持键盘调整。
+  // 编辑器高度
   const editorHost = $('#editor-host');
   const resizeEl = $('#editor-resize');
   const minEditorHeight = 200;
@@ -1332,7 +1483,7 @@ export function renderProblem(container, problem) {
   resizeEl.addEventListener('pointercancel', onResizePointerEnd);
   resizeEl.addEventListener('keydown', onResizeKeydown);
 
-  // ---------- 左右分栏拖拽调宽（桌面端） ----------
+  // 左右分栏拖拽调宽
   const SPLIT_KEY = 'hot100_split_ratio_v1';
   const pmainEl = $('#pmain');
   const splitGutter = $('#split-gutter');
@@ -1382,7 +1533,7 @@ export function renderProblem(container, problem) {
   splitGutter.addEventListener('pointercancel', onSplitEnd);
   splitGutter.addEventListener('dblclick', onSplitDblClick);
 
-  // ---------- 极简做题计时器 ----------
+  // 做题计时器
   const timerToggle = $('#timer-toggle');
   const timerDisplay = $('#timer-display');
   const timerReset = $('#timer-reset');
@@ -1417,7 +1568,7 @@ export function renderProblem(container, problem) {
     renderTimer();
   });
 
-  // 快捷键：Cmd/Ctrl + Enter 判题；Alt+←/→ 切换上/下一题（焦点在编辑器或输入框时不劫持）
+  // 快捷键
   const onKeydown = (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
       event.preventDefault();
@@ -1443,7 +1594,6 @@ export function renderProblem(container, problem) {
   const onPageHide = () => flushDraft();
   window.addEventListener('pagehide', onPageHide);
 
-  // Python 实时语法检查（Pyodide 加载完成后才开启，输入停顿 800ms 后触发）
   createEditor(editorHost, {
     language: state.lang,
     value: initialCode(),
@@ -1478,7 +1628,7 @@ export function renderProblem(container, problem) {
     flushDraft();
     directory.dispose();
     clearTimeout(customInputTimer);
-    reportStorage(saveCustomInput(problem.id, state.mode, $('#custom-input').value), '保存自定义输入');
+    reportStorage(saveCustomInput(problem.id, state.mode, $('#custom-input').value), '保存自测输入');
     disposed = true;
     document.removeEventListener('keydown', onKeydown);
     window.removeEventListener('pagehide', onPageHide);
