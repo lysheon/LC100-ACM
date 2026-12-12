@@ -129,6 +129,19 @@ func main() {
     assert.equal(invalid.status, 'compileError', lang);
     assert.equal(invalid.errorLine, 2, JSON.stringify(invalid));
   }
+  const invalidCore = {
+    c: 'int singleNumber(int* nums, int n) {\n return missing;\n}',
+    java: 'class Solution {\n int singleNumber(int[] nums) { return missing; }\n}',
+    go: 'func singleNumber(nums []int) int {\n return missing\n}',
+    rust: 'impl Solution { pub fn single_number(nums: Vec<i32>) -> i32 {\n missing\n} }',
+  };
+  if (coreSolutions.swift) invalidCore.swift = 'class Solution { func singleNumber(_ nums: [Int]) -> Int {\n return missing\n} }';
+  for (const [lang, code] of Object.entries(invalidCore)) {
+    const invalid = await judge({ problem, code, lang, mode: 'core' });
+    assert.equal(invalid.status, 'compileError', lang);
+    assert.equal(invalid.errorLine, 2, JSON.stringify(invalid));
+    assert.ok(!invalid.error.includes('\uFFFD'), '编译诊断编码异常 ' + lang);
+  }
   const stack = await loadProblem(155);
   const design = await judge({ problem: stack, mode: 'core', lang: 'typescript', code: `class MinStack {
     data: number[] = [];

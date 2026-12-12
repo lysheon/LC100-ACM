@@ -21,7 +21,9 @@ const languages = {
   c: { file: 'main.c', build: ['gcc', '-std=c17', '-O2', 'main.c', '-o', binary, '-lm'] },
   cpp: { file: 'main.cpp', build: ['g++', '-std=c++17', '-O2', 'main.cpp', '-o', binary] },
   java: {
-    file: 'Main.java', build: ['javac', '--release', '17', '-encoding', 'UTF-8', '-proc:none', 'Main.java'],
+    // -encoding 只设置源码编码。Windows 上 JDK 17 的诊断也要和子进程读取方式一致。
+    file: 'Main.java', build: ['javac', ...(process.platform === 'win32' ? ['-J-Dfile.encoding=UTF-8'] : []),
+      '--release', '17', '-encoding', 'UTF-8', '-proc:none', 'Main.java'],
     run: ['java', '-Dfile.encoding=UTF-8', '-cp', '.', 'Main'],
   },
   go: { file: 'main.go', build: ['go', 'build', '-o', binary, 'main.go'] },
