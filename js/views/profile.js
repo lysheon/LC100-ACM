@@ -598,6 +598,7 @@ export function renderProfile(container) {
   return () => {
     disposed = true;
     unbindTopbar();
+    customRangeSelect?.();
     window.removeEventListener('lc100-sync', onSync);
   };
 }

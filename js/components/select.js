@@ -190,13 +190,15 @@ export function enhanceSelect(selectEl) {
   activeInstances.add(inst);
   renderOptions();
 
-  return () => {
+  const cleanup = () => {
     activeInstances.delete(inst);
     delete selectEl.value;
     delete selectEl.dataset.enhanced;
     selectEl.removeAttribute('aria-hidden');
     selectEl.tabIndex = 0;
   };
+  cleanup.sync = renderOptions;
+  return cleanup;
 }
 
 export function enhanceSelects(root) {
