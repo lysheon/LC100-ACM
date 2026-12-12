@@ -7,6 +7,7 @@ import { compareAcmOutput } from '../compare.js';
 import { createEditor } from '../editor.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
 import { confirmDialog } from '../components/confirm.js';
+import { renderTabbedCodeBlock, bindCodeCopy } from '../components/codeblock.js';
 import { md } from '../md.js';
 import { mountDirectory } from '../directory.js';
 import { problems } from '../../problems/index.js';
@@ -137,7 +138,9 @@ export function renderProblem(container, problem) {
     consoleTab: 'result', // result | input | history | debug
     consoleCollapsed: false,
     judgeMode: getJudgeMode(), // practice | exam
-    solLang: initialLang, // 题解参考代码页签当前选中的语言
+    solLang: ['python', 'javascript', 'cpp'].includes(initialLang) ? initialLang : 'python',
+    solMode: ACM_ONLY_LANGS.has(initialLang) ? 'acm' : 'core',
+    solCollapseOpen: false,
     mobileTab: 'problem',
     revealed: savedAssist.revealed,
     hintLevel: savedAssist.hintLevel,
@@ -868,23 +871,33 @@ export function renderProblem(container, problem) {
       });
   }
 
-  function solutionHtml() {
-    const modeSolutions = problem.solutions[state.mode] || {};
-    const availableLangs = ['python', 'javascript', 'cpp', 'java', 'go'].filter((l) => Boolean(modeSolutions[l]));
-    const activeSolLang = modeSolutions[state.solLang]
-      ? state.solLang
-      : modeSolutions[state.lang]
-        ? state.lang
-        : (availableLangs[0] || 'cpp');
-    const code = modeSolutions[activeSolLang] || '';
-    const modeLabel = state.mode === 'core' ? '核心代码' : 'ACM 模式';
-    const langTabsHtml = availableLangs.length
-      ? `<div class="seg sol-lang-seg" role="group" aria-label="参考代码语言">
-          ${availableLangs
-            .map((l) => `<button type="button" data-sol-lang="${l}" class="${l === activeSolLang ? 'active' : ''}" aria-pressed="${l === activeSolLang}">${LANG_LABEL[l] || l}</button>`)
-            .join('')}
+  function buildSolutionCodeBlock(activeApproach = null) {
+    const mode = state.solMode === 'acm' ? 'acm' : 'core';
+    const modeSols = problem.solutions[mode] || {};
+    const hasAcm = Boolean(problem.solutions.acm && Object.keys(problem.solutions.acm).length);
+    const pyCode = mode === 'core' && activeApproach?.code ? activeApproach.code : (modeSols.python || '');
+    const tabs = [
+      { id: 'python', label: 'Python3', lang: 'python', code: pyCode },
+      { id: 'javascript', label: 'JavaScript', lang: 'javascript', code: modeSols.javascript || '' },
+      { id: 'cpp', label: 'C++', lang: 'cpp', code: modeSols.cpp || '' },
+      { id: 'java', label: 'Java', lang: 'java', code: modeSols.java || '' },
+      { id: 'go', label: 'Go', lang: 'go', code: modeSols.go || '' },
+    ].filter((t) => Boolean(t.code));
+
+    const activeId = tabs.some((t) => t.id === state.solLang) ? state.solLang : (tabs[0]?.id || 'python');
+    const refNote = activeApproach && !activeApproach.optimal && (activeId !== 'python' || mode === 'acm')
+      ? '<span class="code-ref-note">最优解参考</span>'
+      : '';
+    const modeToggle = hasAcm
+      ? `<div class="code-mode-toggle" role="group" aria-label="题解代码模式">
+          <button type="button" data-sol-mode="core" class="${mode === 'core' ? 'active' : ''}" aria-pressed="${mode === 'core'}">核心</button>
+          <button type="button" data-sol-mode="acm" class="${mode === 'acm' ? 'active' : ''}" aria-pressed="${mode === 'acm'}">ACM</button>
         </div>`
-      : `<span class="tag">${modeLabel}</span>`;
+      : '';
+    return renderTabbedCodeBlock({ tabs, activeId, extraHtml: refNote + modeToggle, groupId: 'problem-sol' });
+  }
+
+  function solutionHtml() {
     const approaches = Array.isArray(pySolData?.approaches) ? pySolData.approaches : [];
 
     if (approaches.length) {
@@ -916,26 +929,12 @@ export function renderProblem(container, problem) {
         active.meetsRequirement ? '<span class="sol-cx-pill req">满足复杂度要求</span>' : '',
       ].join('');
 
-      const otherRefHtml = availableLangs.length
-        ? `
-        <section class="sol-card">
-          <div class="sol-card-head">
-            <span class="sol-card-title"><span class="sol-step">03</span>${state.mode === 'acm' ? 'ACM 参考代码' : '各语言参考代码'}</span>
-            ${langTabsHtml}
-          </div>
-          <div class="code-with-copy">
-            <button type="button" class="copy-btn" data-copy-code aria-label="复制参考代码">复制</button>
-            <pre><code>${escapeHtml(code)}</code></pre>
-          </div>
-        </section>`
-        : '';
-
       return `
         <div class="solution-block sol-sections">
           ${reqBanner}
           <section class="sol-card sol-py-card">
             <div class="sol-card-head">
-              <span class="sol-card-title"><span class="sol-step">01</span>Python 多解法与复杂度对比</span>
+              <span class="sol-card-title"><span class="sol-step">01</span>多解法与复杂度对比</span>
               <span class="tag">共 ${approaches.length} 种方法</span>
             </div>
             <div class="sol-compare-wrap">
@@ -952,13 +951,10 @@ export function renderProblem(container, problem) {
                 <div class="sol-complexity-bar">${activeBadges}</div>
               </div>
               <div class="sol-card-body sol-approach-summary">${md(active.summary)}</div>
-              <div class="code-with-copy">
-                <button type="button" class="copy-btn" data-copy-code aria-label="复制 Python 题解代码">复制</button>
-                <pre><code>${escapeHtml(active.code)}</code></pre>
-              </div>
+              ${buildSolutionCodeBlock(active)}
             </div>
           </section>
-          <details class="sol-card sol-collapse-card">
+          <details class="sol-card sol-collapse-card"${state.solCollapseOpen ? ' open' : ''}>
             <summary class="sol-card-head sol-collapse-head">
               <span class="sol-card-title"><span class="sol-step">02</span>详细思路与代码拆解</span>
               <span class="sol-collapse-tip">展开查看</span>
@@ -968,13 +964,12 @@ export function renderProblem(container, problem) {
               ${problem.explanation ? `<div class="sol-divider"></div>${md(problem.explanation)}` : ''}
             </div>
           </details>
-          ${otherRefHtml}
         </div>`;
     }
 
     return `
       <div class="solution-block sol-sections">
-        ${pySolLoading ? '<div class="sol-loading-tip">正在加载 Python 多解法与复杂度分析…</div>' : ''}
+        ${pySolLoading ? '<div class="sol-loading-tip">正在加载多解法与复杂度分析…</div>' : ''}
         <section class="sol-card">
           <div class="sol-card-head">
             <span class="sol-card-title"><span class="sol-step">01</span>核心思路</span>
@@ -990,12 +985,8 @@ export function renderProblem(container, problem) {
         <section class="sol-card">
           <div class="sol-card-head">
             <span class="sol-card-title"><span class="sol-step">03</span>参考代码</span>
-            ${langTabsHtml}
           </div>
-          <div class="code-with-copy">
-            <button type="button" class="copy-btn" data-copy-code aria-label="复制参考代码">复制</button>
-            <pre><code>${escapeHtml(code)}</code></pre>
-          </div>
+          ${buildSolutionCodeBlock(null)}
         </section>
       </div>`;
   }
@@ -1091,8 +1082,10 @@ export function renderProblem(container, problem) {
     panelBody.querySelectorAll('.sol-compare-row').forEach((row) => {
       const selectRow = () => {
         const idx = Number(row.dataset.approachIdx);
-        if (Number.isFinite(idx) && idx !== state.approachIdx) {
+        if (Number.isFinite(idx) && (idx !== state.approachIdx || state.solLang !== 'python' || state.solMode !== 'core')) {
           state.approachIdx = idx;
+          state.solLang = 'python';
+          state.solMode = 'core';
           renderPanel();
         }
       };
@@ -1104,29 +1097,28 @@ export function renderProblem(container, problem) {
         }
       });
     });
-    panelBody.querySelectorAll('[data-sol-lang]').forEach((btn) => {
+    panelBody.querySelectorAll('[data-code-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const nextLang = btn.dataset.solLang;
+        const nextLang = btn.dataset.codeTab;
         if (nextLang && nextLang !== state.solLang) {
           state.solLang = nextLang;
           renderPanel();
         }
       });
     });
-    panelBody.querySelectorAll('[data-copy-code]').forEach((copyBtn) => {
-      copyBtn.addEventListener('click', async () => {
-        const code = copyBtn.closest('.code-with-copy')?.querySelector('code')?.textContent || '';
-        try {
-          await navigator.clipboard.writeText(code);
-          copyBtn.textContent = '已复制 ✓';
-        } catch {
-          copyBtn.textContent = '复制失败';
+    panelBody.querySelectorAll('[data-sol-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.dataset.solMode;
+        if (nextMode && nextMode !== state.solMode) {
+          state.solMode = nextMode;
+          renderPanel();
         }
-        setTimeout(() => {
-          if (!disposed) copyBtn.textContent = '复制';
-        }, 1500);
       });
     });
+    panelBody.querySelector('.sol-collapse-card')?.addEventListener('toggle', (event) => {
+      state.solCollapseOpen = Boolean(event.currentTarget.open);
+    });
+    bindCodeCopy(panelBody, () => disposed);
   }
 
   const directory = mountDirectory({ kind: 'problems', currentId: problem.id });
@@ -1566,6 +1558,8 @@ export function renderProblem(container, problem) {
 
   function switchTarget() {
     invalidateAsync();
+    state.solMode = state.mode;
+    if (['python', 'javascript', 'cpp'].includes(state.lang)) state.solLang = state.lang;
     container.querySelectorAll('#mode-seg button').forEach((button) => button.classList.toggle('active', button.dataset.mode === state.mode));
     container.querySelectorAll('#lang-seg button').forEach((button) => button.classList.toggle('active', button.dataset.lang === state.lang));
     if (editor) {

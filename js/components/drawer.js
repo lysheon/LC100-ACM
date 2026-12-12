@@ -6,6 +6,7 @@ import { md } from '../md.js';
 import { exportAll, importAll, flushDrafts, syncRecords, user, MAX_BACKUP_BYTES } from '../account.js';
 import { enhanceSelects } from './select.js';
 import { confirmDialog } from './confirm.js';
+import { renderTabbedCodeBlock, bindCodeCopy } from './codeblock.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
 
@@ -112,8 +113,13 @@ export async function openProblemPreviewDrawer(problemId) {
 
     let solLang = 'python';
     function renderStructuredAnalysis() {
-      const code = p.solutions?.core?.[solLang] || p.solutions?.acm?.[solLang] || '';
       const hints = Array.isArray(p.hints) ? p.hints : [];
+      const tabs = [
+        { id: 'python', label: 'Python3', lang: 'python', code: p.solutions?.core?.python || p.solutions?.acm?.python || '' },
+        { id: 'javascript', label: 'JavaScript', lang: 'javascript', code: p.solutions?.core?.javascript || p.solutions?.acm?.javascript || '' },
+        { id: 'cpp', label: 'C++', lang: 'cpp', code: p.solutions?.core?.cpp || p.solutions?.acm?.cpp || '' },
+      ].filter((t) => Boolean(t.code));
+      const codeCardHtml = renderTabbedCodeBlock({ tabs, activeId: solLang, groupId: 'drawer-sol' });
       return `
         <div class="sol-sections">
           <section class="sol-card">
@@ -141,20 +147,12 @@ export async function openProblemPreviewDrawer(problemId) {
               : ''
           }
           ${
-            code
+            codeCardHtml
               ? `<section class="sol-card">
                   <div class="sol-card-head">
                     <span class="sol-card-title"><span class="sol-step">${hints.length ? '04' : '03'}</span>参考实现</span>
-                    <div class="seg sol-lang-seg" id="drawer-sol-lang">
-                      <button type="button" data-slang="python" class="${solLang === 'python' ? 'active' : ''}">Python</button>
-                      <button type="button" data-slang="javascript" class="${solLang === 'javascript' ? 'active' : ''}">JS</button>
-                      <button type="button" data-slang="cpp" class="${solLang === 'cpp' ? 'active' : ''}">C++</button>
-                    </div>
                   </div>
-                  <div class="code-with-copy">
-                    <button type="button" class="copy-btn" data-drawer-copy>复制</button>
-                    <pre><code>${escapeHtml(code)}</code></pre>
-                  </div>
+                  ${codeCardHtml}
                 </section>`
               : ''
           }
@@ -170,24 +168,16 @@ export async function openProblemPreviewDrawer(problemId) {
         const content = panel.querySelector('#drawer-problem-content');
 
         const bindSolEvents = () => {
-          content.querySelector('#drawer-sol-lang')?.addEventListener('click', (ev) => {
-            const lang = ev.target.dataset.slang;
-            if (!lang || lang === solLang) return;
-            solLang = lang;
-            content.innerHTML = renderStructuredAnalysis();
-            bindSolEvents();
+          content.querySelectorAll('[data-code-tab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const lang = btn.dataset.codeTab;
+              if (!lang || lang === solLang) return;
+              solLang = lang;
+              content.innerHTML = renderStructuredAnalysis();
+              bindSolEvents();
+            });
           });
-          const copyBtn = content.querySelector('[data-drawer-copy]');
-          copyBtn?.addEventListener('click', async () => {
-            const text = content.querySelector('.code-with-copy code')?.textContent || '';
-            try {
-              await navigator.clipboard.writeText(text);
-              copyBtn.textContent = '已复制 ✓';
-            } catch {
-              copyBtn.textContent = '复制失败';
-            }
-            setTimeout(() => { copyBtn.textContent = '复制'; }, 1400);
-          });
+          bindCodeCopy(content);
         };
 
         seg?.addEventListener('click', (e) => {
