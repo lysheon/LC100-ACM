@@ -34,6 +34,33 @@ async function api(path, data) {
   return body;
 }
 
+const ANON_PREF_KEYS = new Set(['hot100_theme_v1', 'hot100_list_view_v1', 'hot100_list_filters_v1', 'hot100_collapsed_groups_v1']);
+
+function bindAnonymousStorage() {
+  const data = new Map();
+  store.bindRecordStorage({
+    getItem: key => (ANON_PREF_KEYS.has(key) ? localStorage.getItem(key) : (data.get(key) ?? null)),
+    setItem: (key, value) => (ANON_PREF_KEYS.has(key) ? localStorage.setItem(key, value) : data.set(key, value)),
+    removeItem: key => (ANON_PREF_KEYS.has(key) ? localStorage.removeItem(key) : data.delete(key)),
+    entries: () => data.entries(),
+  });
+}
+
+export function hasLegacyGuestRecords() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key) continue;
+      if (key.startsWith('hot100_draft_v2:') || key === 'hot100_drafts_v1' || key === 'hot100_custom_v1') return true;
+      if (key === 'hot100_progress_v1' || key === 'hot100_mistakes_v1') {
+        const parsed = JSON.parse(localStorage.getItem(key) || '{}');
+        if (parsed && typeof parsed === 'object' && Object.keys(parsed).length) return true;
+      }
+    }
+  } catch { /* ignore */ }
+  return false;
+}
+
 function loadEntries(entries) {
   const data = new Map(Object.entries(entries));
   store.bindRecordStorage({
@@ -161,23 +188,30 @@ export async function initAccounts() {
     };
     document.addEventListener('visibilitychange', () => { if (document.hidden) saveBeforeLeaving(); });
     window.addEventListener('pagehide', saveBeforeLeaving);
+  } else {
+    bindAnonymousStorage();
   }
   window.addEventListener('online', () => syncRecords().catch(() => {}));
   window.addEventListener('storage', event => { if (event.key === changeKey) location.reload(); });
   window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 }
 
-export async function changeAccount(path, credentials = {}, copyGuest = false) {
+export async function changeAccount(path, credentials = {}, copyGuest = false, redirectHash = '') {
   const result = flushDrafts();
   if (!result.ok) throw result.error;
   await syncRecords();
   const data = path === 'logout' ? { account: user.id } : { ...credentials };
-  if (path === 'register' && !user && copyGuest) data.backup = store.exportAll();
+  if (path === 'register' && !user && copyGuest) {
+    store.bindRecordStorage(null);
+    try { data.backup = store.exportAll(); } finally { bindAnonymousStorage(); }
+  }
   try { await api(path, data); }
   catch (error) {
     if (path !== 'logout' || ![401, 409].includes(error.status)) throw error;
   }
   switching = true;
   try { localStorage.setItem(changeKey, crypto.randomUUID()); } catch { /* 同步接口也会核对当前账号。 */ }
+  const next = typeof redirectHash === 'string' && redirectHash.startsWith('#/') ? redirectHash : (path === 'logout' ? '#/' : '');
+  if (next) location.hash = next;
   location.reload();
 }

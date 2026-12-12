@@ -1,6 +1,6 @@
 // 应用入口：hash 路由 + 全局 ⌘K 命令面板（无 AI 功能、极简浅色风格）
 
-import { initAccounts } from './account.js';
+import { accountsAvailable, initAccounts, user } from './account.js';
 import { articles, loadArticle } from '../knowledge/index.js';
 import { loadProblem, problems } from '../problems/index.js';
 import { initCmdK } from './components/cmdk.js';
@@ -73,24 +73,36 @@ async function route() {
   renderMessage('加载中…', '正在准备页面内容');
 
   const hash = location.hash || '#/';
+  const [routePath, queryString = ''] = hash.split('?');
   try {
-    if (hash === '#/') {
+    if (routePath === '#/login') {
+      const params = new URLSearchParams(queryString);
+      const next = params.get('next') || '#/';
+      const { renderLogin } = await import('./views/login.js');
+      commitView(sequence, `登录 · ${BASE_TITLE}`, () => renderLogin(app, { next }));
+      return;
+    }
+    if (routePath === '#/') {
       const { renderList } = await import('./views/list.js');
       commitView(sequence, `题库 · ${BASE_TITLE}`, () => renderList(app));
       return;
     }
-    if (hash === '#/mistakes') {
+    if (routePath === '#/mistakes') {
+      if (accountsAvailable && !user) {
+        location.replace('#/login?next=' + encodeURIComponent('#/mistakes'));
+        return;
+      }
       const { renderMistakes } = await import('./views/mistakes.js');
       commitView(sequence, `错题集 · ${BASE_TITLE}`, () => renderMistakes(app));
       return;
     }
-    if (hash === '#/knowledge') {
+    if (routePath === '#/knowledge') {
       const { renderKnowledge } = await import('./views/knowledge.js');
       commitView(sequence, `知识补充 · ${BASE_TITLE}`, () => renderKnowledge(app));
       return;
     }
 
-    const knowledgeMatch = hash.match(/^#\/knowledge\/([a-z0-9-]+)$/);
+    const knowledgeMatch = routePath.match(/^#\/knowledge\/([a-z0-9-]+)$/);
     if (knowledgeMatch) {
       const slug = knowledgeMatch[1];
       if (!articles.some((article) => article.slug === slug)) {
@@ -105,11 +117,15 @@ async function route() {
       return;
     }
 
-    const problemMatch = hash.match(/^#\/problem\/(\d+)$/);
+    const problemMatch = routePath.match(/^#\/problem\/(\d+)$/);
     if (problemMatch) {
       const id = Number(problemMatch[1]);
       if (!problems.some((problem) => problem.id === id)) {
         commitMessage(sequence, `页面未找到 · ${BASE_TITLE}`, '404', '没有找到这道题目');
+        return;
+      }
+      if (accountsAvailable && !user) {
+        location.replace('#/login?next=' + encodeURIComponent(routePath));
         return;
       }
       const [{ renderProblem }, problem] = await Promise.all([

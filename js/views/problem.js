@@ -1,7 +1,6 @@
 // 做题页：题面/题解 + 编辑器 + 判题结果
 
-import { accountsAvailable, sessionKey, syncRecords, user } from '../account.js';
-import { openAccountDrawer } from '../components/account-drawer.js';
+import { sessionKey, syncRecords } from '../account.js';
 import { officialProblemIds } from '../studyplan.js';
 import { compilerLocation, judge, runCustom, debugPython, isPythonReady, checkPythonSyntax } from '../judge.js';
 import { compareAcmOutput } from '../compare.js';
@@ -137,20 +136,6 @@ export function renderProblem(container, problem) {
     ${topbarHtml('list')}
     <div class="page-shell">
     <div class="problem-storage-warning" id="storage-warning" role="alert" aria-live="assertive" hidden></div>
-    ${
-      accountsAvailable && !user && !sessionStorage.getItem('lc100_login_banner_dismissed')
-        ? `<div class="problem-login-banner" id="problem-login-banner" role="region" aria-label="账号登录提示">
-            <div class="problem-login-copy">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              <span>游客模式 · 进度与草稿仅保存在当前浏览器</span>
-            </div>
-            <div class="problem-login-actions">
-              <button type="button" class="btn small" id="problem-login-btn">登录 / 注册</button>
-              <button type="button" class="btn ghost small" id="problem-login-dismiss" aria-label="关闭提示">×</button>
-            </div>
-          </div>`
-        : ''
-    }
     <div class="phead">
       <a class="btn small" href="#/">← 题库</a>
       <h1>${problem.id}. ${escapeHtml(problem.title)}</h1>
@@ -264,14 +249,6 @@ export function renderProblem(container, problem) {
 
   const unbindTopbar = bindTopbar(container);
   const $ = (sel) => container.querySelector(sel);
-  const loginBanner = $('#problem-login-banner');
-  if (loginBanner) {
-    $('#problem-login-btn')?.addEventListener('click', () => openAccountDrawer({ reason: 'problem' }));
-    $('#problem-login-dismiss')?.addEventListener('click', () => {
-      try { sessionStorage.setItem('lc100_login_banner_dismissed', '1'); } catch { /* ignore */ }
-      loginBanner.remove();
-    });
-  }
   const panelBody = $('#panel-body');
   const runBtn = $('#run-btn');
   const runStatus = $('#run-status');

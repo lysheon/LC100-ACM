@@ -80,7 +80,12 @@ export function bindTopbar(container) {
   window.addEventListener('lc100-sync', updateAccount);
   const onClick = (e) => {
     if (e.target.closest('[data-open-account]')) {
-      openAccountDrawer();
+      if (!user) {
+        const cur = location.hash && location.hash.startsWith('#/') && !location.hash.startsWith('#/login') ? location.hash : '#/';
+        location.hash = '#/login?next=' + encodeURIComponent(cur);
+      } else {
+        openAccountDrawer();
+      }
       return;
     }
     if (e.target.closest('[data-open-cmdk]')) {

@@ -3547,41 +3547,64 @@ html[data-theme="dark"] .confirm-backdrop {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-/* ---------- Problem Guest Login Reminder & Account Drawer ---------- */
+/* ---------- Standalone Login Page & Account Drawer ---------- */
 
-.problem-login-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  padding: 7px 12px;
-  margin-top: 10px;
-  border-radius: var(--radius-control);
+.login-page {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding-top: 32px;
+  padding-bottom: 56px;
+}
+
+.login-card {
+  width: min(420px, 100%);
+  padding: 26px 24px 22px;
+  border-radius: var(--radius-card);
   border: 1px solid var(--border);
-  background: var(--surface-subtle);
-  color: var(--text-body);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  gap: 18px;
+}
+
+.login-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.login-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.login-head h1 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.login-foot {
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: center;
+}
+
+.login-back {
   font-size: 12.5px;
-}
-
-.problem-login-copy {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--text-body);
-  min-width: 0;
-}
-
-.problem-login-copy svg {
-  flex-shrink: 0;
   color: var(--text-muted);
+  transition: color 0.15s ease;
 }
 
-.problem-login-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
+.login-back:hover {
+  color: var(--text-primary);
 }
 
 .account-shell {
