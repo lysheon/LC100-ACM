@@ -220,7 +220,7 @@ export async function accountHandler(dataDirectory = process.env.LC100_DATA_DIR 
         return json(res, 200, user ? readSession(user, params) : { user: null });
       }
       if (req.method !== 'POST') throw new HttpError(405, '请求方式无效');
-      const body = await readJsonBody(req, ['login', 'logout'].includes(path) ? 4096 : MAX_BACKUP_BYTES * 2);
+      const body = await readJsonBody(req, ['login', 'logout', 'password'].includes(path) ? 4096 : MAX_BACKUP_BYTES * 2);
       if (!body || typeof body !== 'object' || Array.isArray(body)) throw new HttpError(400, '请求格式无效');
       const cookieOptions = hosted ? '; Secure; Path=/' : '; Path=/api/account';
       const setCookie = (value, age) => res.setHeader('Set-Cookie', cookieName(req) + '=' + value + '; HttpOnly; SameSite=Strict' + cookieOptions + '; Max-Age=' + age);
@@ -241,12 +241,33 @@ export async function accountHandler(dataDirectory = process.env.LC100_DATA_DIR 
         setCookie(fresh, sessionAge);
         return json(res, 200, { user: account });
       }
-      if (!['sync', 'logout'].includes(path)) throw new HttpError(404, '接口不存在');
+      if (!['sync', 'logout', 'password'].includes(path)) throw new HttpError(404, '接口不存在');
       // 请求体读取期间，其他标签页可能已退出或更换账号。
       const current = hash && sessionUser.get(hash, Date.now());
       if (!current) throw new HttpError(401, '登录已失效，请重新登录');
       if (body.account !== current.id) throw new HttpError(409, '账号已切换，请刷新页面');
       if (path === 'sync') return json(res, 200, sync.immediate(current.id, body));
+      if (path === 'password') {
+        checkLoginRateLimit(req);
+        if (typeof body.oldPassword !== 'string' || !body.oldPassword) throw new HttpError(400, '请输入当前密码');
+        if (typeof body.newPassword !== 'string' || body.newPassword.length < 8 || body.newPassword.length > 128) {
+          throw new HttpError(400, '新密码长度需为 8–128 个字符');
+        }
+        const existing = db.prepare('SELECT salt, digest FROM users WHERE id=?').get(current.id);
+        if (!existing) throw new HttpError(401, '登录已失效，请重新登录');
+        const oldDigest = await derive(body.oldPassword, existing.salt, 64, { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 });
+        if (!timingSafeEqual(existing.digest, oldDigest)) throw new HttpError(401, '当前密码不正确');
+        const nextSalt = randomBytes(16);
+        const nextDigest = await derive(body.newPassword, nextSalt, 64, { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 });
+        const fresh = randomBytes(32).toString('hex');
+        db.transaction(() => {
+          db.prepare('UPDATE users SET salt=?, digest=? WHERE id=?').run(nextSalt, nextDigest, current.id);
+          db.prepare('DELETE FROM sessions WHERE user_id=?').run(current.id);
+          db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(tokenHash(fresh), current.id, Date.now() + sessionAge * 1000);
+        }).immediate();
+        setCookie(fresh, sessionAge);
+        return json(res, 200, { ok: true });
+      }
       db.prepare('DELETE FROM sessions WHERE token=?').run(hash);
       setCookie('', 0);
       return json(res, 200, { user: null });

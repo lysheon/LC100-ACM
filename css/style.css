@@ -1412,9 +1412,20 @@ div.pgroup-head {
 .case.fail { border-color: rgba(244, 63, 94, 0.28); }
 
 .case-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12.5px;
   font-weight: 600;
   margin-bottom: 6px;
+}
+
+.case-time {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
 }
 
 .case-title .ok { color: var(--emerald); }
@@ -3936,6 +3947,68 @@ html[data-theme="dark"] .confirm-backdrop {
   text-align: center;
   font-size: 13px;
   color: var(--text-muted);
+}
+
+.account-pwd-box {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-subtle);
+  padding: 10px 12px;
+}
+
+.account-pwd-box summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text-primary);
+  user-select: none;
+}
+
+.account-pwd-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.account-pwd-form input[type="password"] {
+  width: 100%;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.account-pwd-form input[type="password"]:focus {
+  outline: none;
+  border-color: var(--sky);
+  box-shadow: var(--sky-ring);
+}
+
+.account-pwd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.account-pwd-status {
+  font-size: 12px;
+  color: var(--text-muted);
+  min-width: 0;
+}
+
+.account-pwd-status.ok {
+  color: var(--emerald);
+}
+
+.account-pwd-status.err {
+  color: var(--rose);
 }
 
 .account-buttons {

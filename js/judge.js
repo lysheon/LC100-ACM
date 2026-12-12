@@ -347,7 +347,7 @@ const PY_CORE_HARNESS =
   PY_ERROR_HELPER +
   PY_PREAMBLE +
   `
-import json
+import json, time
 __spec = json.loads(__arg_spec_json)
 __contract = json.loads(__contract_json)
 __cases = json.loads(__tests_json)
@@ -369,6 +369,7 @@ else:
         else:
             __results = []
             for t in __cases:
+                __t0 = time.perf_counter()
                 try:
                     __args = __build_args(__spec, t['args'])
                     __before = __contract_before(__args, __contract)
@@ -384,16 +385,16 @@ else:
                         __got = __args[0]
                     else:
                         __got = __serialize(__got, __result_kind)
-                    __results.append({'ok': True, 'got': __got})
+                    __results.append({'ok': True, 'got': __got, 'timeMs': round((time.perf_counter() - __t0) * 1000)})
                 except Exception as e:
                     __msg, __etype, __eline = __format_error(e)
-                    __results.append({'ok': False, 'error': __msg, 'errorType': __etype, 'errorLine': __eline})
+                    __results.append({'ok': False, 'error': __msg, 'errorType': __etype, 'errorLine': __eline, 'timeMs': round((time.perf_counter() - __t0) * 1000)})
             __out = json.dumps({'results': __results})
 __out
 `;
 
 const PY_DESIGN_HARNESS = PY_ERROR_HELPER + `
-import json
+import json, time
 __cases = json.loads(__tests_json)
 try:
     __code_obj = compile(__user_code, '<solution>', 'exec')
@@ -413,6 +414,7 @@ else:
         else:
             __results = []
             for t in __cases:
+                __t0 = time.perf_counter()
                 try:
                     __obj = None
                     __out_ops = []
@@ -423,16 +425,16 @@ else:
                         else:
                             __r = getattr(__obj, __op)(*__params)
                             __out_ops.append(None if __r is None else __r)
-                    __results.append({'ok': True, 'got': __out_ops})
+                    __results.append({'ok': True, 'got': __out_ops, 'timeMs': round((time.perf_counter() - __t0) * 1000)})
                 except Exception as e:
                     __msg, __etype, __eline = __format_error(e)
-                    __results.append({'ok': False, 'error': __msg, 'errorType': __etype, 'errorLine': __eline})
+                    __results.append({'ok': False, 'error': __msg, 'errorType': __etype, 'errorLine': __eline, 'timeMs': round((time.perf_counter() - __t0) * 1000)})
             __out = json.dumps({'results': __results})
 __out
 `;
 
 const PY_ACM_HARNESS = PY_ERROR_HELPER + `
-import json, sys, io
+import json, sys, io, time
 class __LimitedOutput(io.StringIO):
     def __init__(self):
         super().__init__()
@@ -454,12 +456,13 @@ else:
         __old_in, __old_out = sys.stdin, sys.stdout
         sys.stdin = io.StringIO(t['input'])
         sys.stdout = __buf = __LimitedOutput()
+        __t0 = time.perf_counter()
         try:
             exec(__code_obj, {})
-            __results.append({'ok': True, 'stdout': __buf.getvalue()})
+            __results.append({'ok': True, 'stdout': __buf.getvalue(), 'timeMs': round((time.perf_counter() - __t0) * 1000)})
         except Exception as e:
             __msg, __etype, __eline = __format_error(e)
-            __results.append({'ok': False, 'stdout': __buf.getvalue(), 'error': __msg, 'errorType': __etype, 'errorLine': __eline})
+            __results.append({'ok': False, 'stdout': __buf.getvalue(), 'error': __msg, 'errorType': __etype, 'errorLine': __eline, 'timeMs': round((time.perf_counter() - __t0) * 1000)})
         finally:
             sys.stdin, sys.stdout = __old_in, __old_out
     __out = json.dumps({'results': __results})
@@ -631,7 +634,7 @@ function jsCoreSource(problem, code) {
     `else if (__userFn) {\n` +
     `  const __results = [];\n` +
     `  for (const t of __tests) {\n` +
-    `    const __cap = __consoleCapture(); const __savedConsole = globalThis.console; globalThis.console = __cap.fake;\n` +
+    `    const __cap = __consoleCapture(); const __savedConsole = globalThis.console; globalThis.console = __cap.fake; const __t0 = performance.now();\n` +
     `    try {\n` +
     `      const args = __buildArgs(__argSpec, t.args); const before = __contractBefore(args, __contract);\n` +
     `      let got = __userFn(...args);\n` +
@@ -642,8 +645,8 @@ function jsCoreSource(problem, code) {
     `      else if (__rk === 'inputArray') got = args[0];\n` +
     `      else got = __serialize(got, __rk);\n` +
     `      const quota = __checkResult(got); if (quota) throw new Error(quota);\n` +
-    `      __results.push({ ok: true, got, stdout: __capText(__cap) });\n` +
-    `    } catch (e) { const __ei = __jsErrorInfo(e); __results.push({ ok: false, error: __ei.message, rawError: __ei.raw, errorLine: __ei.line, stdout: __capText(__cap) }); }\n` +
+    `      __results.push({ ok: true, got, stdout: __capText(__cap), timeMs: Math.round(performance.now() - __t0) });\n` +
+    `    } catch (e) { const __ei = __jsErrorInfo(e); __results.push({ ok: false, error: __ei.message, rawError: __ei.raw, errorLine: __ei.line, stdout: __capText(__cap), timeMs: Math.round(performance.now() - __t0) }); }\n` +
     `    finally { globalThis.console = __savedConsole; }\n` +
     `  }\n` +
     `  __judgeSend({ results: __results });\n` +
@@ -662,7 +665,7 @@ function jsDesignSource(problem, code) {
     `else if (__UserClass) {\n` +
     `  const __results = [];\n` +
     `  for (const t of __tests) {\n` +
-    `    const __cap = __consoleCapture(); const __savedConsole = globalThis.console; globalThis.console = __cap.fake;\n` +
+    `    const __cap = __consoleCapture(); const __savedConsole = globalThis.console; globalThis.console = __cap.fake; const __t0 = performance.now();\n` +
     `    try {\n` +
     `      let obj = null; const out = [];\n` +
     `      for (let i = 0; i < t.ops.length; i++) {\n` +
@@ -670,8 +673,8 @@ function jsDesignSource(problem, code) {
     `        if (op === __CNAME) { obj = new __UserClass(...params); out.push(null); }\n` +
     `        else { const r = obj[op](...params); if (r && typeof r.then === 'function') throw new Error('不支持 Promise 返回值，请返回同步结果'); out.push(r === undefined ? null : r); }\n` +
     `      }\n` +
-    `      const quota = __checkResult(out); if (quota) throw new Error(quota); __results.push({ ok: true, got: out, stdout: __capText(__cap) });\n` +
-    `    } catch (e) { const __ei = __jsErrorInfo(e); __results.push({ ok: false, error: __ei.message, rawError: __ei.raw, errorLine: __ei.line, stdout: __capText(__cap) }); }\n` +
+    `      const quota = __checkResult(out); if (quota) throw new Error(quota); __results.push({ ok: true, got: out, stdout: __capText(__cap), timeMs: Math.round(performance.now() - __t0) });\n` +
+    `    } catch (e) { const __ei = __jsErrorInfo(e); __results.push({ ok: false, error: __ei.message, rawError: __ei.raw, errorLine: __ei.line, stdout: __capText(__cap), timeMs: Math.round(performance.now() - __t0) }); }\n` +
     `    finally { globalThis.console = __savedConsole; }\n` +
     `  }\n` +
     `  __judgeSend({ results: __results });\n` +
@@ -687,11 +690,11 @@ function jsAcmSource(problem, code) {
     `if (__userFn) {\n` +
     `  const __results = [];\n` +
     `  for (const t of __tests) {\n` +
-    `    const __cap = __consoleCapture();\n` +
+    `    const __cap = __consoleCapture(); const __t0 = performance.now();\n` +
     `    try {\n` +
     `      const returned = __userFn(t.input, __cap.fake); if (returned && typeof returned.then === 'function') throw new Error('不支持 Promise，请使用同步代码');\n` +
-    `      __results.push({ ok: true, stdout: __capText(__cap) });\n` +
-    `    } catch (e) { const __ei = __jsErrorInfo(e); __results.push({ ok: false, stdout: __cap.lines.join('\\n'), error: __ei.message, rawError: __ei.raw, errorLine: __ei.line }); }\n` +
+    `      __results.push({ ok: true, stdout: __capText(__cap), timeMs: Math.round(performance.now() - __t0) });\n` +
+    `    } catch (e) { const __ei = __jsErrorInfo(e); __results.push({ ok: false, stdout: __cap.lines.join('\\n'), error: __ei.message, rawError: __ei.raw, errorLine: __ei.line, timeMs: Math.round(performance.now() - __t0) }); }\n` +
     `  }\n` +
     `  __judgeSend({ results: __results });\n` +
     `}\n`
@@ -963,6 +966,7 @@ async function runNativeAcm(lang, problem, code, onStatus) {
   return { results: batch.runs.map(run => ({
     ok: !!run.ok, stdout: run.stdout || '',
     error: run.timeout ? '执行超时（疑似死循环）' : run.runtimeError,
+    ...(typeof run.timeMs === 'number' ? { timeMs: run.timeMs } : {}),
   })) };
 }
 
@@ -976,7 +980,7 @@ async function runCppCore(problem, code, onStatus) {
   while (results.length < problem.tests.length) {
     results.push({ ok: false, error: run.runtimeError || '程序未产出判题结果（可能提前退出）', stdout: '' });
   }
-  return { results };
+  return { results, ...(typeof run.timeMs === 'number' ? { totalTimeMs: run.timeMs } : {}) };
 }
 
 // ---------- 统一判题入口 ----------
@@ -1007,6 +1011,7 @@ function buildVerdict(raw, problem, mode, tests) {
   const cases = raw.results.map((r, i) => {
     const t = tests[i];
     const base = { index: i, pass: false };
+    if (typeof r.timeMs === 'number') base.timeMs = r.timeMs;
     if (mode === 'core' && problem.design) {
       // 设计类：输入展示为操作序列
       base.input = t.ops.map((op, j) => `${op}(${t.params[j].map(fmtValue).join(', ')})`).join(' → ');
@@ -1045,6 +1050,9 @@ function buildVerdict(raw, problem, mode, tests) {
   });
   const status = cases.every((c) => c.pass) ? 'pass' : 'fail';
   const verdict = { status, cases };
+  const timed = cases.filter((c) => typeof c.timeMs === 'number');
+  if (timed.length) verdict.totalTimeMs = timed.reduce((sum, c) => sum + c.timeMs, 0);
+  else if (typeof raw.totalTimeMs === 'number') verdict.totalTimeMs = raw.totalTimeMs;
   if (status === 'fail') {
     // 把首个带行号的失败用例（含运行时错误）的行号透出，供视图层定位到编辑器行
     const withLine = cases.find((c) => !c.pass && typeof c.errorLine === 'number');

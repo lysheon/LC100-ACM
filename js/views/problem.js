@@ -1009,13 +1009,14 @@ export function renderProblem(container, problem) {
         timeNote = ` · 用时 ${m}:${s}`;
       }
     }
+    const runMsNote = typeof verdict.totalTimeMs === 'number' ? ` · 耗时 ${verdict.totalTimeMs} ms` : '';
     const nextLink = verdict.status === 'pass' && nextProblem
       ? ` <a class="btn primary result-next" href="#/problem/${nextProblem.id}">下一题 →</a>`
       : '';
     resultsHead.innerHTML =
       (verdict.status === 'pass'
-        ? `<span class="all-pass">✓ 全部通过（${total}/${total}${timeNote}）</span>`
-        : `<span class="has-fail">✗ 通过 ${passed}/${total} 个用例</span>`) + nextLink;
+        ? `<span class="all-pass">✓ 全部通过（${total}/${total}${runMsNote}${timeNote}）</span>`
+        : `<span class="has-fail">✗ 通过 ${passed}/${total} 个用例${runMsNote}</span>`) + nextLink;
 
     const caseCard = (c) => {
       let expectedHtml;
@@ -1026,12 +1027,13 @@ export function renderProblem(container, problem) {
         gotHtml = diff.gotHtml;
       }
       const errorBadge = c.errorType ? `<span class="error-badge">${escapeHtml(c.errorType)}</span>` : '';
+      const timeBadge = typeof c.timeMs === 'number' ? `<span class="case-time tabular">${c.timeMs} ms</span>` : '';
       const rawError = c.rawError
         ? `<details class="raw-error-wrap"><summary>原始错误堆栈</summary><pre class="raw-error">${escapeHtml(c.rawError)}</pre></details>`
         : '';
       const stdout = c.stdout ? `<div class="kv"><span class="k">控制台输出</span><pre class="stdout">${escapeHtml(c.stdout)}</pre></div>` : '';
       return `<div class="case ${c.pass ? 'pass' : 'fail'}">
-        <div class="case-title">${c.pass ? '<span class="ok">✓</span>' : '<span class="no">✗</span>'} 用例 ${c.index + 1} ${errorBadge}</div>
+        <div class="case-title">${c.pass ? '<span class="ok">✓</span>' : '<span class="no">✗</span>'} 用例 ${c.index + 1} ${errorBadge}${timeBadge}</div>
         ${resultValue('输入', c.input)}
         ${resultValue('期望', c.expected, expectedHtml)}
         ${c.got !== undefined ? resultValue('你的输出', c.got, gotHtml) : ''}

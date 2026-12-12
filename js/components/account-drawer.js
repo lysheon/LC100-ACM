@@ -1,4 +1,4 @@
-import { accountsAvailable, changeAccount, getLearningState, getMistakes, getProgress, refreshRecords, syncError, user } from '../account.js';
+import { accountsAvailable, changeAccount, changePassword, getLearningState, getMistakes, getProgress, refreshRecords, syncError, user } from '../account.js';
 import { problems } from '../../problems/index.js';
 import { closeDrawer, openDrawer } from './drawer.js';
 
@@ -202,6 +202,27 @@ function showRecords() {
           ${ALERT_SVG}
           <span data-alert-text></span>
         </div>
+        <details class="account-pwd-box">
+          <summary>修改密码</summary>
+          <form class="account-pwd-form" novalidate>
+            <div class="account-field">
+              <label for="acc-old-pwd">当前密码</label>
+              <input id="acc-old-pwd" name="oldPassword" type="password" autocomplete="current-password" maxlength="128" placeholder="输入当前密码" required>
+            </div>
+            <div class="account-field">
+              <label for="acc-new-pwd">新密码</label>
+              <input id="acc-new-pwd" name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="至少 8 个字符" required>
+            </div>
+            <div class="account-field">
+              <label for="acc-confirm-pwd">确认新密码</label>
+              <input id="acc-confirm-pwd" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="再次输入新密码" required>
+            </div>
+            <div class="account-pwd-foot">
+              <span class="account-pwd-status" data-pwd-status role="status" aria-live="polite"></span>
+              <button type="submit" class="btn small primary">更新密码</button>
+            </div>
+          </form>
+        </details>
         <div class="account-buttons">
           <button type="button" class="btn" data-retry hidden>重试同步</button>
           <button type="button" class="btn ghost" data-logout>退出登录</button>
@@ -251,6 +272,38 @@ function showRecords() {
       update();
       window.addEventListener('lc100-sync', update);
       retry.onclick = () => openAccountDrawer();
+      const pwdForm = panel.querySelector('.account-pwd-form');
+      const pwdStatus = panel.querySelector('[data-pwd-status]');
+      const pwdSubmit = pwdForm.querySelector('[type=submit]');
+      const setPwdStatus = (msg, ok = false) => {
+        pwdStatus.textContent = msg || '';
+        pwdStatus.classList.toggle('ok', ok);
+        pwdStatus.classList.toggle('err', Boolean(msg) && !ok);
+      };
+      pwdForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (pwdSubmit.disabled) return;
+        const oldPwd = pwdForm.elements.oldPassword.value;
+        const newPwd = pwdForm.elements.newPassword.value;
+        const confirmPwd = pwdForm.elements.confirmPassword.value;
+        if (!oldPwd) return setPwdStatus('请输入当前密码');
+        if (newPwd.length < 8 || newPwd.length > 128) return setPwdStatus('新密码长度需为 8–128 个字符');
+        if (newPwd !== confirmPwd) return setPwdStatus('两次输入的新密码不一致');
+        if (newPwd === oldPwd) return setPwdStatus('新密码不能与当前密码相同');
+        pwdSubmit.disabled = true;
+        pwdSubmit.textContent = '更新中…';
+        setPwdStatus('');
+        try {
+          await changePassword(oldPwd, newPwd);
+          pwdForm.reset();
+          setPwdStatus('密码已更新，其他设备会话已失效', true);
+        } catch (error) {
+          setPwdStatus(error.message || '修改失败，请重试');
+        } finally {
+          pwdSubmit.disabled = false;
+          pwdSubmit.textContent = '更新密码';
+        }
+      });
       const logout = panel.querySelector('[data-logout]');
       logout.onclick = async () => {
         logout.disabled = true;

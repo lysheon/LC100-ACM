@@ -215,3 +215,8 @@ export async function changeAccount(path, credentials = {}, copyGuest = false, r
   if (next) location.hash = next;
   location.reload();
 }
+
+export async function changePassword(oldPassword, newPassword) {
+  if (!user) throw new Error('请先登录');
+  return api('password', { account: user.id, oldPassword, newPassword });
+}
