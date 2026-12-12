@@ -55,19 +55,17 @@ export function renderLogin(container, { next = '#/' } = {}) {
             <label for="login-username">用户名</label>
             <div class="account-input-wrap">
               <span class="account-input-icon">${USER_SVG}</span>
-              <input id="login-username" name="username" autocomplete="username" maxlength="32" placeholder="输入用户名" required>
+              <input id="login-username" name="username" autocomplete="username" placeholder="输入用户名" required>
             </div>
-            <span class="account-hint" data-user-hint hidden>支持 2–32 位字母、汉字、数字、_ 或 -</span>
           </div>
 
           <div class="account-field">
             <label for="login-password">密码</label>
             <div class="account-input-wrap">
               <span class="account-input-icon">${LOCK_SVG}</span>
-              <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="输入密码" required>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="输入密码" required>
               <button type="button" class="account-eye" data-toggle-pwd aria-label="显示密码" title="显示密码">${EYE_SVG}</button>
             </div>
-            <span class="account-hint" data-pwd-hint hidden>至少 8 个字符（最长 128 位）</span>
           </div>
 
           <label class="account-copy-card" hidden>
@@ -102,8 +100,6 @@ export function renderLogin(container, { next = '#/' } = {}) {
   const alertText = form.querySelector('[data-alert-text]');
   const titleEl = container.querySelector('[data-login-title]');
   const subEl = container.querySelector('[data-login-sub]');
-  const userHint = form.querySelector('[data-user-hint]');
-  const pwdHint = form.querySelector('[data-pwd-hint]');
   const copyCard = form.querySelector('.account-copy-card');
   const eyeBtn = form.querySelector('[data-toggle-pwd]');
   const hasRecords = hasLegacyGuestRecords();
@@ -130,12 +126,9 @@ export function renderLogin(container, { next = '#/' } = {}) {
         ? '每位用户的答题记录、代码草稿与错题本完全独立保存。'
         : defaultSub;
       submit.textContent = register ? '创建并进入' : '登录并继续';
-      username.placeholder = register ? '2–32 位字符（支持汉字/字母/数字）' : '输入用户名';
+      username.placeholder = '输入用户名';
       password.autocomplete = register ? 'new-password' : 'current-password';
-      password.minLength = register ? 8 : 1;
-      password.placeholder = register ? '至少 8 个字符' : '输入密码';
-      userHint.hidden = !register;
-      pwdHint.hidden = !register;
+      password.placeholder = register ? '设置密码' : '输入密码';
       copyCard.hidden = !register || !hasRecords;
       setError('');
       form.querySelectorAll('[data-auth-tab]').forEach((button) => {
@@ -154,11 +147,6 @@ export function renderLogin(container, { next = '#/' } = {}) {
     if (!name) {
       setError('请输入用户名');
       username.focus();
-      return;
-    }
-    if (path === 'register' && pwd.length < 8) {
-      setError('密码长度至少需要 8 个字符');
-      password.focus();
       return;
     }
     if (!pwd) {

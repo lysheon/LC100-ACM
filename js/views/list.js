@@ -161,7 +161,6 @@ export function renderList(container) {
       <div class="hero-inner">
         <div class="hero-copy">
           <h1 class="hero-title">LeetCode <span class="accent-grad">Hot100</span></h1>
-          <p class="hero-sub">按官方 17 专题索引整理的本地刷题榜单，支持核心代码与 ACM 双模式判题。</p>
         </div>
         <div class="hero-actions">
           <div class="progress-pill" aria-label="完成进度">

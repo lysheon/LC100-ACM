@@ -47,18 +47,16 @@ function showLogin(options = {}) {
             <label for="acc-username">用户名</label>
             <div class="account-input-wrap">
               <span class="account-input-icon">${USER_SVG}</span>
-              <input id="acc-username" name="username" autocomplete="username" maxlength="32" placeholder="输入用户名" required>
+              <input id="acc-username" name="username" autocomplete="username" placeholder="输入用户名" required>
             </div>
-            <span class="account-hint" data-user-hint hidden>支持 2–32 位字母、汉字、数字、_ 或 -</span>
           </div>
           <div class="account-field">
             <label for="acc-password">密码</label>
             <div class="account-input-wrap">
               <span class="account-input-icon">${LOCK_SVG}</span>
-              <input id="acc-password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="输入密码" required>
+              <input id="acc-password" name="password" type="password" autocomplete="current-password" placeholder="输入密码" required>
               <button type="button" class="account-eye" data-toggle-pwd aria-label="显示密码" title="显示密码">${EYE_SVG}</button>
             </div>
-            <span class="account-hint" data-pwd-hint hidden>至少 8 个字符（最长 128 位）</span>
           </div>
           <label class="account-copy-card" hidden>
             <input type="checkbox" name="copyGuest" checked>
@@ -83,8 +81,6 @@ function showLogin(options = {}) {
       const alertBox = form.querySelector('.account-alert');
       const alertText = form.querySelector('[data-alert-text]');
       const heroSub = panel.querySelector('[data-hero-sub]');
-      const userHint = panel.querySelector('[data-user-hint]');
-      const pwdHint = panel.querySelector('[data-pwd-hint]');
       const copyCard = form.querySelector('.account-copy-card');
       const eyeBtn = form.querySelector('[data-toggle-pwd]');
       const hasRecords = hasGuestRecords();
@@ -110,12 +106,9 @@ function showLogin(options = {}) {
             ? '设置用户名与密码，独立保存刷题进度与错题记录。'
             : defaultSub;
           submit.textContent = register ? '创建并登录' : '登录';
-          username.placeholder = register ? '2–32 位字符（支持汉字/字母/数字）' : '输入用户名';
+          username.placeholder = '输入用户名';
           password.autocomplete = register ? 'new-password' : 'current-password';
-          password.minLength = register ? 8 : 1;
-          password.placeholder = register ? '至少 8 个字符' : '输入密码';
-          userHint.hidden = !register;
-          pwdHint.hidden = !register;
+          password.placeholder = register ? '设置密码' : '输入密码';
           copyCard.hidden = !register || !hasRecords;
           setError('');
           form.querySelectorAll('[data-auth-tab]').forEach((button) => {
@@ -134,11 +127,6 @@ function showLogin(options = {}) {
         if (!name) {
           setError('请输入用户名');
           username.focus();
-          return;
-        }
-        if (path === 'register' && pwd.length < 8) {
-          setError('密码长度至少需要 8 个字符');
-          password.focus();
           return;
         }
         if (!pwd) {
@@ -209,7 +197,7 @@ function showRecords() {
               <label for="acc-old-pwd">当前密码</label>
               <div class="account-input-wrap">
                 <span class="account-input-icon">${LOCK_SVG}</span>
-                <input id="acc-old-pwd" name="oldPassword" type="password" autocomplete="current-password" maxlength="128" placeholder="输入当前密码" required>
+                <input id="acc-old-pwd" name="oldPassword" type="password" autocomplete="current-password" placeholder="输入当前密码" required>
                 <button type="button" class="account-eye" data-toggle-pwd aria-label="显示密码" title="显示密码">${EYE_SVG}</button>
               </div>
             </div>
@@ -217,7 +205,7 @@ function showRecords() {
               <label for="acc-new-pwd">新密码</label>
               <div class="account-input-wrap">
                 <span class="account-input-icon">${LOCK_SVG}</span>
-                <input id="acc-new-pwd" name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="至少 8 个字符" required>
+                <input id="acc-new-pwd" name="newPassword" type="password" autocomplete="new-password" placeholder="输入新密码" required>
                 <button type="button" class="account-eye" data-toggle-pwd aria-label="显示密码" title="显示密码">${EYE_SVG}</button>
               </div>
             </div>
@@ -225,7 +213,7 @@ function showRecords() {
               <label for="acc-confirm-pwd">确认新密码</label>
               <div class="account-input-wrap">
                 <span class="account-input-icon">${LOCK_SVG}</span>
-                <input id="acc-confirm-pwd" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="再次输入新密码" required>
+                <input id="acc-confirm-pwd" name="confirmPassword" type="password" autocomplete="new-password" placeholder="再次输入新密码" required>
                 <button type="button" class="account-eye" data-toggle-pwd aria-label="显示密码" title="显示密码">${EYE_SVG}</button>
               </div>
             </div>
@@ -310,7 +298,7 @@ function showRecords() {
         const newPwd = pwdForm.elements.newPassword.value;
         const confirmPwd = pwdForm.elements.confirmPassword.value;
         if (!oldPwd) return setPwdStatus('请输入当前密码');
-        if (newPwd.length < 8 || newPwd.length > 128) return setPwdStatus('新密码长度需为 8–128 个字符');
+        if (!newPwd) return setPwdStatus('请输入新密码');
         if (newPwd !== confirmPwd) return setPwdStatus('两次输入的新密码不一致');
         if (newPwd === oldPwd) return setPwdStatus('新密码不能与当前密码相同');
         pwdSubmit.disabled = true;

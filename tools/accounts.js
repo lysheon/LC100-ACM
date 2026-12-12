@@ -101,9 +101,9 @@ function checkLoginRateLimit(req) {
 
 function credentials(body) {
   const name = typeof body.username === 'string' ? body.username.trim().normalize('NFKC') : '';
-  if (!/^[\p{L}\p{N}_-]{2,32}$/u.test(name)) throw new HttpError(400, '用户名需为 2–32 个字母、汉字、数字、下划线或短横线');
-  if (typeof body.password !== 'string' || body.password.length < 8 || body.password.length > 128) {
-    throw new HttpError(400, '密码长度需为 8–128 个字符');
+  if (!name) throw new HttpError(400, '请输入用户名');
+  if (typeof body.password !== 'string' || !body.password) {
+    throw new HttpError(400, '请输入密码');
   }
   return { name, login: name.toLowerCase() };
 }
@@ -250,8 +250,8 @@ export async function accountHandler(dataDirectory = process.env.LC100_DATA_DIR 
       if (path === 'password') {
         checkLoginRateLimit(req);
         if (typeof body.oldPassword !== 'string' || !body.oldPassword) throw new HttpError(400, '请输入当前密码');
-        if (typeof body.newPassword !== 'string' || body.newPassword.length < 8 || body.newPassword.length > 128) {
-          throw new HttpError(400, '新密码长度需为 8–128 个字符');
+        if (typeof body.newPassword !== 'string' || !body.newPassword) {
+          throw new HttpError(400, '请输入新密码');
         }
         const existing = db.prepare('SELECT salt, digest FROM users WHERE id=?').get(current.id);
         if (!existing) throw new HttpError(401, '登录已失效，请重新登录');

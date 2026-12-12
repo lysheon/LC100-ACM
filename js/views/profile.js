@@ -315,15 +315,15 @@ export function renderProfile(container) {
                   <form class="account-pwd-form" novalidate>
                     <div class="account-field">
                       <label for="prof-old-pwd">当前密码</label>
-                      <input id="prof-old-pwd" name="oldPassword" type="password" autocomplete="current-password" maxlength="128" placeholder="输入当前密码" required>
+                      <input id="prof-old-pwd" name="oldPassword" type="password" autocomplete="current-password" placeholder="输入当前密码" required>
                     </div>
                     <div class="account-field">
                       <label for="prof-new-pwd">新密码</label>
-                      <input id="prof-new-pwd" name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="至少 8 个字符" required>
+                      <input id="prof-new-pwd" name="newPassword" type="password" autocomplete="new-password" placeholder="输入新密码" required>
                     </div>
                     <div class="account-field">
                       <label for="prof-confirm-pwd">确认新密码</label>
-                      <input id="prof-confirm-pwd" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="再次输入新密码" required>
+                      <input id="prof-confirm-pwd" name="confirmPassword" type="password" autocomplete="new-password" placeholder="再次输入新密码" required>
                     </div>
                     <div class="account-pwd-foot">
                       <span class="account-pwd-status" data-pwd-status role="status" aria-live="polite"></span>
@@ -546,7 +546,7 @@ export function renderProfile(container) {
       const newPwd = pwdForm.elements.newPassword.value;
       const confirmPwd = pwdForm.elements.confirmPassword.value;
       if (!oldPwd) return setPwdStatus('请输入当前密码');
-      if (newPwd.length < 8 || newPwd.length > 128) return setPwdStatus('新密码长度需为 8–128 个字符');
+      if (!newPwd) return setPwdStatus('请输入新密码');
       if (newPwd !== confirmPwd) return setPwdStatus('两次输入的新密码不一致');
       if (newPwd === oldPwd) return setPwdStatus('新密码不能与当前密码相同');
       pwdSubmit.disabled = true;
