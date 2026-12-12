@@ -1,0 +1,33 @@
+// 可按本机已安装的工具链选择语言，例如 node tools/test-native-core.mjs java go
+import assert from 'node:assert/strict';
+import { loadProblem } from '../problems/index.js';
+import { officialProblemIds } from '../js/studyplan.js';
+import { starterCode } from '../js/templates.js';
+import { nativeJob } from '../js/core/native.js';
+import { CPP_SENTINEL } from '../js/judge-cpp.js';
+import { useProjectToolchains, judgeLocally, validSubmission } from './local-judge.js';
+
+useProjectToolchains();
+const langs = process.argv.slice(2);
+for (const lang of langs.length ? langs : ['c', 'java', 'go', 'rust', 'swift']) {
+  let total = 0;
+  for (const id of officialProblemIds) {
+    const problem = await loadProblem(id);
+    const code = starterCode(problem, 'core', lang);
+    const { source, inputs, parse } = await nativeJob(lang, problem, code);
+    assert.ok(validSubmission({ lang, source, inputs }), lang + ' #' + id);
+    const batch = await judgeLocally({ lang, source, inputs }, AbortSignal.timeout(120000));
+    const run = batch.runs?.[0];
+    assert.ok(run?.ok, lang + ' #' + id + ' ' + JSON.stringify(batch));
+    const count = run.stdout.split('\n').filter(line => line.startsWith(CPP_SENTINEL)).length;
+    assert.equal(count, problem.tests.length, lang + ' #' + id + ' ' + run.stdout.slice(0, 300));
+    const { results } = parse(run);
+    for (const r of results) {
+      // 最近公共祖先的空模板按预期不满足“返回输入树中的节点”约束。
+      if (id === 236) assert.match(r.error, /输入树中的节点/);
+      else assert.ok(r.ok, lang + ' #' + id + ' ' + r.error);
+      total++;
+    }
+  }
+  console.log(lang, officialProblemIds.size, '道题的核心模板编译运行通过，共', total, '个用例');
+}

@@ -1,3 +1,6 @@
+import { NATIVE_LANGS } from './languages.js';
+import { nativeTemplate, signature } from './core/signature.js';
+
 function defaultAcmTemplate(lang) {
   if (lang === 'java') {
     return `import java.io.*;
@@ -124,16 +127,15 @@ function tsType(type) {
 function tsCoreTemplate(problem) {
   const doc = problem.templates.core.javascript;
   if (problem.design) return (typeScriptClasses[problem.className] ?? doc) + '\n';
-  const params = Array.from(doc.matchAll(/@param\s+\{([^}]+)\}\s+(\w+)/g),
-    ([, type, name]) => `${name}: ${tsType(type)}`);
-  const result = doc.match(/@returns?\s+\{([^}]+)\}/)?.[1];
-  if (!result) return doc;
-  const signature = `function ${problem.functionName}(${params.join(', ')}): ${tsType(result)}`;
+  const fn = signature(problem);
+  const params = fn.params.map(({ name, type }) => `${name}: ${tsType(type)}`);
+  const result = fn.result === 'double' ? 'number' : fn.result;
+  const declaration = `function ${problem.functionName}(${params.join(', ')}): ${tsType(result)}`;
   const definitions = Object.entries(typeScriptNodes)
-    .filter(([name]) => signature.includes(name))
+    .filter(([name]) => declaration.includes(name))
     .map(([name, constructor]) => `class ${name} {\n    ${constructor}\n}\n\n`).join('');
   const todo = result === 'void' ? '// 请在原数据上修改' : "throw new Error('请实现此函数');";
-  return `${definitions}${signature} {\n    ${todo}\n}\n`;
+  return `${definitions}${declaration} {\n    ${todo}\n}\n`;
 }
 
 export function starterCode(problem, mode, lang) {
@@ -142,5 +144,6 @@ export function starterCode(problem, mode, lang) {
   if (lang === 'typescript') {
     return mode === 'core' ? tsCoreTemplate(problem) : problem.templates.acm.javascript;
   }
+  if (mode === 'core' && NATIVE_LANGS.has(lang)) return nativeTemplate(problem, lang);
   return mode === 'acm' ? defaultAcmTemplate(lang) : '';
 }

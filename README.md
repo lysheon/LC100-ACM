@@ -6,7 +6,7 @@
 
 - **官方 17 章节索引榜单**：对照力扣「Hot 100」官方学习计划按 17 个专题（哈希、双指针、滑动窗口、子串、普通数组、矩阵、链表、二叉树、图论、回溯、二分查找、栈、堆、贪心算法、动态规划、多维动态规划、技巧）整理全部 100 道题，桌面端配有支持滚动高亮（Scroll-Spy）的右侧吸顶索引目录与筛选一键「重置」，移动端提供横向快速跳转胶囊。
 - **CodeTop 高频** 按面试频度排列本题库的 Hot 100，支持公司、难度、标签、状态和关键词组合筛选。上一题、下一题、随机一题均沿用筛选结果。
-- **九种判题语言** 中，Python、JavaScript、TypeScript、C++ 支持核心代码和 ACM。C、Rust、Java、Go、Swift 支持 ACM，选择后自动切换。草稿按题目、语言和模式分别保存。
+- **九种语言均支持核心代码和 ACM**。切换模式保留所选语言，切换语言保留当前模式。草稿按题目、语言和模式分别保存。
 - **Python 调试器** 支持语法检查、断点和单步调试。调试在浏览器中使用 Pyodide 执行。
 - **个人数据看板（`#/profile`）**：点击顶栏用户名进入独立看板页，展示三段式解题进度环（简单 / 中等 / 困难）、12 个月每日提交热力图（支持「过去一年」与按年份切换）、最近通过与全部判题记录、密码修改与退出登录；账号与记录保存在本地 SQLite 数据库（优先使用 `better-sqlite3`，缺失时自动回退 Node 内置 `node:sqlite`）。
 - **牛客风格工作台与底部可折叠控制台**：
@@ -107,11 +107,15 @@ npm run fetch-vendor
 | JavaScript | 核心、ACM | Node.js |
 | TypeScript | 核心、ACM | `npm ci` 安装的 TypeScript 5.9.3，按 ES2022 类型检查后由 Node.js 执行 |
 | C++ | 核心、ACM | `g++`，C++17 |
-| C | ACM | `gcc`，C17 |
-| Rust | ACM | `rustc`，Edition 2021，使用标准库 |
-| Java | ACM | JDK 17+ 的 `javac` 和 `java` |
-| Go | ACM | `go` 和标准库 |
-| Swift | ACM | `swiftc` |
+| C | 核心、ACM | `gcc`，C17 |
+| Rust | 核心、ACM | `rustc`，Edition 2021，使用标准库 |
+| Java | 核心、ACM | JDK 17+ 的 `javac` 和 `java` |
+| Go | 核心、ACM | `go` 和标准库 |
+| Swift | 核心、ACM | `swiftc` 与 Foundation |
+
+核心代码模式下按编辑器模板实现函数或类即可。判题器负责构造链表、二叉树等输入，以及检查原地修改和节点引用。C 的返回数组需填写 `returnSize`，二维数组还需填写 `returnColumnSizes`。Rust 普通链表使用 `Box`，涉及环或共享节点的题目使用 `Rc<RefCell<_>>`。
+
+自测时，普通题输入 JSON 参数数组，例如两数之和可填 `[[2,7,11,15],9]`。设计题输入 `[操作列表,参数列表]`，例如 `[["MinStack","push","top"],[[],[3],[]]]`。
 
 JavaScript 和 TypeScript 的 ACM 模式用字符串 `input` 读取本组输入，使用 `console.log` 输出。TypeScript 每次提交只编译一次，全部用例复用这份编译结果。原生编译语言的 ACM 模式从标准输入读入，每组用例独立启动进程。
 
@@ -153,8 +157,9 @@ npm run validate -- problems/p10001-my-sum.js
 npm run check:manifests   # 核对索引
 npm run validate          # 校验全题库及参考解，使用 Python 3 和 g++
 npm run test:accounts     # 校验账号隔离、并发与重启持久化
-npm run test:practice     # 核对 CodeTop 排序、讲解、备份和 TypeScript 模板
-npm run test:judge        # 实测 C、C++、Rust、TypeScript、Java、Go 判题和 Python 全部多解法
+npm run test:practice     # 核对 CodeTop 排序、讲解、备份和九语言双模式模板
+npm run test:judge        # 实测双模式判题和 Python 全部多解法，Swift 按工具链可用性运行
+npm run test:core -- c java go rust swift  # 按需选择语言，逐题编译并运行原生核心模板
 ```
 
 ## 快捷键

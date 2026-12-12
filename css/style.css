@@ -2869,6 +2869,10 @@ div.pgroup-head {
   width: 132px;
 }
 
+.phead .cselect-menu {
+  max-height: min(390px, 65dvh);
+}
+
 .phead .cselect-trigger,
 .phead .btn,
 .phead .seg {

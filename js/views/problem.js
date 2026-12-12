@@ -5,7 +5,7 @@ import { officialProblemIds } from '../studyplan.js';
 import { compilerLocation, judge, runCustom, debugPython, isPythonReady, prewarmPython, checkPythonSyntax } from '../judge.js';
 import { compareAcmOutput } from '../compare.js';
 import { createEditor } from '../editor.js';
-import { ACM_ONLY_LANGS, LANG_LABEL } from '../languages.js';
+import { LANG_LABEL } from '../languages.js';
 import { starterCode } from '../templates.js';
 import { enhanceSelect } from '../components/select.js';
 import { loadSolutionGuide } from '../components/solution-guide.js';
@@ -103,15 +103,20 @@ export function renderProblem(container, problem) {
   const savedAssist = getAssistState(problem.id);
   const preferred = getLangPref();
   const initialLang = Object.hasOwn(LANG_LABEL, preferred) ? preferred : 'python';
+  const modeKey = sessionKey('hot100_code_mode_v1');
+  let initialMode = 'core';
+  try {
+    if (sessionStorage.getItem(modeKey) === 'acm') initialMode = 'acm';
+  } catch {}
   const state = {
-    mode: ACM_ONLY_LANGS.has(initialLang) ? 'acm' : 'core',
+    mode: initialMode,
     lang: initialLang,
     tab: 'desc',
     consoleTab: 'result', // result | input | history | debug
     consoleCollapsed: false,
     judgeMode: getJudgeMode(), // practice | exam
     solLang: referenceLang(initialLang),
-    solMode: ACM_ONLY_LANGS.has(initialLang) ? 'acm' : 'core',
+    solMode: initialMode,
     solCollapseOpen: false,
     mobileTab: 'problem',
     revealed: savedAssist.revealed,
@@ -184,7 +189,7 @@ export function renderProblem(container, problem) {
       </div>
       <select id="lang-seg" aria-label="编程语言">
         ${Object.entries(LANG_LABEL).map(([id, label]) =>
-          `<option value="${id}">${label}${ACM_ONLY_LANGS.has(id) ? ' · ACM' : ''}</option>`).join('')}
+          `<option value="${id}">${label}</option>`).join('')}
       </select>
     </div>
     ${
@@ -615,40 +620,30 @@ export function renderProblem(container, problem) {
 
   // ---------- 自测输入 ----------
 
+  function sampleInput() {
+    if (state.mode === 'acm') return problem.acmTests?.[0]?.input || '';
+    const sample = problem.tests?.[0];
+    return sample ? JSON.stringify(problem.design ? [sample.ops, sample.params] : sample.args) : '';
+  }
+
   function syncCustomTest() {
-    const disabled = Boolean(problem.design && state.mode === 'core');
-    $('#console-tab-input').hidden = disabled;
-    $('#custom-run').hidden = disabled;
-    if (disabled && state.consoleTab === 'input') setConsoleTab('result', { expand: false });
-    if (disabled) return;
     const ta = $('#custom-input');
-    const saved = getCustomInput(problem.id, state.mode);
-    if (saved) {
-      ta.value = saved;
-    } else if (state.mode === 'core') {
-      const sample = problem.tests && problem.tests[0];
-      ta.value = sample ? JSON.stringify(sample.args) : '';
-    } else {
-      const sample = problem.acmTests && problem.acmTests[0];
-      ta.value = sample ? sample.input : '';
-      const expectedTa = $('#custom-expected');
-      if (expectedTa && !expectedTa.value && sample?.expected != null) {
-        expectedTa.value = sample.expected;
-      }
-    }
-    $('#custom-expected-wrap').hidden = state.mode !== 'acm';
-    $('#custom-input-hint').textContent = state.mode === 'core' ? '函数参数（JSON 数组格式）' : '标准输入内容（原样作为 stdin）';
-    ta.placeholder =
-      state.mode === 'core'
-        ? `如 ${problem.argSpec ? '[[1,2,3,4,5]]' : '[[2,7,11,15], 9]'}`
-        : '输入测试数据，或点击右上角「填入样例」';
+    const core = state.mode === 'core';
+    ta.value = getCustomInput(problem.id, state.mode) || sampleInput();
+    $('#custom-expected-wrap').hidden = core;
+    $('#custom-input-hint').textContent = !core ? '标准输入内容（原样作为 stdin）'
+      : problem.design ? '操作序列（JSON 格式 [操作列表, 参数列表]）' : '函数参数（JSON 数组格式）';
+    ta.placeholder = core ? '如 ' + sampleInput() : '输入测试数据，或点击右上角「填入样例」';
+  }
+
+  function flushCustomInput() {
+    clearTimeout(customInputTimer);
+    reportStorage(saveCustomInput(problem.id, state.mode, $('#custom-input').value), '保存自测输入');
   }
 
   function scheduleCustomInputSave() {
     clearTimeout(customInputTimer);
-    customInputTimer = setTimeout(() => {
-      reportStorage(saveCustomInput(problem.id, state.mode, $('#custom-input').value), '保存自测输入');
-    }, 400);
+    customInputTimer = setTimeout(flushCustomInput, 400);
   }
 
   function visualizeWhitespace(text) {
@@ -736,17 +731,12 @@ export function renderProblem(container, problem) {
   function fillSampleInputIfEmpty() {
     const ta = $('#custom-input');
     if (ta.value.trim()) return;
-    if (state.mode === 'core') {
-      const sample = problem.tests && problem.tests[0];
-      if (sample) ta.value = JSON.stringify(sample.args);
-    } else {
-      const sample = problem.acmTests && problem.acmTests[0];
-      if (sample) {
-        ta.value = sample.input;
-        const expectedTa = $('#custom-expected');
-        if (!expectedTa.value) expectedTa.value = sample.output;
-      }
-    }
+    fillSampleInput();
+  }
+
+  function fillSampleInput() {
+    $('#custom-input').value = sampleInput();
+    if (state.mode === 'acm' && !$('#custom-expected').value) $('#custom-expected').value = problem.acmTests?.[0]?.output || '';
   }
 
   async function runCustomTest() {
@@ -754,7 +744,7 @@ export function renderProblem(container, problem) {
     cancelSyntaxCheck();
     flushDraft();
     fillSampleInputIfEmpty();
-    reportStorage(saveCustomInput(problem.id, state.mode, $('#custom-input').value), '保存自测输入');
+    flushCustomInput();
     const status = $('#custom-status');
     const input = $('#custom-input').value;
     const expected = state.mode === 'acm' ? $('#custom-expected').value : '';
@@ -803,16 +793,7 @@ export function renderProblem(container, problem) {
     if (lastCustomRun && !resultsEl.hidden) renderCustomResult(lastCustomRun, { focus: false });
   });
   $('#custom-sample').addEventListener('click', () => {
-    const ta = $('#custom-input');
-    if (state.mode === 'core') {
-      const sample = problem.tests && problem.tests[0];
-      ta.value = sample ? JSON.stringify(sample.args) : '';
-    } else {
-      const sample = problem.acmTests && problem.acmTests[0];
-      ta.value = sample ? sample.input : '';
-      const expectedTa = $('#custom-expected');
-      if (sample && !expectedTa.value) expectedTa.value = sample.output;
-    }
+    fillSampleInput();
     scheduleCustomInputSave();
   });
 
@@ -1013,7 +994,8 @@ export function renderProblem(container, problem) {
       const anchor = hints.length
         ? `<a class="hint-anchor" href="#progressive-hints" id="hint-anchor">没思路？本题有 ${hints.length} 条逐级提示 →</a>`
         : '';
-      panelBody.innerHTML = `<div class="desc">${anchor}${md(problem.description)}</div>${assistanceHtml()}`;
+      const description = state.mode === 'acm' ? problem.description : problem.description.split(/^### ACM 模式输入输出格式\s*$/m, 1)[0];
+      panelBody.innerHTML = `<div class="desc">${anchor}${md(description)}</div>${assistanceHtml()}`;
       panelBody.querySelectorAll('.desc h3').forEach((h) => {
         if (h.textContent.trim() === '提示') h.textContent = '数据范围';
       });
@@ -1412,7 +1394,7 @@ export function renderProblem(container, problem) {
           </div>
           <p class="exam-hidden-text">共 ${total} 组测试，通过 ${passed} 组（${passPct}%）${firstFailNote ? ` · ${firstFailNote}` : ''}。可切换到「自测输入」自行构造边界数据排查，或切回「练习模式」查看失败用例。</p>
           <div class="exam-hidden-actions">
-            ${!(problem.design && state.mode === 'core') ? '<button type="button" class="btn small" id="exam-goto-input">去自测输入排查</button>' : ''}
+            <button type="button" class="btn small" id="exam-goto-input">去自测输入排查</button>
             <button type="button" class="btn small ghost" id="exam-switch-practice">切回练习模式查看</button>
           </div>
         </div>`;
@@ -1522,12 +1504,20 @@ export function renderProblem(container, problem) {
 
   // ---------- 模式 / 语言切换 ----------
 
+  function syncSelectors() {
+    container.querySelectorAll('#mode-seg button').forEach((button) => {
+      const active = button.dataset.mode === state.mode;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    $('#lang-seg').value = state.lang;
+  }
+
   function switchTarget() {
     invalidateAsync();
     state.solMode = state.mode;
     state.solLang = referenceLang(state.lang);
-    container.querySelectorAll('#mode-seg button').forEach((button) => button.classList.toggle('active', button.dataset.mode === state.mode));
-    $('#lang-seg').value = state.lang;
+    syncSelectors();
     if (editor) {
       editor.setLanguage(state.lang);
       editor.setValue(initialCode());
@@ -1590,37 +1580,23 @@ export function renderProblem(container, problem) {
 
   // ---------- 事件绑定 ----------
 
-  let modeNoticeTimer = 0;
-  function flashNotice(text) {
-    clearTimeout(modeNoticeTimer);
-    runStatus.textContent = text;
-    modeNoticeTimer = setTimeout(() => {
-      if (!disposed && runStatus.textContent === text) runStatus.textContent = '';
-    }, 2800);
-  }
   $('#mode-seg').addEventListener('click', (event) => {
     const mode = event.target.dataset.mode;
     if (!mode || mode === state.mode) return;
     flushDraft();
-    const autoSwitched = mode === 'core' && ACM_ONLY_LANGS.has(state.lang);
+    flushCustomInput();
     state.mode = mode;
-    if (autoSwitched) {
-      state.lang = 'python';
-      reportStorage(setLangPref('python'), '保存语言偏好');
-    }
+    try { sessionStorage.setItem(modeKey, mode); } catch {}
     switchTarget();
-    if (autoSwitched) flashNotice('核心代码模式已自动切回 Python');
   });
   $('#lang-seg').addEventListener('change', (event) => {
     const lang = event.target.value;
     if (!lang || lang === state.lang) return;
     flushDraft();
-    const autoSwitched = ACM_ONLY_LANGS.has(lang) && state.mode !== 'acm';
+    flushCustomInput();
     state.lang = lang;
-    if (ACM_ONLY_LANGS.has(lang)) state.mode = 'acm';
     reportStorage(setLangPref(lang), '保存语言偏好');
     switchTarget();
-    if (autoSwitched) flashNotice(`${LANG_LABEL[lang]} 当前仅支持 ACM 模式，已自动切换`);
   });
   container.querySelectorAll('.panel-tabs button').forEach((button) => {
     button.addEventListener('click', () => {
@@ -1677,8 +1653,7 @@ export function renderProblem(container, problem) {
   updateMistakeBtn();
   renderMistakeInfo();
   showMobileTab('problem');
-  container.querySelectorAll('#mode-seg button').forEach((button) => button.classList.toggle('active', button.dataset.mode === state.mode));
-  $('#lang-seg').value = state.lang;
+  syncSelectors();
   const cleanupLanguage = enhanceSelect($('#lang-seg'));
 
   // 上一题 / 下一题
@@ -1955,8 +1930,7 @@ export function renderProblem(container, problem) {
     invalidateAsync();
     flushDraft();
     directory.dispose();
-    clearTimeout(customInputTimer);
-    reportStorage(saveCustomInput(problem.id, state.mode, $('#custom-input').value), '保存自测输入');
+    flushCustomInput();
     disposed = true;
     document.removeEventListener('keydown', onKeydown);
     window.removeEventListener('pagehide', onPageHide);

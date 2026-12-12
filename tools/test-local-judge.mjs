@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -31,6 +31,12 @@ try {
   const { judge, runCustom, runSnippet } = await import('../js/judge.js');
   const problem = await loadProblem(136);
   const solutions = {
+    python: `import sys
+ans = 0
+for x in list(map(int, sys.stdin.read().split()))[1:]:
+    ans ^= x
+print(ans)`,
+    javascript: `console.log(input.trim().split(/\\s+/).slice(1).reduce((a, x) => a ^ Number(x), 0));`,
     c: String.raw`#include <stdio.h>
 int main(void) {
   int n, x, ans = 0;
@@ -70,6 +76,20 @@ func main() {
   fmt.Println(answer)
 }`,
   };
+  const coreSolutions = {
+    python: problem.solutions.core.python,
+    javascript: problem.solutions.core.javascript,
+    cpp: problem.solutions.core.cpp,
+    typescript: 'function singleNumber(nums: number[]): number { return nums.reduce((a, b) => a ^ b, 0); }',
+    c: 'int singleNumber(int *nums, int n) { int ans = 0; while (n) ans ^= nums[--n]; return ans; }',
+    rust: 'impl Solution { pub fn single_number(nums: Vec<i32>) -> i32 { nums.into_iter().fold(0, |a,x| a^x) } }',
+    java: 'class Solution { public int singleNumber(int[] nums) { int ans = 0; for (int n : nums) ans ^= n; return ans; } }',
+    go: 'func singleNumber(nums []int) int { ans := 0; for _, n := range nums { ans ^= n }; return ans }',
+  };
+  if (spawnSync('swiftc', ['--version'], { windowsHide: true }).status === 0) {
+    solutions.swift = 'let _ = readLine()\\nprint(readLine()!.split(separator: " ").map { Int($0)! }.reduce(0, ^))';
+    coreSolutions.swift = 'class Solution { func singleNumber(_ nums: [Int]) -> Int { nums.reduce(0, ^) } }';
+  }
   for (const [lang, code] of Object.entries(solutions)) {
     const before = submissions;
     const result = await judge({ problem, code, lang, mode: 'acm' });
@@ -78,13 +98,15 @@ func main() {
     assert.equal(submissions - before, 1, '整组 ACM 用例只提交一次');
   }
 
-  const core = await judge({ problem, code: problem.solutions.core.cpp, lang: 'cpp', mode: 'core' });
-  assert.equal(core.status, 'pass', JSON.stringify(core));
-  const ts = 'function singleNumber(nums: number[]): number { return nums.reduce((a, b) => a ^ b, 0); }';
-  const typed = await judge({ problem, code: ts, lang: 'typescript', mode: 'core' });
-  assert.equal(typed.status, 'pass', JSON.stringify(typed));
-  const customCore = await runCustom({ problem, code: ts, lang: 'typescript', mode: 'core', input: '[[3,9,3]]' });
-  assert.equal(customCore.output, '9');
+  for (const [lang, code] of Object.entries(coreSolutions)) {
+    const before = submissions;
+    const result = await judge({ problem, code, lang, mode: 'core' });
+    assert.equal(result.status, 'pass', lang + ': ' + JSON.stringify(result));
+    assert.equal(result.cases.length, problem.tests.length);
+    assert.equal(submissions - before, 1, '整组核心用例只提交一次');
+    const custom = await runCustom({ problem, code, lang, mode: 'core', input: '[[3,9,3]]' });
+    assert.equal(custom.output, '9', lang + ': ' + JSON.stringify(custom));
+  }
   const runtime = await judge({
     problem, lang: 'typescript', mode: 'core',
     code: 'type Num = number;\nfunction singleNumber(nums: Num[]): Num {\n  throw new Error("oops");\n}',
@@ -97,10 +119,6 @@ func main() {
   for (const lang of ['c', 'rust', 'typescript']) {
     const extra = await runCustom({ problem, code: solutions[lang], lang, mode: 'acm', input: '3\n5 7 5\n' });
     assert.equal(extra.output.trim(), '7');
-    if (lang !== 'typescript') {
-      const unsupported = await judge({ problem, code: solutions[lang], lang, mode: 'core' });
-      assert.match(unsupported.error, /仅支持 ACM/);
-    }
   }
   for (const [lang, code] of Object.entries({
     c: 'int main(void) {\n int n = ;\n}',
@@ -120,6 +138,27 @@ func main() {
     getMin() { return Math.min(...this.data); }
   }` });
   assert.equal(design.status, 'pass', JSON.stringify(design));
+  const stackRun = await runCustom({
+    problem: stack, mode: 'core', lang: 'java', input: '[["MinStack","push","getMin"],[[],[5],[]]]',
+    code: 'class MinStack { int val; void push(int n){val=n;} void pop(){} int top(){return val;} int getMin(){return val;} }',
+  });
+  assert.deepEqual(JSON.parse(stackRun.output), [null, null, 5]);
+  assert.match((await runCustom({ problem: stack, mode: 'core', lang: 'cpp',
+    input: '[["MinStack","oops"],[[],[]]]', code: '' })).error, /操作无效/);
+  const copy = await judge({ problem: await loadProblem(138), mode: 'core', lang: 'go',
+    code: 'func copyRandomList(head *Node) *Node { return head }' });
+  assert.equal(copy.status, 'fail');
+  assert.match(copy.cases[0].error, /深拷贝/);
+  const tree = await judge({ problem: await loadProblem(236), mode: 'core', lang: 'java',
+    code: 'class Solution { TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) { return new TreeNode(root.val); } }' });
+  assert.equal(tree.status, 'fail');
+  assert.match(tree.cases[0].error, /输入.*节点/);
+  const cycle = await runCustom({ problem: await loadProblem(142), mode: 'core', lang: 'c', input: '[[4,8,4],2]',
+    code: 'ListNode *detectCycle(ListNode *head) { return head->next->next->next; }' });
+  assert.equal(cycle.output, '2');
+  const mutate = await runCustom({ problem: await loadProblem(283), mode: 'core', lang: 'rust', input: '[[0,2,0,1]]',
+    code: 'impl Solution { pub fn move_zeroes(a: &mut Vec<i32>) { a.sort_by_key(|x| *x == 0); } }' });
+  assert.deepEqual(JSON.parse(mutate.output), [2, 1, 0, 0]);
   const custom = await runCustom({ problem, lang: 'go', mode: 'acm', code: solutions.go, input: '3\n5 7 5\n' });
   assert.equal(custom.output.trim(), '7');
   const snippet = await runSnippet('#include <iostream>\nint main(){ std::cout << 42; }', 'cpp');
@@ -181,7 +220,7 @@ func main() {
   };
   const remote = await import('../js/judge.js?test-remote');
   assert.equal((await remote.runSnippet('int main() {}', 'cpp')).stdout, '42');
-  console.log('本地判题通过，覆盖六语言 ACM、C++ 与 TypeScript 核心、设计题、自定义输入及错误处理');
+  console.log('本地双模式判题通过，覆盖设计题、节点身份、原地修改、自测输入及错误处理', Object.keys(coreSolutions));
 } finally {
   globalThis.fetch = httpFetch;
   delete globalThis.location;

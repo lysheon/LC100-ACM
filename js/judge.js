@@ -8,7 +8,8 @@
 import { compareResult, compareAcmOutput, fmtValue } from './compare.js';
 import { JUDGE_LIMITS, quotaError, validateJudgeRequest, validateResultValue } from './judge-contract.js';
 import { cppCoreSource, cppAcmSource, parseCppJudgeOutput } from './judge-cpp.js';
-import { ACM_ONLY_LANGS, LANG_LABEL } from './languages.js';
+import { NATIVE_LANGS } from './languages.js';
+import { designCase } from './core/cases.js';
 
 const PYODIDE_CDN = 'https://cdn.jsdelivr.net/pyodide/v0.28.2/full/';
 // 本地自托管的 Pyodide 运行时（vendor/pyodide/），离线可用；文件缺失或损坏时回退 CDN。
@@ -1013,6 +1014,27 @@ async function runCppCore(problem, code, onStatus) {
   return { results, ...(typeof run.timeMs === 'number' ? { totalTimeMs: run.timeMs } : {}) };
 }
 
+async function runNativeCore(lang, problem, code, onStatus) {
+  try {
+    if (lang === 'cpp') return await runCppCore(problem, code, onStatus);
+    const { nativeJob } = await import('./core/native.js');
+    const job = await nativeJob(lang, problem, code);
+    const batch = await compileAndRun(lang, job.source, job.inputs, onStatus);
+    if (lang === 'java' && batch.compileError) {
+      // Java 在用户代码前添加了一行 java.util 导入。
+      const count = code.split('\n').length;
+      const adjust = n => Math.max(1, Math.min(count, n - 1));
+      batch.compileError = batch.compileError.replace(/Main\.java:(\d+)/g, (_, n) => 'Main.java:' + adjust(n));
+      if (batch.errorLine) batch.errorLine = adjust(batch.errorLine);
+    }
+    if (!batch.runs) return batch;
+    const run = batch.runs[0];
+    return run.timeout ? { timeout: true } : job.parse(run);
+  } catch (error) {
+    return { compileError: '无法运行核心代码：' + error.message };
+  }
+}
+
 // ---------- 统一判题入口 ----------
 
 function buildVerdict(raw, problem, mode, tests) {
@@ -1177,11 +1199,8 @@ export async function judge({ code, problem, mode, lang, onStatus }) {
     }
   } else if (lang === 'typescript') {
     raw = await runTypeScript(problem, mode, code, onStatus);
-  } else if (lang === 'cpp' && mode === 'core') {
-    raw = await runCppCore(problem, code, onStatus);
-  } else if (lang === 'cpp' || ACM_ONLY_LANGS.has(lang)) {
-    if (mode !== 'acm') return { status: 'compileError', error: `${LANG_LABEL[lang]} 当前仅支持 ACM 模式`, cases: [] };
-    raw = await runNativeAcm(lang, problem, code, onStatus);
+  } else if (NATIVE_LANGS.has(lang)) {
+    raw = mode === 'core' ? await runNativeCore(lang, problem, code, onStatus) : await runNativeAcm(lang, problem, code, onStatus);
   } else {
     const pyPayload = {
       mode,
@@ -1217,7 +1236,7 @@ export async function runSnippet(code, lang, onStatus) {
     if (!raw) raw = await runPythonJob(pyPayload, onStatus);
   } else if (lang === 'typescript') {
     raw = await runTypeScript({ acmTests: tests }, 'acm', code, onStatus);
-  } else if (lang === 'cpp' || ACM_ONLY_LANGS.has(lang)) {
+  } else if (NATIVE_LANGS.has(lang)) {
     raw = await runNativeAcm(lang, { acmTests: tests }, code, onStatus);
   } else {
     const src = jsAcmSource({ acmTests: tests }, code);
@@ -1233,21 +1252,21 @@ export async function runSnippet(code, lang, onStatus) {
 // ---------- 自定义测试（单个自填用例，只看输出不计对错） ----------
 
 // 返回 { output, stdout } 或 { error, stdout }（可能同时有 output+error：ACM 出错时已产生部分输出；
-// stdout 为用户代码的打印输出，core 模式仅 JavaScript 捕获）
+// stdout 为用户代码的打印输出）
 export async function runCustom({ code, problem, mode, lang, input, onStatus }) {
   const rawRequestError = validateJudgeRequest(code, [{ input }], 'acm');
   if (rawRequestError) return { error: rawRequestError, stdout: '' };
   if (mode === 'core') {
-    if (ACM_ONLY_LANGS.has(lang)) return { error: LANG_LABEL[lang] + ' 当前仅支持 ACM 模式', stdout: '' };
-    if (problem.design) return { error: '设计题暂不支持自定义用例', stdout: '' };
-    let args;
+    let test;
     try {
-      args = JSON.parse(input);
+      const args = JSON.parse(input);
       if (!Array.isArray(args)) throw new Error('参数必须是最外层为数组的 JSON');
+      test = problem.design ? designCase(problem, args) : { args };
     } catch (e) {
+      if (problem.design) return { error: '操作序列解析失败：' + e.message, stdout: '' };
       return { error: '参数解析失败：' + e.message + '（格式如 [[2,7,11,15], 9]）', stdout: '' };
     }
-    const cp = { ...problem, tests: [{ args, expected: null }] };
+    const cp = { ...problem, tests: [{ ...test, expected: null }] };
     const requestError = validateJudgeRequest(code, cp.tests, 'core');
     if (requestError) return { error: requestError, stdout: '' };
     let raw;
@@ -1257,8 +1276,8 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus }) 
       if (!raw) raw = await runJsWorker(src, JS_TIMEOUT);
     } else if (lang === 'typescript') {
       raw = await runTypeScript(cp, 'core', code, onStatus);
-    } else if (lang === 'cpp') {
-      raw = await runCppCore(cp, code, onStatus);
+    } else if (NATIVE_LANGS.has(lang)) {
+      raw = await runNativeCore(lang, cp, code, onStatus);
     } else {
       const pyPayload = {
         mode: 'core',
@@ -1291,7 +1310,7 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus }) 
     if (!raw) raw = await runJsWorker(src, JS_TIMEOUT);
   } else if (lang === 'typescript') {
     raw = await runTypeScript(cp, 'acm', code, onStatus);
-  } else if (lang === 'cpp' || ACM_ONLY_LANGS.has(lang)) {
+  } else if (NATIVE_LANGS.has(lang)) {
     raw = await runNativeAcm(lang, cp, code, onStatus);
   } else {
     const pyPayload = {

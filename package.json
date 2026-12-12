@@ -9,6 +9,7 @@
     "check:manifests": "node tools/generate-manifests.mjs --check && node tools/test-manifests.mjs",
     "validate": "node tools/validate.mjs",
     "test:judge": "node tools/test-local-judge.mjs",
+    "test:core": "node tools/test-native-core.mjs",
     "test:practice": "node tools/test-practice.mjs",
     "test:accounts": "node tools/test-accounts.mjs",
     "fetch-vendor": "node tools/fetch-vendor.mjs",

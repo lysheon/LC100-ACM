@@ -1,4 +1,4 @@
-// 在内存中检查题单、备份兼容性与所有 TypeScript 模板，不调用外部网站。
+// 在内存中检查题单、备份兼容性与各语言模板，不调用外部网站。
 import assert from 'node:assert/strict';
 import ts from 'typescript';
 import { problems, loadProblem } from '../problems/index.js';
@@ -8,10 +8,16 @@ import { codeTopRows } from '../js/views/list.js';
 import { loadSolutionGuide } from '../js/components/solution-guide.js';
 import { guides } from '../js/solution-guides.js';
 import { starterCode } from '../js/templates.js';
-import { TS_CONSOLE } from '../js/languages.js';
+import { LANG_LABEL, NATIVE_LANGS, TS_CONSOLE } from '../js/languages.js';
+import { nativeJob } from '../js/core/native.js';
+import { snake } from '../js/core/signature.js';
+import { validSubmission } from './local-judge.js';
 import * as store from '../js/store.js';
 
 assert.match(updated, /^\d{4}-\d{2}-\d{2}$/);
+assert.equal(snake('mergeKLists'), 'merge_k_lists');
+assert.equal(snake('solveNQueens'), 'solve_n_queens');
+assert.equal(snake('isValidBST'), 'is_valid_bst');
 assert.deepEqual(new Set(Object.keys(rankings[0].frequency).map(Number)), officialProblemIds);
 assert.ok(Object.keys(rankings).length > 1);
 for (const [company, { name, frequency }] of Object.entries(rankings)) {
@@ -60,6 +66,15 @@ for (const id of officialProblemIds) {
   const html = await loadSolutionGuide(p);
   assert.ok(html.includes(`https://leetcode.cn/problems/${p.slug}/solution/${guide.article}/`));
   assert.ok(!html.includes('`') && !html.includes('undefined'), '讲解格式异常 #' + id);
+  for (const lang of Object.keys(LANG_LABEL)) {
+    const core = starterCode(p, 'core', lang);
+    const acm = starterCode(p, 'acm', lang);
+    assert.ok(core?.trim() && acm?.trim() && core !== acm, `${lang} #${id} 缺少独立的双模式模板`);
+    if (NATIVE_LANGS.has(lang) && lang !== 'cpp') {
+      const { source, inputs } = await nativeJob(lang, p, core);
+      assert.ok(!source.includes('undefined') && validSubmission({ lang, source, inputs }), `${lang} #${id} 判题程序无效`);
+    }
+  }
   assert.match(starterCode(p, 'acm', 'rust'), /fn main\(/);
   assert.match(starterCode(p, 'acm', 'c'), /int main\(/);
   const core = starterCode(p, 'core', 'typescript');
@@ -79,4 +94,4 @@ host.getSourceFile = (file, ...args) => file === 'templates.ts'
   : readSource(file, ...args);
 const diagnostics = ts.getPreEmitDiagnostics(ts.createProgram(['templates.ts'], options, host));
 assert.equal(diagnostics.length, 0, ts.formatDiagnostics(diagnostics, host));
-console.log(`通过 ${articles.size} 份讲解、${scripts.length - 1} 份 TypeScript 模板、${Object.keys(rankings).length - 1} 家公司的题单和新旧备份兼容性检查`);
+console.log(`通过 ${articles.size} 份讲解、${Object.keys(LANG_LABEL).length} 种语言的双模式模板、${Object.keys(rankings).length - 1} 家公司的题单和新旧备份兼容性检查`);
