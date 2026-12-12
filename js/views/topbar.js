@@ -60,7 +60,6 @@ export function topbarHtml(active) {
             <span>错题集</span>
             ${dueCount ? `<span class="nav-badge">${dueCount}</span>` : ''}
           </a>
-          <a href="#/knowledge" class="${active === 'knowledge' ? 'active' : ''}"${current('knowledge')}>知识补充</a>
         </nav>
         <div class="topbar-actions">
           <button type="button" class="top-btn cmdk-trigger" data-open-cmdk aria-label="全局搜索 (⌘K)">

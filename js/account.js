@@ -52,6 +52,10 @@ export function hasLegacyGuestRecords() {
       const key = localStorage.key(i);
       if (!key) continue;
       if (key.startsWith('hot100_draft_v2:') || key === 'hot100_drafts_v1' || key === 'hot100_custom_v1') return true;
+      if (key === 'hot100_learning_v2') {
+        const learning = JSON.parse(localStorage.getItem(key) || '{}');
+        if (Object.values(learning?.problems || {}).some(p => p?.summary || p?.mistake?.reason || p?.mistake?.note)) return true;
+      }
       if (key === 'hot100_progress_v1' || key === 'hot100_mistakes_v1') {
         const parsed = JSON.parse(localStorage.getItem(key) || '{}');
         if (parsed && typeof parsed === 'object' && Object.keys(parsed).length) return true;
@@ -119,6 +123,7 @@ export function syncRecords() {
 
 export async function refreshRecords() {
   if (!user) return false;
+  const previousError = syncError;
   try {
     await syncRecords();
     const previous = revision;
@@ -128,6 +133,7 @@ export async function refreshRecords() {
       loadEntries(session.entries);
       revision = session.revision;
     }
+    if (previousError && syncError === previousError && !pending.length && !saving) status('');
   } catch (error) { status(error.message || '无法更新刷题记录'); }
   return true;
 }
@@ -153,7 +159,7 @@ function commit(name, args) {
 
 const actions = Object.fromEntries(actionNames.map(name => [name, (...args) => commit(name, args)]));
 export const {
-  addMistake, removeMistake, updateMistakeDetails, setAssistState, clearAssistState, saveDraft, clearDraft,
+  addMistake, removeMistake, saveProblemSummary, setAssistState, clearAssistState, saveDraft, clearDraft,
   saveCustomInput, setLangPref, setThemePref, setListView, setCollapsedGroups, setEditorHeight, setListFilters, setOnboardingDismissed,
 } = actions;
 export const recordLearningAttempt = (id, mode, outcome, options = {}) =>

@@ -18,6 +18,12 @@ function normalizeMode(value = {}) {
   };
 }
 
+export function summaryFromMistake(mistake) {
+  return [mistake?.reason, mistake?.note]
+    .filter(text => typeof text === 'string' && text.trim())
+    .join('\n\n');
+}
+
 export function normalizeLearningState(value) {
   const state = emptyLearningState();
   if (!value || value.version !== LEARNING_VERSION || !value.problems || typeof value.problems !== 'object') return state;
@@ -33,12 +39,12 @@ export function normalizeLearningState(value) {
       mastery: raw.mastery === 'independent' || raw.mastery === 'assisted' ? raw.mastery : null,
       rounds: Number.isInteger(raw.rounds) && raw.rounds >= 0 ? raw.rounds : 0,
       history,
+      // 空字符串表示用户已清空总结，不能再用旧笔记填充。
+      summary: typeof raw.summary === 'string' ? raw.summary : summaryFromMistake(raw.mistake),
       mistake: raw.mistake && typeof raw.mistake === 'object' ? {
         addedAt: finiteTime(raw.mistake.addedAt),
         fails: Number.isInteger(raw.mistake.fails) && raw.mistake.fails >= 0 ? raw.mistake.fails : 0,
         lastMode: raw.mistake.lastMode === 'core' || raw.mistake.lastMode === 'acm' ? raw.mistake.lastMode : null,
-        reason: typeof raw.mistake.reason === 'string' ? raw.mistake.reason : '',
-        note: typeof raw.mistake.note === 'string' ? raw.mistake.note : '',
       } : null,
       review: raw.review && typeof raw.review === 'object' ? {
         stage: Math.max(0, Math.min(3, Number.isInteger(raw.review.stage) ? raw.review.stage : 0)),
@@ -57,6 +63,7 @@ function ensureProblem(state, problemId) {
     mastery: null,
     rounds: 0,
     history: [],
+    summary: '',
     mistake: null,
     review: null,
   });
@@ -74,12 +81,11 @@ export function migrateLegacyLearning(progress, mistakes) {
     problem.rounds = problem.modes.core.attempts + problem.modes.acm.attempts;
     const oldMistake = mistakes && mistakes[id];
     if (oldMistake && typeof oldMistake === 'object') {
+      problem.summary = summaryFromMistake(oldMistake);
       problem.mistake = {
         addedAt: finiteTime(oldMistake.addedAt),
         fails: Number.isInteger(oldMistake.fails) && oldMistake.fails >= 0 ? oldMistake.fails : 0,
         lastMode: oldMistake.lastMode === 'core' || oldMistake.lastMode === 'acm' ? oldMistake.lastMode : null,
-        reason: '',
-        note: '',
       };
     }
   }
@@ -113,10 +119,18 @@ export function applySampleRun(current, { problemId, mode, at = Date.now(), lang
   return state;
 }
 
+export function setLearningSummary(current, problemId, text) {
+  if (typeof text !== 'string') throw new TypeError('总结必须是文本');
+  const state = normalizeLearningState(current);
+  ensureProblem(state, problemId).summary = text;
+  state.revision += 1;
+  return state;
+}
+
 export function setLearningMistake(current, problemId, patch) {
   const state = normalizeLearningState(current);
   const problem = ensureProblem(state, problemId);
-  const existing = problem.mistake || { addedAt: Date.now(), fails: 0, lastMode: null, reason: '', note: '' };
+  const existing = problem.mistake || { addedAt: Date.now(), fails: 0, lastMode: null };
   problem.mistake = { ...existing, ...patch };
   state.revision += 1;
   return state;

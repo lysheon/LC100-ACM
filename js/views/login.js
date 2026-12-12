@@ -61,7 +61,7 @@ export function renderLogin(container, { next = '#/' } = {}) {
             <input type="checkbox" name="copyGuest" checked>
             <span>
               <strong>迁移本机旧游客记录到新账号</strong>
-              <small>包含此前浏览器里的已做题目、错题本与代码草稿</small>
+              <small>包含浏览器中已有的刷题进度、总结、错题与代码草稿</small>
             </span>
           </label>
 

@@ -110,7 +110,7 @@ const server = http.createServer(async (req, res) => {
     if (path === '/api/judge') return await handleJudge(req, res);
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
     if (path === '/') path = '/index.html';
-    if (path !== '/index.html' && !/^\/(?:css|js|knowledge|problems|vendor)\//.test(path)) return res.writeHead(404).end();
+    if (path !== '/index.html' && !/^\/(?:css|js|problems|vendor)\//.test(path)) return res.writeHead(404).end();
     if (path.includes('\\') || path.includes(':') || path.split('/').some(part => part.startsWith('.'))) return res.writeHead(403).end();
     const file = join(root, path);
     const info = await stat(file);

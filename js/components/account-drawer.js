@@ -32,8 +32,8 @@ function hasGuestRecords() {
 function showLogin(options = {}) {
   const fromProblem = options.reason === 'problem';
   const defaultSub = fromProblem
-    ? '登录后可跨会话同步本题草稿、刷题进度与错题复习队列。'
-    : '同步已通过题目、错题复习队列与代码草稿。';
+    ? '登录后可同步本题总结、代码草稿、刷题进度与错题复习队列。'
+    : '同步刷题进度、总结、错题复习队列与代码草稿。';
   openDrawer({
     title: '刷题账号',
     bodyHtml: `
@@ -63,7 +63,7 @@ function showLogin(options = {}) {
             <input type="checkbox" name="copyGuest" checked>
             <span>
               <strong>迁移当前游客记录到新账号</strong>
-              <small>包含已做题目、错题本与代码草稿（原浏览器游客记录会保留）</small>
+              <small>包含刷题进度、总结、错题与代码草稿（原浏览器游客记录会保留）</small>
             </span>
           </label>
           <div class="account-alert" role="status" hidden>

@@ -4,13 +4,13 @@ import { LANG_LABEL } from './languages.js';
 // 只开放已有的学习记录操作。服务端在同一个用户事务内重放，跨标签提交也会累加。
 export const actionNames = [
   'recordLearningAttempt', 'recordSampleRun', 'addMistake', 'removeMistake', 'recordProblemReview', 'updateMistakeDetails',
-  'setAssistState', 'clearAssistState', 'saveDraft', 'clearDraft', 'saveDraftBatch', 'saveCustomInput',
+  'saveProblemSummary', 'setAssistState', 'clearAssistState', 'saveDraft', 'clearDraft', 'saveDraftBatch', 'saveCustomInput',
   'setLangPref', 'setThemePref', 'setListView', 'setCollapsedGroups', 'setEditorHeight',
   'setListFilters', 'setOnboardingDismissed', 'importAll',
 ];
 const problemActions = new Set([
   'recordLearningAttempt', 'recordSampleRun', 'addMistake', 'removeMistake', 'recordProblemReview',
-  'updateMistakeDetails', 'setAssistState', 'clearAssistState', 'saveCustomInput',
+  'updateMistakeDetails', 'saveProblemSummary', 'setAssistState', 'clearAssistState', 'saveCustomInput',
 ]);
 
 export function applyAction(name, args) {

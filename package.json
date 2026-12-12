@@ -6,6 +6,7 @@
   "scripts": {
     "generate": "node tools/generate-manifests.mjs",
     "update:codetop": "node tools/update-codetop.mjs",
+    "update:solutions": "node tools/update-solution-links.mjs",
     "check:manifests": "node tools/generate-manifests.mjs --check && node tools/test-manifests.mjs",
     "validate": "node tools/validate.mjs",
     "test:judge": "node tools/test-local-judge.mjs",

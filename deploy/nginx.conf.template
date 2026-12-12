@@ -16,7 +16,7 @@ server {
     location @plain {
         if ($request_method !~ "^(GET|HEAD)$") { return 405; }
         if ($uri = /) { return 302 ${LC100_ENTRY}$request_uri; }
-        if ($uri !~ "^/(index\.html$|(js|css|problems|knowledge|vendor)/|\.well-known/acme-challenge/[A-Za-z0-9_-]+$)") { return 404; }
+        if ($uri !~ "^/(index\.html$|(js|css|problems|vendor)/|\.well-known/acme-challenge/[A-Za-z0-9_-]+$)") { return 404; }
         root /var/www/lc100-acm;
         try_files $uri =404;
     }

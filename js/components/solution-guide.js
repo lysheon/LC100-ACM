@@ -1,16 +1,43 @@
-import { md, renderInline } from '../md.js';
+import { escapeHtml, md, renderInline } from '../md.js';
+
+function topSolutions(problem, { links, updated }) {
+  const ranking = links[problem.id];
+  if (!ranking || ranking.slug !== problem.slug) return '';
+  return `
+    <section class="sol-card top-solutions" aria-label="力扣高赞题解 TOP 3">
+      <div class="sol-card-head">
+        <span class="sol-card-title">力扣高赞题解 TOP 3</span>
+        <time datetime="${updated}">更新于 ${updated}</time>
+      </div>
+      <ol>
+        ${ranking.articles.map(({ id, slug, title, author, votes }, i) => `
+          <li>
+            <a href="https://leetcode.cn/problems/${encodeURIComponent(problem.slug)}/solutions/${id}/${encodeURIComponent(slug)}/"
+               target="_blank" rel="noopener noreferrer" title="${escapeHtml(title)}（新标签页打开）">
+              <span class="top-rank">${i + 1}</span>
+              <span class="top-article">
+                <span class="top-title">${escapeHtml(title)}</span>
+                <span class="top-author">${escapeHtml(author)}</span>
+              </span>
+              <span class="top-votes">${votes} 赞 ↗</span>
+            </a>
+          </li>`).join('')}
+      </ol>
+    </section>`;
+}
 
 // 只有主动展开题解时才取讲解数据。加载失败仍能查看原有解法和代码。
 export async function loadSolutionGuide(problem) {
-  const { guides } = await import('../solution-guides.js');
-  const guide = guides[problem.id];
-  if (!guide) return '';
-  const url = `https://leetcode.cn/problems/${encodeURIComponent(problem.slug)}/solution/${encodeURIComponent(guide.article)}/`;
-  return `
+  const [ranking, local] = await Promise.all([
+    import('../solution-links.js').then(data => topSolutions(problem, data)).catch(() => ''),
+    import('../solution-guides.js').catch(() => null),
+  ]);
+  const guide = local?.guides[problem.id];
+  if (!guide) return ranking;
+  return ranking + `
     <section class="sol-card solution-guide">
       <div class="sol-card-head">
         <span class="sol-card-title">${renderInline(guide.question)}</span>
-        <a href="${url}" target="_blank" rel="noopener noreferrer">灵茶山艾府原文 ↗</a>
       </div>
       <div class="sol-card-body">
         ${md(guide.reason)}

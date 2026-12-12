@@ -13,7 +13,6 @@ const MONACO_LOCAL = new URL('../vendor/monaco/vs', import.meta.url).href;
 const INDENT = '    ';
 
 // 降级 textarea 的 Tab 支持：Tab 插入 4 空格（选中跨行时整体缩进），Shift+Tab 取消缩进
-// 与 js/views/knowledgeDetail.js 中的 handleIndentKeydown 行为保持一致
 function handleIndentKeydown(event) {
   if (event.key !== 'Tab') return;
   event.preventDefault();

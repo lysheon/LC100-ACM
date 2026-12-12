@@ -1,7 +1,6 @@
 // 应用入口：hash 路由 + 全局 ⌘K 命令面板（无 AI 功能、极简浅色风格）
 
 import { accountsAvailable, initAccounts, user } from './account.js';
-import { articles, loadArticle } from '../knowledge/index.js';
 import { loadProblem, problems } from '../problems/index.js';
 import { initCmdK } from './components/cmdk.js';
 import { closeDrawer } from './components/drawer.js';
@@ -105,27 +104,6 @@ async function route() {
       commitView(sequence, `错题集 · ${BASE_TITLE}`, () => renderMistakes(app));
       return;
     }
-    if (routePath === '#/knowledge') {
-      const { renderKnowledge } = await import('./views/knowledge.js');
-      commitView(sequence, `知识补充 · ${BASE_TITLE}`, () => renderKnowledge(app));
-      return;
-    }
-
-    const knowledgeMatch = routePath.match(/^#\/knowledge\/([a-z0-9-]+)$/);
-    if (knowledgeMatch) {
-      const slug = knowledgeMatch[1];
-      if (!articles.some((article) => article.slug === slug)) {
-        commitMessage(sequence, `页面未找到 · ${BASE_TITLE}`, '404', '没有找到这篇知识文章');
-        return;
-      }
-      const [{ renderKnowledgeDetail }, article] = await Promise.all([
-        import('./views/knowledgeDetail.js'),
-        loadArticle(slug),
-      ]);
-      commitView(sequence, `${article.title} · ${BASE_TITLE}`, () => renderKnowledgeDetail(app, article));
-      return;
-    }
-
     const problemMatch = routePath.match(/^#\/problem\/(\d+)$/);
     if (problemMatch) {
       const id = Number(problemMatch[1]);

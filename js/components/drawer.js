@@ -1,4 +1,4 @@
-// 右侧滑出抽屉（Drawer）：承载题目速览解析、知识摘要与数据备份等深度/低频内容
+// 右侧滑出抽屉（Drawer）：承载题目速览和数据备份
 
 import { officialProblemIds } from '../studyplan.js';
 import { loadProblem } from '../../problems/index.js';
@@ -213,11 +213,11 @@ export function openDataBackupDrawer() {
   openDrawer({
     title: '本地数据备份',
     bodyHtml: `
-      <p style="margin-top:0;color:var(--text-body)">${user ? '导出或导入当前账号的刷题进度、草稿与错题。' : '游客进度保存在当前浏览器，可导出 JSON 备份。'}</p>
+      <p style="margin-top:0;color:var(--text-body)">${user ? '导出或导入当前账号的刷题进度、总结、草稿与错题。' : '游客进度保存在当前浏览器，可导出 JSON 备份。'}</p>
       <div style="display:flex;flex-direction:column;gap:14px;margin-top:18px">
         <div class="card" style="padding:16px">
           <div class="card-title">导出备份</div>
-          <div class="card-subtitle" style="margin-bottom:12px">下载当前全部进度、错题与草稿文件</div>
+          <div class="card-subtitle" style="margin-bottom:12px">下载当前全部进度、总结、错题与草稿</div>
           <button type="button" class="btn primary" id="drawer-export-btn">导出 JSON 备份</button>
         </div>
         <div class="card" style="padding:16px">

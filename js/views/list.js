@@ -173,7 +173,7 @@ export function renderList(container) {
           <h1 class="hero-title">LeetCode <span class="accent-grad">Hot100</span></h1>
         </div>
         <div class="seg" id="list-source" role="group" aria-label="题单排序">
-          <button type="button" data-source="study">学习题单</button>
+          <button type="button" data-source="study">Hot100</button>
           <button type="button" data-source="codetop">CodeTop 高频</button>
         </div>
         <div class="hero-actions">

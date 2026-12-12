@@ -1,12 +1,9 @@
-// 左侧跳转目录（题目页 / 知识页共用）：
-// - 题目页：全部 100 题，排版跟随题库列表页的视图偏好（按难度 / 平铺 / 按分类）
-// - 知识页：全部知识文章，按学习路径顺序平铺
+// 题目页左侧跳转目录，分组方式跟随题库视图。
 // - 分组可折叠（状态持久化）；打开时自动展开当前所在组并滚动定位到当前项
 // - fixed 悬浮不占位；点击条目跳转并自动收起；点击面板外任意处或 Esc 收起
 // - 开合状态存 localStorage（默认收起）
 
 import { problems } from '../problems/index.js';
-import { articles } from '../knowledge/index.js';
 import { getListView, getProgress, problemStatus } from './store.js';
 import { primaryCategory, TOPIC_RANK, TOPIC_ORDER } from './views/list.js';
 import { STUDY_PLAN_SECTIONS } from './studyplan.js';
@@ -80,20 +77,7 @@ function problemGroups(currentId) {
   }));
 }
 
-function articleRows(currentSlug) {
-  return articles
-    .map(
-      (a) => `
-    <button type="button" class="dir-row${a.slug === currentSlug ? ' active' : ''}" data-hash="#/knowledge/${escapeHtml(a.slug)}">
-      <span class="ptitle">${escapeHtml(a.title)}</span>
-      <span class="dir-intro">${escapeHtml(a.intro || '')}</span>
-    </button>`
-    )
-    .join('');
-}
-
-// kind: 'problems'（题目页，currentId 为题号）| 'articles'（知识页，currentId 为 slug）
-export function mountDirectory({ kind, currentId }) {
+export function mountDirectory(currentId) {
   const tab = document.createElement('button');
   tab.type = 'button';
   tab.className = 'dir-tab';
@@ -107,7 +91,7 @@ export function mountDirectory({ kind, currentId }) {
 
   document.body.append(tab, panel);
 
-  const title = kind === 'problems' ? '全部题目' : '全部知识';
+  const title = '全部题目';
   panel.innerHTML = `
     <div class="dir-head"><span>${title}</span><button type="button" class="dir-close" aria-label="收起目录">×</button></div>
     <div class="dir-body"></div>
@@ -115,10 +99,8 @@ export function mountDirectory({ kind, currentId }) {
   const body = panel.querySelector('.dir-body');
 
   // 分组折叠状态：localStorage 里的已折叠 key 集合；null = 尚未初始化（默认只展开当前所在组）
-  const groups = kind === 'problems' ? problemGroups(currentId) : [];
-  const currentGroupKey = kind === 'problems'
-    ? (groups.find((g) => g.key && g.list.some((p) => p.id === currentId))?.key ?? null)
-    : null;
+  const groups = problemGroups(currentId);
+  const currentGroupKey = groups.find((g) => g.key && g.list.some((p) => p.id === currentId))?.key ?? null;
   let collapsed = readJson(COLLAPSED_KEY, null);
   if (!Array.isArray(collapsed)) {
     collapsed = groups.filter((g) => g.key && g.key !== currentGroupKey).map((g) => g.key);
@@ -140,10 +122,6 @@ export function mountDirectory({ kind, currentId }) {
   }
 
   function render() {
-    if (kind === 'articles') {
-      body.innerHTML = `<div class="dir-group">${articleRows(currentId)}</div>`;
-      return;
-    }
     const progress = getProgress();
     body.innerHTML = groups
       .map((g) => {

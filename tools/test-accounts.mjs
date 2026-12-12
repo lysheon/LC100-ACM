@@ -69,7 +69,22 @@ try {
   }, a.cookie);
   assert.equal(prefs.status, 200);
   assert.ok(!prefs.body.rejected, JSON.stringify(prefs.body.rejected));
+  const firstEdit = op('saveProblemSummary', 1, '先判断边界\n再循环');
+  const readSummary = (session, id) => JSON.parse(session.entries.hot100_learning_v2).problems[id].summary;
+  const save = await request('sync', {
+    account: aId, revision: prefs.body.revision, actions: [firstEdit],
+  }, a.cookie);
+  assert.equal(save.status, 200);
+  const fromOther = (await request('session?account=' + aId + '&since=' + prefs.body.revision, undefined, otherLogin.cookie)).body;
+  assert.equal(readSummary(fromOther, 1), '先判断边界\n再循环');
+  const edit = await request('sync', {
+    account: aId, revision: fromOther.revision, actions: [op('saveProblemSummary', 1, '设备二修订'), op('saveProblemSummary', 2, '第二题')],
+  }, otherLogin.cookie);
+  assert.equal(edit.status, 200);
+  const retry = await request('sync', { account: aId, revision: save.body.revision, actions: [firstEdit] }, a.cookie);
+  assert.equal(readSummary(retry.body, 1), '设备二修订');
   const readA = (await request('session', undefined, a.cookie)).body;
+  assert.equal(readSummary(readA, 2), '第二题');
   assert.equal(readA.entries.hot100_lang_v1, 'typescript');
   assert.equal(readA.entries.hot100_list_view_v1, 'codetop');
   assert.equal(JSON.parse(readA.entries.hot100_list_filters_v1).company, '1');
@@ -85,6 +100,12 @@ try {
   assert.ok(Object.values(readA.entries).includes('answer A'));
   assert.ok(Object.hasOwn(JSON.parse(readA.entries.hot100_mistakes_v1), '1'));
   assert.deepEqual((await request('session', undefined, b.cookie)).body.entries, {});
+  const otherUser = await request('sync', {
+    account: b.body.user.id, revision: 0, actions: [op('saveProblemSummary', 1, '乙的总结')],
+  }, b.cookie);
+  assert.equal(otherUser.status, 200);
+  assert.equal(readSummary((await request('session', undefined, b.cookie)).body, 1), '乙的总结');
+  assert.equal(readSummary((await request('session', undefined, a.cookie)).body, 1), '设备二修订');
 
   const port = new URL(base).port;
   server.kill(); await exited;
@@ -95,7 +116,7 @@ try {
   assert.equal((await request('sync', job, a.cookie)).status, 401);
   const again = await request('login', first);
   assert.deepEqual((await request('session', undefined, again.cookie)).body.entries, readA.entries);
-  console.log('账号校验通过：游客迁移、账号隔离、并发与重试、退出登录、重启持久化');
+  console.log('通过游客迁移、总结跨设备同步、账号隔离、并发与重试、退出登录和重启持久化校验');
 } finally {
   if (server) { server.kill(); await exited; }
   await rm(dir, { recursive: true, force: true, maxRetries: 3 });

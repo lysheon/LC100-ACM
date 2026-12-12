@@ -11,25 +11,9 @@ if (unknownArgs.length) {
   process.exit(2);
 }
 
-const ARTICLE_ORDER = [
-  'complexity',
-  'array-hashmap',
-  'two-pointers',
-  'sliding-window',
-  'linked-list',
-  'stack-queue',
-  'binary-tree',
-  'graph-dfs-bfs',
-  'binary-search',
-  'backtracking',
-  'dynamic-programming',
-  'heap-greedy',
-  'bit-tricks',
-];
-const articleRank = new Map(ARTICLE_ORDER.map((slug, index) => [slug, index]));
 const byFileName = (a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0);
 
-async function loadEntries(directory, prefix) {
+async function loadEntries(directory) {
   const dir = resolve(root, directory);
   const names = (await readdir(dir))
     .filter((name) => name.endsWith('.js') && name !== 'index.js')
@@ -40,7 +24,7 @@ async function loadEntries(directory, prefix) {
     url.searchParams.set('manifest', '1');
     const value = (await import(url.href)).default;
     if (!value || typeof value !== 'object') throw new Error(`${directory}/${file} 没有默认导出对象`);
-    entries.push({ file: `./${file}`, value, prefix });
+    entries.push({ file: `./${file}`, value });
   }
   return entries;
 }
@@ -74,26 +58,6 @@ function problemSource(entries) {
   return `// 题目轻量索引（由 tools/generate-manifests.mjs 生成，请勿手改）\n\nexport const problems = [\n${metadata.map((item) => `  ${compact(item)},`).join('\n')}\n];\n\nexport const allTags = ${compact(tags)};\n\nconst problemLoaders = new Map([\n${sorted.map(({ file, value }) => `  [${value.id}, () => import('${file}')],`).join('\n')}\n]);\n\nexport async function loadProblem(id) {\n  const numericId = Number(id);\n  const loader = problemLoaders.get(numericId);\n  if (!loader) throw new Error(\`题目不存在: \${id}\`);\n  return (await loader()).default;\n}\n`;
 }
 
-function articleSource(entries) {
-  const sorted = [...entries].sort((a, b) => {
-    const ar = articleRank.has(a.value.slug) ? articleRank.get(a.value.slug) : Number.MAX_SAFE_INTEGER;
-    const br = articleRank.has(b.value.slug) ? articleRank.get(b.value.slug) : Number.MAX_SAFE_INTEGER;
-    return ar - br || byFileName(a, b);
-  });
-  assertUnique(sorted, 'slug', '文章 slug');
-  const metadata = sorted.map(({ value }) => {
-    const item = {
-      slug: value.slug,
-      title: value.title,
-      intro: value.intro,
-      tags: value.tags,
-    };
-    if (Array.isArray(value.relatedProblems)) item.relatedProblems = value.relatedProblems;
-    return item;
-  });
-  return `// 知识文章轻量索引（由 tools/generate-manifests.mjs 生成，请勿手改）\n\nexport const articles = [\n${metadata.map((item) => `  ${compact(item)},`).join('\n')}\n];\n\nconst articleLoaders = new Map([\n${sorted.map(({ file, value }) => `  [${compact(value.slug)}, () => import('${file}')],`).join('\n')}\n]);\n\nexport async function loadArticle(slug) {\n  const loader = articleLoaders.get(slug);\n  if (!loader) throw new Error(\`知识文章不存在: \${slug}\`);\n  return (await loader()).default;\n}\n`;
-}
-
 async function update(path, expected) {
   let current = '';
   try {
@@ -112,13 +76,7 @@ async function update(path, expected) {
   return true;
 }
 
-const [problemEntries, articleEntries] = await Promise.all([
-  loadEntries('problems'),
-  loadEntries('knowledge'),
-]);
-await Promise.all([
-  update(resolve(root, 'problems/index.js'), problemSource(problemEntries)),
-  update(resolve(root, 'knowledge/index.js'), articleSource(articleEntries)),
-]);
+const problemEntries = await loadEntries('problems');
+await update(resolve(root, 'problems/index.js'), problemSource(problemEntries));
 
 if (checkOnly && !process.exitCode) console.log('manifest 已是最新状态');

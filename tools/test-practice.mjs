@@ -7,6 +7,9 @@ import { rankings, updated } from '../js/codetop-data.js';
 import { codeTopRows } from '../js/views/list.js';
 import { loadSolutionGuide } from '../js/components/solution-guide.js';
 import { guides } from '../js/solution-guides.js';
+import { links, updated as solutionsUpdated } from '../js/solution-links.js';
+import { escapeHtml } from '../js/md.js';
+import { applyAction } from '../js/account-actions.js';
 import { starterCode } from '../js/templates.js';
 import { LANG_LABEL, NATIVE_LANGS, TS_CONSOLE } from '../js/languages.js';
 import { nativeJob } from '../js/core/native.js';
@@ -55,16 +58,61 @@ assert.equal(store.getListView(), 'codetop');
 assert.equal(store.getListFilters().company, '1');
 assert.equal(store.getListFilters().status, 'solved');
 
+const legacy = { addedAt: 42, fails: 2, lastMode: 'acm', reason: '边界遗漏', note: '先处理空输入\n再移动指针' };
+const merged = legacy.reason + '\n\n' + legacy.note;
+store.importAll({ app: 'hot100', version: 1, data: { hot100_mistakes_v1: JSON.stringify({ 1: legacy }) } });
+assert.equal(store.getProblemSummary(1), merged);
+const previous = store.exportAll();
+const original = previous.data.learning.problems[1];
+delete original.summary;
+original.mistake = legacy;
+original.review = { stage: 1, dueAt: 100, lastReviewedAt: 50 };
+store.importAll(previous, { mode: 'replace' });
+assert.equal(store.getProblemSummary(1), merged);
+store.recordLearningAttempt(1, 'acm', 'fail', { lang: 'cpp' });
+assert.equal(store.getLearningState().problems[1].review.stage, 1);
+store.removeMistake(1);
+assert.ok(!store.isMistake(1));
+assert.equal(store.getProblemSummary(1), merged);
+store.addMistake(1);
+applyAction('updateMistakeDetails', [1, { note: '旧设备编辑' }]);
+assert.equal(store.getProblemSummary(1), '旧设备编辑');
+original.summary = '';
+store.importAll(previous);
+assert.equal(store.getProblemSummary(1), '');
+assert.throws(() => applyAction('saveProblemSummary', [1, {}]));
+assert.throws(() => applyAction('saveProblemSummary', [0, 'test']));
+store.importAll(current, { mode: 'replace' });
+
 const scripts = [TS_CONSOLE];
 const articles = new Set();
+assert.match(solutionsUpdated, /^\d{4}-\d{2}-\d{2}$/);
+assert.deepEqual(new Set(Object.keys(links).map(Number)), officialProblemIds);
 for (const id of officialProblemIds) {
   const p = await loadProblem(id);
   const guide = guides[id];
   assert.ok(guide?.question && guide.reason && guide.example && guide.pitfall, '讲解缺失 #' + id);
-  assert.match(guide.article, /^[a-z0-9-]+$/);
-  articles.add(guide.article);
   const html = await loadSolutionGuide(p);
-  assert.ok(html.includes(`https://leetcode.cn/problems/${p.slug}/solution/${guide.article}/`));
+  const ranking = links[id];
+  assert.equal(ranking.slug, p.slug);
+  assert.equal(ranking.articles.length, 3);
+  assert.equal(html.match(/target="_blank" rel="noopener noreferrer"/g)?.length, 3);
+  assert.ok(html.includes(solutionsUpdated) && html.includes('力扣高赞题解 TOP 3'));
+  let last = -1;
+  let votes = Infinity;
+  for (const a of ranking.articles) {
+    assert.ok(Number.isSafeInteger(a.id) && a.id > 0 && !articles.has(a.id));
+    articles.add(a.id);
+    assert.match(a.slug, /^[a-z0-9_-]+$/i);
+    assert.ok(Number.isSafeInteger(a.votes) && a.votes >= 0 && a.votes <= votes);
+    votes = a.votes;
+    const pos = html.indexOf(`https://leetcode.cn/problems/${p.slug}/solutions/${a.id}/${a.slug}/`);
+    assert.ok(pos > last && pos < html.indexOf('class="sol-card solution-guide"'));
+    assert.ok(html.includes(escapeHtml(a.title)) && html.includes(escapeHtml(a.author)) && html.includes(a.votes + ' 赞'));
+    last = pos;
+  }
+  applyAction('saveProblemSummary', [id, '初稿']);
+  applyAction('saveProblemSummary', [id, `#${id}\n</textarea> & "题目"`]);
   assert.ok(!html.includes('`') && !html.includes('undefined'), '讲解格式异常 #' + id);
   for (const lang of Object.keys(LANG_LABEL)) {
     const core = starterCode(p, 'core', lang);
@@ -83,7 +131,25 @@ for (const id of officialProblemIds) {
   scripts.push(`function core${id}() {\n${core}\nreturn ${p.className || p.functionName};\n}`,
     `function acm${id}(input: string, console: Console) {\n${acm}\n}`);
 }
-assert.equal(articles.size, officialProblemIds.size);
+assert.equal(articles.size, 300);
+assert.ok(Object.values(links).some(row => row.articles.some(a => a.author === '力扣官方题解')));
+assert.deepEqual(store.getMistakes(), {});
+assert.deepEqual(store.getProgress(), {});
+assert.ok(store.setAssistState(1, { assisted: true, revealed: true, hintLevel: 1 }).ok);
+store.saveProblemSummary(1, store.getProblemSummary(1));
+assert.equal(store.getAssistState(1).assisted, true);
+const withSummaries = store.exportAll();
+store.saveProblemSummary(1, '');
+assert.equal(store.getProblemSummary(1), '');
+store.importAll(withSummaries, { mode: 'replace' });
+for (const id of officialProblemIds) {
+  assert.equal(store.getProblemSummary(id), `#${id}\n</textarea> & "题目"`);
+}
+store.recordLearningAttempt(1, 'core', 'fail', { lang: 'java' });
+store.recordProblemReview(1, true);
+store.recordLearningAttempt(1, 'acm', 'pass', { lang: 'rust' });
+store.removeMistake(1);
+assert.equal(store.getProblemSummary(1), withSummaries.data.learning.problems[1].summary);
 
 // 一次类型检查覆盖全部模板，函数作用域与判题器相同。
 const options = { target: ts.ScriptTarget.ES2022, lib: ['lib.es2022.d.ts'], noEmit: true, noResolve: true, skipLibCheck: true };
@@ -94,4 +160,4 @@ host.getSourceFile = (file, ...args) => file === 'templates.ts'
   : readSource(file, ...args);
 const diagnostics = ts.getPreEmitDiagnostics(ts.createProgram(['templates.ts'], options, host));
 assert.equal(diagnostics.length, 0, ts.formatDiagnostics(diagnostics, host));
-console.log(`通过 ${articles.size} 份讲解、${Object.keys(LANG_LABEL).length} 种语言的双模式模板、${Object.keys(rankings).length - 1} 家公司的题单和新旧备份兼容性检查`);
+console.log(`通过 ${officialProblemIds.size} 题的总结与讲解、${articles.size} 条高赞链接、${Object.keys(LANG_LABEL).length} 种语言的双模式模板、${Object.keys(rankings).length - 1} 家公司的题单和新旧备份兼容性检查`);

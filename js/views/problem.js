@@ -1,6 +1,6 @@
-// 做题页：题面/题解 + 编辑器 + 底部可折叠控制台（执行结果 / 自测输入 / 提交记录 / 调试器）
+// 做题页：题面、题解、个人总结、编辑器与控制台
 
-import { sessionKey, syncRecords } from '../account.js';
+import { createSummaryEditor } from '../components/summary.js';
 import { officialProblemIds } from '../studyplan.js';
 import { compilerLocation, judge, runCustom, debugPython, isPythonReady, prewarmPython, checkPythonSyntax } from '../judge.js';
 import { compareAcmOutput } from '../compare.js';
@@ -16,8 +16,9 @@ import { md } from '../md.js';
 import { mountDirectory } from '../directory.js';
 import { problems } from '../../problems/index.js';
 import { loadPySolutions } from '../../problems/py-solutions/index.js';
-import { articles } from '../../knowledge/index.js';
 import {
+  sessionKey,
+  syncRecords,
   getDraft,
   clearDraft,
   stageDraft,
@@ -31,7 +32,6 @@ import {
   setLangPref,
   getEditorHeight,
   setEditorHeight as saveEditorHeight,
-  updateMistakeDetails,
   getAssistState,
   setAssistState,
   clearAssistState,
@@ -140,32 +140,6 @@ export function renderProblem(container, problem) {
   let syntaxToken = 0;
   const routeAtMount = location.hash;
 
-  // 相关知识：优先匹配显式关联本题的文章，其次按特定技巧标签匹配
-  const GENERIC_TAGS = new Set(['数组', '字符串', '数学']);
-  const explicitMatches = articles.filter(
-    (article) =>
-      article.slug !== 'complexity' &&
-      Array.isArray(article.relatedProblems) &&
-      article.relatedProblems.some((entry) => (typeof entry === 'number' ? entry : entry?.id) === problem.id)
-  );
-  const relatedArticles = explicitMatches.length
-    ? explicitMatches.slice(0, 2)
-    : articles
-        .filter((article) => article.slug !== 'complexity')
-        .map((article) => ({
-          article,
-          score: problem.tags.filter((tag) => !GENERIC_TAGS.has(tag) && article.tags.includes(tag)).length,
-        }))
-        .filter((entry) => entry.score > 0)
-        .sort((a, b) => b.score - a.score || a.article.title.localeCompare(b.article.title, 'zh'))
-        .slice(0, 2)
-        .map((entry) => entry.article);
-  const articleByTag = new Map();
-  for (const tag of problem.tags) {
-    const match = articles.find((article) => article.tags.includes(tag));
-    if (match) articleByTag.set(tag, match.slug);
-  }
-
   container.innerHTML = `
     ${topbarHtml('list')}
     <div class="page-shell">
@@ -176,8 +150,7 @@ export function renderProblem(container, problem) {
       <div class="head-tags">
         <span class="diff ${problem.difficulty}">${DIFF_LABEL[problem.difficulty]}</span>
         ${problem.tags
-          .slice(0, 3)
-          .map((t) => `<a class="tag" href="${articleByTag.has(t) ? `#/knowledge/${articleByTag.get(t)}` : '#/knowledge'}" aria-label="查看与 ${escapeHtml(t)} 相关的知识">${escapeHtml(t)}</a>`)
+          .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
           .join('')}
         <span class="tag limit-tag" title="单组时间限制 5 秒 · 沙箱内存限制 640 MiB">5s · 640M</span>
         ${officialProblemIds.has(problem.id) ? `<a class="lc-link" href="https://leetcode.cn/problems/${encodeURIComponent(problem.slug)}/" target="_blank" rel="noopener noreferrer" title="在力扣官网查看本题（新标签页打开）"><span>力扣原题</span>${EXT_LINK_SVG}</a>` : ''}
@@ -192,13 +165,6 @@ export function renderProblem(container, problem) {
           `<option value="${id}">${label}</option>`).join('')}
       </select>
     </div>
-    ${
-      relatedArticles.length
-        ? `<div class="related-knowledge" aria-label="相关知识文章">${relatedArticles
-            .map((a) => `<a href="#/knowledge/${a.slug}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg><span>${escapeHtml(a.title)}</span></a>`)
-            .join('')}</div>`
-        : ''
-    }
     <div id="mistake-info-slot"></div>
     <div class="mobile-work-tabs" id="mobile-work-tabs" role="tablist" aria-label="做题区域">
       <button type="button" role="tab" id="mobile-tab-problem" data-mobile-tab="problem" aria-controls="problem-pane">题目</button>
@@ -210,6 +176,7 @@ export function renderProblem(container, problem) {
         <div class="panel-tabs" role="tablist" aria-label="题目内容">
           <button type="button" role="tab" id="content-tab-desc" aria-controls="panel-body" data-tab="desc" class="active">题目描述</button>
           <button type="button" role="tab" id="content-tab-solution" aria-controls="panel-body" data-tab="solution">题解</button>
+          <button type="button" role="tab" id="content-tab-summary" aria-controls="panel-body" data-tab="summary">总结</button>
         </div>
         <div class="panel-body" id="panel-body" role="tabpanel" aria-labelledby="content-tab-desc" tabindex="0"></div>
       </section>
@@ -797,7 +764,8 @@ export function renderProblem(container, problem) {
     scheduleCustomInputSave();
   });
 
-  // ---------- 左侧：题目描述 / 提示 / 题解 ----------
+  // ---------- 左侧：题目描述 / 提示 / 题解 / 总结 ----------
+  let summaryEditor;
 
   function ensureSolutions() {
     if (pySolData !== undefined || pySolLoading) return;
@@ -988,7 +956,13 @@ export function renderProblem(container, problem) {
       button.setAttribute('aria-selected', String(selected));
       button.tabIndex = selected ? 0 : -1;
     });
-    panelBody.setAttribute('aria-labelledby', state.tab === 'desc' ? 'content-tab-desc' : 'content-tab-solution');
+    panelBody.setAttribute('aria-labelledby', 'content-tab-' + state.tab);
+    if (state.tab === 'summary') {
+      summaryEditor ??= createSummaryEditor(problem.id);
+      summaryEditor.mount(panelBody);
+      return;
+    }
+    summaryEditor?.flush();
     if (state.tab === 'desc') {
       const hints = Array.isArray(problem.hints) ? problem.hints.slice(0, 4) : [];
       const anchor = hints.length
@@ -1069,7 +1043,7 @@ export function renderProblem(container, problem) {
     bindCodeCopy(panelBody, () => disposed);
   }
 
-  const directory = mountDirectory({ kind: 'problems', currentId: problem.id });
+  const directory = mountDirectory(problem.id);
 
   // ---------- 判题结果 ----------
 
@@ -1119,20 +1093,6 @@ export function renderProblem(container, problem) {
     return `<div class="io-row result-long"><span class="io-label">${label}</span>
       <div class="io-box"><details><summary>${escapeHtml(text.slice(0, RESULT_TRUNC))}\n…（共 ${text.length} 字符，展开全文）</summary><pre>${escapeHtml(text)}</pre></details><button type="button" class="result-copy io-copy" data-copy-result="${escapeHtml(text)}" aria-label="复制${label}全文">复制全文</button></div>
     </div>`;
-  }
-
-  function failureReviewHtml() {
-    const reasons = ['思路不清', '边界遗漏', '复杂度不符', '语法或 API', '输出格式', '其他'];
-    return `<section class="mistake-review" aria-labelledby="mistake-review-title">
-      <h3 id="mistake-review-title">记录失败原因</h3>
-      <div class="mistake-reasons" role="group" aria-label="失败原因快捷选择">
-        ${reasons.map((reason) => `<button type="button" class="btn mistake-reason" data-reason="${reason}" aria-pressed="false">${reason}</button>`).join('')}
-      </div>
-      <label for="mistake-note">复盘笔记</label>
-      <textarea id="mistake-note" rows="3" placeholder="记录错误现象、修正思路或边界条件"></textarea>
-      <button type="button" class="btn" id="save-mistake-details">保存复盘</button>
-      <span id="mistake-save-status" role="status" aria-live="polite"></span>
-    </section>`;
   }
 
   // ---------- 复习闭环 ----------
@@ -1228,16 +1188,8 @@ export function renderProblem(container, problem) {
       return;
     }
     const learning = getLearningState().problems[String(problem.id)];
-    const mistake = learning?.mistake;
-    const review = learning?.review;
-    const reason = mistake?.reason ? `<span class="error-badge">${escapeHtml(mistake.reason)}</span>` : '';
-    const note = mistake?.note ? escapeHtml(mistake.note.length > 60 ? mistake.note.slice(0, 60) + '…' : mistake.note) : '';
-    const progress = review ? reviewProgressText(review) : '';
-    slot.innerHTML = `
-      <details class="mistake-info">
-        <summary>错题信息 ${reason} ${progress ? `· ${escapeHtml(progress)}` : ''}</summary>
-        ${note ? `<p>${note}</p>` : '<p>暂无复盘笔记。</p>'}
-      </details>`;
+    const progress = reviewProgressText(learning?.review);
+    slot.innerHTML = `<div class="mistake-info">已收录至错题集${progress ? ' · ' + progress : ''}</div>`;
   }
 
   function bindResultActions(verdict) {
@@ -1252,21 +1204,17 @@ export function renderProblem(container, problem) {
       });
     });
     bindReviewBanner();
-    if (verdict.status !== 'fail') return;
-    let reason = '';
-    resultsBody.querySelectorAll('.mistake-reason').forEach((button) => {
-      button.addEventListener('click', () => {
-        reason = button.dataset.reason;
-        resultsBody.querySelectorAll('.mistake-reason').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-      });
-    });
-    $('#save-mistake-details')?.addEventListener('click', () => {
-      const status = $('#mistake-save-status');
-      const result = updateMistakeDetails(problem.id, { reason, note: $('#mistake-note').value });
-      if (reportStorage(result, '保存复盘')) {
-        status.textContent = '已保存';
-        renderMistakeInfo();
-      }
+    if (!['fail', 'compileError', 'timeout'].includes(verdict.status) || $('#write-summary')) return;
+    const write = document.createElement('button');
+    write.id = 'write-summary';
+    write.className = 'btn small';
+    write.type = 'button';
+    write.textContent = '写总结';
+    resultsHead.append(write);
+    write.addEventListener('click', () => {
+      showMobileTab('problem');
+      $('#content-tab-summary').click();
+      $('#problem-summary').focus();
     });
   }
 
@@ -1398,10 +1346,7 @@ export function renderProblem(container, problem) {
             <button type="button" class="btn small ghost" id="exam-switch-practice">切回练习模式查看</button>
           </div>
         </div>`;
-      resultsBody.innerHTML =
-        reviewBannerHtml(verdict, assisted) +
-        examCard +
-        failureReviewHtml();
+      resultsBody.innerHTML = reviewBannerHtml(verdict, assisted) + examCard;
       resultsBody.querySelector('#exam-goto-input')?.addEventListener('click', () => {
         setConsoleTab('input', { expand: true });
         $('#custom-input')?.focus();
@@ -1424,8 +1369,7 @@ export function renderProblem(container, problem) {
       resultsBody.innerHTML =
         reviewBannerHtml(verdict, assisted) +
         passedSummary +
-        failedCases.map(caseCard).join('') +
-        (verdict.status === 'fail' ? failureReviewHtml() : '');
+        failedCases.map(caseCard).join('');
       const passedBox = resultsBody.querySelector('.passed-cases');
       if (passedBox && passedCases.length > 1) {
         passedBox.addEventListener('click', (e) => {
@@ -1872,6 +1816,7 @@ export function renderProblem(container, problem) {
 
   // 快捷键
   const onKeydown = (event) => {
+    if (event.target.id === 'problem-summary') return;
     if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
       event.preventDefault();
       run();
@@ -1928,6 +1873,7 @@ export function renderProblem(container, problem) {
     cleanupLanguage();
     unbindTopbar();
     invalidateAsync();
+    summaryEditor?.dispose();
     flushDraft();
     directory.dispose();
     flushCustomInput();

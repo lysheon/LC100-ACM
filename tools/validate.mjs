@@ -758,7 +758,7 @@ function checkTemplateSyntax(p) {
   }
 }
 
-// ---------- 全局清单、知识文章与主流程 ----------
+// ---------- 题库清单与主流程 ----------
 
 function globalFail(message) {
   failures.push(`[全局] ${message}`);
@@ -816,81 +816,6 @@ function checkProblemManifest(entries, manifest, allTags) {
   notes.push(`官方题库：${official.length} 题，core ${coreCases} 例，ACM ${acmCases} 例`);
 }
 
-function checkRunnableExamples(article, file, exampleOwners) {
-  const pattern = /```(run-js|run-py|run-cpp)#([a-z0-9]+(?:-[a-z0-9]+)*)\s*\n([\s\S]*?)```/g;
-  const langByFence = { 'run-js': 'javascript', 'run-py': 'python', 'run-cpp': 'cpp' };
-  const languagesById = new Map();
-  let count = 0;
-  for (const match of article.content.matchAll(pattern)) {
-    count += 1;
-    const language = langByFence[match[1]];
-    const exampleId = match[2];
-    if (exampleOwners.has(exampleId) && exampleOwners.get(exampleId) !== article.slug) globalFail(`运行示例 ID 跨文章重复: ${exampleId}`);
-    exampleOwners.set(exampleId, article.slug);
-    const languages = languagesById.get(exampleId) || new Set();
-    if (languages.has(language)) globalFail(`${basename(file)} 的 ${exampleId} 重复定义 ${language} 示例`);
-    languages.add(language);
-    languagesById.set(exampleId, languages);
-    if (language === 'javascript') {
-      try {
-        new Function('console', match[3])({ log() {} });
-      } catch (error) {
-        globalFail(`${basename(file)} 运行示例 ${exampleId} 失败: ${error.message}`);
-      }
-    } else if (language === 'python') {
-      const result = spawnSync(python, ['-c', match[3]], { encoding: 'utf8', timeout: TIMEOUT_MS });
-      if (result.error || result.status !== 0) globalFail(`${basename(file)} 运行示例 ${exampleId} 失败: ${result.error?.message || result.stderr.slice(0, 300)}`);
-    } else if (hasGxx) {
-      const { binary, compileError } = cppCompile(match[3], `k-${exampleId}`);
-      if (compileError) {
-        globalFail(`${basename(file)} 运行示例 ${exampleId} 编译失败: ${compileError}`);
-      } else {
-        const r = runCppBinary(binary, '');
-        if (!r.ok) globalFail(`${basename(file)} 运行示例 ${exampleId} 失败: ${r.error}`);
-      }
-    }
-  }
-  if (!count) globalFail(`${basename(file)} 缺少带 example ID 的可运行示例`);
-  for (const [exampleId, languages] of languagesById) {
-    if (!languages.has('javascript') || !languages.has('python') || !languages.has('cpp')) {
-      globalFail(`${basename(file)} 的 ${exampleId} 必须同时提供 JS、Python 与 C++ 示例`);
-    }
-  }
-  return count;
-}
-
-async function checkKnowledge(problemIds) {
-  const directory = resolve(ROOT, 'knowledge');
-  const files = (await readdir(directory)).filter((name) => name.endsWith('.js') && name !== 'index.js').sort();
-  const entries = await Promise.all(files.map(async (name) => ({ file: resolve(directory, name), article: await importDefault(resolve(directory, name)) })));
-  const { articles, loadArticle } = await import(pathToFileURL(resolve(directory, 'index.js')).href);
-  const slugs = new Set();
-  const exampleOwners = new Map();
-  let runnableCount = 0;
-  for (const { article, file } of entries) {
-    for (const key of ['slug', 'title', 'intro', 'content']) {
-      if (typeof article[key] !== 'string' || !article[key].trim()) globalFail(`${basename(file)} 的 ${key} 必须是非空字符串`);
-    }
-    if (basename(file) !== `${article.slug}.js`) globalFail(`${basename(file)} 与文章 slug ${article.slug} 不一致`);
-    if (slugs.has(article.slug)) globalFail(`知识文章 slug 重复: ${article.slug}`);
-    slugs.add(article.slug);
-    if (!Array.isArray(article.tags) || !article.tags.length) globalFail(`${basename(file)} tags 为空`);
-    for (const relation of article.relatedProblems || []) {
-      const id = Number.isSafeInteger(relation) ? relation : relation?.id;
-      if (!Number.isSafeInteger(id) || !problemIds.has(id)) globalFail(`${basename(file)} 关联不存在的题目 ID ${JSON.stringify(relation)}`);
-    }
-    runnableCount += checkRunnableExamples(article, file, exampleOwners);
-  }
-  const manifestSlugs = new Set(articles.map(({ slug }) => slug));
-  for (const slug of slugs) if (!manifestSlugs.has(slug)) globalFail(`知识文章未登记到 manifest: ${slug}`);
-  for (const metadata of articles) {
-    if (!slugs.has(metadata.slug)) globalFail(`知识 manifest 存在孤儿文章: ${metadata.slug}`);
-    const full = await loadArticle(metadata.slug);
-    if (full.slug !== metadata.slug) globalFail(`loadArticle(${metadata.slug}) 返回错误文章`);
-  }
-  notes.push(`知识库：${entries.length} 篇文章，${runnableCount} 个可运行示例`);
-}
-
 async function main() {
   const requestedFiles = process.argv.slice(2);
   let entries;
@@ -903,7 +828,6 @@ async function main() {
     entries = await scanProblemFiles();
     const { problems: manifest, allTags } = await import(pathToFileURL(resolve(ROOT, 'problems/index.js')).href);
     checkProblemManifest(entries, manifest, allTags);
-    await checkKnowledge(new Set(entries.map(({ problem }) => problem.id)));
   }
 
   if (!entries.length) {

@@ -1,11 +1,11 @@
 // 极简 Markdown 渲染，支持的语法：
-// - ``` 代码块（首行可带语言标记：js/python/cpp/run/run-js/run-py/run-cpp；可运行块用 #id 提供稳定 ID）
+// - ``` 代码块（首行可带语言标记 js/python/cpp）
 // - `行内代码`、**加粗**、### 标题、- 列表、空行分段
 // - | 表格 |（第二行 --- 分隔）
 // - > 提示框（首词为 注意/提示/重点/例子 时着色，否则默认样式）
-// 代码块会嗅探语言并打上 data-lang 标记，可运行示例打 data-run 标记。
+// 代码块会嗅探语言并打上 data-lang 标记。
 
-function escapeHtml(s) {
+export function escapeHtml(s) {
   return s
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -44,15 +44,14 @@ function detectLang(code) {
   return '';
 }
 
-// 解析代码围栏首行信息：'' | 语言名 | run 系列；run-js#demo-id 提供稳定示例 ID。
+// 解析代码围栏首行的语言标记。
 function parseFenceInfo(block) {
   const nl = block.indexOf('\n');
   const firstLine = (nl === -1 ? block : block.slice(0, nl)).trim();
-  const match = firstLine.match(/^([a-zA-Z-]*)(?:#([a-z0-9][a-z0-9-]*))?$/);
-  if (match) {
-    return { info: match[1], exampleId: match[2] || '', code: nl === -1 ? '' : block.slice(nl + 1) };
+  if (/^[a-zA-Z+-]*$/.test(firstLine)) {
+    return { info: firstLine, code: nl === -1 ? '' : block.slice(nl + 1) };
   }
-  return { info: '', exampleId: '', code: block };
+  return { info: '', code: block };
 }
 
 const CALLOUT_TYPES = { 注意: 'warn', 提示: 'tip', 重点: 'important', 例子: 'example' };
@@ -92,14 +91,10 @@ export function md(src) {
   blocks.forEach((block, i) => {
     if (i % 2 === 1) {
       // 代码块
-      const { info, exampleId, code: rawCode } = parseFenceInfo(block);
+      const { info, code: rawCode } = parseFenceInfo(block);
       const code = rawCode.replace(/\n$/, '');
       let lang = '';
-      let run = '';
-      if (info === 'run' || info === 'run-js' || info === 'run-py' || info === 'run-cpp') {
-        lang = info === 'run-js' ? 'javascript' : info === 'run-py' ? 'python' : info === 'run-cpp' ? 'cpp' : detectLang(code);
-        run = lang || 'javascript';
-      } else if (info === 'js' || info === 'javascript') {
+      if (info === 'js' || info === 'javascript') {
         lang = 'javascript';
       } else if (info === 'py' || info === 'python') {
         lang = 'python';
@@ -108,7 +103,7 @@ export function md(src) {
       } else {
         lang = detectLang(code);
       }
-      html += `<pre${lang ? ` data-lang="${lang}"` : ''}${run ? ` data-run="${run}"` : ''}${exampleId ? ` data-example-id="${exampleId}"` : ''}><code>${escapeHtml(code)}</code></pre>`;
+      html += `<pre${lang ? ` data-lang="${lang}"` : ''}><code>${escapeHtml(code)}</code></pre>`;
       return;
     }
     const lines = block.split('\n');

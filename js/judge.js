@@ -1219,36 +1219,6 @@ export async function judge({ code, problem, mode, lang, onStatus }) {
   return buildVerdict(raw, problem, mode, tests);
 }
 
-// ---------- 示例代码运行（知识文章的可运行代码块） ----------
-
-// 运行一段无输入依赖的示例代码，返回 { ok, stdout, error }
-export async function runSnippet(code, lang, onStatus) {
-  const tests = [{ input: '', output: '' }];
-  const requestError = validateJudgeRequest(code, tests, 'acm');
-  if (requestError) return { ok: false, stdout: '', error: requestError };
-  let raw;
-  if (lang === 'python') {
-    const pyPayload = {
-      mode: 'acm', code, testsJson: JSON.stringify(tests), fname: null, argSpecJson: 'null', contractJson: 'null',
-      resultKind: 'plain', design: false, cname: null,
-    };
-    raw = await runServerScript('python', pyServerSource(pyPayload), pyPayload.testsJson, onStatus);
-    if (!raw) raw = await runPythonJob(pyPayload, onStatus);
-  } else if (lang === 'typescript') {
-    raw = await runTypeScript({ acmTests: tests }, 'acm', code, onStatus);
-  } else if (NATIVE_LANGS.has(lang)) {
-    raw = await runNativeAcm(lang, { acmTests: tests }, code, onStatus);
-  } else {
-    const src = jsAcmSource({ acmTests: tests }, code);
-    raw = await runServerScript('javascript', jsServerSource(src), '', onStatus);
-    if (!raw) raw = await runJsWorker(src, JS_TIMEOUT);
-  }
-  if (raw.timeout) return { ok: false, stdout: '', error: '执行超时（疑似死循环）' + (lang === 'python' ? '，Python 环境已自动重置' : '') };
-  if (raw.environmentError || raw.compileError) return { ok: false, stdout: '', error: raw.environmentError || raw.compileError };
-  const r = raw.results[0];
-  return { ok: r.ok, stdout: r.stdout || '', error: r.error || null };
-}
-
 // ---------- 自定义测试（单个自填用例，只看输出不计对错） ----------
 
 // 返回 { output, stdout } 或 { error, stdout }（可能同时有 output+error：ACM 出错时已产生部分输出；

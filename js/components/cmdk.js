@@ -1,7 +1,6 @@
-// 全局 ⌘K / Ctrl+K 命令面板弹窗：瞬时检索 100 道题目、17 专题章节与 13 篇知识文章
+// 全局 ⌘K / Ctrl+K 命令面板，支持按题号、题名、专题和标签检索。
 
 import { problems } from '../../problems/index.js';
-import { articles } from '../../knowledge/index.js';
 import { STUDY_PLAN_SECTIONS } from '../studyplan.js';
 import { problemStatus } from '../store.js';
 
@@ -59,25 +58,11 @@ function renderList(query) {
     })
     .slice(0, q ? 12 : 6);
 
-  const matchedArticles = articles
-    .filter((a) => {
-      if (!q) return true;
-      return (
-        a.title.toLowerCase().includes(q) ||
-        a.slug.toLowerCase().includes(q) ||
-        a.tags.some((t) => t.toLowerCase().includes(q))
-      );
-    })
-    .slice(0, q ? 6 : 3);
-
-  flatItems = [
-    ...matchedProblems.map((p) => ({ type: 'problem', hash: `#/problem/${p.id}`, p })),
-    ...matchedArticles.map((a) => ({ type: 'article', hash: `#/knowledge/${a.slug}`, a })),
-  ];
+  flatItems = matchedProblems.map(p => ({ hash: `#/problem/${p.id}` }));
   activeIndex = Math.min(activeIndex, Math.max(0, flatItems.length - 1));
 
   if (!flatItems.length) {
-    listEl.innerHTML = '<div class="empty-tip">没有匹配的题目或知识文章</div>';
+    listEl.innerHTML = '<div class="empty-tip">没有匹配的题目</div>';
     return;
   }
 
@@ -95,17 +80,6 @@ function renderList(query) {
           <span class="cmdk-item-title">${escapeHtml(p.title)}</span>
           ${chapter ? `<span class="cmdk-chapter">${escapeHtml(chapter)}</span>` : ''}
           <span class="diff ${p.difficulty}">${DIFF_LABEL[p.difficulty]}</span>
-        </button>`;
-    }
-  }
-  if (matchedArticles.length) {
-    html += '<div class="cmdk-group-label">知识补充</div>';
-    for (const a of matchedArticles) {
-      const cur = idx++;
-      html += `
-        <button type="button" class="cmdk-item${cur === activeIndex ? ' active' : ''}" data-cmdk-idx="${cur}">
-          <span class="cmdk-doc-pill">文档</span>
-          <span class="cmdk-item-title">${escapeHtml(a.title)}</span>
         </button>`;
     }
   }
@@ -131,7 +105,7 @@ export function openCmdK() {
       <div class="cmdk-dialog">
         <div class="cmdk-input-wrap">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--text-muted);flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="search" id="cmdk-input" placeholder="搜索题号、题名、专题或知识文档…" autocomplete="off" spellcheck="false">
+          <input type="search" id="cmdk-input" placeholder="搜索题号、题名、专题或标签…" autocomplete="off" spellcheck="false">
           <span class="kbd-pill">ESC</span>
         </div>
         <div class="cmdk-list" id="cmdk-list"></div>

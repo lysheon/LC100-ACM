@@ -1,4 +1,4 @@
-// 错题集页面：按复习节奏分组，编辑复盘笔记使用右侧滑出抽屉
+// 错题集页面：按复习节奏分组，支持批量复习和移除。
 
 import { sessionKey } from '../account.js';
 import { problems } from '../../problems/index.js';
@@ -7,11 +7,9 @@ import {
   getMistakes,
   recordProblemReview,
   removeMistake,
-  updateMistakeDetails,
 } from '../account.js';
 import { isReviewDue } from '../review.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
-import { openDrawer, closeDrawer } from '../components/drawer.js';
 import { confirmDialog } from '../components/confirm.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
@@ -56,56 +54,19 @@ export function renderMistakes(container) {
   const selectedIds = new Set();
   let lastGroupIds = {};
 
-  function openNoteDrawer(problem, learning) {
-    const mistake = learning.mistake || { reason: '', note: '' };
-    openDrawer({
-      title: `复盘笔记 · ${problem.id}. ${problem.title}`,
-      bodyHtml: `
-        <form id="drawer-mistake-form" style="display:flex;flex-direction:column;gap:12px">
-          <div>
-            <label for="dm-reason" style="display:block;font-size:12.5px;color:var(--text-muted);margin-bottom:6px">失败原因</label>
-            <textarea id="dm-reason" name="reason" rows="2" class="editor-fallback" style="min-height:64px;border:1px solid var(--border);border-radius:12px">${escapeHtml(mistake.reason)}</textarea>
-          </div>
-          <div>
-            <label for="dm-note" style="display:block;font-size:12.5px;color:var(--text-muted);margin-bottom:6px">复习笔记</label>
-            <textarea id="dm-note" name="note" rows="6" class="editor-fallback" style="min-height:140px;border:1px solid var(--border);border-radius:12px">${escapeHtml(mistake.note)}</textarea>
-          </div>
-        </form>
-      `,
-      footerHtml: `
-        <button type="button" class="btn" data-drawer-close>取消</button>
-        <button type="button" class="btn primary" id="dm-save-btn">保存笔记</button>
-      `,
-      onMount(panel) {
-        panel.querySelector('#dm-save-btn').addEventListener('click', () => {
-          const reason = panel.querySelector('#dm-reason').value;
-          const note = panel.querySelector('#dm-note').value;
-          updateMistakeDetails(problem.id, { reason, note });
-          closeDrawer();
-          render();
-        });
-      },
-    });
-  }
-
   function itemHtml({ p, m, learning }, groupId) {
-    const mistake = learning.mistake || { reason: '', note: '' };
-    const reason = (mistake.reason || '').trim();
     const meta = [
       m.fails > 0 ? `错 ${m.fails} 次` : '手动收录',
       reviewText(learning.review),
-      reason || '',
     ]
       .filter(Boolean)
       .join(' · ');
     const checked = selectedIds.has(p.id) ? ' checked' : '';
     const actions =
       groupId === 'mastered'
-        ? `<button class="btn small ghost" type="button" data-note="${p.id}">笔记</button>
-           <button class="btn small ghost btn-fail" type="button" data-remove="${p.id}">移除</button>`
+        ? `<button class="btn small ghost btn-fail" type="button" data-remove="${p.id}">移除</button>`
         : `<button class="btn small btn-pass" type="button" data-review="pass" data-pid="${p.id}">通过</button>
            <button class="btn small btn-fail" type="button" data-review="fail" data-pid="${p.id}">未过</button>
-           <button class="btn small ghost" type="button" data-note="${p.id}">笔记</button>
            <button class="btn small ghost btn-fail" type="button" data-remove="${p.id}">移除</button>`;
 
     return `
@@ -216,15 +177,6 @@ export function renderMistakes(container) {
         // ignore
       }
       location.hash = `#/problem/${ids[0]}`;
-      return;
-    }
-
-    const noteBtn = event.target.closest('[data-note]');
-    if (noteBtn) {
-      const pid = Number(noteBtn.dataset.note);
-      const p = problems.find((item) => item.id === pid);
-      const learning = getLearningState().problems[String(pid)] || { mistake: null, review: null };
-      if (p) openNoteDrawer(p, learning);
       return;
     }
 

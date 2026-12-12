@@ -28,7 +28,7 @@ try {
     return httpFetch(new URL(path, base), init);
   };
 
-  const { judge, runCustom, runSnippet } = await import('../js/judge.js');
+  const { judge, runCustom } = await import('../js/judge.js');
   const problem = await loadProblem(136);
   const solutions = {
     python: `import sys
@@ -113,9 +113,6 @@ func main() {
   });
   assert.equal(runtime.status, 'fail');
   assert.equal(runtime.errorLine, 3, JSON.stringify(runtime.cases[0]));
-  assert.equal((await runSnippet('const n: number = 42; console.log(n);', 'typescript')).stdout.trim(), '42');
-  assert.equal((await runSnippet('fn main(){println!("42");}', 'rust')).stdout.trim(), '42');
-  assert.equal((await runSnippet('#include <stdio.h>\nint main(void){puts("42");}', 'c')).stdout.trim(), '42');
   for (const lang of ['c', 'rust', 'typescript']) {
     const extra = await runCustom({ problem, code: solutions[lang], lang, mode: 'acm', input: '3\n5 7 5\n' });
     assert.equal(extra.output.trim(), '7');
@@ -187,8 +184,6 @@ func main() {
   assert.deepEqual(JSON.parse(mutate.output), [2, 1, 0, 0]);
   const custom = await runCustom({ problem, lang: 'go', mode: 'acm', code: solutions.go, input: '3\n5 7 5\n' });
   assert.equal(custom.output.trim(), '7');
-  const snippet = await runSnippet('#include <iostream>\nint main(){ std::cout << 42; }', 'cpp');
-  assert.equal(snippet.stdout, '42');
 
   const wa = await judge({ problem, code: 'int main() {}', lang: 'cpp', mode: 'acm' });
   assert.equal(wa.status, 'fail');
@@ -245,7 +240,7 @@ func main() {
     return Response.json({ status: { id: 3 }, stdout: btoa('42') });
   };
   const remote = await import('../js/judge.js?test-remote');
-  assert.equal((await remote.runSnippet('int main() {}', 'cpp')).stdout, '42');
+  assert.equal((await remote.runCustom({ problem, code: 'int main() {}', lang: 'cpp', mode: 'acm', input: '' })).output.trim(), '42');
   console.log('本地双模式判题通过，覆盖设计题、节点身份、原地修改、自测输入及错误处理', Object.keys(coreSolutions));
 } finally {
   globalThis.fetch = httpFetch;

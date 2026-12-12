@@ -8,6 +8,8 @@ import {
   migrateLegacyLearning,
   normalizeLearningState,
   setLearningMistake,
+  setLearningSummary,
+  summaryFromMistake,
 } from './learning.js';
 import { recordReview, scheduleFirstReview } from './review.js';
 
@@ -282,6 +284,7 @@ function emptyProblemEntry() {
     mastery: null,
     rounds: 0,
     history: [],
+    summary: '',
     mistake: null,
     review: null,
   };
@@ -316,8 +319,6 @@ export function recordLearningAttempt(problemId, mode, outcome, { assisted = fal
       addedAt: existing ? existing.addedAt : at,
       fails: mistakes[problemId].fails,
       lastMode: mode,
-      reason: learning.problems[String(problemId)].mistake?.reason || '',
-      note: learning.problems[String(problemId)].mistake?.note || '',
     });
     learning.problems[String(problemId)].review ||= scheduleFirstReview(at);
   }
@@ -441,7 +442,7 @@ export function addMistake(problemId) {
   const at = Date.now();
   mistakes[problemId] = { addedAt: at, fails: 0, lastMode: null };
   const current = getLearningState();
-  let learning = setLearningMistake(current, problemId, { addedAt: at, fails: 0, lastMode: null, reason: '', note: '' });
+  const learning = setLearningMistake(current, problemId, { addedAt: at, fails: 0, lastMode: null });
   learning.problems[String(problemId)].review ||= scheduleFirstReview(at);
   attachAssistMap(learning, collectAssistMap(current));
   const result = transact([[MISTAKES_KEY, serialize(mistakes)], [LEARNING_KEY, serialize(learning)]]);
@@ -458,14 +459,19 @@ export function removeMistake(problemId) {
   return result.ok ? { ok: true, changed: true } : result;
 }
 
-export function updateMistakeDetails(problemId, { reason = '', note = '' } = {}) {
+export function getProblemSummary(problemId) {
+  return getLearningState().problems[String(problemId)]?.summary ?? '';
+}
+
+export function saveProblemSummary(problemId, text) {
   const learning = getLearningState();
-  if (!learning.problems[String(problemId)]?.mistake) return { ok: false, error: new Error('题目不在错题集中') };
-  const updated = attachAssistMap(
-    setLearningMistake(learning, problemId, { reason: String(reason), note: String(note) }),
-    collectAssistMap(learning),
-  );
+  const updated = attachAssistMap(setLearningSummary(learning, problemId, text), collectAssistMap(learning));
   return writeJson(LEARNING_KEY, updated);
+}
+
+// 兼容升级前已写入离线队列的旧操作。
+export function updateMistakeDetails(problemId, details) {
+  return saveProblemSummary(problemId, summaryFromMistake(details));
 }
 
 export function recordProblemReview(problemId, passed, at = Date.now()) {
