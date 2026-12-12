@@ -33,16 +33,18 @@ export function validSubmission(job) {
 }
 
 function execute([command, ...args], options, input = '') {
+  const started = Date.now();
   return new Promise((resolve, reject) => {
     const child = execFile(command, args, {
       windowsHide: true, encoding: 'utf8', killSignal: 'SIGKILL', maxBuffer: JUDGE_LIMITS.stdoutBytes, ...options,
     }, (error, stdout, stderr) => {
+      const timeMs = Date.now() - started;
       if (options.signal.aborted) return reject(options.signal.reason);
-      if (!error) return resolve({ ok: true, stdout });
+      if (!error) return resolve({ ok: true, stdout, timeMs });
       if (error.code === 'ENOENT') return resolve({ environmentError: '找不到 ' + command + '，请检查本机工具链。' });
-      if (error.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') return resolve({ runtimeError: '程序输出超出限制' });
-      if (error.killed) return resolve({ timeout: true, stdout });
-      resolve({ runtimeError: stderr.trim().slice(0, 8192) || '进程异常退出（' + (error.signal || error.code) + '）', stdout });
+      if (error.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') return resolve({ runtimeError: '程序输出超出限制', timeMs });
+      if (error.killed) return resolve({ timeout: true, stdout, timeMs });
+      resolve({ runtimeError: stderr.trim().slice(0, 8192) || '进程异常退出（' + (error.signal || error.code) + '）', stdout, timeMs });
     });
     // 程序可以正常退出而不读完 stdin，退出状态由 execFile 返回。
     child.stdin?.on('error', () => {});
@@ -64,13 +66,34 @@ export async function judgeLocally({ lang, source, inputs }, signal) {
     if (!build.ok) return { compileError: build.timeout ? '编译超时' : build.runtimeError };
 
     const command = spec.run || [join(cwd, binary)];
-    const runs = [];
-    for (const input of inputs) {
-      signal.throwIfAborted();
-      const result = await execute(command, { cwd, signal, timeout: 5000 }, input);
-      if (result.environmentError) return result;
-      runs.push(result);
+    const inSandbox = Boolean(process.env.LC100_GO_CACHE_SEED || process.env.GOMAXPROCS === '1');
+    const caseConcurrency = inSandbox ? 1 : Math.max(1, Math.min(4, Number(process.env.LC100_CASE_CONCURRENCY) || 2));
+    const runs = new Array(inputs.length);
+    let nextIndex = 0;
+    let consecutiveTimeouts = 0;
+    let envError = null;
+
+    async function worker() {
+      while (!envError) {
+        const i = nextIndex++;
+        if (i >= inputs.length) break;
+        signal.throwIfAborted();
+        if (consecutiveTimeouts >= 2) {
+          runs[i] = { timeout: true, stdout: '', timeMs: 0 };
+          continue;
+        }
+        const result = await execute(command, { cwd, signal, timeout: 5000 }, inputs[i]);
+        if (result.environmentError) {
+          envError = result;
+          return;
+        }
+        consecutiveTimeouts = result.timeout ? consecutiveTimeouts + 1 : 0;
+        runs[i] = result;
+      }
     }
+
+    await Promise.all(Array.from({ length: Math.min(caseConcurrency, inputs.length) }, worker));
+    if (envError) return envError;
     return { runs };
   } finally {
     await rm(cwd, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 });

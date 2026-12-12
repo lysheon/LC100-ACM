@@ -1,4 +1,3 @@
-import Database from 'better-sqlite3';
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -8,12 +7,97 @@ import { bindRecordStorage, importAll, MAX_BACKUP_BYTES } from '../js/store.js';
 import { applyAction } from '../js/account-actions.js';
 import { hosted, HttpError, isSiteRequest, json, readJsonBody } from './http.js';
 
+let BetterSqlite;
+try {
+  BetterSqlite = (await import('better-sqlite3')).default;
+} catch {
+  BetterSqlite = null;
+}
+
+async function createSqliteCompat(filePath) {
+  if (BetterSqlite) return new BetterSqlite(filePath);
+  const { DatabaseSync } = await import('node:sqlite');
+  const raw = new DatabaseSync(filePath);
+  let txDepth = 0;
+  function wrapStmt(stmt, plucked = false) {
+    return {
+      pluck(enable = true) { return wrapStmt(stmt, enable); },
+      get(...args) {
+        const row = stmt.get(...args);
+        if (!plucked || row == null) return row;
+        const keys = Object.keys(row);
+        return keys.length ? row[keys[0]] : undefined;
+      },
+      all(...args) {
+        const rows = stmt.all(...args);
+        if (!plucked) return rows;
+        return rows.map((row) => {
+          const keys = Object.keys(row);
+          return keys.length ? row[keys[0]] : undefined;
+        });
+      },
+      run(...args) {
+        const res = stmt.run(...args);
+        return { changes: Number(res.changes), lastInsertRowid: res.lastInsertRowid };
+      },
+    };
+  }
+  function makeTx(fn, beginSql = 'BEGIN') {
+    const run = (...args) => {
+      const sp = txDepth > 0 ? `sp_${txDepth}` : null;
+      raw.exec(sp ? `SAVEPOINT ${sp}` : beginSql);
+      txDepth++;
+      try {
+        const out = fn(...args);
+        raw.exec(sp ? `RELEASE SAVEPOINT ${sp}` : 'COMMIT');
+        return out;
+      } catch (err) {
+        try { raw.exec(sp ? `ROLLBACK TO SAVEPOINT ${sp}` : 'ROLLBACK'); } catch { /* ignore */ }
+        throw err;
+      } finally {
+        txDepth--;
+      }
+    };
+    run.immediate = (...args) => makeTx(fn, 'BEGIN IMMEDIATE')(...args);
+    return run;
+  }
+  return {
+    pragma(sql) { raw.exec('PRAGMA ' + sql); },
+    exec(sql) { raw.exec(sql); },
+    prepare(sql) { return wrapStmt(raw.prepare(sql)); },
+    transaction(fn) { return makeTx(fn); },
+  };
+}
+
 const derive = promisify(scrypt);
 const sessionAge = 14 * 24 * 60 * 60;
 const tokenHash = token => createHash('sha256').update(token).digest('hex');
 const loginWindow = 60000;
-let attempts = 0;
-let resetAt = 0;
+const loginAttemptsByIp = new Map();
+
+function clientKey(req) {
+  if (hosted) {
+    const realIp = req.headers['x-real-ip'];
+    if (typeof realIp === 'string' && realIp.trim()) return realIp.trim();
+  }
+  return req.socket?.remoteAddress || 'local';
+}
+
+function checkLoginRateLimit(req) {
+  const now = Date.now();
+  if (loginAttemptsByIp.size > 512) {
+    for (const [ip, rec] of loginAttemptsByIp) {
+      if (now >= rec.resetAt) loginAttemptsByIp.delete(ip);
+    }
+  }
+  const key = clientKey(req);
+  const rec = loginAttemptsByIp.get(key);
+  if (!rec || now >= rec.resetAt) {
+    loginAttemptsByIp.set(key, { count: 1, resetAt: now + loginWindow });
+    return;
+  }
+  if (++rec.count > 24) throw new HttpError(429, '登录尝试过于频繁，请稍后再试');
+}
 
 function credentials(body) {
   const name = typeof body.username === 'string' ? body.username.trim().normalize('NFKC') : '';
@@ -30,9 +114,9 @@ function defaultDataDirectory() {
   return join(process.env.XDG_DATA_HOME || join(homedir(), '.local', 'share'), 'LC100-ACM');
 }
 
-export function accountHandler(dataDirectory = process.env.LC100_DATA_DIR || defaultDataDirectory()) {
+export async function accountHandler(dataDirectory = process.env.LC100_DATA_DIR || defaultDataDirectory()) {
   mkdirSync(dataDirectory, { recursive: true, mode: 0o700 });
-  const db = new Database(join(dataDirectory, 'accounts.sqlite3'));
+  const db = await createSqliteCompat(join(dataDirectory, 'accounts.sqlite3'));
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.exec(`
@@ -141,8 +225,7 @@ export function accountHandler(dataDirectory = process.env.LC100_DATA_DIR || def
       const cookieOptions = hosted ? '; Secure; Path=/' : '; Path=/api/account';
       const setCookie = (value, age) => res.setHeader('Set-Cookie', cookieName(req) + '=' + value + '; HttpOnly; SameSite=Strict' + cookieOptions + '; Max-Age=' + age);
       if (path === 'login' || path === 'register') {
-        if (Date.now() >= resetAt) { attempts = 0; resetAt = Date.now() + loginWindow; }
-        if (++attempts > 24) throw new HttpError(429, '登录尝试过于频繁，请稍后再试');
+        checkLoginRateLimit(req);
         const { name, login } = credentials(body);
         const existing = path === 'login' && db.prepare('SELECT * FROM users WHERE login=?').get(login);
         const salt = existing?.salt || randomBytes(16);
