@@ -1,13 +1,14 @@
 // 判题引擎：
 // - JavaScript：每次运行在独立 Web Worker 中执行（超时直接 terminate）
 // - Python：常驻 Pyodide Web Worker（浏览器内跑 CPython），超时则销毁重建
-// - C++ / Java / Go：默认通过本机 Node 服务编译运行
+// - TypeScript 使用 tsc 编译，复用 JS 用例与比较器。原生语言在本机或站内沙箱执行。
 // - 核心代码模式：调用用户函数，结构化比对返回值
 // - ACM 模式：喂 stdin、捕获 stdout，按文本比对
 
 import { compareResult, compareAcmOutput, fmtValue } from './compare.js';
 import { JUDGE_LIMITS, quotaError, validateJudgeRequest, validateResultValue } from './judge-contract.js';
 import { cppCoreSource, cppAcmSource, parseCppJudgeOutput } from './judge-cpp.js';
+import { ACM_ONLY_LANGS, LANG_LABEL } from './languages.js';
 
 const PYODIDE_CDN = 'https://cdn.jsdelivr.net/pyodide/v0.28.2/full/';
 // 本地自托管的 Pyodide 运行时（vendor/pyodide/），离线可用；文件缺失或损坏时回退 CDN。
@@ -94,8 +95,10 @@ function __jsErrorInfo(e) {
   const message = String((e && e.message) || e).split('\\n')[0];
   let line = null;
   if (!e || !e.__judgeInternal) {
+    const ts = raw.match(/^\\s*at\\s+[^\\n]*?main\\.ts:(\\d+):(\\d+)/m);
     const m = raw.match(/^\\s*at\\s+[^\\n]*?<anonymous>:(\\d+):(\\d+)/m);
-    if (m) { const n = Number(m[1]) - ${JS_FUNCTION_LINE_OFFSET}; if (n >= 1) line = n; }
+    if (ts) line = Math.max(1, Number(ts[1]) - 1);
+    else if (m) { const n = Number(m[1]) - ${JS_FUNCTION_LINE_OFFSET}; if (n >= 1) line = n; }
   }
   return { message: message, raw: raw, line: line };
 }
@@ -619,17 +622,18 @@ __out
 
 // ---------- JavaScript 运行 ----------
 
-function jsCoreSource(problem, code) {
-  if (problem.design) return jsDesignSource(problem, code);
+function jsCoreSource(problem, code, factory) {
+  if (problem.design) return jsDesignSource(problem, code, factory);
   const fname = problem.functionName;
   const factoryBody = `${code}\n;return typeof ${fname} === 'function' ? ${fname} : null;`;
+  const create = factory ?? `new Function(${JSON.stringify(factoryBody)})()`;
   return (
     JS_CORE_PREAMBLE +
     `const __tests = ${JSON.stringify(problem.tests)};\n` +
     `const __argSpec = ${JSON.stringify(problem.argSpec || null)};\n` +
     `const __contract = ${JSON.stringify(problem.judgeContract || null)};\n` +
     `const __rk = ${JSON.stringify(problem.resultKind || 'plain')};\n` +
-    `let __userFn; try { __userFn = new Function(${JSON.stringify(factoryBody)})(); } catch (e) { const __ei = __jsErrorInfo(e); __judgeSend({ compileError: __ei.message, rawError: __ei.raw, errorLine: __ei.line }); }\n` +
+    `let __userFn; try { __userFn = ${create}; } catch (e) { const __ei = __jsErrorInfo(e); __judgeSend({ compileError: __ei.message, rawError: __ei.raw, errorLine: __ei.line }); }\n` +
     `if (__userFn === null) __judgeSend({ compileError: '未找到函数 ${fname}，请保持函数名不变' });\n` +
     `else if (__userFn) {\n` +
     `  const __results = [];\n` +
@@ -654,13 +658,14 @@ function jsCoreSource(problem, code) {
   );
 }
 
-function jsDesignSource(problem, code) {
+function jsDesignSource(problem, code, factory) {
   const cname = problem.className;
   const factoryBody = `${code}\n;return typeof ${cname} === 'function' ? ${cname} : null;`;
+  const create = factory ?? `new Function(${JSON.stringify(factoryBody)})()`;
   return (
     JS_CORE_PREAMBLE +
     `const __tests = ${JSON.stringify(problem.tests)}; const __CNAME = ${JSON.stringify(cname)};\n` +
-    `let __UserClass; try { __UserClass = new Function(${JSON.stringify(factoryBody)})(); } catch (e) { const __ei = __jsErrorInfo(e); __judgeSend({ compileError: __ei.message, rawError: __ei.raw, errorLine: __ei.line }); }\n` +
+    `let __UserClass; try { __UserClass = ${create}; } catch (e) { const __ei = __jsErrorInfo(e); __judgeSend({ compileError: __ei.message, rawError: __ei.raw, errorLine: __ei.line }); }\n` +
     `if (__UserClass === null) __judgeSend({ compileError: '未找到类 ${cname}，请保持类名不变' });\n` +
     `else if (__UserClass) {\n` +
     `  const __results = [];\n` +
@@ -682,11 +687,12 @@ function jsDesignSource(problem, code) {
   );
 }
 
-function jsAcmSource(problem, code) {
+function jsAcmSource(problem, code, factory) {
+  const create = factory ?? `new Function('input', 'console', ${JSON.stringify(code)})`;
   return (
     JS_CONSOLE_PREAMBLE +
     `const __tests = ${JSON.stringify(problem.acmTests)}; let __userFn;\n` +
-    `try { __userFn = new Function('input', 'console', ${JSON.stringify(code)}); } catch (e) { const __ei = __jsErrorInfo(e); __judgeSend({ compileError: __ei.message, rawError: __ei.raw, errorLine: __ei.line }); }\n` +
+    `try { __userFn = ${create}; } catch (e) { const __ei = __jsErrorInfo(e); __judgeSend({ compileError: __ei.message, rawError: __ei.raw, errorLine: __ei.line }); }\n` +
     `if (__userFn) {\n` +
     `  const __results = [];\n` +
     `  for (const t of __tests) {\n` +
@@ -926,12 +932,18 @@ function runPythonJob(payload, onStatus) {
   });
 }
 
-// ---------- C++ / Java / Go ----------
+// ---------- 编译判题 ----------
 const remoteRequested = new URLSearchParams(globalThis.location?.search).get('judge') === 'remote';
 const onLocalhost = ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname);
 export const compilerLocation = remoteRequested ? '远程' : onLocalhost ? '本地' : '站内';
-const nativeLabels = { cpp: 'C++', java: 'Java', go: 'Go', swift: 'Swift' };
-const linePatterns = { cpp: /(?:solution|main\.cpp):(\d+)/, java: /Main\.java:(\d+)/, go: /\.go:(\d+)/, swift: /main\.swift:(\d+)/ };
+const linePatterns = {
+  c: /(?:solution|main\.c):(\d+)/,
+  cpp: /(?:solution|main\.cpp):(\d+)/,
+  java: /Main\.java:(\d+)/,
+  go: /\.go:(\d+)/,
+  swift: /main\.swift:(\d+)/,
+  rust: /(?:main|solution|prog)\.rs:(\d+)/,
+};
 let sandboxConfirmed = false;
 
 async function postServerJudge(lang, source, inputs) {
@@ -1099,13 +1111,14 @@ function pyServerSource({ mode, code, fname, argSpecJson, contractJson, resultKi
 }
 
 async function runServerScript(lang, source, stdin, onStatus) {
-  if (remoteRequested) return null;
+  if (remoteRequested && lang !== 'typescript') return null;
   onStatus?.('compiling');
   const batch = await postServerJudge(lang, source, [stdin]);
   if (batch?.environmentError) {
-    if (onLocalhost && batch.offlineStatic) return null;
+    if (onLocalhost && batch.offlineStatic && lang !== 'typescript') return null;
     return batch;
   }
+  if (batch?.compileError) return batch;
   const run = batch?.runs?.[0];
   if (!run) return { environmentError: '服务器判题返回无效' };
   if (run.timeout) return { timeout: true };
@@ -1115,6 +1128,33 @@ async function runServerScript(lang, source, stdin, onStatus) {
   } catch {
     return { compileError: '判题输出解析失败', rawError: run.stdout };
   }
+}
+
+// 只让 tsc 检查用户的函数体。驱动和 JS 共用，用一次编译运行整批用例。
+async function runTypeScript(problem, mode, code, onStatus) {
+  const core = mode === 'core';
+  const name = problem.design ? problem.className : problem.functionName;
+  const driver = core ? jsCoreSource(problem, '', '__entry()') : jsAcmSource(problem, '', '__entry');
+  const args = core ? '' : 'input: string, console: Console';
+  const source = [
+    `function __entry(${args}) {`,
+    code,
+    core ? `return ${name};` : '',
+    '}',
+    `new Function('__entry', '__judgeSend', ${JSON.stringify(driver)})(`,
+    '  __entry, (value: unknown) => (globalThis as any).process.stdout.write(JSON.stringify(value))',
+    ');',
+  ].join('\n');
+  const result = await runServerScript('typescript', source, '', onStatus);
+  if (result?.compileError) {
+    const lastLine = code.split('\n').length;
+    result.compileError = result.compileError.replace(/main\.ts\((\d+),(\d+)\)/g, (_, row, col) => {
+      const line = Math.min(lastLine, Math.max(1, Number(row) - 1));
+      result.errorLine ??= line;
+      return `第 ${line} 行，第 ${col} 列`;
+    });
+  }
+  return result;
 }
 
 export async function judge({ code, problem, mode, lang, onStatus }) {
@@ -1135,10 +1175,12 @@ export async function judge({ code, problem, mode, lang, onStatus }) {
         raw.errorLine = Math.max(1, raw.line - JS_CORE_PREAMBLE.split('\n').length);
       }
     }
-  } else if (lang === 'cpp') {
-    raw = mode === 'core' ? await runCppCore(problem, code, onStatus) : await runNativeAcm('cpp', problem, code, onStatus);
-  } else if (lang === 'java' || lang === 'go' || lang === 'swift') {
-    if (mode !== 'acm') return { status: 'compileError', error: `${nativeLabels[lang]} 当前仅支持 ACM 模式`, cases: [] };
+  } else if (lang === 'typescript') {
+    raw = await runTypeScript(problem, mode, code, onStatus);
+  } else if (lang === 'cpp' && mode === 'core') {
+    raw = await runCppCore(problem, code, onStatus);
+  } else if (lang === 'cpp' || ACM_ONLY_LANGS.has(lang)) {
+    if (mode !== 'acm') return { status: 'compileError', error: `${LANG_LABEL[lang]} 当前仅支持 ACM 模式`, cases: [] };
     raw = await runNativeAcm(lang, problem, code, onStatus);
   } else {
     const pyPayload = {
@@ -1173,7 +1215,9 @@ export async function runSnippet(code, lang, onStatus) {
     };
     raw = await runServerScript('python', pyServerSource(pyPayload), pyPayload.testsJson, onStatus);
     if (!raw) raw = await runPythonJob(pyPayload, onStatus);
-  } else if (Object.hasOwn(nativeLabels, lang)) {
+  } else if (lang === 'typescript') {
+    raw = await runTypeScript({ acmTests: tests }, 'acm', code, onStatus);
+  } else if (lang === 'cpp' || ACM_ONLY_LANGS.has(lang)) {
     raw = await runNativeAcm(lang, { acmTests: tests }, code, onStatus);
   } else {
     const src = jsAcmSource({ acmTests: tests }, code);
@@ -1194,7 +1238,8 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus }) 
   const rawRequestError = validateJudgeRequest(code, [{ input }], 'acm');
   if (rawRequestError) return { error: rawRequestError, stdout: '' };
   if (mode === 'core') {
-    if (lang === 'java' || lang === 'go' || lang === 'swift') return { error: nativeLabels[lang] + ' 当前仅支持 ACM 模式', stdout: '' };
+    if (ACM_ONLY_LANGS.has(lang)) return { error: LANG_LABEL[lang] + ' 当前仅支持 ACM 模式', stdout: '' };
+    if (problem.design) return { error: '设计题暂不支持自定义用例', stdout: '' };
     let args;
     try {
       args = JSON.parse(input);
@@ -1210,8 +1255,9 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus }) 
       const src = jsCoreSource(cp, code);
       raw = await runServerScript('javascript', jsServerSource(src), '', onStatus);
       if (!raw) raw = await runJsWorker(src, JS_TIMEOUT);
+    } else if (lang === 'typescript') {
+      raw = await runTypeScript(cp, 'core', code, onStatus);
     } else if (lang === 'cpp') {
-      if (problem.design) return { error: '设计题暂不支持自定义用例', stdout: '' };
       raw = await runCppCore(cp, code, onStatus);
     } else {
       const pyPayload = {
@@ -1243,7 +1289,9 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus }) 
     const src = jsAcmSource(cp, code);
     raw = await runServerScript('javascript', jsServerSource(src), '', onStatus);
     if (!raw) raw = await runJsWorker(src, JS_TIMEOUT);
-  } else if (lang === 'cpp' || lang === 'java' || lang === 'go' || lang === 'swift') {
+  } else if (lang === 'typescript') {
+    raw = await runTypeScript(cp, 'acm', code, onStatus);
+  } else if (lang === 'cpp' || ACM_ONLY_LANGS.has(lang)) {
     raw = await runNativeAcm(lang, cp, code, onStatus);
   } else {
     const pyPayload = {

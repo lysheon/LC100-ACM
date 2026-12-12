@@ -20,6 +20,7 @@ import { isReviewDue } from '../review.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
 import { openProblemPreviewDrawer } from '../components/drawer.js';
 import { enhanceSelects } from '../components/select.js';
+import { rankings, updated } from '../codetop-data.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
 const DIFF_ORDER = ['easy', 'medium', 'hard'];
@@ -89,6 +90,13 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
+export function codeTopRows(list, company) {
+  const { frequency } = rankings[Object.hasOwn(rankings, company) ? company : '0'];
+  return list.filter(p => Object.hasOwn(frequency, p.id))
+    .map(p => ({ ...p, frequency: frequency[p.id] }))
+    .sort((a, b) => b.frequency - a.frequency || a.id - b.id);
+}
+
 export function renderList(container) {
   const savedFilters = getListFilters();
   const state = {
@@ -97,6 +105,7 @@ export function renderList(container) {
     tag: allTags.includes(savedFilters.tag) ? savedFilters.tag : '',
     status: STATUS_FILTERS.some(([v]) => v === savedFilters.status) ? savedFilters.status : '',
     view: getListView(),
+    company: Object.hasOwn(rankings, savedFilters.company) ? savedFilters.company : '0',
     showTags: getShowTags(),
   };
   const collapsed = new Set(getCollapsedGroups());
@@ -143,12 +152,13 @@ export function renderList(container) {
       ? `<span class="rec-reason">${RECOMMEND_REASONS[reason]}</span>`
       : '';
     return `
-      <div class="plist-row" data-pid="${p.id}">
+      <div class="plist-row${p.frequency ? ' codetop-row' : ''}" data-pid="${p.id}">
         <div class="status">${statusIcon(p.id)}</div>
         <div class="pid">${p.id}</div>
         <div class="ptitle"><a href="#/problem/${p.id}">${escapeHtml(p.title)}</a>${reasonBadge}</div>
         <div class="row-tags">${p.tags.slice(0, 2).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
         <div class="row-end">
+          ${p.frequency ? `<span class="codetop-frequency tabular">频度 <strong>${p.frequency}</strong></span>` : ''}
           <button type="button" class="row-peek" data-peek="${p.id}" aria-label="速览 ${escapeHtml(p.title)}">速览</button>
           <span class="diff ${p.difficulty}">${DIFF_LABEL[p.difficulty]}</span>
         </div>
@@ -161,6 +171,10 @@ export function renderList(container) {
       <div class="hero-inner">
         <div class="hero-copy">
           <h1 class="hero-title">LeetCode <span class="accent-grad">Hot100</span></h1>
+        </div>
+        <div class="seg" id="list-source" role="group" aria-label="题单排序">
+          <button type="button" data-source="study">学习题单</button>
+          <button type="button" data-source="codetop">CodeTop 高频</button>
         </div>
         <div class="hero-actions">
           <div class="progress-pill" aria-label="完成进度">
@@ -203,9 +217,17 @@ export function renderList(container) {
             <select id="f-status" aria-label="按状态筛选">
               ${STATUS_FILTERS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}
             </select>
-            <select id="f-view" aria-label="切换列表视图">
-              ${VIEWS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}
-            </select>
+            <div id="study-views">
+              <select id="f-view" aria-label="切换列表视图">
+                ${VIEWS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}
+              </select>
+            </div>
+            <div id="company-filter" hidden>
+              <select id="f-company" aria-label="按公司筛选">
+                ${Object.entries(rankings).map(([id, entry]) =>
+                  `<option value="${id}">${escapeHtml(entry.name)}</option>`).join('')}
+              </select>
+            </div>
           </div>
           <div class="filter-actions">
             <button type="button" class="tool-btn" id="reset-filters" hidden>重置</button>
@@ -213,6 +235,10 @@ export function renderList(container) {
           </div>
         </div>
 
+        <div class="codetop-meta" hidden>
+          <span id="frequency-summary" aria-live="polite"></span>
+          <a href="https://codetop.cc/home/" target="_blank" rel="noopener noreferrer">CodeTop · ${updated} 快照 ↗</a>
+        </div>
         <div class="plan-mobile-index" id="plan-mobile-index" aria-label="榜单章节快速索引"></div>
 
         <div class="plan-layout" id="plan-layout">
@@ -261,6 +287,9 @@ export function renderList(container) {
   const tagSel = container.querySelector('#f-tag');
   const statusSel = container.querySelector('#f-status');
   const viewSel = container.querySelector('#f-view');
+  const companySel = container.querySelector('#f-company');
+  const randomBtn = container.querySelector('#random-btn');
+  const sourceButtons = container.querySelectorAll('#list-source [data-source]');
   const toggleBtn = container.querySelector('#toggle-groups');
   const resetFiltersBtn = container.querySelector('#reset-filters');
   const showTagsToggle = container.querySelector('#show-tags-toggle');
@@ -269,7 +298,8 @@ export function renderList(container) {
   diffSel.value = state.diff;
   tagSel.value = state.tag;
   statusSel.value = state.status;
-  viewSel.value = state.view;
+  viewSel.value = state.view === 'codetop' ? 'plan' : state.view;
+  companySel.value = state.company;
   const cleanupSelects = enhanceSelects(container);
 
   function match(p) {
@@ -288,6 +318,7 @@ export function renderList(container) {
   }
 
   function orderedFilteredProblems() {
+    if (state.view === 'codetop') return codeTopRows(problems.filter(match), state.company);
     if (state.view === 'plan') {
       const list = [];
       for (const sec of STUDY_PLAN_SECTIONS) {
@@ -310,7 +341,7 @@ export function renderList(container) {
   }
 
   function persistFilters() {
-    setListFilters({ q: state.q, diff: state.diff, tag: state.tag, status: state.status });
+    setListFilters({ q: state.q, diff: state.diff, tag: state.tag, status: state.status, company: state.company });
   }
 
   // diff 视图默认折叠；plan 和 tags 视图默认展开
@@ -350,8 +381,8 @@ export function renderList(container) {
   let lastGroupKeys = [];
 
   function syncToggleGroupsBtn() {
-    toggleBtn.hidden = state.view === 'flat';
-    if (state.view === 'flat') return;
+    toggleBtn.hidden = state.view === 'flat' || state.view === 'codetop';
+    if (toggleBtn.hidden) return;
     const allCollapsed = lastGroupKeys.length > 0 && lastGroupKeys.every((k) => isGroupCollapsed(k));
     toggleBtn.textContent = allCollapsed ? '全部展开' : '全部折叠';
     toggleBtn.setAttribute('aria-expanded', String(!allCollapsed));
@@ -393,14 +424,31 @@ export function renderList(container) {
   function renderRows(currentProgress = getProgress()) {
     progress = currentProgress;
     mistakes = state.status === 'mistake' ? getMistakes() : null;
-    if (state.view === 'flat') {
-      const rows = problems.filter(match);
+    const byFrequency = state.view === 'codetop';
+    for (const button of sourceButtons) {
+      const active = (button.dataset.source === 'codetop') === byFrequency;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
+    container.querySelector('#study-views').hidden = byFrequency;
+    container.querySelector('#company-filter').hidden = !byFrequency;
+    container.querySelector('.codetop-meta').hidden = !byFrequency;
+    syncResetFiltersBtn();
+    if (state.view === 'flat' || byFrequency) {
+      const rows = orderedFilteredProblems();
+      if (byFrequency) {
+        const solved = rows.filter(p => problemStatus(p.id, progress) === 'solved').length;
+        container.querySelector('#frequency-summary').textContent =
+          `${rankings[state.company].name} · 面试频度从高到低 · 已通过 ${solved} / ${rows.length}`;
+      }
+      randomBtn.disabled = !rows.length;
       renderPlanIndices([]);
       wrapEl.innerHTML = `<div class="plist">${
         rows.length ? rows.map((p) => rowHtml(p)).join('') : '<div class="empty-tip">没有匹配的题目</div>'
       }</div>`;
       lastGroupKeys = [];
       syncToggleGroupsBtn();
+      bindScrollSpy();
       return;
     }
 
@@ -456,16 +504,17 @@ export function renderList(container) {
     );
 
     lastGroupKeys = groups.map(([key]) => key);
+    randomBtn.disabled = !groups.length;
     syncToggleGroupsBtn();
-    syncResetFiltersBtn();
     bindScrollSpy();
   }
 
   function syncResetFiltersBtn() {
     const hasFilter = Boolean(state.q.trim() || state.diff || state.tag || state.status);
-    resetFiltersBtn.hidden = !hasFilter;
+    const byFrequency = state.view === 'codetop';
+    resetFiltersBtn.hidden = !hasFilter && !(byFrequency && state.company !== '0');
     const todaySec = container.querySelector('#today-section');
-    if (todaySec) todaySec.hidden = hasFilter;
+    if (todaySec) todaySec.hidden = hasFilter || byFrequency;
   }
 
   function bindScrollSpy() {
@@ -545,10 +594,24 @@ export function renderList(container) {
     renderRows();
   });
 
-  container.querySelector('#random-btn').addEventListener('click', () => {
+  sourceButtons.forEach(button => button.addEventListener('click', () => {
+    const view = button.dataset.source === 'codetop' ? 'codetop' : viewSel.value;
+    if (view === state.view) return;
+    state.view = view;
+    setListView(view);
+    renderRows();
+  }));
+  companySel.addEventListener('change', () => {
+    state.company = companySel.value;
+    persistFilters();
+    renderRows();
+  });
+
+  randomBtn.addEventListener('click', () => {
     const rows = orderedFilteredProblems();
+    if (!rows.length) return;
     const pool = rows.filter((p) => problemStatus(p.id, progress) !== 'solved');
-    const finalPool = pool.length ? pool : rows.length ? rows : problems;
+    const finalPool = pool.length ? pool : rows;
     const pick = finalPool[Math.floor(Math.random() * finalPool.length)];
     writeListQueue();
     location.hash = `#/problem/${pick.id}`;
@@ -559,6 +622,7 @@ export function renderList(container) {
     state.diff = '';
     state.tag = '';
     state.status = '';
+    if (state.view === 'codetop') state.company = companySel.value = '0';
     container.querySelector('#f-q').value = '';
     diffSel.value = '';
     tagSel.value = '';
@@ -582,6 +646,7 @@ export function renderList(container) {
     const peekBtn = e.target.closest('[data-peek]');
     if (peekBtn) {
       e.stopPropagation();
+      writeListQueue();
       openProblemPreviewDrawer(Number(peekBtn.dataset.peek));
       return;
     }

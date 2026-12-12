@@ -28,7 +28,7 @@ const ASSISTANT_KEY = 'hot100_assistant_v1';
 const NAMESPACE = 'hot100_';
 
 const DEFAULT_LIST_VIEW = 'plan';
-const LIST_VIEWS = ['plan', 'diff', 'flat', 'tags'];
+const LIST_VIEWS = ['plan', 'diff', 'flat', 'tags', 'codetop'];
 const DEFAULT_EDITOR_HEIGHT = 400;
 const MIN_EDITOR_HEIGHT = 200;
 const MAX_EDITOR_HEIGHT = 1200;
@@ -551,6 +551,8 @@ function normalizeListFilters(value) {
   const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   const filters = {};
   for (const field of LIST_FILTER_FIELDS) filters[field] = typeof source[field] === 'string' ? source[field] : '';
+  // 旧版备份和账号没有公司筛选，默认使用 CodeTop 总榜。
+  filters.company = typeof source.company === 'string' ? source.company : '0';
   return filters;
 }
 
@@ -657,6 +659,7 @@ function v2Changes(payload) {
   if (preferences.listFilters !== undefined) {
     const filters = preferences.listFilters;
     if (!filters || typeof filters !== 'object' || Array.isArray(filters)
+      || (filters.company !== undefined && typeof filters.company !== 'string')
       || LIST_FILTER_FIELDS.some(field => typeof filters[field] !== 'string')) {
       throw new Error('列表筛选格式不正确');
     }

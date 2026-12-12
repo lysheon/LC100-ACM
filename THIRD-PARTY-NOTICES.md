@@ -11,6 +11,10 @@
 
 MIT 许可要求保留版权与许可声明；相关头部注释已保留在分发文件内。
 
+## TypeScript（`node_modules/typescript/`）
+
+[Microsoft TypeScript](https://github.com/microsoft/TypeScript) 用于服务端编译和类型检查。项目使用的 5.9.3 版本按 [Apache License 2.0](https://github.com/microsoft/TypeScript/blob/v5.9.3/LICENSE.txt) 发布，npm 包内附许可证与第三方声明。
+
 ## Pyodide（`vendor/pyodide/`）
 
 - 版权所有：Pyodide contributors and Mozilla

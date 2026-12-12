@@ -5,11 +5,12 @@ export default {
     approaches: [
       {
         name: '回溯（枚举可选下标）',
-        time: 'O(S)（S 为可行解总长度）',
-        space: 'O(target / min(candidates))',
+        time: 'O(n log n + T + S)',
+        space: 'O(n + target / min(candidates))',
         optimal: false,
-        summary: '通过 `start` 限制后续只能选当前或之后的元素避免重复组合；每个元素可无限复用，因此递归仍从 `i` 开始。',
+        summary: '先排序，保证每个组合内部升序。选中第 `i` 个数后仍从 `i` 继续，可以重复选择但不会换个顺序重复生成。本方法在剩余目标变为负数后才回退。T 是尝试选择的总次数，S 是输出的元素总数。',
         code: `def combinationSum(candidates, target):
+    candidates.sort()
     res, path = [], []
 
     def dfs(start, remain):
@@ -28,10 +29,10 @@ export default {
       },
       {
         name: '排序 + 回溯提前剪枝',
-        time: 'O(S)（常数显著更优）',
-        space: 'O(target / min(candidates))',
+        time: 'O(n log n + T + S)',
+        space: 'O(n + target / min(candidates))',
         optimal: true,
-        summary: '先对 `candidates` 升序排序，循环中一旦 `candidates[i] > remain` 立即 `break`，大幅剪掉无效搜索分支。',
+        summary: '候选数已经升序排列。一旦 `candidates[i] > remain`，后面的数也都太大，当前循环可以直接结束。T 是尝试选择的总次数，提前停止可以减少 T。S 是输出的元素总数。',
         code: `def combinationSum(candidates, target):
     candidates.sort()
     res, path = [], []

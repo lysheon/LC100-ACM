@@ -1,4 +1,5 @@
 import * as store from './store.js';
+import { LANG_LABEL } from './languages.js';
 
 // 只开放已有的学习记录操作。服务端在同一个用户事务内重放，跨标签提交也会累加。
 export const actionNames = [
@@ -22,7 +23,7 @@ export function applyAction(name, args) {
     throw new Error('运行模式无效');
   }
   if (name === 'setThemePref' && !['light', 'dark'].includes(args[0])) throw new Error('主题无效');
-  if (name === 'setLangPref' && !['javascript', 'python', 'cpp', 'java', 'go', 'swift'].includes(args[0])) throw new Error('语言无效');
+  if (name === 'setLangPref' && (typeof args[0] !== 'string' || !Object.hasOwn(LANG_LABEL, args[0]))) throw new Error('语言无效');
   const result = store[name](...args);
   if (!result.ok) throw result.error || new Error('保存刷题记录失败');
   return result;

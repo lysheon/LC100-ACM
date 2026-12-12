@@ -5,6 +5,10 @@ import { officialProblemIds } from '../studyplan.js';
 import { compilerLocation, judge, runCustom, debugPython, isPythonReady, prewarmPython, checkPythonSyntax } from '../judge.js';
 import { compareAcmOutput } from '../compare.js';
 import { createEditor } from '../editor.js';
+import { ACM_ONLY_LANGS, LANG_LABEL } from '../languages.js';
+import { starterCode } from '../templates.js';
+import { enhanceSelect } from '../components/select.js';
+import { loadSolutionGuide } from '../components/solution-guide.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
 import { confirmDialog } from '../components/confirm.js';
 import { renderTabbedCodeBlock, bindCodeCopy } from '../components/codeblock.js';
@@ -38,8 +42,11 @@ import {
 } from '../account.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
-const LANG_LABEL = { javascript: 'JavaScript', python: 'Python', cpp: 'C++', java: 'Java', go: 'Go', swift: 'Swift' };
-const ACM_ONLY_LANGS = new Set(['java', 'go', 'swift']);
+
+function referenceLang(lang) {
+  if (lang === 'typescript') return 'javascript';
+  return ['javascript', 'cpp'].includes(lang) ? lang : 'python';
+}
 
 const CLOCK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const BUG_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 1.88 1.88M14.12 3.88 16 2M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9M6.53 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.97 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>';
@@ -68,51 +75,6 @@ function setJudgeModePref(mode) {
   } catch {}
 }
 
-function defaultAcmTemplate(lang) {
-  if (lang === 'java') {
-    return `import java.io.*;
-import java.util.*;
-
-public class Main {
-    public static void main(String[] args) throws Exception {
-        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        // 在这里读取输入并输出结果
-        
-    }
-}
-`;
-  }
-  if (lang === 'go') {
-    return `package main
-
-import (
-	"bufio"
-	"fmt"
-	"os"
-)
-
-func main() {
-	in := bufio.NewReader(os.Stdin)
-	out := bufio.NewWriter(os.Stdout)
-	defer out.Flush()
-	_, _ = in, out
-	// 在这里读取输入并输出结果
-	_ = fmt.Fprintln
-}
-`;
-  }
-  if (lang === 'swift') {
-    return `import Foundation
-
-while let line = readLine() {
-    // 在这里读取输入并输出结果
-    
-}
-`;
-  }
-  return '';
-}
-
 function escapeHtml(s) {
   return String(s)
     .replace(/&/g, '&amp;')
@@ -139,7 +101,8 @@ function relativeTime(ts) {
 export function renderProblem(container, problem) {
   container.classList.add('app-wide');
   const savedAssist = getAssistState(problem.id);
-  const initialLang = getLangPref();
+  const preferred = getLangPref();
+  const initialLang = Object.hasOwn(LANG_LABEL, preferred) ? preferred : 'python';
   const state = {
     mode: ACM_ONLY_LANGS.has(initialLang) ? 'acm' : 'core',
     lang: initialLang,
@@ -147,7 +110,7 @@ export function renderProblem(container, problem) {
     consoleTab: 'result', // result | input | history | debug
     consoleCollapsed: false,
     judgeMode: getJudgeMode(), // practice | exam
-    solLang: ['python', 'javascript', 'cpp'].includes(initialLang) ? initialLang : 'python',
+    solLang: referenceLang(initialLang),
     solMode: ACM_ONLY_LANGS.has(initialLang) ? 'acm' : 'core',
     solCollapseOpen: false,
     mobileTab: 'problem',
@@ -159,6 +122,7 @@ export function renderProblem(container, problem) {
   };
   let pySolData = undefined; // undefined=未加载, null=无数据, object=已加载
   let pySolLoading = false;
+  let guideHtml = '';
   let lastSubmission = null; // { verdict, runLang, assisted }
   let lastCustomRun = null;  // { res, snapshot, input, expected, elapsedMs }
   let editor = null;
@@ -218,14 +182,10 @@ export function renderProblem(container, problem) {
         <button type="button" data-mode="core" class="active">核心代码</button>
         <button type="button" data-mode="acm">ACM</button>
       </div>
-      <div class="seg" id="lang-seg" role="group" aria-label="编程语言">
-        <button type="button" data-lang="python">Python</button>
-        <button type="button" data-lang="javascript">JS</button>
-        <button type="button" data-lang="cpp">C++</button>
-        <button type="button" data-lang="java" title="Java（仅支持 ACM 模式）">Java</button>
-        <button type="button" data-lang="go" title="Go（仅支持 ACM 模式）">Go</button>
-        <button type="button" data-lang="swift" title="Swift（仅支持 ACM 模式）">Swift</button>
-      </div>
+      <select id="lang-seg" aria-label="编程语言">
+        ${Object.entries(LANG_LABEL).map(([id, label]) =>
+          `<option value="${id}">${label}${ACM_ONLY_LANGS.has(id) ? ' · ACM' : ''}</option>`).join('')}
+      </select>
     </div>
     ${
       relatedArticles.length
@@ -461,7 +421,7 @@ export function renderProblem(container, problem) {
   // ---------- 代码与草稿 ----------
 
   function templateCode() {
-    return problem.templates[state.mode]?.[state.lang] ?? defaultAcmTemplate(state.lang);
+    return starterCode(problem, state.mode, state.lang);
   }
 
   function initialCode() {
@@ -858,26 +818,20 @@ export function renderProblem(container, problem) {
 
   // ---------- 左侧：题目描述 / 提示 / 题解 ----------
 
-  function ensurePySolutions() {
+  function ensureSolutions() {
     if (pySolData !== undefined || pySolLoading) return;
     pySolLoading = true;
-    loadPySolutions(problem.id)
-      .then((data) => {
+    Promise.all([loadPySolutions(problem.id).catch(() => null), loadSolutionGuide(problem).catch(() => '')])
+      .then(([data, guide]) => {
         if (disposed) return;
+        guideHtml = guide;
         pySolData = data || null;
         if (pySolData && Array.isArray(pySolData.approaches) && pySolData.approaches.length) {
           const optIdx = pySolData.approaches.findIndex((a) => a.optimal);
           state.approachIdx = optIdx >= 0 ? optIdx : 0;
         }
-        if (state.tab === 'solution' && state.revealed) renderPanel();
-      })
-      .catch(() => {
-        if (disposed) return;
-        pySolData = null;
-        if (state.tab === 'solution' && state.revealed) renderPanel();
-      })
-      .finally(() => {
         pySolLoading = false;
+        if (state.tab === 'solution' && state.revealed) renderPanel();
       });
   }
 
@@ -895,8 +849,8 @@ export function renderProblem(container, problem) {
     ].filter((t) => Boolean(t.code));
 
     const activeId = tabs.some((t) => t.id === state.solLang) ? state.solLang : (tabs[0]?.id || 'python');
-    const refNote = activeApproach && !activeApproach.optimal && (activeId !== 'python' || mode === 'acm')
-      ? '<span class="code-ref-note">最优解参考</span>'
+    const refNote = activeApproach && (activeId !== 'python' || mode === 'acm')
+      ? '<span class="code-ref-note">独立参考代码</span>'
       : '';
     const modeToggle = hasAcm
       ? `<div class="code-mode-toggle" role="group" aria-label="题解代码模式">
@@ -908,6 +862,7 @@ export function renderProblem(container, problem) {
   }
 
   function solutionHtml() {
+    if (pySolLoading) return '<div class="sol-loading-tip">正在加载题解…</div>';
     const approaches = Array.isArray(pySolData?.approaches) ? pySolData.approaches : [];
 
     if (approaches.length) {
@@ -920,7 +875,7 @@ export function renderProblem(container, problem) {
         .map((item, idx) => {
           const isSelected = idx === activeIdx;
           const badges = [
-            item.optimal ? '<span class="sol-mini-badge opt">最优解</span>' : '',
+            item.optimal ? '<span class="sol-mini-badge opt">推荐</span>' : '',
             item.meetsRequirement ? '<span class="sol-mini-badge req">达标</span>' : '',
           ].join('');
           return `
@@ -935,12 +890,13 @@ export function renderProblem(container, problem) {
       const activeBadges = [
         `<span class="sol-cx-pill">时间 <strong>${escapeHtml(active.time)}</strong></span>`,
         `<span class="sol-cx-pill">空间 <strong>${escapeHtml(active.space)}</strong></span>`,
-        active.optimal ? '<span class="sol-cx-pill opt">最优解</span>' : '',
+        active.optimal ? '<span class="sol-cx-pill opt">推荐</span>' : '',
         active.meetsRequirement ? '<span class="sol-cx-pill req">满足复杂度要求</span>' : '',
       ].join('');
 
       return `
         <div class="solution-block sol-sections">
+          ${guideHtml}
           ${reqBanner}
           <section class="sol-card sol-py-card">
             <div class="sol-card-head">
@@ -979,7 +935,7 @@ export function renderProblem(container, problem) {
 
     return `
       <div class="solution-block sol-sections">
-        ${pySolLoading ? '<div class="sol-loading-tip">正在加载多解法与复杂度分析…</div>' : ''}
+        ${guideHtml}
         <section class="sol-card">
           <div class="sol-card-head">
             <span class="sol-card-title"><span class="sol-step">01</span>核心思路</span>
@@ -1079,14 +1035,14 @@ export function renderProblem(container, problem) {
         state.revealed = true;
         state.assisted = true;
         persistAssist();
-        ensurePySolutions();
+        ensureSolutions();
         renderPanel();
         panelBody.focus();
       });
       bindAssistanceActions();
       return;
     }
-    ensurePySolutions();
+    ensureSolutions();
     panelBody.innerHTML = `${solutionHtml()}${assistanceHtml()}`;
     bindAssistanceActions();
     panelBody.querySelectorAll('.sol-compare-row').forEach((row) => {
@@ -1569,9 +1525,9 @@ export function renderProblem(container, problem) {
   function switchTarget() {
     invalidateAsync();
     state.solMode = state.mode;
-    if (['python', 'javascript', 'cpp'].includes(state.lang)) state.solLang = state.lang;
+    state.solLang = referenceLang(state.lang);
     container.querySelectorAll('#mode-seg button').forEach((button) => button.classList.toggle('active', button.dataset.mode === state.mode));
-    container.querySelectorAll('#lang-seg button').forEach((button) => button.classList.toggle('active', button.dataset.lang === state.lang));
+    $('#lang-seg').value = state.lang;
     if (editor) {
       editor.setLanguage(state.lang);
       editor.setValue(initialCode());
@@ -1655,8 +1611,8 @@ export function renderProblem(container, problem) {
     switchTarget();
     if (autoSwitched) flashNotice('核心代码模式已自动切回 Python');
   });
-  $('#lang-seg').addEventListener('click', (event) => {
-    const lang = event.target.dataset.lang;
+  $('#lang-seg').addEventListener('change', (event) => {
+    const lang = event.target.value;
     if (!lang || lang === state.lang) return;
     flushDraft();
     const autoSwitched = ACM_ONLY_LANGS.has(lang) && state.mode !== 'acm';
@@ -1722,7 +1678,8 @@ export function renderProblem(container, problem) {
   renderMistakeInfo();
   showMobileTab('problem');
   container.querySelectorAll('#mode-seg button').forEach((button) => button.classList.toggle('active', button.dataset.mode === state.mode));
-  container.querySelectorAll('#lang-seg button').forEach((button) => button.classList.toggle('active', button.dataset.lang === state.lang));
+  $('#lang-seg').value = state.lang;
+  const cleanupLanguage = enhanceSelect($('#lang-seg'));
 
   // 上一题 / 下一题
   const listQueue = readQueue('hot100_list_queue');
@@ -1993,6 +1950,7 @@ export function renderProblem(container, problem) {
   });
 
   return () => {
+    cleanupLanguage();
     unbindTopbar();
     invalidateAsync();
     flushDraft();

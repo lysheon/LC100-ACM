@@ -4,15 +4,21 @@ import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JUDGE_LIMITS } from '../js/judge-contract.js';
+import { TS_CONSOLE } from '../js/languages.js';
+
+const toolchains = fileURLToPath(new URL('../.toolchains/', import.meta.url));
 
 export function useProjectToolchains() {
   if (process.platform !== 'win32') return;
-  const root = fileURLToPath(new URL('../.toolchains/', import.meta.url));
-  process.env.PATH = [process.env.PATH, join(root, 'w64devkit', 'bin'), join(root, 'go', 'bin')].join(delimiter);
+  process.env.PATH = [
+    process.env.PATH, join(toolchains, 'w64devkit', 'bin'), join(toolchains, 'go', 'bin'), join(toolchains, 'rust', 'bin'),
+  ].join(delimiter);
 }
 
 const binary = process.platform === 'win32' ? 'solution.exe' : 'solution';
+const tsc = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url));
 const languages = {
+  c: { file: 'main.c', build: ['gcc', '-std=c17', '-O2', 'main.c', '-o', binary, '-lm'] },
   cpp: { file: 'main.cpp', build: ['g++', '-std=c++17', '-O2', 'main.cpp', '-o', binary] },
   java: {
     file: 'Main.java', build: ['javac', '--release', '17', '-encoding', 'UTF-8', '-proc:none', 'Main.java'],
@@ -20,8 +26,15 @@ const languages = {
   },
   go: { file: 'main.go', build: ['go', 'build', '-o', binary, 'main.go'] },
   swift: { file: 'main.swift', build: ['swiftc', '-O', 'main.swift', '-o', binary] },
-  javascript: { file: 'main.js', run: ['node', 'main.js'] },
-  python: { file: 'main.py', run: ['python3', 'main.py'] },
+  rust: { file: 'main.rs', build: ['rustc', '--edition=2021', '-O', 'main.rs', '-o', binary] },
+  typescript: {
+    file: 'main.ts',
+    build: [process.execPath, tsc, '--target', 'ES2022', '--lib', 'ES2022', '--module', 'commonjs',
+      '--noEmitOnError', '--sourceMap', '--skipLibCheck', '--noResolve', '--pretty', 'false', 'globals.d.ts', 'main.ts'],
+    run: [process.execPath, '--enable-source-maps', 'main.js'],
+  },
+  javascript: { file: 'main.js', run: [process.execPath, 'main.js'] },
+  python: { file: 'main.py', run: [process.platform === 'win32' ? 'python' : 'python3', 'main.py'] },
 };
 
 // C++ 核心模式的源码已经包含判题器生成的测试数据。
@@ -60,14 +73,25 @@ export async function judgeLocally({ lang, source, inputs }, signal) {
   const cwd = await mkdtemp(join(tmpdir(), 'lc100-judge-'));
   try {
     await writeFile(join(cwd, spec.file), source);
+    if (lang === 'typescript') await writeFile(join(cwd, 'globals.d.ts'), TS_CONSOLE);
     const options = { cwd, signal, timeout: 90000 };
+    if (lang === 'rust' && process.platform === 'win32') {
+      // 便携 GCC 缺少 Rust GNU 需要的 libgcc_eh，保留 rustc 自带链接器的自动探测。
+      const gcc = join(toolchains, 'w64devkit', 'bin');
+      const path = process.env.PATH.split(delimiter).filter(dir => dir !== gcc).join(delimiter);
+      options.env = { ...process.env, PATH: path };
+    }
     if (lang === 'go') {
       options.env = { ...process.env, GO111MODULE: 'off', GOWORK: 'off', GOTOOLCHAIN: 'local', GOPROXY: 'off', CGO_ENABLED: '0', GOTELEMETRY: 'off' };
     }
     if (spec.build) {
       const build = await execute(spec.build, options);
       if (build.environmentError) return build;
-      if (!build.ok) return { compileError: build.timeout ? '编译超时' : build.runtimeError };
+      if (!build.ok) {
+        // tsc 将编译诊断写到 stdout，其他编译器通常用 stderr。
+        const diagnostic = lang === 'typescript' && build.stdout ? build.stdout.trim().slice(0, 8192) : build.runtimeError;
+        return { compileError: build.timeout ? '编译超时' : diagnostic };
+      }
     }
 
     const command = spec.run || [join(cwd, binary)];

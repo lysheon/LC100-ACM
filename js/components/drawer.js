@@ -2,6 +2,7 @@
 
 import { officialProblemIds } from '../studyplan.js';
 import { loadProblem } from '../../problems/index.js';
+import { loadSolutionGuide } from './solution-guide.js';
 import { md } from '../md.js';
 import { exportAll, importAll, flushDrafts, syncRecords, user, MAX_BACKUP_BYTES } from '../account.js';
 import { enhanceSelects } from './select.js';
@@ -112,6 +113,7 @@ export async function openProblemPreviewDrawer(problemId) {
     `;
 
     let solLang = 'python';
+    let guideHtml;
     function renderStructuredAnalysis() {
       const hints = Array.isArray(p.hints) ? p.hints : [];
       const tabs = [
@@ -122,6 +124,7 @@ export async function openProblemPreviewDrawer(problemId) {
       const codeCardHtml = renderTabbedCodeBlock({ tabs, activeId: solLang, groupId: 'drawer-sol' });
       return `
         <div class="sol-sections">
+          ${guideHtml || ''}
           <section class="sol-card">
             <div class="sol-card-head">
               <span class="sol-card-title"><span class="sol-step">01</span>核心思路</span>
@@ -180,13 +183,18 @@ export async function openProblemPreviewDrawer(problemId) {
           bindCodeCopy(content);
         };
 
-        seg?.addEventListener('click', (e) => {
+        seg?.addEventListener('click', async (e) => {
           const tab = e.target.dataset.dtab;
           if (!tab) return;
           seg.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.dtab === tab));
           if (tab === 'desc') {
             content.innerHTML = md(p.description);
           } else {
+            if (guideHtml === undefined) {
+              content.innerHTML = '<div class="sol-loading-tip">正在加载题解…</div>';
+              guideHtml = await loadSolutionGuide(p).catch(() => '');
+              if (!panel.isConnected || !seg.querySelector('[data-dtab="idea"].active')) return;
+            }
             content.innerHTML = renderStructuredAnalysis();
             bindSolEvents();
           }

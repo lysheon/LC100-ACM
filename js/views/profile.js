@@ -14,11 +14,11 @@ import {
 } from '../account.js';
 import { problems } from '../../problems/index.js';
 import { enhanceSelect } from '../components/select.js';
+import { LANG_LABEL } from '../languages.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
 
 const problemMap = new Map(problems.map((p) => [p.id, p]));
 const MODE_LABEL = { core: '核心代码', acm: 'ACM' };
-const LANG_LABEL = { cpp: 'C++', javascript: 'JS', python: 'Python', go: 'Go', java: 'Java', swift: 'Swift' };
 const OUTCOME_LABEL = { pass: '通过', fail: '未通过', error: '运行错误' };
 const fullDateFmt = new Intl.DateTimeFormat('zh-CN', {
   year: 'numeric',

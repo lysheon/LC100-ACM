@@ -5,14 +5,17 @@
   "version": "1.0.0",
   "scripts": {
     "generate": "node tools/generate-manifests.mjs",
+    "update:codetop": "node tools/update-codetop.mjs",
     "check:manifests": "node tools/generate-manifests.mjs --check && node tools/test-manifests.mjs",
     "validate": "node tools/validate.mjs",
     "test:judge": "node tools/test-local-judge.mjs",
+    "test:practice": "node tools/test-practice.mjs",
     "test:accounts": "node tools/test-accounts.mjs",
     "fetch-vendor": "node tools/fetch-vendor.mjs",
     "start": "node tools/serve.js"
   },
   "dependencies": {
-    "better-sqlite3": "11.10.0"
+    "better-sqlite3": "11.10.0",
+    "typescript": "5.9.3"
   }
 }

@@ -59,7 +59,21 @@ try {
     account: aId, revision: 0, actions: [op('recordLearningAttempt', 4, 'core', 'pass', { at: 3000 })],
   }, cookie)));
   assert.equal((await request('sync', job, a.cookie)).status, 200);
+  const prefs = await request('sync', {
+    account: aId, revision: 0, actions: [
+      ...['c', 'rust', 'typescript'].map(lang => op('setLangPref', lang)),
+      op('saveDraft', 136, 'acm', 'rust', 'fn main() {}'),
+      op('setListView', 'codetop'),
+      op('setListFilters', { q: '', diff: 'medium', tag: '', status: '', company: '1' }),
+    ],
+  }, a.cookie);
+  assert.equal(prefs.status, 200);
+  assert.ok(!prefs.body.rejected, JSON.stringify(prefs.body.rejected));
   const readA = (await request('session', undefined, a.cookie)).body;
+  assert.equal(readA.entries.hot100_lang_v1, 'typescript');
+  assert.equal(readA.entries.hot100_list_view_v1, 'codetop');
+  assert.equal(JSON.parse(readA.entries.hot100_list_filters_v1).company, '1');
+  assert.ok(Object.values(readA.entries).includes('fn main() {}'));
   const progress = JSON.parse(readA.entries.hot100_progress_v1);
   assert.equal(progress[1].core.attempts, 1);
   assert.equal(progress[1].acm.attempts, 1);

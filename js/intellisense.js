@@ -1147,6 +1147,18 @@ export function registerAlgoIntelliSense(monaco) {
   registerLang('javascript', JS_ITEMS, ['.']);
   registerLang('java', JAVA_ITEMS, ['.']);
   registerLang('go', GO_ITEMS, ['.']);
+  registerLang('c', [
+    { label: 'scanf', kind: 'Function', insertText: 'scanf("%d", &${1:n});', snippet: true, doc: '读入一个 int' },
+    { label: 'printf', kind: 'Function', insertText: 'printf("%d\\n", ${1:ans});', snippet: true, doc: '输出一个整数并换行' },
+    { label: 'fori', kind: 'Snippet', insertText: 'for (int ${1:i} = 0; $1 < ${2:n}; ++$1) {\n    $0\n}', snippet: true, doc: '下标循环' },
+    { label: 'calloc', kind: 'Snippet', insertText: 'int *${1:nums} = calloc(${2:n}, sizeof(*$1));', snippet: true, doc: '分配并清零整型数组，使用完调用 free' },
+  ], []);
+  registerLang('rust', [
+    { label: 'readnum', kind: 'Snippet', insertText: 'let ${1:n}: ${2:usize} = tokens.next().unwrap().parse().unwrap();', snippet: true, doc: '从 ACM 模板的 tokens 读入一个数' },
+    { label: 'readvec', kind: 'Snippet', insertText: 'let ${1:nums}: Vec<${2:i32}> = tokens.by_ref().take(${3:n}).map(|s| s.parse().unwrap()).collect();', snippet: true, doc: '读入 n 个数，保留后续输入' },
+    { label: 'println!', kind: 'Function', insertText: 'println!("{}", ${1:ans});', snippet: true, doc: '输出答案并换行' },
+    { label: 'fori', kind: 'Snippet', insertText: 'for ${1:i} in 0..${2:n} {\n    $0\n}', snippet: true, doc: '遍历左闭右开区间' },
+  ], []);
   registerLang('swift', [
     { label: 'readLine()', kind: 'Function', insertText: 'readLine()', doc: '读取标准输入一行（String?）' },
     { label: 'print', kind: 'Function', insertText: 'print(${1:val})', snippet: true, doc: '输出到标准输出' },

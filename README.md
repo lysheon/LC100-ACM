@@ -5,16 +5,14 @@
 ## 核心特性
 
 - **官方 17 章节索引榜单**：对照力扣「Hot 100」官方学习计划按 17 个专题（哈希、双指针、滑动窗口、子串、普通数组、矩阵、链表、二叉树、图论、回溯、二分查找、栈、堆、贪心算法、动态规划、多维动态规划、技巧）整理全部 100 道题，桌面端配有支持滚动高亮（Scroll-Spy）的右侧吸顶索引目录与筛选一键「重置」，移动端提供横向快速跳转胶囊。
-- **核心代码 / ACM 双模式多语言判题**：
-  - **JavaScript**：浏览器 Web Worker 本地沙箱执行，离线可用。
-  - **Python**：基于 Pyodide 在浏览器端本地执行（支持空闲后台预热），支持实时语法检查与**断点单步调试器**（点击编辑器行号左侧打断点，支持继续 / 上一步 / 下一步回溯查看调用栈、局部变量变化与输出）。
-  - **C++**：支持核心代码与 ACM 双模式，默认使用本机 g++ 编译执行。
-  - **Java (JDK 17) & Go**：支持 ACM 模式，内置输入输出模板与补全，默认使用本机 JDK 或 Go 工具链。
+- **CodeTop 高频** 按面试频度排列本题库的 Hot 100，支持公司、难度、标签、状态和关键词组合筛选。上一题、下一题、随机一题均沿用筛选结果。
+- **九种判题语言** 中，Python、JavaScript、TypeScript、C++ 支持核心代码和 ACM。C、Rust、Java、Go、Swift 支持 ACM，选择后自动切换。草稿按题目、语言和模式分别保存。
+- **Python 调试器** 支持语法检查、断点和单步调试。调试在浏览器中使用 Pyodide 执行。
 - **个人数据看板（`#/profile`）**：点击顶栏用户名进入独立看板页，展示三段式解题进度环（简单 / 中等 / 困难）、12 个月每日提交热力图（支持「过去一年」与按年份切换）、最近通过与全部判题记录、密码修改与退出登录；账号与记录保存在本地 SQLite 数据库（优先使用 `better-sqlite3`，缺失时自动回退 Node 内置 `node:sqlite`）。
 - **牛客风格工作台与底部可折叠控制台**：
   - **Monaco 编辑器增强**：集成 VS Code 风格 IntelliSense 上下文成员补全（`.` / `::` / `->`）、参数签名提示、常用算法/ACM 代码片段，并支持浅/深色主题无缝切换。
   - **可拖拽分栏与底部运行台**：支持左右分栏调宽与控制台顶边拖拽调高、一键折叠/展开；集成 `执行结果 | 自测输入 | 提交记录 | 调试器` 四大页签，支持「自测运行」（自动预填示例 1）与「保存并提交」，并提供**练习模式 / 考试模式**切换（考试模式仅显示通过率与首个未通过用例提示）。
-  - **多语言题解与复杂度对比**：100 题均内置 Python 多解法复杂度对比表；题解区与列表「速览」抽屉统一采用多语言页签代码块（`Python3 | JavaScript | C++`、`核心 | ACM` 切换、语法高亮与一键复制）。
+  - **题解与复杂度对比** 100 道题都有站内原创推导、实例演算、易错点，以及[灵茶山艾府](https://leetcode.cn/u/endlesscheng/)对应的力扣原文链接。做题页展开题解后可以切换 Python 解法、比较复杂度，或查看 JavaScript 和 C++ 参考代码。列表的「速览」也可查看讲解。
 - **全局深色模式与高效浮层**：顶栏支持浅色 / 深色（中性炭灰调）主题一键切换；全局 `⌘K` / `Ctrl+K` 命令面板支持按题号、题名、专题章节、标签与知识文章瞬时检索（展示完成状态图标与所属章节徽章）；列表页点击「速览」可在右侧滑出抽屉（Drawer）直接查看题面与结构化解析。
 - **错题闭环与知识补充**：判题失败自动收录错题，按「已逾期 / 今日复习 / 后续计划 / 已掌握」分组推进三轮复习；内置 13 篇算法专题文档、关联题目掌握进度条与可运行代码示例。
 - **全端自适应**：桌面端与 iOS / Android 窄屏自适应布局，支持 `viewport-fit=cover`、`env(safe-area-inset-*)`、`100dvh` 动态视口与 `overflow-x: clip`。
@@ -30,7 +28,11 @@
 │   ├── app.js               # Hash 路由入口
 │   ├── studyplan.js         # 官方 Hot 100 17 章节索引数据
 │   ├── store.js             # 刷题记录与备份导入导出
-│   ├── judge.js             # 核心代码 / ACM 判题引擎（JS / Python / C++ / Java / Go）
+│   ├── judge.js             # 核心代码 / ACM 判题引擎
+│   ├── languages.js         # 语言名称、模式限制、TypeScript 输出声明
+│   ├── templates.js         # ACM 与 TypeScript 起始代码
+│   ├── solution-guides.js   # 逐题推导、演算、易错点与原文链接
+│   ├── codetop-data.js      # 公司与题目频度快照
 │   ├── judge-cpp.js         # C++ 判题代码拼装与结果解析
 │   ├── judge-contract.js    # 判题结果契约定义
 │   ├── compare.js           # 核心模式与 ACM 输出比对规则
@@ -76,7 +78,7 @@
 使用 Node.js 18 或更新版本，在项目目录运行以下命令即可启动。
 
 ```bash
-npm ci        # 首次安装 SQLite 依赖
+npm ci        # 安装 SQLite 和 TypeScript 编译器
 npm start
 ```
 
@@ -95,11 +97,31 @@ npm start
 npm run fetch-vendor
 ```
 
-### 2. C++ / Java / Go 本地判题
+### 2. 本地判题
 
-- C++ 使用支持 C++17 的 `g++`，Java 使用 JDK 17+ 的 `javac` 和 `java`，Go 使用 `go` 和标准库。按使用的语言配好工具链即可。Windows 也会搜索项目里的 `.toolchains/w64devkit/bin` 和 `.toolchains/go/bin`。便携包来自 [w64devkit](https://github.com/skeeto/w64devkit/releases) 和 [Go](https://go.dev/dl/)。
-- 运行题目、自定义输入和 C++ 知识示例都使用同一个本机接口。每份 ACM 提交编译一次，每组输入启动独立进程。服务只监听回环地址，程序以当前用户权限执行，适合运行自己信任的代码。
-- 如需公共编译服务，在地址的 `#` 前加 `?judge=remote`，例如 `/?judge=remote#/problem/1`。此模式将代码和输入发送到 Judge0，服务故障时尝试 Wandbox。本地模式缺少编译器时会提示具体原因。
+用 `npm start` 启动后，默认通过本机 `/api/judge` 执行。只需安装自己使用的语言。Windows 还会搜索项目的 `.toolchains/w64devkit/bin`、`.toolchains/go/bin`、`.toolchains/rust/bin`。
+
+| 语言 | 模式 | 本地工具链 |
+| --- | --- | --- |
+| Python | 核心、ACM | Python 3，Windows 使用 `python`，其他平台使用 `python3` |
+| JavaScript | 核心、ACM | Node.js |
+| TypeScript | 核心、ACM | `npm ci` 安装的 TypeScript 5.9.3，按 ES2022 类型检查后由 Node.js 执行 |
+| C++ | 核心、ACM | `g++`，C++17 |
+| C | ACM | `gcc`，C17 |
+| Rust | ACM | `rustc`，Edition 2021，使用标准库 |
+| Java | ACM | JDK 17+ 的 `javac` 和 `java` |
+| Go | ACM | `go` 和标准库 |
+| Swift | ACM | `swiftc` |
+
+JavaScript 和 TypeScript 的 ACM 模式用字符串 `input` 读取本组输入，使用 `console.log` 输出。TypeScript 每次提交只编译一次，全部用例复用这份编译结果。原生编译语言的 ACM 模式从标准输入读入，每组用例独立启动进程。
+
+仅通过本机静态服务器浏览时，JavaScript、Python 可回退到浏览器执行。使用 `?judge=remote` 会把 C、C++、Rust、Java、Go、Swift 的源码和输入发送到 Judge0，失败后尝试 Wandbox。TypeScript 始终使用本机或本站的判题服务。
+
+#### 更新 CodeTop 题单
+
+题库从 `js/codetop-data.js` 读取[CodeTop](https://codetop.cc/home/)公开频度快照。按力扣题号和英文路径同时匹配，只展示当前公司有记录的题目。同频时按题号升序排。总榜使用来源网站的总榜频度。页面标明快照日期，使用时无需访问第三方接口。
+
+运行 `npm run update:codetop` 更新快照。脚本会逐页读取并控制请求间隔。公司数据异常或总榜没有完整覆盖 Hot 100 时保留旧文件。更新后运行 `npm run test:practice` 检查排序和数据完整性。
 
 ### 3. 账号与数据备份
 
@@ -112,11 +134,13 @@ npm run fetch-vendor
 
 线上由 Nginx 提供 HTTPS，再转发到回环地址上的 `lc100-web`。登录后的账号和刷题记录保存在 `/var/lib/lc100-acm/accounts.sqlite3`，应用版本放在 `/opt/lc100-acm/releases/`。可信网站来源在 `/etc/lc100-acm/site.env` 的 `LC100_PUBLIC_ORIGINS` 中配置，多个 HTTPS 来源用逗号分隔。
 
-C++、Java 和 Go 需要先登录。每份提交通过 Unix 套接字启动一个独立的 gVisor 沙箱，仅加载工具链和本次提交。沙箱关闭网络，限制为一个 CPU 核、640 MiB 内存，整次执行最长 125 秒。可用 `systemctl status lc100-web lc100-judge.socket lc100-certificate.timer` 检查网站、判题入口和证书续期。服务配置位于 `deploy/`。
+线上判题需要登录。每份提交通过 Unix 套接字启动一个独立的 gVisor 沙箱，仅加载工具链和本次提交。沙箱关闭网络，限制为一个 CPU 核、640 MiB 内存，整次执行最长 125 秒。可用 `systemctl status lc100-web lc100-judge.socket lc100-certificate.timer` 检查网站、判题入口和证书续期。服务配置位于 `deploy/`。
+
+升级判题服务时同步更新只读沙箱内的 `/opt/lc100/tools/{local-judge,sandbox-entry}.js`、`/opt/lc100/js/{judge-contract,languages}.js` 和 `/opt/lc100/node_modules/typescript`。沙箱自身也需要 GCC、Rust 编译器和标准库。先在独立副本中验证编译运行，再切换网站和沙箱版本。
 
 ### 4. 新增本地题目
 
-以 `problems/p001-two-sum.js` 为模板，在 `problems/` 新建题目文件，如 `p10001-my-sum.js`。使用唯一的题号、标题和 slug，把题面、模板与参考解改为自己的内容。`tests` 存核心模式的参数与期望值，`acmTests` 存标准输入与期望输出，C++、Java、Go 共用这些 ACM 用例。期望输出应保留程序最后打印的换行。
+以 `problems/p001-two-sum.js` 为模板，在 `problems/` 新建题目文件，如 `p10001-my-sum.js`。使用唯一的题号、标题和 slug，把题面、模板与参考解改为自己的内容。`tests` 存核心模式的参数与期望值，`acmTests` 存各语言共用的标准输入与期望输出。期望输出应保留程序最后打印的换行。TypeScript 核心模板默认从 JavaScript 模板的 JSDoc 推导，也可在 `templates.core.typescript` 直接提供。
 
 ```bash
 npm run generate
@@ -129,7 +153,8 @@ npm run validate -- problems/p10001-my-sum.js
 npm run check:manifests   # 核对索引
 npm run validate          # 校验全题库及参考解，使用 Python 3 和 g++
 npm run test:accounts     # 校验账号隔离、并发与重启持久化
-npm run test:judge        # 实际编译运行 C++、Java、Go，验证本机判题接口
+npm run test:practice     # 核对 CodeTop 排序、讲解、备份和 TypeScript 模板
+npm run test:judge        # 实测 C、C++、Rust、TypeScript、Java、Go 判题和 Python 全部多解法
 ```
 
 ## 快捷键

@@ -5,6 +5,7 @@
 
 import { getThemePref } from './store.js';
 import { registerAlgoIntelliSense } from './intellisense.js';
+import { TS_CONSOLE } from './languages.js';
 
 const MONACO_CDN = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs';
 // 本地自托管的 Monaco（vendor/monaco/vs），离线可用；缺失或加载失败时回退 CDN。
@@ -73,6 +74,14 @@ function configureMonaco(monaco) {
     target: monaco.languages.typescript.ScriptTarget.ESNext,
     allowNonTsExtensions: true,
   });
+  const tsDefaults = monaco.languages.typescript.typescriptDefaults;
+  tsDefaults.setCompilerOptions({
+    target: monaco.languages.typescript.ScriptTarget.ES2022,
+    lib: ['lib.es2022.d.ts'],
+    allowNonTsExtensions: true,
+    skipLibCheck: true,
+  });
+  tsDefaults.addExtraLib(TS_CONSOLE + '\ndeclare const input: string;', 'lc100-acm.d.ts');
   registerAlgoIntelliSense(monaco);
   configuredMonaco.add(monaco);
 }

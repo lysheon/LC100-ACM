@@ -3,6 +3,16 @@ const WANDBOX_URL = 'https://wandbox.org/api/compile.json';
 const REMOTE_NET_TIMEOUT = 60000;
 
 const REMOTE_LANGS = {
+  c: {
+    label: 'C',
+    judge0Id: 103,
+    wandbox: { compiler: 'gcc-13.2.0-c', options: '' },
+  },
+  rust: {
+    label: 'Rust',
+    judge0Id: 108,
+    wandbox: { compiler: 'rust-1.85.0', options: '' },
+  },
   cpp: {
     label: 'C++',
     judge0Id: 105, // GCC 14.1.0

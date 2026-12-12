@@ -805,7 +805,8 @@ def canFinish(numCourses, prerequisites):
 def findKthLargest(nums, k):
     heap = nums[:k]
     heapq.heapify(heap)
-    for x in nums[k:]:
+    for i in range(k, len(nums)):
+        x = nums[i]
         if x > heap[0]:
             heapq.heapreplace(heap, x)
     return heap[0]`,
@@ -813,25 +814,34 @@ def findKthLargest(nums, k):
       {
         name: '随机化三路快速选择（Quickselect）',
         time: 'O(n)（期望）',
-        space: 'O(log n)（递归/迭代栈）',
+        space: 'O(1)',
         optimal: true,
         meetsRequirement: true,
-        summary: '随机选枢轴做三路划分（大于/等于/小于），可优雅应对大量重复元素而不退化，每次只进入包含第 `k` 大元素的那一侧，期望时间 `O(n)`。',
+        summary: '目标是升序下标 `n - k`。每轮把当前区间原地分成小于、等于、大于基准值的三段。若目标在相等段就返回，否则缩小搜索区间。随机选择基准时，期望时间为 `O(n)`，最坏为 `O(n²)`。',
         code: `import random
 
 def findKthLargest(nums, k):
-    def select(arr, target):
-        pivot = random.choice(arr)
-        big = [x for x in arr if x > pivot]
-        eq = [x for x in arr if x == pivot]
-        small = [x for x in arr if x < pivot]
-        if target <= len(big):
-            return select(big, target)
-        if target <= len(big) + len(eq):
-            return pivot
-        return select(small, target - len(big) - len(eq))
-
-    return select(nums, k)`,
+    target = len(nums) - k
+    left, right = 0, len(nums) - 1
+    while left <= right:
+        pivot = nums[random.randint(left, right)]
+        lt, i, gt = left, left, right
+        while i <= gt:
+            if nums[i] < pivot:
+                nums[lt], nums[i] = nums[i], nums[lt]
+                lt += 1
+                i += 1
+            elif nums[i] > pivot:
+                nums[i], nums[gt] = nums[gt], nums[i]
+                gt -= 1  # 换来的数尚未检查
+            else:
+                i += 1
+        if target < lt:
+            right = lt - 1
+        elif target > gt:
+            left = gt + 1
+        else:
+            return pivot`,
       },
     ],
   },

@@ -13,7 +13,7 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
-function renderInline(s) {
+export function renderInline(s) {
   return escapeHtml(s)
     .replace(/\*\*([^*]+)\*\*/g, (_, t) => `<strong>${t}</strong>`)
     .replace(/`([^`]+)`/g, (_, c) => `<code>${c}</code>`);
