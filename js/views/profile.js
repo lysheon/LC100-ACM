@@ -579,12 +579,15 @@ export function renderProfile(container) {
     });
   }
 
+  const getFingerprint = (s) => `${s.solved}:${s.totalSubmissions}:${s.totalPasses}:${s.mistakeCount}:${s.judgeList[0]?.at || 0}`;
   renderAll();
+  const initialFp = getFingerprint(stats);
 
   if (isLoggedIn) {
     refreshRecords().then((ok) => {
       if (ok && !disposed) {
-        renderAll();
+        const nextStats = computeStats();
+        if (getFingerprint(nextStats) !== initialFp) renderAll();
         updateSyncUi();
       }
     });

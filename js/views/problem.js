@@ -2,7 +2,7 @@
 
 import { sessionKey, syncRecords } from '../account.js';
 import { officialProblemIds } from '../studyplan.js';
-import { compilerLocation, judge, runCustom, debugPython, isPythonReady, checkPythonSyntax } from '../judge.js';
+import { compilerLocation, judge, runCustom, debugPython, isPythonReady, prewarmPython, checkPythonSyntax } from '../judge.js';
 import { compareAcmOutput } from '../compare.js';
 import { createEditor } from '../editor.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
@@ -137,6 +137,7 @@ export function renderProblem(container, problem) {
     consoleTab: 'result', // result | input | history | debug
     consoleCollapsed: false,
     judgeMode: getJudgeMode(), // practice | exam
+    solLang: initialLang, // 题解参考代码页签当前选中的语言
     mobileTab: 'problem',
     revealed: savedAssist.revealed,
     hintLevel: savedAssist.hintLevel,
@@ -197,6 +198,7 @@ export function renderProblem(container, problem) {
           .slice(0, 3)
           .map((t) => `<a class="tag" href="${articleByTag.has(t) ? `#/knowledge/${articleByTag.get(t)}` : '#/knowledge'}" aria-label="查看与 ${escapeHtml(t)} 相关的知识">${escapeHtml(t)}</a>`)
           .join('')}
+        <span class="tag limit-tag" title="单组时间限制 5 秒 · 沙箱内存限制 640 MiB">5s · 640M</span>
         ${officialProblemIds.has(problem.id) ? `<a class="lc-link" href="https://leetcode.cn/problems/${encodeURIComponent(problem.slug)}/" target="_blank" rel="noopener noreferrer" title="在力扣官网查看本题（新标签页打开）"><span>力扣原题</span>${EXT_LINK_SVG}</a>` : ''}
       </div>
       <div class="spacer"></div>
@@ -255,6 +257,7 @@ export function renderProblem(container, problem) {
 
         <section class="result-pane" id="result-pane" role="tabpanel" aria-labelledby="mobile-tab-result" tabindex="-1">
           <div class="console-panel" id="console-panel">
+            <div class="console-resize" id="console-resize" role="separator" tabindex="0" aria-label="调整控制台高度" aria-orientation="horizontal" aria-valuemin="160" title="拖拽或用方向键调整控制台高度"></div>
             <button type="button" class="console-collapse-btn" id="console-collapse-btn" aria-expanded="true" aria-label="收起或展开控制台" title="收起 / 展开控制台">
               ${CHEVRON_SVG}
             </button>
@@ -529,8 +532,8 @@ export function renderProblem(container, problem) {
           })
           .join('')}</div>`
       : '<div class="debug-empty">当前行暂无局部变量</div>';
-    const stackHtml = step.stack && step.stack.length > 1
-      ? `<div class="debug-meta">调用栈：<code>${step.stack.map(escapeHtml).join(' → ')}</code></div>`
+    const stackHtml = step.stack && step.stack.length > 0
+      ? `<div class="debug-meta">调用栈：<code>${step.stack.map((f, idx) => idx === step.stack.length - 1 ? `<strong>${escapeHtml(f)}</strong>` : escapeHtml(f)).join(' → ')}</code></div>`
       : '';
     const outHtml = step.stdout
       ? `<div class="debug-meta">输出：<pre class="stdout" style="margin-top:4px">${escapeHtml(step.stdout)}</pre></div>`
@@ -646,7 +649,20 @@ export function renderProblem(container, problem) {
     if (disabled && state.consoleTab === 'input') setConsoleTab('result', { expand: false });
     if (disabled) return;
     const ta = $('#custom-input');
-    ta.value = getCustomInput(problem.id, state.mode);
+    const saved = getCustomInput(problem.id, state.mode);
+    if (saved) {
+      ta.value = saved;
+    } else if (state.mode === 'core') {
+      const sample = problem.tests && problem.tests[0];
+      ta.value = sample ? JSON.stringify(sample.args) : '';
+    } else {
+      const sample = problem.acmTests && problem.acmTests[0];
+      ta.value = sample ? sample.input : '';
+      const expectedTa = $('#custom-expected');
+      if (expectedTa && !expectedTa.value && sample?.expected != null) {
+        expectedTa.value = sample.expected;
+      }
+    }
     $('#custom-expected-wrap').hidden = state.mode !== 'acm';
     $('#custom-input-hint').textContent = state.mode === 'core' ? '函数参数（JSON 数组格式）' : '标准输入内容（原样作为 stdin）';
     ta.placeholder =
@@ -853,13 +869,23 @@ export function renderProblem(container, problem) {
   }
 
   function solutionHtml() {
-    const hasDirect = Boolean(problem.solutions[state.mode]?.[state.lang]);
-    const refLang = hasDirect ? state.lang : 'cpp';
-    const code = problem.solutions[state.mode]?.[refLang] || '';
+    const modeSolutions = problem.solutions[state.mode] || {};
+    const availableLangs = ['python', 'javascript', 'cpp', 'java', 'go'].filter((l) => Boolean(modeSolutions[l]));
+    const activeSolLang = modeSolutions[state.solLang]
+      ? state.solLang
+      : modeSolutions[state.lang]
+        ? state.lang
+        : (availableLangs[0] || 'cpp');
+    const code = modeSolutions[activeSolLang] || '';
     const modeLabel = state.mode === 'core' ? '核心代码' : 'ACM 模式';
-    const langBadge = hasDirect ? `${modeLabel} · ${LANG_LABEL[state.lang]}` : `${modeLabel} · ${LANG_LABEL[refLang]} 参考`;
+    const langTabsHtml = availableLangs.length
+      ? `<div class="seg sol-lang-seg" role="group" aria-label="参考代码语言">
+          ${availableLangs
+            .map((l) => `<button type="button" data-sol-lang="${l}" class="${l === activeSolLang ? 'active' : ''}" aria-pressed="${l === activeSolLang}">${LANG_LABEL[l] || l}</button>`)
+            .join('')}
+        </div>`
+      : `<span class="tag">${modeLabel}</span>`;
     const approaches = Array.isArray(pySolData?.approaches) ? pySolData.approaches : [];
-    const showOtherRef = state.mode === 'acm' || state.lang !== 'python' || !approaches.length;
 
     if (approaches.length) {
       const activeIdx = state.approachIdx >= 0 && state.approachIdx < approaches.length ? state.approachIdx : 0;
@@ -890,12 +916,12 @@ export function renderProblem(container, problem) {
         active.meetsRequirement ? '<span class="sol-cx-pill req">满足复杂度要求</span>' : '',
       ].join('');
 
-      const otherRefHtml = showOtherRef
+      const otherRefHtml = availableLangs.length
         ? `
         <section class="sol-card">
           <div class="sol-card-head">
-            <span class="sol-card-title"><span class="sol-step">03</span>${state.mode === 'acm' ? 'ACM 参考代码' : '其他语言参考代码'}</span>
-            <span class="tag">${langBadge}</span>
+            <span class="sol-card-title"><span class="sol-step">03</span>${state.mode === 'acm' ? 'ACM 参考代码' : '各语言参考代码'}</span>
+            ${langTabsHtml}
           </div>
           <div class="code-with-copy">
             <button type="button" class="copy-btn" data-copy-code aria-label="复制参考代码">复制</button>
@@ -964,7 +990,7 @@ export function renderProblem(container, problem) {
         <section class="sol-card">
           <div class="sol-card-head">
             <span class="sol-card-title"><span class="sol-step">03</span>参考代码</span>
-            <span class="tag">${langBadge}</span>
+            ${langTabsHtml}
           </div>
           <div class="code-with-copy">
             <button type="button" class="copy-btn" data-copy-code aria-label="复制参考代码">复制</button>
@@ -1075,6 +1101,15 @@ export function renderProblem(container, problem) {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
           selectRow();
+        }
+      });
+    });
+    panelBody.querySelectorAll('[data-sol-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextLang = btn.dataset.solLang;
+        if (nextLang && nextLang !== state.solLang) {
+          state.solLang = nextLang;
+          renderPanel();
         }
       });
     });
@@ -1436,13 +1471,41 @@ export function renderProblem(container, problem) {
       });
     } else {
       const passedSummary = passedCases.length
-        ? `<details class="passed-cases"><summary>✓ ${passedCases.length} 个通过（用例 ${passedCases.map((c) => c.index + 1).join(', ')}，点击展开）</summary>${passedCases.map(caseCard).join('')}</details>`
+        ? `<details class="passed-cases">
+            <summary>✓ ${passedCases.length} 个通过（点击展开）</summary>
+            <div class="passed-case-tabs" role="tablist" aria-label="已通过用例">
+              ${passedCases
+                .map((c, idx) => `<button type="button" role="tab" class="passed-case-pill${idx === 0 ? ' active' : ''}" data-passed-idx="${idx}" aria-selected="${idx === 0}">用例 ${c.index + 1}</button>`)
+                .join('')}
+            </div>
+            <div class="passed-case-detail">${caseCard(passedCases[0])}</div>
+          </details>`
         : '';
       resultsBody.innerHTML =
         reviewBannerHtml(verdict, assisted) +
         passedSummary +
         failedCases.map(caseCard).join('') +
         (verdict.status === 'fail' ? failureReviewHtml() : '');
+      const passedBox = resultsBody.querySelector('.passed-cases');
+      if (passedBox && passedCases.length > 1) {
+        passedBox.addEventListener('click', (e) => {
+          const pill = e.target.closest('[data-passed-idx]');
+          if (!pill) return;
+          const idx = Number(pill.dataset.passedIdx);
+          const target = passedCases[idx];
+          if (!target) return;
+          passedBox.querySelectorAll('[data-passed-idx]').forEach((btn, i) => {
+            const active = i === idx;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-selected', String(active));
+          });
+          const detail = passedBox.querySelector('.passed-case-detail');
+          if (detail) {
+            detail.innerHTML = caseCard(target);
+            bindResultActions(verdict);
+          }
+        });
+      }
     }
     if (verdict.status === 'fail' && verdict.errorLine && editor) {
       const failing = verdict.cases.find((c) => !c.pass && c.errorLine);
@@ -1728,6 +1791,63 @@ export function renderProblem(container, problem) {
   resizeEl.addEventListener('pointerup', onResizePointerEnd);
   resizeEl.addEventListener('pointercancel', onResizePointerEnd);
   resizeEl.addEventListener('keydown', onResizeKeydown);
+
+  // 控制台高度拖拽（拖拽顶边调整 .console-body 高度）
+  const CONSOLE_HEIGHT_KEY = 'hot100_console_height_v1';
+  const consoleBody = $('#console-body');
+  const consoleResizeEl = $('#console-resize');
+  const minConsoleHeight = 160;
+  const maxConsoleHeight = () => Math.min(600, Math.max(minConsoleHeight, Math.round(window.innerHeight * 0.65)));
+  let consoleResizeStart = null;
+
+  function setConsoleHeight(height) {
+    const next = Math.min(Math.max(Math.round(height), minConsoleHeight), maxConsoleHeight());
+    consoleBody.style.height = `${next}px`;
+    consoleBody.style.maxHeight = `${next}px`;
+    consoleResizeEl.setAttribute('aria-valuenow', String(next));
+    consoleResizeEl.setAttribute('aria-valuemax', String(maxConsoleHeight()));
+  }
+
+  function persistConsoleHeight() {
+    try { localStorage.setItem(CONSOLE_HEIGHT_KEY, String(consoleBody.offsetHeight)); } catch { /* ignore */ }
+  }
+
+  try {
+    const savedConsoleH = Number(localStorage.getItem(CONSOLE_HEIGHT_KEY));
+    if (Number.isFinite(savedConsoleH) && savedConsoleH >= minConsoleHeight) setConsoleHeight(savedConsoleH);
+  } catch { /* ignore */ }
+
+  consoleResizeEl.addEventListener('pointerdown', (event) => {
+    if (consolePanel.classList.contains('collapsed')) return;
+    event.preventDefault();
+    consoleResizeStart = { pointerId: event.pointerId, y: event.clientY, height: consoleBody.offsetHeight };
+    consoleResizeEl.setPointerCapture(event.pointerId);
+  });
+  consoleResizeEl.addEventListener('pointermove', (event) => {
+    if (!consoleResizeStart || event.pointerId !== consoleResizeStart.pointerId) return;
+    setConsoleHeight(consoleResizeStart.height + (consoleResizeStart.y - event.clientY));
+  });
+  const endConsoleResize = (event) => {
+    if (!consoleResizeStart || event.pointerId !== consoleResizeStart.pointerId) return;
+    consoleResizeStart = null;
+    if (consoleResizeEl.hasPointerCapture(event.pointerId)) consoleResizeEl.releasePointerCapture(event.pointerId);
+    persistConsoleHeight();
+  };
+  consoleResizeEl.addEventListener('pointerup', endConsoleResize);
+  consoleResizeEl.addEventListener('pointercancel', endConsoleResize);
+  consoleResizeEl.addEventListener('keydown', (event) => {
+    const step = event.shiftKey ? 40 : 12;
+    if (event.key === 'ArrowUp') setConsoleHeight(consoleBody.offsetHeight + step);
+    else if (event.key === 'ArrowDown') setConsoleHeight(consoleBody.offsetHeight - step);
+    else return;
+    event.preventDefault();
+    persistConsoleHeight();
+  });
+
+  if (state.lang === 'python' && !isPythonReady()) {
+    const scheduleIdle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1200));
+    scheduleIdle(() => { if (!disposed && state.lang === 'python') prewarmPython(); });
+  }
 
   // 左右分栏拖拽调宽
   const SPLIT_KEY = 'hot100_split_ratio_v1';

@@ -808,6 +808,19 @@ export function isPythonReady() {
   return pyReady;
 }
 
+let pyPrewarmStarted = false;
+export function prewarmPython() {
+  if (pyReady || pyWorker || pyPrewarmStarted) return;
+  pyPrewarmStarted = true;
+  runPythonJob(
+    {
+      mode: 'check', code: 'pass', testsJson: '[]', fname: null, argSpecJson: 'null', contractJson: 'null',
+      resultKind: 'plain', design: false, cname: null,
+    },
+    null
+  ).catch(() => {});
+}
+
 export async function checkPythonSyntax(code) {
   if (!pyWorker) return { skipped: true };
   const raw = await runPythonJob(

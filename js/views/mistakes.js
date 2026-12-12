@@ -121,6 +121,22 @@ export function renderMistakes(container) {
       </div>`;
   }
 
+  container.innerHTML = `
+    ${topbarHtml('mistakes')}
+    <div class="page-shell">
+      <div class="page-header">
+        <div>
+          <h1>错题集</h1>
+          <p>判题未通过会自动收录，连续三轮复习通过后移入已掌握。</p>
+        </div>
+        <button class="btn" type="button" id="remove-selected" disabled>
+          移除选中 (0)
+        </button>
+      </div>
+      <div class="section-stack" id="mistakes-list-host" style="padding-top:16px"></div>
+    </div>
+  `;
+
   function render() {
     const mistakes = getMistakes();
     const state = getLearningState();
@@ -150,51 +166,41 @@ export function renderMistakes(container) {
       if (!mistakes[id]) selectedIds.delete(id);
     }
 
-    container.innerHTML = `
-      ${topbarHtml('mistakes')}
-      <div class="page-shell">
-        <div class="page-header">
-          <div>
-            <h1>错题集</h1>
-            <p>判题未通过会自动收录，连续三轮复习通过后移入已掌握。</p>
-          </div>
-          <button class="btn" type="button" id="remove-selected"${selectedIds.size ? '' : ' disabled'}>
-            移除选中 (${selectedIds.size})
-          </button>
-        </div>
-
-        <div class="section-stack" style="padding-top:16px">
-          ${
-            items.length === 0
-              ? '<div class="card"><div class="empty-tip">错题集为空，判题失败或手动收藏的题目会出现在这里。</div></div>'
-              : GROUPS.filter(({ id }) => grouped[id].length > 0)
-                  .map(
-                    ({ id, label, subtitle }) => `
-                <section class="card" aria-labelledby="mg-${id}">
-                  <div class="card-head">
-                    <div class="card-title-group">
-                      <h2 class="card-title" id="mg-${id}">${label}</h2>
-                      <p class="card-subtitle">${subtitle}</p>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-                      <span class="pgroup-count">${grouped[id].length} 题</span>
-                      ${
-                        id === 'overdue' || id === 'today'
-                          ? `<button class="btn small primary" type="button" data-review-group="${id}">开始复习</button>`
-                          : ''
-                      }
-                    </div>
-                  </div>
-                  <div class="pgroup-body">
-                    ${grouped[id].map((item) => itemHtml(item, id)).join('')}
-                  </div>
-                </section>`
-                  )
-                  .join('')
-          }
-        </div>
-      </div>
-    `;
+    const removeBtn = container.querySelector('#remove-selected');
+    if (removeBtn) {
+      removeBtn.disabled = selectedIds.size === 0;
+      removeBtn.textContent = `移除选中 (${selectedIds.size})`;
+    }
+    const listHost = container.querySelector('#mistakes-list-host');
+    if (listHost) {
+      listHost.innerHTML =
+        items.length === 0
+          ? '<div class="card"><div class="empty-tip">错题集为空，判题失败或手动收藏的题目会出现在这里。</div></div>'
+          : GROUPS.filter(({ id }) => grouped[id].length > 0)
+              .map(
+                ({ id, label, subtitle }) => `
+            <section class="card" aria-labelledby="mg-${id}">
+              <div class="card-head">
+                <div class="card-title-group">
+                  <h2 class="card-title" id="mg-${id}">${label}</h2>
+                  <p class="card-subtitle">${subtitle}</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+                  <span class="pgroup-count">${grouped[id].length} 题</span>
+                  ${
+                    id === 'overdue' || id === 'today'
+                      ? `<button class="btn small primary" type="button" data-review-group="${id}">开始复习</button>`
+                      : ''
+                  }
+                </div>
+              </div>
+              <div class="pgroup-body">
+                ${grouped[id].map((item) => itemHtml(item, id)).join('')}
+              </div>
+            </section>`
+              )
+              .join('');
+    }
   }
 
   const unbindTopbar = bindTopbar(container);

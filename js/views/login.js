@@ -25,24 +25,13 @@ export function renderLogin(container, { next = '#/' } = {}) {
     return () => {};
   }
 
-  const isProblemTarget = /^#\/problem\/\d+$/.test(target);
-  const isMistakesTarget = target === '#/mistakes';
-  const defaultSub = isProblemTarget
-    ? '请先登录账号，登录完成后将自动进入该题开始作答，进度与草稿按账号独立保存。'
-    : isMistakesTarget
-      ? '请先登录账号，查看和管理你个人的错题集与复习队列。'
-      : '登录后即可开始答题，每位用户的刷题进度、草稿与错题集独立保存。';
-
   container.innerHTML = `
     ${topbarHtml('login')}
     <div class="page-shell login-page">
       <section class="login-card" aria-labelledby="login-heading">
         <div class="login-head">
           <span class="brand-mark login-mark" aria-hidden="true">LC</span>
-          <div>
-            <h1 id="login-heading" data-login-title>登录 LeetCode Hot100</h1>
-            <p class="account-lead" data-login-sub>${defaultSub}</p>
-          </div>
+          <h1 id="login-heading" data-login-title>登录 LeetCode Hot100</h1>
         </div>
 
         <form class="account-form" novalidate>
@@ -99,7 +88,6 @@ export function renderLogin(container, { next = '#/' } = {}) {
   const alertBox = form.querySelector('.account-alert');
   const alertText = form.querySelector('[data-alert-text]');
   const titleEl = container.querySelector('[data-login-title]');
-  const subEl = container.querySelector('[data-login-sub]');
   const copyCard = form.querySelector('.account-copy-card');
   const eyeBtn = form.querySelector('[data-toggle-pwd]');
   const hasRecords = hasLegacyGuestRecords();
@@ -122,9 +110,6 @@ export function renderLogin(container, { next = '#/' } = {}) {
       path = tab.dataset.authTab;
       const register = path === 'register';
       titleEl.textContent = register ? '创建刷题账号' : '登录 LeetCode Hot100';
-      subEl.textContent = register
-        ? '每位用户的答题记录、代码草稿与错题本完全独立保存。'
-        : defaultSub;
       submit.textContent = register ? '创建并进入' : '登录并继续';
       username.placeholder = '输入用户名';
       password.autocomplete = register ? 'new-password' : 'current-password';

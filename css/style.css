@@ -3599,21 +3599,22 @@ html[data-theme="dark"] .confirm-backdrop {
 
 .login-head {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
 }
 
 .login-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  font-size: 12px;
-  margin-top: 2px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  font-size: 13px;
 }
 
 .login-head h1 {
-  margin: 0 0 4px;
-  font-size: 18px;
+  margin: 0;
+  font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -4455,6 +4456,80 @@ html[data-theme="dark"] .hm-cell.lv-4 { background: #39d353; }
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   min-width: 0;
+}
+
+.console-resize {
+  height: 7px;
+  cursor: row-resize;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  position: relative;
+  touch-action: none;
+}
+
+.console-resize::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--border);
+  opacity: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.console-resize:hover::after,
+.console-resize:focus-visible::after {
+  opacity: 1;
+  background: var(--sky);
+}
+
+.console-panel.collapsed .console-resize {
+  display: none;
+}
+
+.limit-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.passed-case-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.passed-case-pill {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-body);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.passed-case-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.passed-case-pill.active {
+  background: var(--sky-soft);
+  border-color: var(--sky-border);
+  color: var(--sky);
+  font-weight: 600;
+}
+
+.passed-case-detail {
+  margin-top: 8px;
 }
 
 .console-collapse-btn {

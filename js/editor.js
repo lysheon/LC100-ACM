@@ -139,6 +139,8 @@ function loadMonacoFrom(vsBase) {
   });
 }
 
+const MONACO_LOCAL_MISSING_KEY = 'lc100_monaco_no_local';
+
 function loadMonaco() {
   if (window.monaco) {
     configureMonaco(window.monaco);
@@ -146,13 +148,20 @@ function loadMonaco() {
   }
   if (monacoPromise) return monacoPromise;
 
-  // 本地 vendor 优先；文件缺失或加载失败时回退 CDN（需联网）。
-  const attempt = loadMonacoFrom(MONACO_LOCAL).catch((localError) => {
-    if (window.monaco) return window.monaco;
-    return loadMonacoFrom(MONACO_CDN).catch((cdnError) => {
-      throw cdnError || localError;
-    });
-  });
+  let skipLocal = false;
+  try { skipLocal = sessionStorage.getItem(MONACO_LOCAL_MISSING_KEY) === '1'; } catch { /* ignore */ }
+
+  // 本地 vendor 优先；文件缺失或加载失败时回退 CDN（需联网），并在会话内缓存缺失状态避免重复 404。
+  const attempt = (skipLocal
+    ? loadMonacoFrom(MONACO_CDN)
+    : loadMonacoFrom(MONACO_LOCAL).catch((localError) => {
+        if (window.monaco) return window.monaco;
+        try { sessionStorage.setItem(MONACO_LOCAL_MISSING_KEY, '1'); } catch { /* ignore */ }
+        return loadMonacoFrom(MONACO_CDN).catch((cdnError) => {
+          throw cdnError || localError;
+        });
+      })
+  );
 
   monacoPromise = attempt;
   attempt.catch(() => {
