@@ -10,6 +10,7 @@ import { confirmDialog } from '../components/confirm.js';
 import { md } from '../md.js';
 import { mountDirectory } from '../directory.js';
 import { problems } from '../../problems/index.js';
+import { loadPySolutions } from '../../problems/py-solutions/index.js';
 import { articles } from '../../knowledge/index.js';
 import {
   getDraft,
@@ -50,6 +51,7 @@ const RESET_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" s
 const PLAY_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
 const SUBMIT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const SHIELD_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M9 12h6"/></svg>';
+const TARGET_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>';
 
 const JUDGE_MODE_KEY = 'hot100_judge_mode_v1';
 function getJudgeMode() {
@@ -139,8 +141,11 @@ export function renderProblem(container, problem) {
     revealed: savedAssist.revealed,
     hintLevel: savedAssist.hintLevel,
     assisted: savedAssist.assisted,
+    approachIdx: -1,
     running: false,
   };
+  let pySolData = undefined; // undefined=未加载, null=无数据, object=已加载
+  let pySolLoading = false;
   let lastSubmission = null; // { verdict, runLang, assisted }
   let lastCustomRun = null;  // { res, snapshot, input, expected, elapsedMs }
   let editor = null;
@@ -824,14 +829,126 @@ export function renderProblem(container, problem) {
 
   // ---------- 左侧：题目描述 / 提示 / 题解 ----------
 
+  function ensurePySolutions() {
+    if (pySolData !== undefined || pySolLoading) return;
+    pySolLoading = true;
+    loadPySolutions(problem.id)
+      .then((data) => {
+        if (disposed) return;
+        pySolData = data || null;
+        if (pySolData && Array.isArray(pySolData.approaches) && pySolData.approaches.length) {
+          const optIdx = pySolData.approaches.findIndex((a) => a.optimal);
+          state.approachIdx = optIdx >= 0 ? optIdx : 0;
+        }
+        if (state.tab === 'solution' && state.revealed) renderPanel();
+      })
+      .catch(() => {
+        if (disposed) return;
+        pySolData = null;
+        if (state.tab === 'solution' && state.revealed) renderPanel();
+      })
+      .finally(() => {
+        pySolLoading = false;
+      });
+  }
+
   function solutionHtml() {
     const hasDirect = Boolean(problem.solutions[state.mode]?.[state.lang]);
     const refLang = hasDirect ? state.lang : 'cpp';
     const code = problem.solutions[state.mode]?.[refLang] || '';
     const modeLabel = state.mode === 'core' ? '核心代码' : 'ACM 模式';
     const langBadge = hasDirect ? `${modeLabel} · ${LANG_LABEL[state.lang]}` : `${modeLabel} · ${LANG_LABEL[refLang]} 参考`;
+    const approaches = Array.isArray(pySolData?.approaches) ? pySolData.approaches : [];
+    const showOtherRef = state.mode === 'acm' || state.lang !== 'python' || !approaches.length;
+
+    if (approaches.length) {
+      const activeIdx = state.approachIdx >= 0 && state.approachIdx < approaches.length ? state.approachIdx : 0;
+      const active = approaches[activeIdx];
+      const reqBanner = pySolData.requirement
+        ? `<div class="sol-req-banner">${TARGET_SVG}<span>${escapeHtml(pySolData.requirement)}</span></div>`
+        : '';
+      const compareRows = approaches
+        .map((item, idx) => {
+          const isSelected = idx === activeIdx;
+          const badges = [
+            item.optimal ? '<span class="sol-mini-badge opt">最优解</span>' : '',
+            item.meetsRequirement ? '<span class="sol-mini-badge req">达标</span>' : '',
+          ].join('');
+          return `
+            <tr class="sol-compare-row${isSelected ? ' active' : ''}" data-approach-idx="${idx}" tabindex="0" role="button" aria-pressed="${isSelected}">
+              <td><span class="sol-method-num">方法 ${idx + 1}</span><span class="sol-method-name">${escapeHtml(item.name)}</span>${badges}</td>
+              <td class="tabular"><code>${escapeHtml(item.time)}</code></td>
+              <td class="tabular"><code>${escapeHtml(item.space)}</code></td>
+            </tr>`;
+        })
+        .join('');
+
+      const activeBadges = [
+        `<span class="sol-cx-pill">时间 <strong>${escapeHtml(active.time)}</strong></span>`,
+        `<span class="sol-cx-pill">空间 <strong>${escapeHtml(active.space)}</strong></span>`,
+        active.optimal ? '<span class="sol-cx-pill opt">最优解</span>' : '',
+        active.meetsRequirement ? '<span class="sol-cx-pill req">满足复杂度要求</span>' : '',
+      ].join('');
+
+      const otherRefHtml = showOtherRef
+        ? `
+        <section class="sol-card">
+          <div class="sol-card-head">
+            <span class="sol-card-title"><span class="sol-step">03</span>${state.mode === 'acm' ? 'ACM 参考代码' : '其他语言参考代码'}</span>
+            <span class="tag">${langBadge}</span>
+          </div>
+          <div class="code-with-copy">
+            <button type="button" class="copy-btn" data-copy-code aria-label="复制参考代码">复制</button>
+            <pre><code>${escapeHtml(code)}</code></pre>
+          </div>
+        </section>`
+        : '';
+
+      return `
+        <div class="solution-block sol-sections">
+          ${reqBanner}
+          <section class="sol-card sol-py-card">
+            <div class="sol-card-head">
+              <span class="sol-card-title"><span class="sol-step">01</span>Python 多解法与复杂度对比</span>
+              <span class="tag">共 ${approaches.length} 种方法</span>
+            </div>
+            <div class="sol-compare-wrap">
+              <table class="sol-compare-table" aria-label="多解法复杂度对比">
+                <thead>
+                  <tr><th>解法（点击切换）</th><th>时间复杂度</th><th>空间复杂度</th></tr>
+                </thead>
+                <tbody>${compareRows}</tbody>
+              </table>
+            </div>
+            <div class="sol-approach-detail">
+              <div class="sol-approach-head">
+                <span class="sol-approach-title">方法 ${activeIdx + 1}：${escapeHtml(active.name)}</span>
+                <div class="sol-complexity-bar">${activeBadges}</div>
+              </div>
+              <div class="sol-card-body sol-approach-summary">${md(active.summary)}</div>
+              <div class="code-with-copy">
+                <button type="button" class="copy-btn" data-copy-code aria-label="复制 Python 题解代码">复制</button>
+                <pre><code>${escapeHtml(active.code)}</code></pre>
+              </div>
+            </div>
+          </section>
+          <details class="sol-card sol-collapse-card">
+            <summary class="sol-card-head sol-collapse-head">
+              <span class="sol-card-title"><span class="sol-step">02</span>详细思路与代码拆解</span>
+              <span class="sol-collapse-tip">展开查看</span>
+            </summary>
+            <div class="sol-card-body sol-collapse-body">
+              ${md(problem.idea)}
+              ${problem.explanation ? `<div class="sol-divider"></div>${md(problem.explanation)}` : ''}
+            </div>
+          </details>
+          ${otherRefHtml}
+        </div>`;
+    }
+
     return `
       <div class="solution-block sol-sections">
+        ${pySolLoading ? '<div class="sol-loading-tip">正在加载 Python 多解法与复杂度分析…</div>' : ''}
         <section class="sol-card">
           <div class="sol-card-head">
             <span class="sol-card-title"><span class="sol-step">01</span>核心思路</span>
@@ -935,26 +1052,45 @@ export function renderProblem(container, problem) {
         state.revealed = true;
         state.assisted = true;
         persistAssist();
+        ensurePySolutions();
         renderPanel();
         panelBody.focus();
       });
       bindAssistanceActions();
       return;
     }
+    ensurePySolutions();
     panelBody.innerHTML = `${solutionHtml()}${assistanceHtml()}`;
     bindAssistanceActions();
-    const copyBtn = panelBody.querySelector('[data-copy-code]');
-    copyBtn?.addEventListener('click', async () => {
-      const code = panelBody.querySelector('.code-with-copy code').textContent;
-      try {
-        await navigator.clipboard.writeText(code);
-        copyBtn.textContent = '已复制 ✓';
-      } catch {
-        copyBtn.textContent = '复制失败';
-      }
-      setTimeout(() => {
-        if (!disposed) copyBtn.textContent = '复制';
-      }, 1500);
+    panelBody.querySelectorAll('.sol-compare-row').forEach((row) => {
+      const selectRow = () => {
+        const idx = Number(row.dataset.approachIdx);
+        if (Number.isFinite(idx) && idx !== state.approachIdx) {
+          state.approachIdx = idx;
+          renderPanel();
+        }
+      };
+      row.addEventListener('click', selectRow);
+      row.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectRow();
+        }
+      });
+    });
+    panelBody.querySelectorAll('[data-copy-code]').forEach((copyBtn) => {
+      copyBtn.addEventListener('click', async () => {
+        const code = copyBtn.closest('.code-with-copy')?.querySelector('code')?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          copyBtn.textContent = '已复制 ✓';
+        } catch {
+          copyBtn.textContent = '复制失败';
+        }
+        setTimeout(() => {
+          if (!disposed) copyBtn.textContent = '复制';
+        }, 1500);
+      });
     });
   }
 
