@@ -38,8 +38,8 @@ import {
 } from '../account.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
-const LANG_LABEL = { javascript: 'JavaScript', python: 'Python', cpp: 'C++', java: 'Java', go: 'Go' };
-const ACM_ONLY_LANGS = new Set(['java', 'go']);
+const LANG_LABEL = { javascript: 'JavaScript', python: 'Python', cpp: 'C++', java: 'Java', go: 'Go', swift: 'Swift' };
+const ACM_ONLY_LANGS = new Set(['java', 'go', 'swift']);
 
 const CLOCK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const BUG_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 1.88 1.88M14.12 3.88 16 2M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9M6.53 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.97 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>';
@@ -98,6 +98,15 @@ func main() {
 	_, _ = in, out
 	// 在这里读取输入并输出结果
 	_ = fmt.Fprintln
+}
+`;
+  }
+  if (lang === 'swift') {
+    return `import Foundation
+
+while let line = readLine() {
+    // 在这里读取输入并输出结果
+    
 }
 `;
   }
@@ -215,6 +224,7 @@ export function renderProblem(container, problem) {
         <button type="button" data-lang="cpp">C++</button>
         <button type="button" data-lang="java" title="Java（仅支持 ACM 模式）">Java</button>
         <button type="button" data-lang="go" title="Go（仅支持 ACM 模式）">Go</button>
+        <button type="button" data-lang="swift" title="Swift（仅支持 ACM 模式）">Swift</button>
       </div>
     </div>
     ${

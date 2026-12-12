@@ -22,7 +22,7 @@ export function applyAction(name, args) {
     throw new Error('运行模式无效');
   }
   if (name === 'setThemePref' && !['light', 'dark'].includes(args[0])) throw new Error('主题无效');
-  if (name === 'setLangPref' && !['javascript', 'python', 'cpp', 'java', 'go'].includes(args[0])) throw new Error('语言无效');
+  if (name === 'setLangPref' && !['javascript', 'python', 'cpp', 'java', 'go', 'swift'].includes(args[0])) throw new Error('语言无效');
   const result = store[name](...args);
   if (!result.ok) throw result.error || new Error('保存刷题记录失败');
   return result;

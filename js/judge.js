@@ -930,9 +930,31 @@ function runPythonJob(payload, onStatus) {
 const remoteRequested = new URLSearchParams(globalThis.location?.search).get('judge') === 'remote';
 const onLocalhost = ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname);
 export const compilerLocation = remoteRequested ? '远程' : onLocalhost ? '本地' : '站内';
-const nativeLabels = { cpp: 'C++', java: 'Java', go: 'Go' };
-const linePatterns = { cpp: /(?:solution|main\.cpp):(\d+)/, java: /Main\.java:(\d+)/, go: /\.go:(\d+)/ };
+const nativeLabels = { cpp: 'C++', java: 'Java', go: 'Go', swift: 'Swift' };
+const linePatterns = { cpp: /(?:solution|main\.cpp):(\d+)/, java: /Main\.java:(\d+)/, go: /\.go:(\d+)/, swift: /main\.swift:(\d+)/ };
 let sandboxConfirmed = false;
+
+async function postServerJudge(lang, source, inputs) {
+  const startHint = onLocalhost ? '请在项目目录运行 npm start，然后打开终端显示的本机地址。' : '本站的隔离判题服务暂时不可用。';
+  try {
+    if (!onLocalhost && !sandboxConfirmed) {
+      if (globalThis.location?.protocol !== 'https:') return { environmentError: '请使用 HTTPS 地址打开刷题网站。', offlineStatic: true };
+      const capabilities = await fetch('/api/judge', { redirect: 'error', signal: AbortSignal.timeout(5000) });
+      if (!capabilities.ok || (await capabilities.json()).mode !== 'sandbox') return { environmentError: startHint, offlineStatic: true };
+      sandboxConfirmed = true;
+    }
+    const response = await fetch('/api/judge', {
+      method: 'POST', redirect: 'error', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lang, source, inputs }), signal: AbortSignal.timeout(130000),
+    });
+    if (!response.headers.get('content-type')?.includes('application/json')) return { environmentError: startHint, offlineStatic: true };
+    const batch = await response.json();
+    if (!response.ok) return { environmentError: batch.error || startHint };
+    return batch;
+  } catch (error) {
+    return { environmentError: error.name === 'TimeoutError' ? '判题请求超时' : startHint, offlineStatic: error.name !== 'TimeoutError' };
+  }
+}
 
 async function compileAndRun(lang, source, inputs, onStatus) {
   onStatus?.('compiling');
@@ -941,24 +963,7 @@ async function compileAndRun(lang, source, inputs, onStatus) {
     const { runRemoteBatch } = await import('./judge-remote.js');
     batch = await runRemoteBatch(lang, source, inputs);
   } else {
-    const startHint = onLocalhost ? '请在项目目录运行 npm start，然后打开终端显示的本机地址。' : '本站的隔离判题服务暂时不可用。';
-    try {
-      if (!onLocalhost && !sandboxConfirmed) {
-        if (globalThis.location?.protocol !== 'https:') return { environmentError: '请使用 HTTPS 地址打开刷题网站。' };
-        const capabilities = await fetch('/api/judge', { redirect: 'error', signal: AbortSignal.timeout(5000) });
-        if (!capabilities.ok || (await capabilities.json()).mode !== 'sandbox') return { environmentError: startHint };
-        sandboxConfirmed = true;
-      }
-      const response = await fetch('/api/judge', {
-        method: 'POST', redirect: 'error', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lang, source, inputs }), signal: AbortSignal.timeout(130000),
-      });
-      if (!response.headers.get('content-type')?.includes('application/json')) return { environmentError: startHint };
-      batch = await response.json();
-      if (!response.ok) return { environmentError: batch.error || startHint };
-    } catch (error) {
-      return { environmentError: error.name === 'TimeoutError' ? '判题请求超时' : startHint };
-    }
+    batch = await postServerJudge(lang, source, inputs);
   }
   if (batch?.compileError) {
     const diagnostic = String(batch.compileError).trim();
@@ -1074,6 +1079,44 @@ function buildVerdict(raw, problem, mode, tests) {
   return verdict;
 }
 
+function jsServerSource(innerSrc) {
+  return `const __judgeSend = (data) => { process.stdout.write(JSON.stringify(data)); };\n${innerSrc}\n`;
+}
+
+function pyServerSource({ mode, code, fname, argSpecJson, contractJson, resultKind, cname }) {
+  const harness = mode === 'acm' ? PY_ACM_HARNESS : cname ? PY_DESIGN_HARNESS : PY_CORE_HARNESS;
+  return (
+    `import sys\n` +
+    `__user_code = ${JSON.stringify(code)}\n` +
+    `__tests_json = sys.stdin.read()\n` +
+    `__fname = ${JSON.stringify(fname || '')}\n` +
+    `__arg_spec_json = ${JSON.stringify(argSpecJson || 'null')}\n` +
+    `__contract_json = ${JSON.stringify(contractJson || 'null')}\n` +
+    `__result_kind = ${JSON.stringify(resultKind || 'plain')}\n` +
+    `__cname = ${cname ? JSON.stringify(cname) : 'None'}\n` +
+    harness.replace(/\n__out\s*$/, '\nsys.stdout.write(__out)\n')
+  );
+}
+
+async function runServerScript(lang, source, stdin, onStatus) {
+  if (remoteRequested) return null;
+  onStatus?.('compiling');
+  const batch = await postServerJudge(lang, source, [stdin]);
+  if (batch?.environmentError) {
+    if (onLocalhost && batch.offlineStatic) return null;
+    return batch;
+  }
+  const run = batch?.runs?.[0];
+  if (!run) return { environmentError: '服务器判题返回无效' };
+  if (run.timeout) return { timeout: true };
+  if (!run.ok) return { compileError: run.runtimeError || '服务器运行异常' };
+  try {
+    return JSON.parse(run.stdout);
+  } catch {
+    return { compileError: '判题输出解析失败', rawError: run.stdout };
+  }
+}
+
 export async function judge({ code, problem, mode, lang, onStatus }) {
   const tests = mode === 'core' ? problem.tests : problem.acmTests;
   if (!tests || !tests.length) {
@@ -1084,31 +1127,33 @@ export async function judge({ code, problem, mode, lang, onStatus }) {
   let raw;
   if (lang === 'javascript') {
     const src = mode === 'core' ? jsCoreSource(problem, code) : jsAcmSource(problem, code);
-    raw = await runJsWorker(src, JS_TIMEOUT);
-    // 核心模式用户代码以真实文本内联，worker 报错的行号减去前导构建器行数即为编辑器行号
-    if (mode === 'core' && raw && typeof raw.line === 'number') {
-      raw.errorLine = Math.max(1, raw.line - JS_CORE_PREAMBLE.split('\n').length);
+    raw = await runServerScript('javascript', jsServerSource(src), '', onStatus);
+    if (!raw) {
+      raw = await runJsWorker(src, JS_TIMEOUT);
+      // 核心模式用户代码以真实文本内联，worker 报错的行号减去前导构建器行数即为编辑器行号
+      if (mode === 'core' && raw && typeof raw.line === 'number') {
+        raw.errorLine = Math.max(1, raw.line - JS_CORE_PREAMBLE.split('\n').length);
+      }
     }
   } else if (lang === 'cpp') {
     raw = mode === 'core' ? await runCppCore(problem, code, onStatus) : await runNativeAcm('cpp', problem, code, onStatus);
-  } else if (lang === 'java' || lang === 'go') {
+  } else if (lang === 'java' || lang === 'go' || lang === 'swift') {
     if (mode !== 'acm') return { status: 'compileError', error: `${nativeLabels[lang]} 当前仅支持 ACM 模式`, cases: [] };
     raw = await runNativeAcm(lang, problem, code, onStatus);
   } else {
-    raw = await runPythonJob(
-      {
-        mode,
-        code,
-        testsJson: JSON.stringify(tests),
-        fname: problem.functionName,
-        argSpecJson: JSON.stringify(problem.argSpec || null),
-        contractJson: JSON.stringify(problem.judgeContract || null),
-        resultKind: problem.resultKind || 'plain',
-        design: !!problem.design,
-        cname: problem.className || null,
-      },
-      onStatus
-    );
+    const pyPayload = {
+      mode,
+      code,
+      testsJson: JSON.stringify(tests),
+      fname: problem.functionName,
+      argSpecJson: JSON.stringify(problem.argSpec || null),
+      contractJson: JSON.stringify(problem.judgeContract || null),
+      resultKind: problem.resultKind || 'plain',
+      design: !!problem.design,
+      cname: problem.className || null,
+    };
+    raw = await runServerScript('python', pyServerSource(pyPayload), pyPayload.testsJson, onStatus);
+    if (!raw) raw = await runPythonJob(pyPayload, onStatus);
   }
   return buildVerdict(raw, problem, mode, tests);
 }
@@ -1122,17 +1167,18 @@ export async function runSnippet(code, lang, onStatus) {
   if (requestError) return { ok: false, stdout: '', error: requestError };
   let raw;
   if (lang === 'python') {
-    raw = await runPythonJob(
-      {
-        mode: 'acm', code, testsJson: JSON.stringify(tests), fname: null, argSpecJson: 'null', contractJson: 'null',
-        resultKind: 'plain', design: false, cname: null,
-      },
-      onStatus
-    );
+    const pyPayload = {
+      mode: 'acm', code, testsJson: JSON.stringify(tests), fname: null, argSpecJson: 'null', contractJson: 'null',
+      resultKind: 'plain', design: false, cname: null,
+    };
+    raw = await runServerScript('python', pyServerSource(pyPayload), pyPayload.testsJson, onStatus);
+    if (!raw) raw = await runPythonJob(pyPayload, onStatus);
   } else if (Object.hasOwn(nativeLabels, lang)) {
     raw = await runNativeAcm(lang, { acmTests: tests }, code, onStatus);
   } else {
-    raw = await runJsWorker(jsAcmSource({ acmTests: tests }, code), JS_TIMEOUT);
+    const src = jsAcmSource({ acmTests: tests }, code);
+    raw = await runServerScript('javascript', jsServerSource(src), '', onStatus);
+    if (!raw) raw = await runJsWorker(src, JS_TIMEOUT);
   }
   if (raw.timeout) return { ok: false, stdout: '', error: '执行超时（疑似死循环）' + (lang === 'python' ? '，Python 环境已自动重置' : '') };
   if (raw.environmentError || raw.compileError) return { ok: false, stdout: '', error: raw.environmentError || raw.compileError };
@@ -1148,7 +1194,7 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus }) 
   const rawRequestError = validateJudgeRequest(code, [{ input }], 'acm');
   if (rawRequestError) return { error: rawRequestError, stdout: '' };
   if (mode === 'core') {
-    if (lang === 'java' || lang === 'go') return { error: nativeLabels[lang] + ' 当前仅支持 ACM 模式', stdout: '' };
+    if (lang === 'java' || lang === 'go' || lang === 'swift') return { error: nativeLabels[lang] + ' 当前仅支持 ACM 模式', stdout: '' };
     let args;
     try {
       args = JSON.parse(input);
@@ -1161,25 +1207,26 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus }) 
     if (requestError) return { error: requestError, stdout: '' };
     let raw;
     if (lang === 'javascript') {
-      raw = await runJsWorker(jsCoreSource(cp, code), JS_TIMEOUT);
+      const src = jsCoreSource(cp, code);
+      raw = await runServerScript('javascript', jsServerSource(src), '', onStatus);
+      if (!raw) raw = await runJsWorker(src, JS_TIMEOUT);
     } else if (lang === 'cpp') {
       if (problem.design) return { error: '设计题暂不支持自定义用例', stdout: '' };
       raw = await runCppCore(cp, code, onStatus);
     } else {
-      raw = await runPythonJob(
-        {
-          mode: 'core',
-          code,
-          testsJson: JSON.stringify(cp.tests),
-          fname: problem.functionName,
-          argSpecJson: JSON.stringify(problem.argSpec || null),
-          contractJson: JSON.stringify(problem.judgeContract || null),
-          resultKind: problem.resultKind || 'plain',
-          design: !!problem.design,
-          cname: problem.className || null,
-        },
-        onStatus
-      );
+      const pyPayload = {
+        mode: 'core',
+        code,
+        testsJson: JSON.stringify(cp.tests),
+        fname: problem.functionName,
+        argSpecJson: JSON.stringify(problem.argSpec || null),
+        contractJson: JSON.stringify(problem.judgeContract || null),
+        resultKind: problem.resultKind || 'plain',
+        design: !!problem.design,
+        cname: problem.className || null,
+      };
+      raw = await runServerScript('python', pyServerSource(pyPayload), pyPayload.testsJson, onStatus);
+      if (!raw) raw = await runPythonJob(pyPayload, onStatus);
     }
     if (raw.timeout) return { error: '执行超时（疑似死循环）' + (lang === 'python' ? '，Python 环境已自动重置' : ''), stdout: '' };
     if (raw.environmentError || raw.compileError) return { error: raw.environmentError || raw.compileError, stdout: '' };
@@ -1193,24 +1240,25 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus }) 
   if (requestError) return { error: requestError, stdout: '' };
   let raw;
   if (lang === 'javascript') {
-    raw = await runJsWorker(jsAcmSource(cp, code), JS_TIMEOUT);
-  } else if (lang === 'cpp' || lang === 'java' || lang === 'go') {
+    const src = jsAcmSource(cp, code);
+    raw = await runServerScript('javascript', jsServerSource(src), '', onStatus);
+    if (!raw) raw = await runJsWorker(src, JS_TIMEOUT);
+  } else if (lang === 'cpp' || lang === 'java' || lang === 'go' || lang === 'swift') {
     raw = await runNativeAcm(lang, cp, code, onStatus);
   } else {
-    raw = await runPythonJob(
-      {
-        mode: 'acm',
-        code,
-        testsJson: JSON.stringify(cp.acmTests),
-        fname: null,
-        argSpecJson: 'null',
-        contractJson: 'null',
-        resultKind: 'plain',
-        design: false,
-        cname: null,
-      },
-      onStatus
-    );
+    const pyPayload = {
+      mode: 'acm',
+      code,
+      testsJson: JSON.stringify(cp.acmTests),
+      fname: null,
+      argSpecJson: 'null',
+      contractJson: 'null',
+      resultKind: 'plain',
+      design: false,
+      cname: null,
+    };
+    raw = await runServerScript('python', pyServerSource(pyPayload), pyPayload.testsJson, onStatus);
+    if (!raw) raw = await runPythonJob(pyPayload, onStatus);
   }
   if (raw.timeout) return { error: '执行超时（疑似死循环）' + (lang === 'python' ? '，Python 环境已自动重置' : ''), stdout: '' };
   if (raw.environmentError || raw.compileError) return { error: raw.environmentError || raw.compileError, stdout: '' };

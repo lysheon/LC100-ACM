@@ -1147,4 +1147,14 @@ export function registerAlgoIntelliSense(monaco) {
   registerLang('javascript', JS_ITEMS, ['.']);
   registerLang('java', JAVA_ITEMS, ['.']);
   registerLang('go', GO_ITEMS, ['.']);
+  registerLang('swift', [
+    { label: 'readLine()', kind: 'Function', insertText: 'readLine()', doc: '读取标准输入一行（String?）' },
+    { label: 'print', kind: 'Function', insertText: 'print(${1:val})', snippet: true, doc: '输出到标准输出' },
+    { label: 'fori', kind: 'Snippet', insertText: 'for ${1:i} in 0..<${2:n} {\n    $0\n}', snippet: true, doc: '下标区间循环' },
+    { label: 'split', kind: 'Method', insertText: 'split(separator: " ")', doc: '按分隔符拆分字符串' },
+    { label: 'compactMap', kind: 'Method', insertText: 'compactMap { Int($0) }', doc: '转换为整数数组' },
+    { label: 'Array', kind: 'Class', insertText: 'Array(repeating: ${1:0}, count: ${2:n})', snippet: true, doc: '初始化定长数组' },
+    { label: 'Dictionary', kind: 'Class', insertText: '[${1:Int}: ${2:Int}]()', snippet: true, doc: '哈希字典' },
+    { label: 'Set', kind: 'Class', insertText: 'Set<${1:Int}>()', snippet: true, doc: '哈希集合' },
+  ], ['.']);
 }

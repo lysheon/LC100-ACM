@@ -18,6 +18,11 @@ const REMOTE_LANGS = {
     judge0Id: 95, // Go (1.18.5)
     wandbox: { compiler: 'go-head', options: '' },
   },
+  swift: {
+    label: 'Swift',
+    judge0Id: 83, // Swift (5.2.3)
+    wandbox: { compiler: 'swift-5.9.2', options: '' },
+  },
 };
 
 function b64FromText(text) {

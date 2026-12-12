@@ -19,6 +19,9 @@ const languages = {
     run: ['java', '-Dfile.encoding=UTF-8', '-cp', '.', 'Main'],
   },
   go: { file: 'main.go', build: ['go', 'build', '-o', binary, 'main.go'] },
+  swift: { file: 'main.swift', build: ['swiftc', '-O', 'main.swift', '-o', binary] },
+  javascript: { file: 'main.js', run: ['node', 'main.js'] },
+  python: { file: 'main.py', run: ['python3', 'main.py'] },
 };
 
 // C++ 核心模式的源码已经包含判题器生成的测试数据。
@@ -61,9 +64,11 @@ export async function judgeLocally({ lang, source, inputs }, signal) {
     if (lang === 'go') {
       options.env = { ...process.env, GO111MODULE: 'off', GOWORK: 'off', GOTOOLCHAIN: 'local', GOPROXY: 'off', CGO_ENABLED: '0', GOTELEMETRY: 'off' };
     }
-    const build = await execute(spec.build, options);
-    if (build.environmentError) return build;
-    if (!build.ok) return { compileError: build.timeout ? '编译超时' : build.runtimeError };
+    if (spec.build) {
+      const build = await execute(spec.build, options);
+      if (build.environmentError) return build;
+      if (!build.ok) return { compileError: build.timeout ? '编译超时' : build.runtimeError };
+    }
 
     const command = spec.run || [join(cwd, binary)];
     const inSandbox = Boolean(process.env.LC100_GO_CACHE_SEED || process.env.GOMAXPROCS === '1');

@@ -4,7 +4,7 @@ import { closeDrawer, openDrawer } from './drawer.js';
 
 const labels = {
   core: '核心代码', acm: 'ACM', pass: '通过', fail: '未通过', error: '运行错误',
-  cpp: 'C++', javascript: 'JS', python: 'Python', go: 'Go', java: 'Java',
+  cpp: 'C++', javascript: 'JS', python: 'Python', go: 'Go', java: 'Java', swift: 'Swift',
 };
 const titles = new Map(problems.map((p) => [p.id, p.title]));
 const formatTime = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
