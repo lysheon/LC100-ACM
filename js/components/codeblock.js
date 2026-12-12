@@ -73,6 +73,8 @@ const BUILTINS = {
     'list', 'bitset', 'cin', 'cout', 'cerr', 'endl', 'max', 'min', 'swap',
     'sort', 'reverse', 'lower_bound', 'upper_bound', 'abs', 'INT_MAX', 'INT_MIN',
     'LLONG_MAX', 'LLONG_MIN', 'size_t', 'uint32_t', 'int64_t', 'TreeNode', 'ListNode',
+    'algorithm', 'numeric', 'cmath', 'climits', 'cstring', 'utility', 'functional',
+    'sstream', 'iostream', 'iomanip',
   ]),
   java: new Set([
     'String', 'Integer', 'Long', 'Double', 'Boolean', 'Character', 'Math',
