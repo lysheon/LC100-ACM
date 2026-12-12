@@ -27,7 +27,8 @@ const languages = {
     run: ['java', '-Dfile.encoding=UTF-8', '-cp', '.', 'Main'],
   },
   go: { file: 'main.go', build: ['go', 'build', '-o', binary, 'main.go'] },
-  swift: { file: 'main.swift', build: ['swiftc', '-O', 'main.swift', '-o', binary] },
+  // Hot 100 用例以小输入为主。避免 -O 在递归代码上内联膨胀并耗尽编译沙箱内存。
+  swift: { file: 'main.swift', build: ['swiftc', '-Onone', 'main.swift', '-o', binary] },
   rust: { file: 'main.rs', build: ['rustc', '--edition=2021', '-O', 'main.rs', '-o', binary] },
   typescript: {
     file: 'main.ts',

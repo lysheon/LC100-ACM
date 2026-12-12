@@ -169,6 +169,19 @@ func main() {
   const cycle = await runCustom({ problem: await loadProblem(142), mode: 'core', lang: 'c', input: '[[4,8,4],2]',
     code: 'ListNode *detectCycle(ListNode *head) { return head->next->next->next; }' });
   assert.equal(cycle.output, '2');
+  if (coreSolutions.swift) {
+    const invert = await judge({ problem: await loadProblem(226), lang: 'swift', mode: 'core', code: `class Solution {
+      func invertTree(_ root: TreeNode?) -> TreeNode? {
+        if let p = root {
+          let left = p.left
+          p.left = invertTree(p.right)
+          p.right = invertTree(left)
+        }
+        return root
+      }
+    }` });
+    assert.equal(invert.status, 'pass', JSON.stringify(invert));
+  }
   const mutate = await runCustom({ problem: await loadProblem(283), mode: 'core', lang: 'rust', input: '[[0,2,0,1]]',
     code: 'impl Solution { pub fn move_zeroes(a: &mut Vec<i32>) { a.sort_by_key(|x| *x == 0); } }' });
   assert.deepEqual(JSON.parse(mutate.output), [2, 1, 0, 0]);
