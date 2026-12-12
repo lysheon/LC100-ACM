@@ -1,7 +1,7 @@
 // 版本化学习模型（纯函数，不直接访问浏览器存储）
 
 export const LEARNING_VERSION = 2;
-export const MAX_HISTORY = 50;
+export const MAX_HISTORY = 200;
 
 export function emptyLearningState() {
   return { version: LEARNING_VERSION, revision: 0, problems: {} };
@@ -98,6 +98,16 @@ export function applyLearningAttempt(current, { problemId, mode, outcome, assist
     if (!assisted || problem.mastery !== 'independent') problem.mastery = assisted ? 'assisted' : 'independent';
   }
   problem.history.push({ at: finiteTime(at, Date.now()), mode, outcome, assisted: Boolean(assisted), ...(lang ? { lang } : {}) });
+  problem.history = problem.history.slice(-MAX_HISTORY);
+  state.revision += 1;
+  return state;
+}
+
+export function applySampleRun(current, { problemId, mode, at = Date.now(), lang }) {
+  if (mode !== 'core' && mode !== 'acm') throw new TypeError('mode 必须是 core 或 acm');
+  const state = normalizeLearningState(current);
+  const problem = ensureProblem(state, problemId);
+  problem.history.push({ at: finiteTime(at, Date.now()), type: 'sample', mode, ...(lang ? { lang } : {}) });
   problem.history = problem.history.slice(-MAX_HISTORY);
   state.revision += 1;
   return state;

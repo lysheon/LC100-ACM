@@ -2,13 +2,13 @@ import * as store from './store.js';
 
 // 只开放已有的学习记录操作。服务端在同一个用户事务内重放，跨标签提交也会累加。
 export const actionNames = [
-  'recordLearningAttempt', 'addMistake', 'removeMistake', 'recordProblemReview', 'updateMistakeDetails',
+  'recordLearningAttempt', 'recordSampleRun', 'addMistake', 'removeMistake', 'recordProblemReview', 'updateMistakeDetails',
   'setAssistState', 'clearAssistState', 'saveDraft', 'clearDraft', 'saveDraftBatch', 'saveCustomInput',
   'setLangPref', 'setThemePref', 'setListView', 'setCollapsedGroups', 'setEditorHeight',
   'setListFilters', 'setOnboardingDismissed', 'importAll',
 ];
 const problemActions = new Set([
-  'recordLearningAttempt', 'addMistake', 'removeMistake', 'recordProblemReview',
+  'recordLearningAttempt', 'recordSampleRun', 'addMistake', 'removeMistake', 'recordProblemReview',
   'updateMistakeDetails', 'setAssistState', 'clearAssistState', 'saveCustomInput',
 ]);
 
@@ -17,6 +17,9 @@ export function applyAction(name, args) {
   if (problemActions.has(name) && (!Number.isSafeInteger(args[0]) || args[0] <= 0)) throw new Error('题号无效');
   if (name === 'recordLearningAttempt' && (!['core', 'acm'].includes(args[1]) || !['pass', 'fail', 'error'].includes(args[2]))) {
     throw new Error('做题结果无效');
+  }
+  if (name === 'recordSampleRun' && !['core', 'acm'].includes(args[1])) {
+    throw new Error('运行模式无效');
   }
   if (name === 'setThemePref' && !['light', 'dark'].includes(args[0])) throw new Error('主题无效');
   if (name === 'setLangPref' && !['javascript', 'python', 'cpp', 'java', 'go'].includes(args[0])) throw new Error('语言无效');

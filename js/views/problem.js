@@ -17,6 +17,7 @@ import {
   stageDraft,
   flushDrafts,
   recordLearningAttempt,
+  recordSampleRun,
   addMistake,
   removeMistake,
   isMistake,
@@ -576,6 +577,8 @@ export function renderProblem(container, problem) {
       out.hidden = false;
       renderCustomOutput(res, snapshot, expected);
       out.focus();
+      reportStorage(recordSampleRun(problem.id, snapshot.mode, { lang: snapshot.lang }), '保存运行记录');
+      syncRecords().catch(() => {});
     } catch (err) {
       if (!validRoute(token, customToken)) return;
       out.hidden = false;

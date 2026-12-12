@@ -158,6 +158,8 @@ export const {
 } = actions;
 export const recordLearningAttempt = (id, mode, outcome, options = {}) =>
   actions.recordLearningAttempt(id, mode, outcome, { at: Date.now(), ...options });
+export const recordSampleRun = (id, mode, options = {}) =>
+  actions.recordSampleRun(id, mode, { at: Date.now(), ...options });
 export const recordAttempt = (id, mode, outcome) => recordLearningAttempt(id, mode, outcome);
 export const recordProblemReview = (id, passed, at = Date.now()) => actions.recordProblemReview(id, passed, at);
 export const flushDrafts = () => store.flushDrafts(actions.saveDraftBatch);

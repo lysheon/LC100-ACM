@@ -207,15 +207,27 @@ function showRecords() {
           <form class="account-pwd-form" novalidate>
             <div class="account-field">
               <label for="acc-old-pwd">当前密码</label>
-              <input id="acc-old-pwd" name="oldPassword" type="password" autocomplete="current-password" maxlength="128" placeholder="输入当前密码" required>
+              <div class="account-input-wrap">
+                <span class="account-input-icon">${LOCK_SVG}</span>
+                <input id="acc-old-pwd" name="oldPassword" type="password" autocomplete="current-password" maxlength="128" placeholder="输入当前密码" required>
+                <button type="button" class="account-eye" data-toggle-pwd aria-label="显示密码" title="显示密码">${EYE_SVG}</button>
+              </div>
             </div>
             <div class="account-field">
               <label for="acc-new-pwd">新密码</label>
-              <input id="acc-new-pwd" name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="至少 8 个字符" required>
+              <div class="account-input-wrap">
+                <span class="account-input-icon">${LOCK_SVG}</span>
+                <input id="acc-new-pwd" name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="至少 8 个字符" required>
+                <button type="button" class="account-eye" data-toggle-pwd aria-label="显示密码" title="显示密码">${EYE_SVG}</button>
+              </div>
             </div>
             <div class="account-field">
               <label for="acc-confirm-pwd">确认新密码</label>
-              <input id="acc-confirm-pwd" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="再次输入新密码" required>
+              <div class="account-input-wrap">
+                <span class="account-input-icon">${LOCK_SVG}</span>
+                <input id="acc-confirm-pwd" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="再次输入新密码" required>
+                <button type="button" class="account-eye" data-toggle-pwd aria-label="显示密码" title="显示密码">${EYE_SVG}</button>
+              </div>
             </div>
             <div class="account-pwd-foot">
               <span class="account-pwd-status" data-pwd-status role="status" aria-live="polite"></span>
@@ -275,6 +287,17 @@ function showRecords() {
       const pwdForm = panel.querySelector('.account-pwd-form');
       const pwdStatus = panel.querySelector('[data-pwd-status]');
       const pwdSubmit = pwdForm.querySelector('[type=submit]');
+      pwdForm.querySelectorAll('[data-toggle-pwd]').forEach((eyeBtn) => {
+        const input = eyeBtn.parentElement?.querySelector('input');
+        if (!input) return;
+        eyeBtn.addEventListener('click', () => {
+          const show = input.type === 'password';
+          input.type = show ? 'text' : 'password';
+          eyeBtn.innerHTML = show ? EYE_OFF_SVG : EYE_SVG;
+          eyeBtn.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+          eyeBtn.title = show ? '隐藏密码' : '显示密码';
+        });
+      });
       const setPwdStatus = (msg, ok = false) => {
         pwdStatus.textContent = msg || '';
         pwdStatus.classList.toggle('ok', ok);

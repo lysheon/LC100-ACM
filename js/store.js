@@ -2,6 +2,7 @@
 
 import {
   applyLearningAttempt,
+  applySampleRun,
   clearLearningMistake,
   emptyLearningState,
   migrateLegacyLearning,
@@ -326,6 +327,13 @@ export function recordLearningAttempt(problemId, mode, outcome, { assisted = fal
     [MISTAKES_KEY, serialize(mistakes)],
     [LEARNING_KEY, serialize(learning)],
   ]);
+}
+
+export function recordSampleRun(problemId, mode, { at = Date.now(), lang } = {}) {
+  const current = getLearningState();
+  const assistMap = collectAssistMap(current);
+  const learning = attachAssistMap(applySampleRun(current, { problemId, mode, at, lang }), assistMap);
+  return writeJson(LEARNING_KEY, learning);
 }
 
 export function recordAttempt(problemId, mode, outcome) {

@@ -87,6 +87,15 @@ async function route() {
       commitView(sequence, `题库 · ${BASE_TITLE}`, () => renderList(app));
       return;
     }
+    if (routePath === '#/profile') {
+      if (accountsAvailable && !user) {
+        location.replace('#/login?next=' + encodeURIComponent('#/profile'));
+        return;
+      }
+      const { renderProfile } = await import('./views/profile.js');
+      commitView(sequence, `个人看板 · ${BASE_TITLE}`, () => renderProfile(app));
+      return;
+    }
     if (routePath === '#/mistakes') {
       if (accountsAvailable && !user) {
         location.replace('#/login?next=' + encodeURIComponent('#/mistakes'));

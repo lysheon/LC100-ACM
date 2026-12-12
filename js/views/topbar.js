@@ -2,7 +2,6 @@
 
 import { accountsAvailable, syncError, user, getLearningState, getMistakes, getThemePref, setThemePref } from '../account.js';
 import { isReviewDue } from '../review.js';
-import { openAccountDrawer } from '../components/account-drawer.js';
 import { openCmdK } from '../components/cmdk.js';
 import { openDataBackupDrawer } from '../components/drawer.js';
 
@@ -61,7 +60,7 @@ export function topbarHtml(active) {
           ${!accountsAvailable || user ? `<button type="button" class="top-btn icon-only" data-open-backup title="本地数据导出与导入" aria-label="本地数据备份">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </button>` : ''}
-          ${accountsAvailable ? '<button type="button" class="top-btn account-trigger" data-open-account>登录</button>' : ''}
+          ${accountsAvailable ? `<button type="button" class="top-btn account-trigger${active === 'profile' ? ' active' : ''}" data-open-account>登录</button>` : `<a class="top-btn${active === 'profile' ? ' active' : ''}" href="#/profile">看板</a>`}
         </div>
       </header>
     </div>`;
@@ -73,7 +72,7 @@ export function bindTopbar(container) {
   const updateAccount = () => {
     if (!account) return;
     account.textContent = user ? user.name + (syncError ? ' · 待同步' : '') : '登录';
-    account.title = user ? user.name + '的刷题记录' : '登录或注册';
+    account.title = user ? user.name + '的个人看板' : '登录或注册';
     account.setAttribute('aria-label', account.title);
   };
   updateAccount();
@@ -84,7 +83,7 @@ export function bindTopbar(container) {
         const cur = location.hash && location.hash.startsWith('#/') && !location.hash.startsWith('#/login') ? location.hash : '#/';
         location.hash = '#/login?next=' + encodeURIComponent(cur);
       } else {
-        openAccountDrawer();
+        location.hash = '#/profile';
       }
       return;
     }

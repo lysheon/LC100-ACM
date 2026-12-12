@@ -35,7 +35,7 @@ export function renderLogin(container, { next = '#/' } = {}) {
 
   container.innerHTML = `
     ${topbarHtml('login')}
-    <main class="page-shell login-page">
+    <div class="page-shell login-page">
       <section class="login-card" aria-labelledby="login-heading">
         <div class="login-head">
           <span class="brand-mark login-mark" aria-hidden="true">LC</span>
@@ -90,7 +90,7 @@ export function renderLogin(container, { next = '#/' } = {}) {
           <a href="#/" class="login-back">← 返回题库浏览</a>
         </div>
       </section>
-    </main>
+    </div>
   `;
 
   const unbindTopbar = bindTopbar(container);
