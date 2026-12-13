@@ -22,6 +22,8 @@
 
 ```text
 .
+├── .github/workflows/
+│   └── deploy.yml           # CI 校验与 main 分支自动部署工作流
 ├── index.html               # 应用入口（含 Drawer 与 ⌘K 挂载点）
 ├── css/
 │   └── style.css            # 浅色 / 深色双主题设计系统与响应式样式
@@ -50,7 +52,6 @@
 │   ├── review.js            # 遗忘曲线三轮复习调度
 │   ├── recommend.js         # 今日推荐算法
 │   ├── components/
-│   │   ├── account-drawer.js# 账号信息抽屉组件
 │   │   ├── cmdk.js          # 全局 ⌘K 命令面板弹窗
 │   │   ├── codeblock.js     # 多语言页签高亮代码块与复制组件
 │   │   ├── confirm.js       # 轻量内置确认弹窗（适配浅/深色与危险操作）
@@ -67,7 +68,7 @@
 │       └── mistakes.js      # 错题集与复习队列页
 ├── problems/                # 100 道题目数据、测试用例、参考题解与 py-solutions 多解法
 ├── desktop/                 # Windows 桌面端启动器源码与打包脚本
-├── deploy/                  # Nginx、systemd 与 gVisor 沙箱部署配置
+├── deploy/                  # Nginx、systemd、gVisor 沙箱配置与自动发布脚本（deploy-release.sh）
 ├── tools/                   # 本地 HTTP 服务、编译判题、账号存储与校验脚本
 ├── start.sh                 # 一键本地启动脚本
 └── package.json             # 项目元信息与校验命令
@@ -152,7 +153,7 @@ JavaScript 和 TypeScript 的 ACM 模式用字符串 `input` 读取本组输入�
 
 线上判题需要登录。每份提交通过 Unix 套接字启动一个独立的 gVisor 沙箱，仅加载工具链和本次提交。沙箱关闭网络，限制为一个 CPU 核、640 MiB 内存，整次执行最长 125 秒。可用 `systemctl status lc100-web lc100-judge.socket lc100-certificate.timer` 检查网站、判题入口和证书续期。服务配置位于 `deploy/`。
 
-升级判题服务时同步更新只读沙箱内的 `/opt/lc100/tools/{local-judge,sandbox-entry}.js`、`/opt/lc100/js/{judge-contract,languages}.js` 和 `/opt/lc100/node_modules/typescript`。沙箱自身也需要 GCC、Rust 编译器和标准库。先在独立副本中验证编译运行，再切换网站和沙箱版本。
+升级判题服务时同步更新只读沙箱内的 `/opt/lc100/tools/{local-judge,sandbox-entry}.js`、`/opt/lc100/js/{judge-contract,languages}.js` 和 `/opt/lc100/node_modules/typescript`。沙箱自身也需要 GCC、Rust 编译器和标准库。仓库已配置 `.github/workflows/deploy.yml` 与 `deploy/deploy-release.sh`，推送至 `main` 分支通过校验后会自动原子更新并同步沙箱运行时文件（需在仓库 Secrets 配置 `DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_SSH_KEY`）。
 
 ### 4. 新增本地题目
 

@@ -3469,7 +3469,7 @@ html[data-theme="dark"] .confirm-backdrop {
   place-items: center;
   flex-shrink: 0;
 }
-/* ---------- Standalone Login Page & Account Drawer ---------- */
+/* ---------- Standalone Login Page & Account Styles ---------- */
 
 .login-page {
   flex: 1;
@@ -3528,18 +3528,6 @@ html[data-theme="dark"] .confirm-backdrop {
 
 .login-back:hover {
   color: var(--text-primary);
-}
-
-.account-shell {
-  display: grid;
-  gap: 14px;
-}
-
-.account-lead {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--text-muted);
 }
 
 .account-form {
@@ -3683,16 +3671,6 @@ html[data-theme="dark"] .confirm-backdrop {
   font-size: 13.5px;
 }
 
-.account-profile-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: var(--radius-card);
-  border: 1px solid var(--border);
-  background: var(--surface-subtle);
-}
-
 .account-avatar {
   width: 38px;
   height: 38px;
@@ -3766,71 +3744,6 @@ html[data-theme="dark"] .confirm-backdrop {
   color: var(--text-primary);
 }
 
-.account-section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.account-section-head span {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.account-heading {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 650;
-  color: var(--text-primary);
-}
-
-.account-history {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  overflow: hidden;
-}
-
-.account-history-item {
-  display: grid;
-  gap: 4px;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.account-history-item:last-child {
-  border-bottom: none;
-}
-
-.account-history-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.account-history-top a {
-  font-size: 13px;
-  font-weight: 550;
-  color: var(--text-primary);
-  text-decoration: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.account-history-top a:hover {
-  color: var(--sky);
-}
-
-.account-history-item small {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
 .account-outcome {
   font-size: 11px;
   font-weight: 600;
@@ -3852,13 +3765,6 @@ html[data-theme="dark"] .confirm-backdrop {
 .account-outcome.error {
   background: rgba(245, 158, 11, 0.14);
   color: var(--amber);
-}
-
-.account-empty {
-  padding: 18px 12px;
-  text-align: center;
-  font-size: 13px;
-  color: var(--text-muted);
 }
 
 .account-pwd-box {
@@ -3884,9 +3790,24 @@ html[data-theme="dark"] .confirm-backdrop {
   border-top: 1px solid var(--border);
 }
 
-.account-pwd-form .account-input-wrap input {
+.account-pwd-form .account-field input {
+  width: 100%;
   height: 36px;
+  box-sizing: border-box;
+  padding: 0 11px;
+  font: inherit;
   font-size: 13px;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.account-pwd-form .account-field input:focus {
+  outline: none;
+  border-color: var(--sky);
+  box-shadow: var(--sky-ring);
 }
 
 .account-pwd-foot {
@@ -3914,10 +3835,6 @@ html[data-theme="dark"] .confirm-backdrop {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-}
-
-.account-shell [hidden] {
-  display: none !important;
 }
 
 /* ---------- Personal Dashboard (#/profile) ---------- */
