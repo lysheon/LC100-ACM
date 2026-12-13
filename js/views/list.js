@@ -15,7 +15,6 @@ import {
   setListFilters,
 } from '../account.js';
 import { STUDY_PLAN_SECTIONS, getShowTags, setShowTags } from '../studyplan.js';
-import { recommendTodayDetailed, RECOMMEND_REASONS } from '../recommend.js';
 import { isReviewDue } from '../review.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
 import { openProblemPreviewDrawer } from '../components/drawer.js';
@@ -125,16 +124,6 @@ export function renderList(container) {
   });
 
   const problemById = new Map(problems.map((p) => [p.id, p]));
-  const problemByStrId = new Map(problems.map((p) => [String(p.id), p]));
-  const isNewUser = Object.keys(learning.problems).length === 0;
-  const todayItems = isNewUser
-    ? STUDY_PLAN_SECTIONS[0].problemIds
-        .slice(0, 3)
-        .map((id) => ({ p: problemById.get(id), reason: 'new' }))
-        .filter((item) => item.p)
-    : recommendTodayDetailed(problems.map((p) => p.id), learning, { at: now, limit: 3 })
-        .map(({ id, reason }) => ({ p: problemByStrId.get(String(id)), reason }))
-        .filter((item) => item.p);
 
   function statusIcon(id) {
     const st = problemStatus(id, progress);
@@ -147,15 +136,12 @@ export function renderList(container) {
     return '<span class="status-icon" aria-label="未开始" title="未开始"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/></svg></span>';
   }
 
-  function rowHtml(p, reason = '') {
-    const reasonBadge = RECOMMEND_REASONS[reason]
-      ? `<span class="rec-reason">${RECOMMEND_REASONS[reason]}</span>`
-      : '';
+  function rowHtml(p) {
     return `
       <div class="plist-row${p.frequency ? ' codetop-row' : ''}" data-pid="${p.id}">
         <div class="status">${statusIcon(p.id)}</div>
         <div class="pid">${p.id}</div>
-        <div class="ptitle"><a href="#/problem/${p.id}">${escapeHtml(p.title)}</a>${reasonBadge}</div>
+        <div class="ptitle"><a href="#/problem/${p.id}">${escapeHtml(p.title)}</a></div>
         <div class="row-tags">${p.tags.slice(0, 2).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
         <div class="row-end">
           ${p.frequency ? `<span class="codetop-frequency tabular">频度 <strong>${p.frequency}</strong></span>` : ''}
@@ -188,18 +174,6 @@ export function renderList(container) {
 
     <div class="page-shell${state.showTags ? '' : ' tags-hidden'}" id="list-shell">
       <div class="section-stack">
-        <section class="card" id="today-section" aria-labelledby="today-title">
-          <div class="card-head">
-            <div class="card-title-group">
-              <h2 class="card-title" id="today-title">今日推荐</h2>
-              <p class="card-subtitle">结合学习进度与复习节奏挑出的优先题目</p>
-            </div>
-          </div>
-          <div class="pgroup-body">
-            ${todayItems.length ? todayItems.map(({ p, reason }) => rowHtml(p, reason)).join('') : '<div class="empty-tip">暂无可推荐题目</div>'}
-          </div>
-        </section>
-
         <div class="filter-bar" role="search" aria-label="题目筛选">
           <div class="search-field">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -512,8 +486,6 @@ export function renderList(container) {
     const hasFilter = Boolean(state.q.trim() || state.diff || state.tag || state.status);
     const byFrequency = state.view === 'codetop';
     resetFiltersBtn.hidden = !hasFilter && !(byFrequency && state.company !== '0');
-    const todaySec = container.querySelector('#today-section');
-    if (todaySec) todaySec.hidden = hasFilter || byFrequency;
   }
 
   function bindScrollSpy() {
@@ -657,7 +629,6 @@ export function renderList(container) {
     location.hash = `#/problem/${row.dataset.pid}`;
   };
 
-  container.querySelector('#today-section').addEventListener('click', handleRowInteraction);
   wrapEl.addEventListener('click', handleRowInteraction);
 
   renderRows(progress);
