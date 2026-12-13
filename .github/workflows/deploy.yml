@@ -1,0 +1,70 @@
+name: Build, Test & Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify manifests, accounts & practice data
+        run: |
+          npm run check:manifests
+          npm run test:accounts
+          npm run test:practice
+
+  deploy:
+    name: Deploy to Production
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package release archive
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          REL_TAG="$(date -u +%Y%m%d%H%M%S)-${SHORT_SHA}"
+          echo "REL_TAG=${REL_TAG}" >> "$GITHUB_ENV"
+          git archive --format=tar.gz -o "/tmp/lc100-${REL_TAG}.tar.gz" HEAD
+
+      - name: Configure SSH key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          test -n "$DEPLOY_SSH_KEY" || { echo "Missing DEPLOY_SSH_KEY secret"; exit 1; }
+          test -n "$DEPLOY_HOST" || { echo "Missing DEPLOY_HOST secret"; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+      - name: Upload and activate release
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          TARGET="${DEPLOY_USER:-root}@${DEPLOY_HOST}"
+          REMOTE_TAR="/tmp/lc100-${REL_TAG}.tar.gz"
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "/tmp/lc100-${REL_TAG}.tar.gz" "${TARGET}:${REMOTE_TAR}"
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "${TARGET}" "bash -s" -- "${REL_TAG}" "${GITHUB_SHA}" "${REMOTE_TAR}" < deploy/deploy-release.sh
