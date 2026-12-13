@@ -438,8 +438,7 @@ export function renderList(container) {
       const rows = orderedFilteredProblems();
       if (byFrequency) {
         const solved = rows.filter(p => problemStatus(p.id, progress) === 'solved').length;
-        container.querySelector('#frequency-summary').textContent =
-          `${rankings[state.company].name} · 面试频度从高到低 · 已通过 ${solved} / ${rows.length}`;
+        container.querySelector('#frequency-summary').textContent = `已通过 ${solved} / ${rows.length}`;
       }
       randomBtn.disabled = !rows.length;
       renderPlanIndices([]);

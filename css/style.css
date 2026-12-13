@@ -2447,11 +2447,15 @@ div.pgroup-head {
   .brand {
     grid-column: 1;
     grid-row: 1;
+    font-size: 13px;
+    gap: 6px;
+    min-width: 0;
   }
 
   .topbar-actions {
     grid-column: 2;
     grid-row: 1;
+    gap: 2px;
   }
 
   .topbar-actions .cmdk-label,
@@ -2459,9 +2463,19 @@ div.pgroup-head {
     display: none;
   }
 
+  .topbar-actions .top-btn.icon-only,
   .topbar-actions .cmdk-trigger {
-    width: var(--h-topbar);
+    width: 28px;
+    height: 28px;
     padding: 0;
+    margin-right: 0;
+  }
+
+  .topbar-actions .account-trigger {
+    height: 28px;
+    margin-left: 2px;
+    padding: 0 7px 0 5px;
+    max-width: 6.5em;
   }
 
   .nav {
@@ -4414,8 +4428,7 @@ html[data-theme="dark"] .hm-cell.lv-4 { background: #39d353; }
 .console-collapse-btn {
   position: absolute;
   top: -11px;
-  left: 50%;
-  transform: translateX(-50%);
+  right: 16px;
   width: 24px;
   height: 22px;
   display: grid;
