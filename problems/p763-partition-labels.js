@@ -82,70 +82,14 @@ var partitionLabels = function(s) {
     # 返回各片段长度组成的列表
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回各片段长度组成的数组
+      cpp: `// 返回各片段长度组成的数组
 vector<int> partitionLabels(string s) {
     // TODO: 在这里实现
     return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行为字符串 s（只含小写字母）
-const s = input.split('\\n')[0];
-
-// 在这里写你的代码，用 console.log(结果数组.join(' ')) 输出各段长度
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行为字符串 s（只含小写字母）
-import sys
-
-s = sys.stdin.read().split('\\n')[0]
-
-# 在这里写你的代码，用 print(' '.join(map(str, 结果列表))) 输出各段长度
-`,
-      cpp: `// ACM 模式：用 cin/getline 读输入，用 cout 输出答案
-// 输入格式：第一行为字符串 s（只含小写字母）
-#include <iostream>
-#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-int main() {
-    string s;
-    getline(cin, s);
-
-    // 在这里写你的代码，把各段长度用空格拼接后输出
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行为字符串 s（只含小写字母）` },
   },
 
   solutions: {
@@ -214,24 +158,30 @@ vector<int> partitionLabels(string s) {
 `,
     },
     acm: {
-      javascript: `const s = input.split('\\n')[0];
+      javascript: `const fs = require('node:fs');
 
-const last = new Array(26).fill(0);
-for (let i = 0; i < s.length; i++) {
-  last[s.charCodeAt(i) - 97] = i;
-}
-const res = [];
-let start = 0;
-let end = 0;
-for (let i = 0; i < s.length; i++) {
-  end = Math.max(end, last[s.charCodeAt(i) - 97]);
-  if (i === end) {
-    res.push(end - start + 1);
-    start = i + 1;
+function main(input) {
+  const s = input.split('\\n')[0];
+
+  const last = new Array(26).fill(0);
+  for (let i = 0; i < s.length; i++) {
+    last[s.charCodeAt(i) - 97] = i;
   }
+  const res = [];
+  let start = 0;
+  let end = 0;
+  for (let i = 0; i < s.length; i++) {
+    end = Math.max(end, last[s.charCodeAt(i) - 97]);
+    if (i === end) {
+      res.push(end - start + 1);
+      start = i + 1;
+    }
+  }
+
+  console.log(res.join(' '));
 }
 
-console.log(res.join(' '));
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

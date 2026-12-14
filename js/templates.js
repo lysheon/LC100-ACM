@@ -1,71 +1,19 @@
-import { NATIVE_LANGS } from './languages.js';
+import { NATIVE_LANGS, isNodeLanguage } from './languages.js';
 import { nativeTemplate, signature } from './core/signature.js';
 
-function defaultAcmTemplate(lang) {
-  if (lang === 'java') {
-    return `import java.io.*;
-import java.util.*;
+// 脚本语言直接从文件顶层执行。每道题只保存一份输入格式。
+const entryPoints = {
+  c: 'int main(void) {\n\n    return 0;\n}',
+  cpp: 'int main() {\n\n    return 0;\n}',
+  java: 'public class Main {\n    public static void main(String[] args) throws Exception {\n\n    }\n}',
+  go: 'package main\n\nfunc main() {\n\n}',
+  rust: 'fn main() {\n\n}',
+};
 
-public class Main {
-    public static void main(String[] args) throws Exception {
-        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        // 在这里读取输入并输出结果
-
-    }
-}
-`;
-  }
-  if (lang === 'go') {
-    return `package main
-
-import (
-	"bufio"
-	"fmt"
-	"os"
-)
-
-func main() {
-	in := bufio.NewReader(os.Stdin)
-	out := bufio.NewWriter(os.Stdout)
-	defer out.Flush()
-	_, _ = in, out
-	// 在这里读取输入并输出结果
-	_ = fmt.Fprintln
-}
-`;
-  }
-  if (lang === 'swift') {
-    return `import Foundation
-
-while let line = readLine() {
-    // 在这里读取输入并输出结果
-
-}
-`;
-  }
-  if (lang === 'c') {
-    return `#include <stdio.h>
-#include <stdlib.h>
-
-int main(void) {
-    // 用 scanf 读取数据，用 printf 输出答案
-
-    return 0;
-}
-`;
-  }
-  if (lang === 'rust') {
-    return `use std::io::{self, Read};
-
-fn main() {
-    let mut input = String::new();
-    io::stdin().read_to_string(&mut input).unwrap();
-    let mut tokens = input.split_whitespace();
-    // 用 tokens.next() 逐项读取，用 println! 输出答案
-}
-`;
-  }
-  return '';
+function acmTemplate(problem, lang) {
+  const marker = lang === 'python' ? '#' : '//';
+  const entry = entryPoints[lang];
+  return `${marker} 输入格式：${problem.templates.acm.inputFormat}\n\n${entry ? entry + '\n' : ''}`;
 }
 
 const typeScriptClasses = {
@@ -139,11 +87,21 @@ function tsCoreTemplate(problem) {
 }
 
 export function starterCode(problem, mode, lang) {
-  const template = problem.templates[mode]?.[lang];
-  if (template != null) return template;
-  if (lang === 'typescript') {
-    return mode === 'core' ? tsCoreTemplate(problem) : problem.templates.acm.javascript;
+  if (mode === 'acm') return acmTemplate(problem, lang);
+  if (lang === 'typescript') return tsCoreTemplate(problem);
+  return problem.templates.core[lang] ?? (NATIVE_LANGS.has(lang) ? nativeTemplate(problem, lang) : '');
+}
+
+// 草稿键单独区分新旧读入方式，刷题统计、自测输入仍共用 acm 模式。
+export const NODE_DRAFT = 'acm-node';
+
+export function editorDraft(problem, mode, lang, readDraft) {
+  const target = mode === 'acm' && isNodeLanguage(lang) ? NODE_DRAFT : mode;
+  const code = readDraft(problem.id, target, lang);
+  if (code !== null) return { target, code };
+  if (target === NODE_DRAFT) {
+    const legacy = readDraft(problem.id, mode, lang);
+    if (legacy !== null) return { target: mode, code: legacy };
   }
-  if (mode === 'core' && NATIVE_LANGS.has(lang)) return nativeTemplate(problem, lang);
-  return mode === 'acm' ? defaultAcmTemplate(lang) : '';
+  return { target, code: starterCode(problem, mode, lang) };
 }

@@ -127,62 +127,14 @@ var letterCombinations = function(digits) {
     # 返回所有字母组合组成的列表
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回所有字母组合
+      cpp: `// 返回所有字母组合
 vector<string> letterCombinations(string digits) {
     // TODO: 在这里实现
     return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行为数字字符串 digits（仅含 2-9，可能为空行）
-// 输出：每个组合一行，按字典序排列；没有任何组合时不输出任何内容
-const digits = input.split('\\n')[0].trim();
-
-// 在这里写你的代码
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行为数字字符串 digits（仅含 2-9，可能为空行）
-# 输出：每个组合一行，按字典序排列；没有任何组合时不输出任何内容
-import sys
-
-digits = sys.stdin.read().split('\\n')[0].strip()
-
-# 在这里写你的代码
-`,
-      cpp: `// ACM 模式：用 cin 读输入、cout 输出答案
-// 输入格式：第一行为数字字符串 digits（仅含 2-9，可能为空行）
-// 输出：每个组合一行，按字典序排列；没有任何组合时不输出任何内容
-#include <iostream>
-#include <string>
-using namespace std;
-
-int main() {
-    string digits;
-    cin >> digits; // 空行时读取失败，digits 保持空串，正好对应无组合
-
-    // 在这里写你的代码，用 cout 逐行输出每个组合
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行为数字字符串 digits（仅含 2-9，可能为空行）` },
   },
 
   solutions: {
@@ -259,30 +211,36 @@ vector<string> letterCombinations(string digits) {
 `,
     },
     acm: {
-      javascript: `const digits = input.split('\\n')[0].trim();
+      javascript: `const fs = require('node:fs');
 
-if (digits.length > 0) {
-  const map = ['', '', 'abc', 'def', 'ghi', 'jkl', 'mno', 'pqrs', 'tuv', 'wxyz'];
-  const ans = [];
-  const path = [];
-  const dfs = (i) => {
-    if (i === digits.length) {
-      ans.push(path.join(''));
-      return;
-    }
-    for (const ch of map[digits[i] - '0']) {
-      path.push(ch);
-      dfs(i + 1);
-      path.pop();
-    }
-  };
-  dfs(0);
+function main(input) {
+  const digits = input.split('\\n')[0].trim();
 
-  ans.sort(); // 按字典序输出（回溯生成的顺序本就是字典序，排序作保险）
-  for (const s of ans) {
-    console.log(s);
+  if (digits.length > 0) {
+    const map = ['', '', 'abc', 'def', 'ghi', 'jkl', 'mno', 'pqrs', 'tuv', 'wxyz'];
+    const ans = [];
+    const path = [];
+    const dfs = (i) => {
+      if (i === digits.length) {
+        ans.push(path.join(''));
+        return;
+      }
+      for (const ch of map[digits[i] - '0']) {
+        path.push(ch);
+        dfs(i + 1);
+        path.pop();
+      }
+    };
+    dfs(0);
+
+    ans.sort(); // 按字典序输出（回溯生成的顺序本就是字典序，排序作保险）
+    for (const s of ans) {
+      console.log(s);
+    }
   }
 }
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

@@ -84,65 +84,14 @@ var maxSubArray = function(nums) {
     # 返回最大子数组和
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回最大子数组和
+      cpp: `// 返回最大子数组和
 int maxSubArray(vector<int> nums) {
     // TODO: 在这里实现
     return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-
-// 在这里写你的代码，用 console.log 输出最大子数组和
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-nums = list(map(int, lines[1].split()))
-
-# 在这里写你的代码，用 print 输出最大子数组和
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> nums(n);
-    for (int i = 0; i < n; i++) cin >> nums[i];
-
-    // 在这里写你的代码，用 cout 输出最大子数组和
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数` },
   },
 
   solutions: {
@@ -180,17 +129,23 @@ int maxSubArray(vector<int> nums) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const nums = lines[1].trim().split(/\\s+/).map(Number);
+      javascript: `const fs = require('node:fs');
 
-let best = nums[0];
-let cur = nums[0];
-for (let i = 1; i < n; i++) {
-  cur = Math.max(nums[i], cur + nums[i]);
-  best = Math.max(best, cur);
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const n = Number(lines[0]);
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
+
+  let best = nums[0];
+  let cur = nums[0];
+  for (let i = 1; i < n; i++) {
+    cur = Math.max(nums[i], cur + nums[i]);
+    best = Math.max(best, cur);
+  }
+  console.log(best);
 }
-console.log(best);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

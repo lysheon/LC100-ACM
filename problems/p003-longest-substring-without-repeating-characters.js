@@ -83,62 +83,14 @@ var lengthOfLongestSubstring = function(s) {
     # 返回最长无重复字符子串的长度
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回最长无重复字符子串的长度
+      cpp: `// 返回最长无重复字符子串的长度
 int lengthOfLongestSubstring(string s) {
     // TODO: 在这里实现
     return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：仅一行，即字符串 s（空串时为空行）
-// 注意：不要对整个 input 用 trim()，否则空串用例会被吞掉；应 split('\\n') 后取第一行
-const s = input.split('\\n')[0];
-
-// 在这里写你的代码，用 console.log 输出答案
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：仅一行，即字符串 s（空串时为空行）
-# 注意：不要对整个输入用 strip()，否则空串用例会被吞掉；应 split('\\n') 后取第一行
-import sys
-
-s = sys.stdin.read().split('\\n')[0]
-
-# 在这里写你的代码，用 print 输出答案
-`,
-      cpp: `// ACM 模式：用 cin/cout 读写标准输入输出
-// 输入格式：仅一行，即字符串 s（空串时为空行）
-// 注意：必须用 getline 读取整行；cin >> s 在空串用例下会读取失败
-#include <iostream>
-#include <string>
-using namespace std;
-
-int main() {
-    string s;
-    getline(cin, s);
-
-    // 在这里写你的代码，用 cout 输出答案
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `仅一行，即字符串 s（空串时为空行）` },
   },
 
   solutions: {
@@ -205,22 +157,28 @@ int lengthOfLongestSubstring(string s) {
 `,
     },
     acm: {
-      javascript: `// 不要对整个 input 用 trim()，否则空串用例会被吞掉
-const s = input.split('\\n')[0];
+      javascript: `const fs = require('node:fs');
 
-const last = new Map(); // 字符 -> 最近一次出现的下标
-let left = 0;
-let best = 0;
-for (let right = 0; right < s.length; right++) {
-  const ch = s[right];
-  if (last.has(ch) && last.get(ch) >= left) {
-    left = last.get(ch) + 1;
+function main(input) {
+  // 不要对整个 input 用 trim()，否则空串用例会被吞掉
+  const s = input.split('\\n')[0];
+
+  const last = new Map(); // 字符 -> 最近一次出现的下标
+  let left = 0;
+  let best = 0;
+  for (let right = 0; right < s.length; right++) {
+    const ch = s[right];
+    if (last.has(ch) && last.get(ch) >= left) {
+      left = last.get(ch) + 1;
+    }
+    last.set(ch, right);
+    const len = right - left + 1;
+    if (len > best) best = len;
   }
-  last.set(ch, right);
-  const len = right - left + 1;
-  if (len > best) best = len;
+  console.log(best);
 }
-console.log(best);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

@@ -90,68 +90,14 @@ var threeSum = function(nums) {
     # 返回所有和为 0 的不重复三元组（每个三元组内部升序）
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回所有和为 0 的不重复三元组（每个三元组内部升序）
+      cpp: `// 返回所有和为 0 的不重复三元组（每个三元组内部升序）
 vector<vector<int>> threeSum(vector<int>& nums) {
     // TODO: 在这里实现
     return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数
-// 输出格式：每个三元组一行（组内升序、空格分隔），各行按字典序升序；无解则不输出
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-
-// 在这里写你的代码，用 console.log(a, b, c) 逐行输出每个三元组
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数
-# 输出格式：每个三元组一行（组内升序、空格分隔），各行按字典序升序；无解则不输出
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-nums = list(map(int, lines[1].split())) if n > 0 else []
-
-# 在这里写你的代码，用 print(a, b, c) 逐行输出每个三元组
-`,
-      cpp: `// ACM 模式：用 cin 读输入、cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数
-// 输出格式：每个三元组一行（组内升序、空格分隔），各行按字典序升序；无解则不输出
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> nums(n);
-    for (int i = 0; i < n; i++) cin >> nums[i];
-
-    // 在这里写你的代码，逐行用 cout << a << " " << b << " " << c << "\\n" 输出每个三元组
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数` },
   },
 
   solutions: {
@@ -252,38 +198,44 @@ vector<vector<int>> threeSum(vector<int>& nums) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+      javascript: `const fs = require('node:fs');
 
-nums.sort((a, b) => a - b);
-const ans = [];
-for (let i = 0; i < nums.length - 2; i++) {
-  if (i > 0 && nums[i] === nums[i - 1]) continue;
-  if (nums[i] > 0) break;
-  let left = i + 1;
-  let right = nums.length - 1;
-  while (left < right) {
-    const sum = nums[i] + nums[left] + nums[right];
-    if (sum === 0) {
-      ans.push([nums[i], nums[left], nums[right]]);
-      while (left < right && nums[left] === nums[left + 1]) left++;
-      while (left < right && nums[right] === nums[right - 1]) right--;
-      left++;
-      right--;
-    } else if (sum < 0) {
-      left++;
-    } else {
-      right--;
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+
+  nums.sort((a, b) => a - b);
+  const ans = [];
+  for (let i = 0; i < nums.length - 2; i++) {
+    if (i > 0 && nums[i] === nums[i - 1]) continue;
+    if (nums[i] > 0) break;
+    let left = i + 1;
+    let right = nums.length - 1;
+    while (left < right) {
+      const sum = nums[i] + nums[left] + nums[right];
+      if (sum === 0) {
+        ans.push([nums[i], nums[left], nums[right]]);
+        while (left < right && nums[left] === nums[left + 1]) left++;
+        while (left < right && nums[right] === nums[right - 1]) right--;
+        left++;
+        right--;
+      } else if (sum < 0) {
+        left++;
+      } else {
+        right--;
+      }
     }
+  }
+
+  // 按字典序升序输出（排序 + 双指针的结果天然有序，这里再显式排一次保险）；无解时循环不执行、无输出
+  ans.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+  for (const t of ans) {
+    console.log(t[0], t[1], t[2]);
   }
 }
 
-// 按字典序升序输出（排序 + 双指针的结果天然有序，这里再显式排一次保险）；无解时循环不执行、无输出
-ans.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
-for (const t of ans) {
-  console.log(t[0], t[1], t[2]);
-}
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

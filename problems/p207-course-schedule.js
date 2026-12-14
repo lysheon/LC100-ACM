@@ -92,63 +92,14 @@ var canFinish = function(numCourses, prerequisites) {
     # prerequisites 元素为 [课程, 先修课]，能完成所有课程返回 True，否则返回 False
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// prerequisites 元素为 [课程, 先修课]，能完成所有课程返回 true，否则返回 false
+      cpp: `// prerequisites 元素为 [课程, 先修课]，能完成所有课程返回 true，否则返回 false
 bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
     // TODO: 在这里实现
     return false;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 numCourses m（课程数 先修关系数），随后 m 行每行两个整数 "课程 先修课"
-const lines = input.trim().split('\\n');
-const [numCourses, m] = lines[0].trim().split(/\\s+/).map(Number);
-
-// 解析出先修关系数组，判断能否完成所有课程，用 console.log 输出 true 或 false
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 numCourses m（课程数 先修关系数），随后 m 行每行两个整数 "课程 先修课"
-import sys
-
-lines = sys.stdin.read().split('\\n')
-num_courses, m = map(int, lines[0].split())
-
-# 解析出先修关系数组，判断能否完成所有课程，用 print 输出 true 或 false（小写）
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 numCourses m（课程数 先修关系数），随后 m 行每行两个整数 "课程 先修课"
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int numCourses, m;
-    cin >> numCourses >> m;
-    vector<vector<int>> prerequisites(m, vector<int>(2));
-    for (int i = 0; i < m; i++) cin >> prerequisites[i][0] >> prerequisites[i][1];
-
-    // 判断能否完成所有课程，用 cout 输出 true 或 false（小写）
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 numCourses m（课程数 先修关系数），随后 m 行每行两个整数 "课程 先修课"` },
   },
 
   solutions: {
@@ -242,33 +193,39 @@ bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const [numCourses, m] = lines[0].trim().split(/\\s+/).map(Number);
+      javascript: `const fs = require('node:fs');
 
-const indeg = new Array(numCourses).fill(0);
-const adj = new Array(numCourses).fill(null).map(() => []);
-for (let i = 0; i < m; i++) {
-  const [cur, pre] = lines[i + 1].trim().split(/\\s+/).map(Number);
-  adj[pre].push(cur);
-  indeg[cur]++;
-}
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const [numCourses, m] = lines[0].trim().split(/\\s+/).map(Number);
 
-const queue = [];
-for (let i = 0; i < numCourses; i++) {
-  if (indeg[i] === 0) queue.push(i);
-}
-let head = 0;
-let done = 0;
-while (head < queue.length) {
-  const u = queue[head++];
-  done++;
-  for (const v of adj[u]) {
-    indeg[v]--;
-    if (indeg[v] === 0) queue.push(v);
+  const indeg = new Array(numCourses).fill(0);
+  const adj = new Array(numCourses).fill(null).map(() => []);
+  for (let i = 0; i < m; i++) {
+    const [cur, pre] = lines[i + 1].trim().split(/\\s+/).map(Number);
+    adj[pre].push(cur);
+    indeg[cur]++;
   }
+
+  const queue = [];
+  for (let i = 0; i < numCourses; i++) {
+    if (indeg[i] === 0) queue.push(i);
+  }
+  let head = 0;
+  let done = 0;
+  while (head < queue.length) {
+    const u = queue[head++];
+    done++;
+    for (const v of adj[u]) {
+      indeg[v]--;
+      if (indeg[v] === 0) queue.push(v);
+    }
+  }
+
+  console.log(done === numCourses);
 }
 
-console.log(done === numCourses);
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 from collections import deque

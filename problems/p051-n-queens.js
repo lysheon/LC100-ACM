@@ -210,63 +210,14 @@ var solveNQueens = function(n) {
     # 返回所有棋盘方案，每个方案是 n 个字符串（由 Q 和 . 组成）的列表
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回所有棋盘方案，每个方案是 n 个字符串（由 Q 和 . 组成）的数组
+      cpp: `// 返回所有棋盘方案，每个方案是 n 个字符串（由 Q 和 . 组成）的数组
 vector<vector<string>> solveNQueens(int n) {
     // TODO: 在这里实现
     return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行为整数 n
-const n = Number(input.split('\\n')[0]);
-
-// 在这里写你的代码
-// 输出：每个方案输出连续的 n 行棋盘，方案之间空一行；无解时不输出任何内容
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行为整数 n
-import sys
-
-n = int(sys.stdin.read().split('\\n')[0])
-
-# 在这里写你的代码
-# 输出：每个方案输出连续的 n 行棋盘，方案之间空一行；无解时不输出任何内容
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行为整数 n
-#include <iostream>
-#include <string>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-
-    // 在这里写你的代码
-    // 输出：每个方案输出连续的 n 行棋盘，方案之间空一行；无解时不输出任何内容
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行为整数 n` },
   },
 
   solutions: {
@@ -358,36 +309,42 @@ vector<vector<string>> solveNQueens(int n) {
 `,
     },
     acm: {
-      javascript: `const n = Number(input.split('\\n')[0]);
+      javascript: `const fs = require('node:fs');
 
-const res = [];
-const cols = new Array(n).fill(-1);
-const usedCol = new Array(n).fill(false);
-const usedD1 = new Array(2 * n - 1).fill(false);
-const usedD2 = new Array(2 * n - 1).fill(false);
+function main(input) {
+  const n = Number(input.split('\\n')[0]);
 
-const dfs = (r) => {
-  if (r === n) {
-    res.push(cols.map((c) => '.'.repeat(c) + 'Q' + '.'.repeat(n - c - 1)));
-    return;
+  const res = [];
+  const cols = new Array(n).fill(-1);
+  const usedCol = new Array(n).fill(false);
+  const usedD1 = new Array(2 * n - 1).fill(false);
+  const usedD2 = new Array(2 * n - 1).fill(false);
+
+  const dfs = (r) => {
+    if (r === n) {
+      res.push(cols.map((c) => '.'.repeat(c) + 'Q' + '.'.repeat(n - c - 1)));
+      return;
+    }
+    for (let c = 0; c < n; c++) {
+      const d1 = r - c + n - 1;
+      const d2 = r + c;
+      if (usedCol[c] || usedD1[d1] || usedD2[d2]) continue;
+      cols[r] = c;
+      usedCol[c] = usedD1[d1] = usedD2[d2] = true;
+      dfs(r + 1);
+      usedCol[c] = usedD1[d1] = usedD2[d2] = false;
+    }
+  };
+  dfs(0);
+
+  // 每个方案连续输出 n 行，方案之间空一行；无解时自然没有输出
+  for (let i = 0; i < res.length; i++) {
+    if (i > 0) console.log('');
+    for (const row of res[i]) console.log(row);
   }
-  for (let c = 0; c < n; c++) {
-    const d1 = r - c + n - 1;
-    const d2 = r + c;
-    if (usedCol[c] || usedD1[d1] || usedD2[d2]) continue;
-    cols[r] = c;
-    usedCol[c] = usedD1[d1] = usedD2[d2] = true;
-    dfs(r + 1);
-    usedCol[c] = usedD1[d1] = usedD2[d2] = false;
-  }
-};
-dfs(0);
-
-// 每个方案连续输出 n 行，方案之间空一行；无解时自然没有输出
-for (let i = 0; i < res.length; i++) {
-  if (i > 0) console.log('');
-  for (const row of res[i]) console.log(row);
 }
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

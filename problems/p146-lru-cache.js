@@ -159,21 +159,7 @@ class LRUCache:
     def put(self, key, value):
         pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 设计一个 LRU 缓存：get / put 均为 O(1)
+      cpp: `// 设计一个 LRU 缓存：get / put 均为 O(1)
 class LRUCache {
 public:
   LRUCache(int capacity) {
@@ -189,91 +175,7 @@ public:
 };
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n；随后 n 行，每行为 "LRUCache 容量" / "put key value" / "get key"
-// 输出：get 输出返回值，put 与构造函数输出 null
-class LRUCache {
-  constructor(capacity) {
-    
-  }
-  get(key) {
-    
-  }
-  put(key, value) {
-    
-  }
-}
-
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-let cache = null;
-for (let i = 1; i <= n; i++) {
-  const parts = lines[i].trim().split(/\\s+/);
-  const op = parts[0];
-  const args = parts.slice(1).map(Number);
-  // 在这里根据 op 分发操作并用 console.log 输出结果
-}
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n；随后 n 行，每行为 "LRUCache 容量" / "put key value" / "get key"
-# 输出：get 输出返回值，put 与构造函数输出 null
-import sys
-
-class LRUCache:
-    def __init__(self, capacity):
-        pass
-
-    def get(self, key):
-        pass
-
-    def put(self, key, value):
-        pass
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-cache = None
-for i in range(1, n + 1):
-    parts = lines[i].split()
-    op = parts[0]
-    args = list(map(int, parts[1:]))
-    # 在这里根据 op 分发操作并用 print 输出结果
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n；随后 n 行，每行为 "LRUCache 容量" / "put key value" / "get key"
-// 输出：get 输出返回值，put 与构造函数输出 null
-#include <iostream>
-#include <string>
-using namespace std;
-
-// 设计一个 LRU 缓存：get / put 均为 O(1)
-class LRUCache {
-public:
-  LRUCache(int capacity) {
-    // TODO: 在这里实现
-  }
-  int get(int key) {
-    // TODO: 在这里实现
-    return -1;
-  }
-  void put(int key, int value) {
-    // TODO: 在这里实现
-  }
-};
-
-int main() {
-  int n;
-  cin >> n;
-  LRUCache* cache = nullptr;
-  for (int i = 0; i < n; i++) {
-    string op;
-    cin >> op;
-    // 在这里根据 op 分发操作并用 cout 输出结果
-  }
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n；随后 n 行，每行为 "LRUCache 容量" / "put key value" / "get key"` },
   },
 
   solutions: {
@@ -359,44 +261,50 @@ public:
 `,
     },
     acm: {
-      javascript: `class LRUCache {
-  constructor(capacity) {
-    this.cap = capacity;
-    this.map = new Map();
+      javascript: `const fs = require('node:fs');
+
+function main(input) {
+  class LRUCache {
+    constructor(capacity) {
+      this.cap = capacity;
+      this.map = new Map();
+    }
+    get(key) {
+      if (!this.map.has(key)) return -1;
+      const v = this.map.get(key);
+      this.map.delete(key);
+      this.map.set(key, v);
+      return v;
+    }
+    put(key, value) {
+      if (this.map.has(key)) this.map.delete(key);
+      this.map.set(key, value);
+      if (this.map.size > this.cap) {
+        this.map.delete(this.map.keys().next().value);
+      }
+    }
   }
-  get(key) {
-    if (!this.map.has(key)) return -1;
-    const v = this.map.get(key);
-    this.map.delete(key);
-    this.map.set(key, v);
-    return v;
-  }
-  put(key, value) {
-    if (this.map.has(key)) this.map.delete(key);
-    this.map.set(key, value);
-    if (this.map.size > this.cap) {
-      this.map.delete(this.map.keys().next().value);
+
+  const lines = input.trim().split('\\n');
+  const n = Number(lines[0]);
+  let cache = null;
+  for (let i = 1; i <= n; i++) {
+    const parts = lines[i].trim().split(/\\s+/);
+    const op = parts[0];
+    const args = parts.slice(1).map(Number);
+    if (op === 'LRUCache') {
+      cache = new LRUCache(args[0]);
+      console.log('null');
+    } else if (op === 'put') {
+      cache.put(args[0], args[1]);
+      console.log('null');
+    } else if (op === 'get') {
+      console.log(cache.get(args[0]));
     }
   }
 }
 
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-let cache = null;
-for (let i = 1; i <= n; i++) {
-  const parts = lines[i].trim().split(/\\s+/);
-  const op = parts[0];
-  const args = parts.slice(1).map(Number);
-  if (op === 'LRUCache') {
-    cache = new LRUCache(args[0]);
-    console.log('null');
-  } else if (op === 'put') {
-    cache.put(args[0], args[1]);
-    console.log('null');
-  } else if (op === 'get') {
-    console.log(cache.get(args[0]));
-  }
-}
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 from collections import OrderedDict

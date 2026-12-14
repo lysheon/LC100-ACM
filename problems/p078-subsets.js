@@ -99,69 +99,14 @@ var subsets = function(nums) {
     # 返回所有子集组成的二维列表
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回所有子集组成的二维数组
+      cpp: `// 返回所有子集组成的二维数组
 vector<vector<int>> subsets(vector<int>& nums) {
     // TODO: 在这里实现
     return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个互不相同的整数（n = 0 时该行为空行）
-// 输出：每个子集一行，行内元素升序空格分隔（空集输出空行），各行按字典序排序
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-
-// 在这里写你的代码：收集所有子集，按要求格式输出
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个互不相同的整数（n = 0 时该行为空行）
-# 输出：每个子集一行，行内元素升序空格分隔（空集输出空行），各行按字典序排序
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-nums = list(map(int, lines[1].split())) if n > 0 else []
-
-# 在这里写你的代码：收集所有子集，按要求格式输出
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个互不相同的整数（n = 0 时该行为空行）
-// 输出：每个子集一行，行内元素升序空格分隔（空集输出空行），各行按字典序排序
-#include <iostream>
-#include <vector>
-#include <string>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> nums(n);
-    for (int i = 0; i < n; i++) cin >> nums[i];
-
-    // 在这里写你的代码：收集所有子集，按要求格式输出
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个互不相同的整数（n = 0 时该行为空行）` },
   },
 
   solutions: {
@@ -237,29 +182,35 @@ vector<vector<int>> subsets(vector<int>& nums) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-nums.sort((a, b) => a - b);
+      javascript: `const fs = require('node:fs');
 
-const out = [];
-const path = [];
-const dfs = (i) => {
-  if (i === nums.length) {
-    out.push(path.join(' ')); // 空集对应空串
-    return;
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+  nums.sort((a, b) => a - b);
+
+  const out = [];
+  const path = [];
+  const dfs = (i) => {
+    if (i === nums.length) {
+      out.push(path.join(' ')); // 空集对应空串
+      return;
+    }
+    dfs(i + 1);
+    path.push(nums[i]);
+    dfs(i + 1);
+    path.pop();
+  };
+  dfs(0);
+
+  out.sort(); // 各行按字符串字典序排序
+  for (const line of out) {
+    console.log(line);
   }
-  dfs(i + 1);
-  path.push(nums[i]);
-  dfs(i + 1);
-  path.pop();
-};
-dfs(0);
-
-out.sort(); // 各行按字符串字典序排序
-for (const line of out) {
-  console.log(line);
 }
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

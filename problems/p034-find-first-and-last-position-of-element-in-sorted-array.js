@@ -90,74 +90,14 @@ var searchRange = function(nums, target) {
     # 返回 [开始位置, 结束位置]，不存在返回 [-1, -1]
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回 {开始位置, 结束位置}，不存在返回 {-1, -1}
+      cpp: `// 返回 {开始位置, 结束位置}，不存在返回 {-1, -1}
 vector<int> searchRange(vector<int>& nums, int target) {
   // TODO: 在这里实现
   return {-1, -1};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数（n = 0 时为空行），第三行 target
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-const target = Number(lines[2]);
-
-// 在这里写你的代码，用 console.log(a, b) 输出两个下标
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数（n = 0 时为空行），第三行 target
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-nums = list(map(int, lines[1].split())) if n > 0 else []
-target = int(lines[2])
-
-# 在这里写你的代码，用 print(a, b) 输出两个下标
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数（n = 0 时为空行），第三行 target
-#include <iostream>
-#include <sstream>
-#include <string>
-#include <vector>
-using namespace std;
-
-int main() {
-  string line;
-  getline(cin, line); // 第一行：n
-  getline(cin, line); // 第二行：n 个整数（n = 0 时为空行）
-  istringstream iss(line);
-  vector<int> nums;
-  for (int v; iss >> v;) nums.push_back(v);
-  int target;
-  cin >> target;
-
-  // 在这里写你的代码，用 cout 输出两个下标（空格分隔）
-  // TODO: 在这里实现
-
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数（n = 0 时为空行），第三行 target` },
   },
 
   solutions: {
@@ -245,33 +185,39 @@ vector<int> searchRange(vector<int>& nums, int target) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-const target = Number(lines[2]);
+      javascript: `const fs = require('node:fs');
 
-// 第一次二分：找第一个 >= target 的位置（左边界）
-let lo = 0;
-let hi = nums.length;
-while (lo < hi) {
-  const mid = (lo + hi) >> 1;
-  if (nums[mid] < target) lo = mid + 1;
-  else hi = mid;
-}
-const left = lo;
-if (left === nums.length || nums[left] !== target) {
-  console.log(-1, -1);
-} else {
-  // 第二次二分：找第一个 > target 的位置，减一即右边界
-  lo = left;
-  hi = nums.length;
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+  const target = Number(lines[2]);
+
+  // 第一次二分：找第一个 >= target 的位置（左边界）
+  let lo = 0;
+  let hi = nums.length;
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
-    if (nums[mid] <= target) lo = mid + 1;
+    if (nums[mid] < target) lo = mid + 1;
     else hi = mid;
   }
-  console.log(left, lo - 1);
+  const left = lo;
+  if (left === nums.length || nums[left] !== target) {
+    console.log(-1, -1);
+  } else {
+    // 第二次二分：找第一个 > target 的位置，减一即右边界
+    lo = left;
+    hi = nums.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (nums[mid] <= target) lo = mid + 1;
+      else hi = mid;
+    }
+    console.log(left, lo - 1);
+  }
 }
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

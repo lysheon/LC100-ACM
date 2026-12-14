@@ -91,68 +91,13 @@ var setZeroes = function(matrix) {
     # 原地修改 matrix，不需要返回值
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-void setZeroes(vector<vector<int>>& matrix) {
+      cpp: `void setZeroes(vector<vector<int>>& matrix) {
     // 原地修改 matrix，不需要返回值
     // TODO: 在这里实现
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行为 m n（行数与列数）；随后 m 行，每行 n 个整数（空格分隔）
-const lines = input.trim().split('\\n');
-const [m, n] = lines[0].trim().split(/\\s+/).map(Number);
-const matrix = [];
-for (let i = 1; i <= m; i++) {
-  matrix.push(lines[i].trim().split(/\\s+/).map(Number));
-}
-
-// 在这里原地修改 matrix，并逐行输出（console.log(row.join(' '))）
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行为 m n（行数与列数）；随后 m 行，每行 n 个整数（空格分隔）
-import sys
-
-lines = sys.stdin.read().split('\\n')
-m, n = map(int, lines[0].split())
-matrix = [list(map(int, lines[i + 1].split())) for i in range(m)]
-
-# 在这里原地修改 matrix，并逐行输出（print(' '.join(map(str, row)))）
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行为 m n（行数与列数）；随后 m 行，每行 n 个整数（空格分隔）
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int m, n;
-    cin >> m >> n;
-    vector<vector<int>> matrix(m, vector<int>(n));
-    for (int i = 0; i < m; i++)
-        for (int j = 0; j < n; j++) cin >> matrix[i][j];
-
-    // 在这里原地修改 matrix，并逐行空格分隔输出（每行末尾换行）
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行为 m n（行数与列数）；随后 m 行，每行 n 个整数（空格分隔）` },
   },
 
   solutions: {
@@ -245,35 +190,41 @@ void setZeroes(vector<vector<int>>& matrix) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const [m, n] = lines[0].trim().split(/\\s+/).map(Number);
-const matrix = [];
-for (let i = 1; i <= m; i++) {
-  matrix.push(lines[i].trim().split(/\\s+/).map(Number));
-}
+      javascript: `const fs = require('node:fs');
 
-let col0HasZero = false;
-for (let i = 0; i < m; i++) {
-  if (matrix[i][0] === 0) col0HasZero = true;
-  for (let j = 1; j < n; j++) {
-    if (matrix[i][j] === 0) {
-      matrix[i][0] = 0;
-      matrix[0][j] = 0;
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const [m, n] = lines[0].trim().split(/\\s+/).map(Number);
+  const matrix = [];
+  for (let i = 1; i <= m; i++) {
+    matrix.push(lines[i].trim().split(/\\s+/).map(Number));
+  }
+
+  let col0HasZero = false;
+  for (let i = 0; i < m; i++) {
+    if (matrix[i][0] === 0) col0HasZero = true;
+    for (let j = 1; j < n; j++) {
+      if (matrix[i][j] === 0) {
+        matrix[i][0] = 0;
+        matrix[0][j] = 0;
+      }
     }
   }
-}
-for (let i = m - 1; i >= 0; i--) {
-  for (let j = n - 1; j >= 1; j--) {
-    if (matrix[i][0] === 0 || matrix[0][j] === 0) {
-      matrix[i][j] = 0;
+  for (let i = m - 1; i >= 0; i--) {
+    for (let j = n - 1; j >= 1; j--) {
+      if (matrix[i][0] === 0 || matrix[0][j] === 0) {
+        matrix[i][j] = 0;
+      }
     }
+    if (col0HasZero) matrix[i][0] = 0;
   }
-  if (col0HasZero) matrix[i][0] = 0;
+
+  for (const row of matrix) {
+    console.log(row.join(' '));
+  }
 }
 
-for (const row of matrix) {
-  console.log(row.join(' '));
-}
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

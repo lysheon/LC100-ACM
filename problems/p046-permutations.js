@@ -89,68 +89,14 @@ var permute = function(nums) {
     # 返回所有全排列组成的二维列表
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回所有全排列组成的二维数组
+      cpp: `// 返回所有全排列组成的二维数组
 vector<vector<int>> permute(vector<int> nums) {
     // TODO: 在这里实现
     return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个互不相同的整数
-// 输出格式：每个排列一行（空格分隔），各行按字典序升序排列
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-
-// 在这里写你的代码，逐行 console.log 每个排列（输出前记得按字典序排序）
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个互不相同的整数
-# 输出格式：每个排列一行（空格分隔），各行按字典序升序排列
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-nums = list(map(int, lines[1].split()))
-
-# 在这里写你的代码，逐行 print 每个排列（输出前记得按字典序排序）
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个互不相同的整数
-// 输出格式：每个排列一行（空格分隔），各行按字典序升序排列
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> nums(n);
-    for (int i = 0; i < n; i++) cin >> nums[i];
-
-    // 在这里写你的代码，逐行 cout 每个排列（输出前记得按字典序排序）
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个互不相同的整数` },
   },
 
   solutions: {
@@ -226,39 +172,45 @@ vector<vector<int>> permute(vector<int> nums) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const nums = lines[1].trim().split(/\\s+/).map(Number);
+      javascript: `const fs = require('node:fs');
 
-const res = [];
-const path = [];
-const used = new Array(n).fill(false);
-function backtrack() {
-  if (path.length === n) {
-    res.push(path.slice());
-    return;
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const n = Number(lines[0]);
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
+
+  const res = [];
+  const path = [];
+  const used = new Array(n).fill(false);
+  function backtrack() {
+    if (path.length === n) {
+      res.push(path.slice());
+      return;
+    }
+    for (let i = 0; i < n; i++) {
+      if (used[i]) continue;
+      used[i] = true;
+      path.push(nums[i]);
+      backtrack();
+      path.pop();
+      used[i] = false;
+    }
   }
-  for (let i = 0; i < n; i++) {
-    if (used[i]) continue;
-    used[i] = true;
-    path.push(nums[i]);
-    backtrack();
-    path.pop();
-    used[i] = false;
+  backtrack();
+
+  // 按字典序升序排序后逐行输出
+  res.sort(function(a, b) {
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] !== b[i]) return a[i] - b[i];
+    }
+    return 0;
+  });
+  for (const p of res) {
+    console.log(p.join(' '));
   }
 }
-backtrack();
 
-// 按字典序升序排序后逐行输出
-res.sort(function(a, b) {
-  for (let i = 0; i < a.length; i++) {
-    if (a[i] !== b[i]) return a[i] - b[i];
-  }
-  return 0;
-});
-for (const p of res) {
-  console.log(p.join(' '));
-}
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

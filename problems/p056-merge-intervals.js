@@ -91,68 +91,14 @@ var merge = function(intervals) {
     # 返回合并后的区间列表（按左端点升序）
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-vector<vector<int>> merge(vector<vector<int>>& intervals) {
+      cpp: `vector<vector<int>> merge(vector<vector<int>>& intervals) {
     // 返回合并后的区间列表（按左端点升序）
     // TODO: 在这里实现
     return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，随后 n 行每行两个整数（区间左右端点，空格分隔）
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const intervals = [];
-for (let i = 1; i <= n; i++) {
-  intervals.push(lines[i].trim().split(/\\s+/).map(Number));
-}
-
-// 在这里写你的代码，每个合并后的区间用 console.log(l, r) 输出一行（按左端点升序）
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，随后 n 行每行两个整数（区间左右端点，空格分隔）
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-intervals = [list(map(int, lines[i].split())) for i in range(1, n + 1)]
-
-# 在这里写你的代码，每个合并后的区间用 print(l, r) 输出一行（按左端点升序）
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，随后 n 行每行两个整数（区间左右端点，空格分隔）
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<vector<int>> intervals(n, vector<int>(2));
-    for (int i = 0; i < n; i++) cin >> intervals[i][0] >> intervals[i][1];
-
-    // 在这里写你的代码，每个合并后的区间用 cout << l << " " << r << "\\n" 输出一行（按左端点升序）
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，随后 n 行每行两个整数（区间左右端点，空格分隔）` },
   },
 
   solutions: {
@@ -220,28 +166,34 @@ vector<vector<int>> merge(vector<vector<int>>& intervals) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const intervals = [];
-for (let i = 1; i <= n; i++) {
-  intervals.push(lines[i].trim().split(/\\s+/).map(Number));
-}
+      javascript: `const fs = require('node:fs');
 
-// 按左端点排序后扫描合并
-intervals.sort((a, b) => a[0] - b[0]);
-const ans = [];
-for (const cur of intervals) {
-  const last = ans[ans.length - 1];
-  if (last && cur[0] <= last[1]) {
-    last[1] = Math.max(last[1], cur[1]);
-  } else {
-    ans.push([cur[0], cur[1]]);
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const n = Number(lines[0]);
+  const intervals = [];
+  for (let i = 1; i <= n; i++) {
+    intervals.push(lines[i].trim().split(/\\s+/).map(Number));
+  }
+
+  // 按左端点排序后扫描合并
+  intervals.sort((a, b) => a[0] - b[0]);
+  const ans = [];
+  for (const cur of intervals) {
+    const last = ans[ans.length - 1];
+    if (last && cur[0] <= last[1]) {
+      last[1] = Math.max(last[1], cur[1]);
+    } else {
+      ans.push([cur[0], cur[1]]);
+    }
+  }
+
+  for (const pair of ans) {
+    console.log(pair[0], pair[1]);
   }
 }
 
-for (const pair of ans) {
-  console.log(pair[0], pair[1]);
-}
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

@@ -84,63 +84,14 @@ var maxProduct = function(nums) {
     # 返回乘积最大的非空连续子数组的乘积
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回乘积最大的非空连续子数组的乘积
+      cpp: `// 返回乘积最大的非空连续子数组的乘积
 int maxProduct(vector<int>& nums) {
   // TODO: 在这里实现
   return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数
-const lines = input.trim().split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-
-// 在这里写你的代码，用 console.log(ans) 输出最大乘积
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数
-import sys
-
-lines = sys.stdin.read().split('\\n')
-nums = list(map(int, lines[1].split()))
-
-# 在这里写你的代码，用 print(ans) 输出最大乘积
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-  int n;
-  cin >> n;
-  vector<int> nums(n);
-  for (int i = 0; i < n; i++) cin >> nums[i];
-
-  // 在这里写你的代码，用 cout 输出最大乘积
-
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数` },
   },
 
   solutions: {
@@ -200,25 +151,31 @@ int maxProduct(vector<int>& nums) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const nums = lines[1].trim().split(/\\s+/).map(Number);
+      javascript: `const fs = require('node:fs');
 
-let ans = nums[0];
-let maxEnd = nums[0];
-let minEnd = nums[0];
-for (let i = 1; i < nums.length; i++) {
-  const x = nums[i];
-  if (x < 0) {
-    const t = maxEnd;
-    maxEnd = minEnd;
-    minEnd = t;
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const n = Number(lines[0]);
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
+
+  let ans = nums[0];
+  let maxEnd = nums[0];
+  let minEnd = nums[0];
+  for (let i = 1; i < nums.length; i++) {
+    const x = nums[i];
+    if (x < 0) {
+      const t = maxEnd;
+      maxEnd = minEnd;
+      minEnd = t;
+    }
+    maxEnd = Math.max(x, maxEnd * x);
+    minEnd = Math.min(x, minEnd * x);
+    ans = Math.max(ans, maxEnd);
   }
-  maxEnd = Math.max(x, maxEnd * x);
-  minEnd = Math.min(x, minEnd * x);
-  ans = Math.max(ans, maxEnd);
+  console.log(ans);
 }
-console.log(ans);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

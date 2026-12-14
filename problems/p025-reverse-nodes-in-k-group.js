@@ -157,21 +157,7 @@ var reverseKGroup = function(head, k) {
     # head 为链表头节点（ListNode），k 为正整数，返回分组翻转后的头节点
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 判题环境已预定义 struct ListNode（val/next）与构造函数 ListNode(v, next)，请勿重复定义
+      cpp: `// 判题环境已预定义 struct ListNode（val/next）与构造函数 ListNode(v, next)，请勿重复定义
 // head 为链表头节点，k 为正整数，返回分组翻转后的头节点
 ListNode* reverseKGroup(ListNode* head, int k) {
   // TODO: 在这里实现
@@ -179,60 +165,7 @@ ListNode* reverseKGroup(ListNode* head, int k) {
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数，第三行 k
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const vals = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-const k = Number(lines[2]);
-
-// 构造链表（节点为 { val, next } 对象），完成 k 个一组翻转后用 console.log 输出结果
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数，第三行 k
-import sys
-
-class ListNode:
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-vals = list(map(int, lines[1].split())) if n > 0 else []
-k = int(lines[2])
-
-# 构造链表，完成 k 个一组翻转后用 print 输出结果
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数，第三行 k
-#include <iostream>
-#include <vector>
-using namespace std;
-
-struct ListNode {
-  int val;
-  ListNode* next;
-  ListNode(int v = 0, ListNode* n = nullptr) : val(v), next(n) {}
-};
-
-int main() {
-  int n;
-  cin >> n;
-  vector<int> vals(n);
-  for (auto& v : vals) cin >> v;
-  int k;
-  cin >> k;
-
-  // 构造链表，完成 k 个一组翻转后用 cout 输出结果
-  // TODO: 在这里实现
-
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数，第三行 k` },
   },
 
   solutions: {
@@ -315,49 +248,55 @@ ListNode* reverseKGroup(ListNode* head, int k) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const vals = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-const k = Number(lines[2]);
+      javascript: `const fs = require('node:fs');
 
-// 构造链表（节点为 { val, next } 对象）
-let head = null;
-let tail = null;
-for (const v of vals) {
-  const node = { val: v, next: null };
-  if (head === null) head = node;
-  else tail.next = node;
-  tail = node;
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const vals = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+  const k = Number(lines[2]);
+
+  // 构造链表（节点为 { val, next } 对象）
+  let head = null;
+  let tail = null;
+  for (const v of vals) {
+    const node = { val: v, next: null };
+    if (head === null) head = node;
+    else tail.next = node;
+    tail = node;
+  }
+
+  // 每 k 个一组递归翻转
+  const reverseKGroup = function(h, k) {
+    let t = h;
+    for (let i = 0; i < k; i++) {
+      if (t === null) return h;
+      t = t.next;
+    }
+    let prev = null;
+    let cur = h;
+    while (cur !== t) {
+      const next = cur.next;
+      cur.next = prev;
+      prev = cur;
+      cur = next;
+    }
+    h.next = reverseKGroup(t, k);
+    return prev;
+  };
+  head = reverseKGroup(head, k);
+
+  // 输出翻转后的链表
+  const out = [];
+  let cur = head;
+  while (cur !== null) {
+    out.push(cur.val);
+    cur = cur.next;
+  }
+  console.log(out.join(' '));
 }
 
-// 每 k 个一组递归翻转
-const reverseKGroup = function(h, k) {
-  let t = h;
-  for (let i = 0; i < k; i++) {
-    if (t === null) return h;
-    t = t.next;
-  }
-  let prev = null;
-  let cur = h;
-  while (cur !== t) {
-    const next = cur.next;
-    cur.next = prev;
-    prev = cur;
-    cur = next;
-  }
-  h.next = reverseKGroup(t, k);
-  return prev;
-};
-head = reverseKGroup(head, k);
-
-// 输出翻转后的链表
-const out = [];
-let cur = head;
-while (cur !== null) {
-  out.push(cur.val);
-  cur = cur.next;
-}
-console.log(out.join(' '));
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

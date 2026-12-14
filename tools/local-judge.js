@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JUDGE_LIMITS } from '../js/judge-contract.js';
-import { TS_CONSOLE } from '../js/languages.js';
+import { Script } from 'node:vm';
+import { TS_NODE, isNodeLanguage } from '../js/languages.js';
 
 const toolchains = fileURLToPath(new URL('../.toolchains/', import.meta.url));
 
@@ -18,7 +19,7 @@ export function useProjectToolchains() {
 const binary = process.platform === 'win32' ? 'solution.exe' : 'solution';
 const tsc = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url));
 const languages = {
-  c: { file: 'main.c', build: ['gcc', '-std=c17', '-O2', 'main.c', '-o', binary, '-lm'] },
+  c: { file: 'main.c', build: ['gcc', '-std=c17', '-Werror=implicit-function-declaration', '-O2', 'main.c', '-o', binary, '-lm'] },
   cpp: { file: 'main.cpp', build: ['g++', '-std=c++17', '-O2', 'main.cpp', '-o', binary] },
   java: {
     // -encoding 只设置源码编码。Windows 上 JDK 17 的诊断也要和子进程读取方式一致。
@@ -33,7 +34,8 @@ const languages = {
   typescript: {
     file: 'main.ts',
     build: [process.execPath, tsc, '--target', 'ES2022', '--lib', 'ES2022', '--module', 'commonjs',
-      '--noEmitOnError', '--sourceMap', '--skipLibCheck', '--noResolve', '--pretty', 'false', 'globals.d.ts', 'main.ts'],
+      '--noEmitOnError', '--sourceMap', '--skipLibCheck', '--noResolve', '--esModuleInterop', '--moduleDetection', 'force',
+      '--pretty', 'false', 'globals.d.ts', 'main.ts'],
     run: [process.execPath, '--enable-source-maps', 'main.js'],
   },
   javascript: { file: 'main.js', run: [process.execPath, 'main.js'] },
@@ -47,6 +49,7 @@ const maxSourceBytes = 4 * 1024 * 1024;
 export function validSubmission(job) {
   return job && typeof job.lang === 'string' && Object.hasOwn(languages, job.lang) && typeof job.source === 'string' &&
     Buffer.byteLength(job.source) <= maxSourceBytes &&
+    (job.nodeStdio === undefined || (isNodeLanguage(job.lang) && typeof job.nodeStdio === 'boolean')) &&
     Array.isArray(job.inputs) && job.inputs.length > 0 && job.inputs.length <= 64 &&
     job.inputs.every(input => typeof input === 'string' && Buffer.byteLength(input) <= JUDGE_LIMITS.inputBytes);
 }
@@ -71,12 +74,25 @@ function execute([command, ...args], options, input = '') {
   });
 }
 
+// 兼容尚未默认开启模块语法检测的 Node 版本。这里只解析语法，执行始终在子进程中。
+function javascriptSpec(source) {
+  if (/\b(import|export|await)\b/.test(source)) {
+    try {
+      new Script(source);
+    } catch (error) {
+      if (error instanceof SyntaxError) return { file: 'main.mjs', run: [process.execPath, 'main.mjs'] };
+      throw error;
+    }
+  }
+  return languages.javascript;
+}
+
 export async function judgeLocally({ lang, source, inputs }, signal) {
-  const spec = languages[lang];
+  const spec = lang === 'javascript' ? javascriptSpec(source) : languages[lang];
   const cwd = await mkdtemp(join(tmpdir(), 'lc100-judge-'));
   try {
     await writeFile(join(cwd, spec.file), source);
-    if (lang === 'typescript') await writeFile(join(cwd, 'globals.d.ts'), TS_CONSOLE);
+    if (lang === 'typescript') await writeFile(join(cwd, 'globals.d.ts'), TS_NODE);
     const options = { cwd, signal, timeout: 90000 };
     if (lang === 'rust' && process.platform === 'win32') {
       // 便携 GCC 缺少 Rust GNU 需要的 libgcc_eh，保留 rustc 自带链接器的自动探测。

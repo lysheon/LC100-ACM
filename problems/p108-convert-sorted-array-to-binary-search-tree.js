@@ -89,21 +89,7 @@ var sortedArrayToBST = function(nums) {
     # 判题环境不提供 TreeNode 类，需要新建节点时在函数内自行定义
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 判题环境已预定义 struct TreeNode（val/left/right）与构造函数 TreeNode(v, left, right)，请勿重复定义
+      cpp: `// 判题环境已预定义 struct TreeNode（val/left/right）与构造函数 TreeNode(v, left, right)，请勿重复定义
 
 // nums 为升序数组，返回平衡二叉搜索树的根节点
 TreeNode* sortedArrayToBST(vector<int>& nums) {
@@ -112,61 +98,7 @@ TreeNode* sortedArrayToBST(vector<int>& nums) {
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个升序整数（n = 0 时为空行）
-// 输出：你所构造的平衡 BST 的中序遍历（即升序序列），空格分隔；n = 0 时输出空行
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-
-// 构造平衡二叉搜索树（节点为 { val, left, right }），中序遍历后用 console.log 输出
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个升序整数（n = 0 时为空行）
-# 输出：你所构造的平衡 BST 的中序遍历（即升序序列），空格分隔；n = 0 时输出空行
-import sys
-
-class TreeNode:
-    def __init__(self, val=0, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-nums = list(map(int, lines[1].split())) if n > 0 else []
-
-# 构造平衡二叉搜索树，中序遍历后用 print 输出
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个升序整数（n = 0 时为空行）
-// 输出：你所构造的平衡 BST 的中序遍历（即升序序列），空格分隔；n = 0 时输出空行
-#include <iostream>
-#include <vector>
-#include <string>
-using namespace std;
-
-struct TreeNode {
-    int val;
-    TreeNode* left;
-    TreeNode* right;
-    TreeNode(int v) : val(v), left(nullptr), right(nullptr) {}
-};
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> nums(n);
-    for (int i = 0; i < n; i++) cin >> nums[i];
-
-    // 构造平衡二叉搜索树，中序遍历后用 cout 输出（n = 0 时输出一个空行）
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个升序整数（n = 0 时为空行）` },
   },
 
   solutions: {
@@ -236,32 +168,38 @@ TreeNode* sortedArrayToBST(vector<int>& nums) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+      javascript: `const fs = require('node:fs');
 
-// 分治建树：中点做根，左右区间分别建左右子树
-function build(lo, hi) {
-  if (lo > hi) return null;
-  const mid = (lo + hi) >> 1;
-  const node = { val: nums[mid], left: null, right: null };
-  node.left = build(lo, mid - 1);
-  node.right = build(mid + 1, hi);
-  return node;
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+
+  // 分治建树：中点做根，左右区间分别建左右子树
+  function build(lo, hi) {
+    if (lo > hi) return null;
+    const mid = (lo + hi) >> 1;
+    const node = { val: nums[mid], left: null, right: null };
+    node.left = build(lo, mid - 1);
+    node.right = build(mid + 1, hi);
+    return node;
+  }
+
+  const root = build(0, nums.length - 1);
+
+  // 中序遍历（BST 的中序遍历即升序序列）
+  const out = [];
+  function inorder(node) {
+    if (node === null) return;
+    inorder(node.left);
+    out.push(node.val);
+    inorder(node.right);
+  }
+  inorder(root);
+  console.log(out.join(' '));
 }
 
-const root = build(0, nums.length - 1);
-
-// 中序遍历（BST 的中序遍历即升序序列）
-const out = [];
-function inorder(node) {
-  if (node === null) return;
-  inorder(node.left);
-  out.push(node.val);
-  inorder(node.right);
-}
-inorder(root);
-console.log(out.join(' '));
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

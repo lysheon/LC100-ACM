@@ -18,6 +18,7 @@ import { compareResult, compareAcmOutput } from '../js/compare.js';
 import { runJavascriptCore } from './validation-runtime.mjs';
 import { cppCoreSource, parseCppJudgeOutput } from '../js/judge-cpp.js';
 
+import { starterCode } from '../js/templates.js';
 import { officialProblemIds } from '../js/studyplan.js';
 import { useProjectToolchains } from './local-judge.js';
 
@@ -575,6 +576,7 @@ function checkSchema(p, file) {
   if (!COMPARES.has(p.compare)) fail(p, `compare 非法: ${p.compare}`);
   if (p.resultKind !== undefined && !RESULT_KINDS.has(p.resultKind)) fail(p, `resultKind 非法: ${p.resultKind}`);
   if (p.numericTolerance !== undefined && (!Number.isFinite(p.numericTolerance) || p.numericTolerance < 0)) fail(p, 'numericTolerance 必须是非负有限数');
+  if (!p.templates?.acm?.inputFormat) fail(p, '缺少 ACM 输入格式');
   if (!Array.isArray(p.tests) || !p.tests.length) fail(p, 'tests 为空');
   if (!Array.isArray(p.acmTests) || !p.acmTests.length) fail(p, 'acmTests 为空');
   (p.acmTests || []).forEach((test, index) => {
@@ -582,7 +584,7 @@ function checkSchema(p, file) {
   });
   for (const mode of ['core', 'acm']) {
     for (const lang of ['javascript', 'python', 'cpp']) {
-      if (typeof p.templates?.[mode]?.[lang] !== 'string' || !p.templates[mode][lang].trim()) fail(p, `缺少模板 templates.${mode}.${lang}`);
+      if (!starterCode(p, mode, lang)?.trim()) fail(p, `缺少模板 templates.${mode}.${lang}`);
       if (typeof p.solutions?.[mode]?.[lang] !== 'string' || !p.solutions[mode][lang].trim()) fail(p, `缺少答案 solutions.${mode}.${lang}`);
     }
   }
@@ -644,28 +646,16 @@ function checkJsCore(p) {
 }
 
 function checkJsAcm(p) {
-  let userFn;
-  try {
-    userFn = new Function('input', 'console', p.solutions.acm.javascript);
-  } catch (e) {
-    fail(p, `acm/javascript 编译失败: ${e.message}`);
-    return;
-  }
-  p.acmTests.forEach((t, i) => {
-    const lines = [];
-    const fakeConsole = {
-      log: (...a) => lines.push(a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')),
-    };
-    try {
-      userFn(t.input, fakeConsole);
-      const stdout = lines.length ? lines.join('\n') + '\n' : '';
-      if (!compareAcmOutput(t.output, stdout, p.numericTolerance ?? 0)) {
-        fail(p, `acm/javascript 用例 ${i + 1} 错误: 期望 ${JSON.stringify(t.output)}，实得 ${JSON.stringify(stdout)}`);
-      }
-    } catch (e) {
-      fail(p, `acm/javascript 用例 ${i + 1} 运行异常: ${e.message}`);
+  for (const [i, t] of p.acmTests.entries()) {
+    const run = spawnSync(process.execPath, ['--input-type=commonjs', '-e', p.solutions.acm.javascript], {
+      input: t.input, encoding: 'utf8', timeout: TIMEOUT_MS, windowsHide: true,
+    });
+    if (run.status !== 0) {
+      fail(p, `acm/javascript 用例 ${i + 1} 运行异常: ${run.error || run.stderr}`);
+    } else if (!compareAcmOutput(t.output, run.stdout, p.numericTolerance ?? 0)) {
+      fail(p, `acm/javascript 用例 ${i + 1} 错误: 期望 ${JSON.stringify(t.output)}，实得 ${JSON.stringify(run.stdout)}`);
     }
-  });
+  }
 }
 
 function checkPyCore(p) {
@@ -740,18 +730,20 @@ function checkCppAcm(p) {
 function checkTemplateSyntax(p) {
   for (const mode of ['core', 'acm']) {
     try {
-      new Function(p.templates[mode].javascript);
+      new Function(starterCode(p, mode, 'javascript'));
     } catch (e) {
       fail(p, `模板 templates.${mode}.javascript 语法错误: ${e.message}`);
     }
-    const r = spawnSync(python, ['-c', `compile(${JSON.stringify(p.templates[mode].python)}, '<t>', 'exec')`], {
+    const r = spawnSync(python, ['-c', `compile(${JSON.stringify(starterCode(p, mode, 'python'))}, '<t>', 'exec')`], {
       encoding: 'utf8',
       timeout: TIMEOUT_MS,
     });
     if (r.status !== 0) fail(p, `模板 templates.${mode}.python 语法错误: ${(r.stderr || '').slice(0, 300)}`);
-    if (hasGxx && typeof p.templates?.[mode]?.cpp === 'string') {
+    if (hasGxx) {
       // core 模板需拼上判题 preamble 才有 ListNode/TreeNode 等定义；ACM 模板是完整程序
-      const source = mode === 'core' ? cppCoreSource(p, p.templates.core.cpp) : p.templates.acm.cpp;
+      // 只有测试夹具补齐签名依赖，实际判题不添加任何头文件。
+      const code = starterCode(p, mode, 'cpp');
+      const source = mode === 'core' ? cppCoreSource(p, '#include <vector>\n#include <string>\nusing namespace std;\n' + code) : code;
       const syntaxError = cppSyntaxCheck(source);
       if (syntaxError) fail(p, `模板 templates.${mode}.cpp 语法错误: ${syntaxError}`);
     }

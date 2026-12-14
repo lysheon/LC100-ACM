@@ -86,63 +86,14 @@ var majorityElement = function(nums) {
     # 返回多数元素（出现次数大于 n/2 的元素）
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回多数元素（出现次数大于 n/2 的元素）
+      cpp: `// 返回多数元素（出现次数大于 n/2 的元素）
 int majorityElement(vector<int>& nums) {
   // TODO: 在这里实现
   return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数
-const lines = input.trim().split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-
-// 在这里写你的代码，用 console.log(答案) 输出多数元素
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数
-import sys
-
-lines = sys.stdin.read().split('\\n')
-nums = list(map(int, lines[1].split()))
-
-# 在这里写你的代码，用 print(答案) 输出多数元素
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-  int n;
-  cin >> n;
-  vector<int> nums(n);
-  for (int i = 0; i < n; i++) cin >> nums[i];
-
-  // 在这里写你的代码，用 cout 输出多数元素
-
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数` },
   },
 
   solutions: {
@@ -180,15 +131,21 @@ int majorityElement(vector<int>& nums) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
+      javascript: `const fs = require('node:fs');
 
-let candidate = 0, count = 0;
-for (const x of nums) {
-  if (count === 0) candidate = x;
-  count += (x === candidate) ? 1 : -1;
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
+
+  let candidate = 0, count = 0;
+  for (const x of nums) {
+    if (count === 0) candidate = x;
+    count += (x === candidate) ? 1 : -1;
+  }
+  console.log(candidate);
 }
-console.log(candidate);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

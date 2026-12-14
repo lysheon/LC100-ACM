@@ -88,83 +88,14 @@ var groupAnagrams = function(strs) {
     # 返回分组后的二维列表
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回分组后的二维数组
+      cpp: `// 返回分组后的二维数组
 vector<vector<string>> groupAnagrams(vector<string> strs) {
     // TODO: 在这里实现
     return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个字符串（空格分隔；n = 1 且字符串为空串时该行为空行）
-// 输出约定：每组一行，组内按输入顺序空格分隔，所有行按字典序升序排序后输出
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const strs = n > 0 ? lines[1].split(' ') : [];
-
-// 在这里写你的代码，按上面的约定输出
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个字符串（空格分隔；n = 1 且字符串为空串时该行为空行）
-# 输出约定：每组一行，组内按输入顺序空格分隔，所有行按字典序升序排序后输出
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-strs = lines[1].split(' ') if n > 0 else []
-
-# 在这里写你的代码，按上面的约定输出
-`,
-      cpp: `// ACM 模式：用 getline 按行读输入（空串需要保留），用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个字符串（空格分隔；n = 1 且字符串为空串时该行为空行）
-// 输出约定：每组一行，组内按输入顺序空格分隔，所有行按字典序升序排序后输出
-#include <iostream>
-#include <string>
-#include <vector>
-using namespace std;
-
-int main() {
-    string firstLine, secondLine;
-    getline(cin, firstLine);
-    int n = stoi(firstLine);
-    vector<string> strs;
-    if (n > 0) {
-        getline(cin, secondLine);
-        // 按单个空格切分，保留空串（空串也是合法输入）
-        size_t start = 0;
-        while (true) {
-            size_t pos = secondLine.find(' ', start);
-            if (pos == string::npos) {
-                strs.push_back(secondLine.substr(start));
-                break;
-            }
-            strs.push_back(secondLine.substr(start, pos - start));
-            start = pos + 1;
-        }
-    }
-
-    // 在这里写你的代码，按上面的约定输出
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个字符串（空格分隔；n = 1 且字符串为空串时该行为空行）` },
   },
 
   solutions: {
@@ -210,23 +141,29 @@ vector<vector<string>> groupAnagrams(vector<string> strs) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const strs = n > 0 ? lines[1].split(' ') : [];
+      javascript: `const fs = require('node:fs');
 
-const groups = new Map(); // 排序后的签名 -> 同组字符串
-for (const s of strs) {
-  const key = s.split('').sort().join('');
-  if (!groups.has(key)) groups.set(key, []);
-  groups.get(key).push(s);
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const strs = n > 0 ? lines[1].split(' ') : [];
+
+  const groups = new Map(); // 排序后的签名 -> 同组字符串
+  for (const s of strs) {
+    const key = s.split('').sort().join('');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(s);
+  }
+
+  // 组内保持输入顺序，所有行按字典序升序排序后逐行输出
+  const out = Array.from(groups.values()).map((g) => g.join(' '));
+  out.sort();
+  for (const line of out) {
+    console.log(line);
+  }
 }
 
-// 组内保持输入顺序，所有行按字典序升序排序后逐行输出
-const out = Array.from(groups.values()).map((g) => g.join(' '));
-out.sort();
-for (const line of out) {
-  console.log(line);
-}
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

@@ -87,69 +87,14 @@ var findKthLargest = function(nums, k) {
     # 返回数组中第 k 大的元素
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回数组中第 k 大的元素
+      cpp: `// 返回数组中第 k 大的元素
 int findKthLargest(vector<int> nums, int k) {
     // TODO: 在这里实现
     return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数，第三行 k
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-const k = Number(lines[2]);
-
-// 在这里写你的代码，用 console.log 输出第 k 大的元素
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数，第三行 k
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-nums = list(map(int, lines[1].split()))
-k = int(lines[2])
-
-# 在这里写你的代码，用 print 输出第 k 大的元素
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数，第三行 k
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> nums(n);
-    for (int i = 0; i < n; i++) cin >> nums[i];
-    int k;
-    cin >> k;
-
-    // 在这里写你的代码，用 cout 输出第 k 大的元素
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数，第三行 k` },
   },
 
   solutions: {
@@ -247,38 +192,44 @@ int findKthLargest(vector<int> nums, int k) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-const k = Number(lines[2]);
+      javascript: `const fs = require('node:fs');
 
-const partition = function(lo, hi) {
-  const mid = (lo + hi) >> 1;
-  let t = nums[mid]; nums[mid] = nums[hi]; nums[hi] = t;
-  const pivot = nums[hi];
-  let i = lo;
-  for (let j = lo; j < hi; j++) {
-    if (nums[j] < pivot) {
-      t = nums[i]; nums[i] = nums[j]; nums[j] = t;
-      i++;
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const n = Number(lines[0]);
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
+  const k = Number(lines[2]);
+
+  const partition = function(lo, hi) {
+    const mid = (lo + hi) >> 1;
+    let t = nums[mid]; nums[mid] = nums[hi]; nums[hi] = t;
+    const pivot = nums[hi];
+    let i = lo;
+    for (let j = lo; j < hi; j++) {
+      if (nums[j] < pivot) {
+        t = nums[i]; nums[i] = nums[j]; nums[j] = t;
+        i++;
+      }
     }
-  }
-  t = nums[i]; nums[i] = nums[hi]; nums[hi] = t;
-  return i;
-};
+    t = nums[i]; nums[i] = nums[hi]; nums[hi] = t;
+    return i;
+  };
 
-const target = nums.length - k;
-let lo = 0;
-let hi = nums.length - 1;
-while (true) {
-  const p = partition(lo, hi);
-  if (p === target) {
-    console.log(nums[p]);
-    break;
+  const target = nums.length - k;
+  let lo = 0;
+  let hi = nums.length - 1;
+  while (true) {
+    const p = partition(lo, hi);
+    if (p === target) {
+      console.log(nums[p]);
+      break;
+    }
+    if (p < target) lo = p + 1;
+    else hi = p - 1;
   }
-  if (p < target) lo = p + 1;
-  else hi = p - 1;
 }
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

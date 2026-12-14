@@ -10,7 +10,7 @@ import { guides } from '../js/solution-guides.js';
 import { links, updated as solutionsUpdated } from '../js/solution-links.js';
 import { escapeHtml } from '../js/md.js';
 import { applyAction } from '../js/account-actions.js';
-import { starterCode } from '../js/templates.js';
+import { starterCode, editorDraft, NODE_DRAFT } from '../js/templates.js';
 import { LANG_LABEL, NATIVE_LANGS, TS_CONSOLE } from '../js/languages.js';
 import { nativeJob } from '../js/core/native.js';
 import { snake } from '../js/core/signature.js';
@@ -47,6 +47,24 @@ store.bindRecordStorage({
   removeItem: key => entries.delete(key),
 });
 const old = store.exportAll();
+const sample = await loadProblem(1);
+for (const lang of ['javascript', 'typescript']) {
+  const read = () => editorDraft(sample, 'acm', lang, store.getDraft);
+  assert.equal(read().target, NODE_DRAFT);
+  const legacy = 'console.log(input)';
+  store.saveDraft(1, 'acm', lang, legacy);
+  const backup = store.exportAll();
+  assert.deepEqual(read(), { target: 'acm', code: legacy });
+  store.saveDraft(1, NODE_DRAFT, lang, '');
+  assert.deepEqual(read(), { target: NODE_DRAFT, code: '' });
+  const updated = store.exportAll();
+  store.importAll(backup, { mode: 'replace' });
+  assert.deepEqual(read(), { target: 'acm', code: legacy });
+  store.importAll(updated, { mode: 'replace' });
+  assert.equal(read().target, NODE_DRAFT);
+  assert.equal(store.getDraft(1, 'acm', lang), legacy);
+}
+store.importAll(old, { mode: 'replace' });
 delete old.data.preferences.listFilters.company;
 store.setListView('codetop');
 store.setListFilters({ company: '1', status: 'solved' });
@@ -118,6 +136,10 @@ for (const id of officialProblemIds) {
     const core = starterCode(p, 'core', lang);
     const acm = starterCode(p, 'acm', lang);
     assert.ok(core?.trim() && acm?.trim() && core !== acm, `${lang} #${id} 缺少独立的双模式模板`);
+    assert.doesNotMatch(core + '\n' + acm, /^\s*(?:#\s*include|using\s+namespace|import\b|from\s+\w+\s+import|use\s+std|.*\brequire\s*\()/m, `${lang} #${id}`);
+    assert.ok(p.templates.acm.inputFormat && acm.startsWith((lang === 'python' ? '#' : '//') + ' 输入格式：' + p.templates.acm.inputFormat));
+    assert.doesNotMatch(acm.split('\n').slice(1).join('\n'), /\b(?:input|stdin|cin|cout|Scanner|readLine|scanf|print|console|tokens|BufferedReader)\b/);
+    if (['python', 'javascript', 'typescript', 'swift'].includes(lang)) assert.equal(acm.trim().split('\n').length, 1);
     if (NATIVE_LANGS.has(lang) && lang !== 'cpp') {
       const { source, inputs } = await nativeJob(lang, p, core);
       assert.ok(!source.includes('undefined') && validSubmission({ lang, source, inputs }), `${lang} #${id} 判题程序无效`);
@@ -128,8 +150,7 @@ for (const id of officialProblemIds) {
   const core = starterCode(p, 'core', 'typescript');
   const acm = starterCode(p, 'acm', 'typescript');
   assert.ok(core && acm);
-  scripts.push(`function core${id}() {\n${core}\nreturn ${p.className || p.functionName};\n}`,
-    `function acm${id}(input: string, console: Console) {\n${acm}\n}`);
+  scripts.push(`function core${id}() {\n${core}\nreturn ${p.className || p.functionName};\n}`, acm);
 }
 assert.equal(articles.size, 300);
 assert.ok(Object.values(links).some(row => row.articles.some(a => a.author === '力扣官方题解')));
@@ -151,7 +172,7 @@ store.recordLearningAttempt(1, 'acm', 'pass', { lang: 'rust' });
 store.removeMistake(1);
 assert.equal(store.getProblemSummary(1), withSummaries.data.learning.problems[1].summary);
 
-// 一次类型检查覆盖全部模板，函数作用域与判题器相同。
+// 一次类型检查覆盖全部模板，每题的核心代码单独隔离。
 const options = { target: ts.ScriptTarget.ES2022, lib: ['lib.es2022.d.ts'], noEmit: true, noResolve: true, skipLibCheck: true };
 const host = ts.createCompilerHost(options);
 const readSource = host.getSourceFile.bind(host);

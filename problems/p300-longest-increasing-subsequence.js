@@ -85,53 +85,14 @@ var lengthOfLIS = function(nums) {
     # 返回最长严格递增子序列的长度
     pass
 `,
-      cpp: `#include <vector>
-#include <algorithm>
-using namespace std;
-
-// 返回最长严格递增子序列的长度
+      cpp: `// 返回最长严格递增子序列的长度
 int lengthOfLIS(vector<int>& nums) {
     // TODO: 在这里实现
     return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数
-const lines = input.trim().split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-
-// 在这里写你的代码，用 console.log 输出最长递增子序列的长度
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-nums = list(map(int, lines[1].split()))
-
-# 在这里写你的代码，用 print 输出最长递增子序列的长度
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> nums(n);
-    for (int i = 0; i < n; i++) cin >> nums[i];
-
-    // 在这里写你的代码，用 cout 输出最长递增子序列的长度
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数` },
   },
 
   solutions: {
@@ -192,22 +153,28 @@ int lengthOfLIS(vector<int>& nums) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
+      javascript: `const fs = require('node:fs');
 
-// tails[k] = 长度为 k+1 的递增子序列的最小结尾值
-const tails = [];
-for (const x of nums) {
-  let lo = 0;
-  let hi = tails.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (tails[mid] < x) lo = mid + 1;
-    else hi = mid;
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
+
+  // tails[k] = 长度为 k+1 的递增子序列的最小结尾值
+  const tails = [];
+  for (const x of nums) {
+    let lo = 0;
+    let hi = tails.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (tails[mid] < x) lo = mid + 1;
+      else hi = mid;
+    }
+    tails[lo] = x;
   }
-  tails[lo] = x;
+  console.log(tails.length);
 }
-console.log(tails.length);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

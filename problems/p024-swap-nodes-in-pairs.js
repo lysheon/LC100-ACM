@@ -103,21 +103,7 @@ var swapPairs = function(head) {
     # head 为链表头节点（ListNode），返回两两交换后的头节点
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 判题环境已预定义 struct ListNode（val/next）与构造函数 ListNode(v, next)，请勿重复定义
+      cpp: `// 判题环境已预定义 struct ListNode（val/next）与构造函数 ListNode(v, next)，请勿重复定义
 // head 为链表头节点，返回两两交换后的头节点
 ListNode* swapPairs(ListNode* head) {
   // TODO: 在这里实现
@@ -125,56 +111,7 @@ ListNode* swapPairs(ListNode* head) {
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数（n = 0 时为空行）
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const vals = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-
-// 构造链表（节点为 { val, next } 对象），完成两两交换后用 console.log 输出结果
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数（n = 0 时为空行）
-import sys
-
-class ListNode:
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-vals = list(map(int, lines[1].split())) if n > 0 else []
-
-# 构造链表，完成两两交换后用 print 输出结果
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数（n = 0 时为空行）
-#include <iostream>
-#include <vector>
-using namespace std;
-
-struct ListNode {
-  int val;
-  ListNode* next;
-  ListNode(int v = 0, ListNode* n = nullptr) : val(v), next(n) {}
-};
-
-int main() {
-  int n;
-  cin >> n;
-  vector<int> vals(n);
-  for (auto& v : vals) cin >> v;
-
-  // 构造链表，完成两两交换后用 cout 输出结果（空链表输出一个空行）
-  // TODO: 在这里实现
-
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数（n = 0 时为空行）` },
   },
 
   solutions: {
@@ -223,38 +160,44 @@ ListNode* swapPairs(ListNode* head) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const vals = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+      javascript: `const fs = require('node:fs');
 
-// 构造链表（节点为 { val, next } 对象）
-let head = null;
-let tail = null;
-for (const v of vals) {
-  const node = { val: v, next: null };
-  if (head === null) head = node;
-  else tail.next = node;
-  tail = node;
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const vals = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+
+  // 构造链表（节点为 { val, next } 对象）
+  let head = null;
+  let tail = null;
+  for (const v of vals) {
+    const node = { val: v, next: null };
+    if (head === null) head = node;
+    else tail.next = node;
+    tail = node;
+  }
+
+  // 递归两两交换
+  const swapPairs = function(h) {
+    if (h === null || h.next === null) return h;
+    const second = h.next;
+    h.next = swapPairs(second.next);
+    second.next = h;
+    return second;
+  };
+  head = swapPairs(head);
+
+  // 输出交换后的链表
+  const out = [];
+  let cur = head;
+  while (cur !== null) {
+    out.push(cur.val);
+    cur = cur.next;
+  }
+  console.log(out.join(' '));
 }
 
-// 递归两两交换
-const swapPairs = function(h) {
-  if (h === null || h.next === null) return h;
-  const second = h.next;
-  h.next = swapPairs(second.next);
-  second.next = h;
-  return second;
-};
-head = swapPairs(head);
-
-// 输出交换后的链表
-const out = [];
-let cur = head;
-while (cur !== null) {
-  out.push(cur.val);
-  cur = cur.next;
-}
-console.log(out.join(' '));
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

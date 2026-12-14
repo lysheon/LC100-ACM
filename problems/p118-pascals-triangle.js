@@ -86,58 +86,14 @@ var generate = function(numRows) {
     # 返回杨辉三角前 numRows 行（二维列表）
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回杨辉三角前 numRows 行（二维数组）
+      cpp: `// 返回杨辉三角前 numRows 行（二维数组）
 vector<vector<int>> generate(int numRows) {
     // TODO: 在这里实现
     return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行为整数 numRows
-const numRows = Number(input.trim().split('\\n')[0]);
-
-// 在这里写你的代码，逐行用 console.log(行数组.join(' ')) 输出每一层
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行为整数 numRows
-import sys
-
-numRows = int(sys.stdin.read().split('\\n')[0])
-
-# 在这里写你的代码，逐行用 print(' '.join(map(str, 行列表))) 输出每一层
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行为整数 numRows
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int numRows;
-    cin >> numRows;
-
-    // TODO: 在这里生成杨辉三角，逐行用 cout 输出每一层（数字以空格分隔）
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行为整数 numRows` },
   },
 
   solutions: {
@@ -191,20 +147,26 @@ vector<vector<int>> generate(int numRows) {
 `,
     },
     acm: {
-      javascript: `const numRows = Number(input.trim().split('\\n')[0]);
+      javascript: `const fs = require('node:fs');
 
-const res = [];
-for (let i = 0; i < numRows; i++) {
-  const row = new Array(i + 1).fill(1);
-  for (let j = 1; j < i; j++) {
-    row[j] = res[i - 1][j - 1] + res[i - 1][j];
+function main(input) {
+  const numRows = Number(input.trim().split('\\n')[0]);
+
+  const res = [];
+  for (let i = 0; i < numRows; i++) {
+    const row = new Array(i + 1).fill(1);
+    for (let j = 1; j < i; j++) {
+      row[j] = res[i - 1][j - 1] + res[i - 1][j];
+    }
+    res.push(row);
   }
-  res.push(row);
+
+  for (const row of res) {
+    console.log(row.join(' '));
+  }
 }
 
-for (const row of res) {
-  console.log(row.join(' '));
-}
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

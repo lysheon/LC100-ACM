@@ -86,21 +86,7 @@ var sortList = function(head) {
     # head 为链表头节点（ListNode），返回升序排序后的头节点
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 判题环境已预定义 struct ListNode（val/next）与构造函数 ListNode(v, next)，请勿重复定义
+      cpp: `// 判题环境已预定义 struct ListNode（val/next）与构造函数 ListNode(v, next)，请勿重复定义
 // head 为链表头节点（ListNode），返回升序排序后的头节点
 ListNode* sortList(ListNode* head) {
   // TODO: 在这里实现
@@ -108,55 +94,7 @@ ListNode* sortList(ListNode* head) {
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数（n = 0 时为空行）
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const vals = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-
-// 构造链表（节点为 { val, next } 对象），完成排序后用 console.log 输出结果
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数（n = 0 时为空行）
-import sys
-
-class ListNode:
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-vals = list(map(int, lines[1].split())) if n > 0 else []
-
-# 构造链表，完成排序后用 print 输出结果
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数（n = 0 时为空行）
-#include <iostream>
-#include <vector>
-using namespace std;
-
-struct ListNode {
-  int val;
-  ListNode* next;
-  ListNode(int v = 0, ListNode* n = nullptr) : val(v), next(n) {}
-};
-
-int main() {
-  int n;
-  cin >> n;
-  vector<int> vals(n);
-  for (int i = 0; i < n; i++) cin >> vals[i];
-
-  // 构造链表，完成排序后用 cout 输出结果（空格分隔，n = 0 时输出空行）
-
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数（n = 0 时为空行）` },
   },
 
   solutions: {
@@ -269,58 +207,64 @@ ListNode* sortList(ListNode* head) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const vals = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+      javascript: `const fs = require('node:fs');
 
-// 构造链表（节点为 { val, next } 对象）
-let head = null;
-let tail = null;
-for (const v of vals) {
-  const node = { val: v, next: null };
-  if (head === null) head = node;
-  else tail.next = node;
-  tail = node;
-}
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const vals = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
 
-// 归并排序
-const sortList = function(h) {
-  if (h === null || h.next === null) return h;
-  let slow = h;
-  let fast = h.next;
-  while (fast !== null && fast.next !== null) {
-    slow = slow.next;
-    fast = fast.next.next;
+  // 构造链表（节点为 { val, next } 对象）
+  let head = null;
+  let tail = null;
+  for (const v of vals) {
+    const node = { val: v, next: null };
+    if (head === null) head = node;
+    else tail.next = node;
+    tail = node;
   }
-  const mid = slow.next;
-  slow.next = null;
-  let left = sortList(h);
-  let right = sortList(mid);
-  const dummy = { val: 0, next: null };
-  let cur = dummy;
-  while (left !== null && right !== null) {
-    if (left.val <= right.val) {
-      cur.next = left;
-      left = left.next;
-    } else {
-      cur.next = right;
-      right = right.next;
+
+  // 归并排序
+  const sortList = function(h) {
+    if (h === null || h.next === null) return h;
+    let slow = h;
+    let fast = h.next;
+    while (fast !== null && fast.next !== null) {
+      slow = slow.next;
+      fast = fast.next.next;
     }
+    const mid = slow.next;
+    slow.next = null;
+    let left = sortList(h);
+    let right = sortList(mid);
+    const dummy = { val: 0, next: null };
+    let cur = dummy;
+    while (left !== null && right !== null) {
+      if (left.val <= right.val) {
+        cur.next = left;
+        left = left.next;
+      } else {
+        cur.next = right;
+        right = right.next;
+      }
+      cur = cur.next;
+    }
+    cur.next = left !== null ? left : right;
+    return dummy.next;
+  };
+  head = sortList(head);
+
+  // 输出排序后的链表
+  const out = [];
+  let cur = head;
+  while (cur !== null) {
+    out.push(cur.val);
     cur = cur.next;
   }
-  cur.next = left !== null ? left : right;
-  return dummy.next;
-};
-head = sortList(head);
-
-// 输出排序后的链表
-const out = [];
-let cur = head;
-while (cur !== null) {
-  out.push(cur.val);
-  cur = cur.next;
+  console.log(out.join(' '));
 }
-console.log(out.join(' '));
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

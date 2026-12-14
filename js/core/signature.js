@@ -103,7 +103,7 @@ function emptyResult(lang, type) {
   if (type === 'string') return '""';
   if (lang === 'swift' && type.endsWith('[]')) return '[]';
   if (lang === 'java') return 'null';
-  if (lang === 'c') return 'NULL';
+  if (lang === 'c') return '0';
   return 'nil';
 }
 
@@ -148,7 +148,7 @@ function methodTemplate(lang, sig, fn, ctor) {
   if (sig.methods && !ctor) cArgs.unshift(sig.name + '* obj');
   if (result.endsWith('[]')) cArgs.push('int* returnSize');
   if (result.endsWith('[][]')) cArgs.push('int** returnColumnSizes');
-  const expr = ctor ? `calloc(1, sizeof(${sig.name}))` : value;
+  const expr = ctor ? '0' : value;
   const init = result.endsWith('[]') ? '\n    *returnSize = 0;' : '';
   return `${ctor ? sig.name + '*' : ret} ${decl}(${cArgs.join(', ') || 'void'}) {\n    ${comment}${init}${expr ? '\n    return ' + expr + ';' : ''}\n}`;
 }
@@ -159,7 +159,7 @@ export function nativeTemplate(problem, lang) {
   const methods = (sig.methods || [sig]).map((fn, i) => methodTemplate(lang, sig, fn, sig.methods && i === 0));
   let body = methods.join('\n\n');
   if (lang === 'c' && sig.methods) {
-    body = `typedef struct {\n    int size; // 按需定义字段\n} ${cls};\n\n${body}\n\nvoid ${cMethod(cls, 'free')}(${cls}* obj) {\n    free(obj);\n}`;
+    body = `typedef struct {\n    int size; // 按需定义字段\n} ${cls};\n\n${body}\n\nvoid ${cMethod(cls, 'free')}(${cls}* obj) {\n    // TODO\n}`;
   }
   if (lang === 'go' && sig.methods) body = `type ${cls} struct {\n\t// 按需定义字段\n}\n\n${body}`;
   if (lang === 'java' || lang === 'swift') body = `class ${cls} {\n${body}\n}`;

@@ -50,11 +50,8 @@ function definition(sig) {
   const { node } = sig;
   const first = node === 'TreeNode' ? 'left' : 'next';
   const second = node === 'TreeNode' ? 'right' : node === 'Node' ? 'random' : null;
-  const link = typeName('rust', node, sig);
+  const link = typeName('rust', node, sig).replace('Rc<RefCell<', 'std::rc::Rc<std::cell::RefCell<');
   return `
-mod lc_types { pub use std::{cell::RefCell, rc::Rc}; }
-#[allow(unused_imports)]
-use lc_types::*;
 #[derive(PartialEq, Eq, Clone, Debug)]
 pub struct ${node} {
     pub val: i32,

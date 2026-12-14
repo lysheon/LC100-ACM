@@ -84,69 +84,14 @@ var spiralOrder = function(matrix) {
     # 返回顺时针螺旋顺序的元素列表
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回顺时针螺旋顺序的元素数组
+      cpp: `// 返回顺时针螺旋顺序的元素数组
 vector<int> spiralOrder(vector<vector<int>> matrix) {
     // TODO: 在这里实现
     return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行为 m n（行数与列数）；随后 m 行，每行 n 个整数（空格分隔）
-const lines = input.trim().split('\\n');
-const [m, n] = lines[0].trim().split(/\\s+/).map(Number);
-const matrix = [];
-for (let i = 1; i <= m; i++) {
-  matrix.push(lines[i].trim().split(/\\s+/).map(Number));
-}
-
-// 在这里计算螺旋顺序数组 result，用 console.log(result.join(' ')) 输出
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行为 m n（行数与列数）；随后 m 行，每行 n 个整数（空格分隔）
-import sys
-
-lines = sys.stdin.read().split('\\n')
-m, n = map(int, lines[0].split())
-matrix = [list(map(int, lines[i + 1].split())) for i in range(m)]
-
-# 在这里计算螺旋顺序数组 result，用 print(' '.join(map(str, result))) 输出
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行为 m n（行数与列数）；随后 m 行，每行 n 个整数（空格分隔）
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int m, n;
-    cin >> m >> n;
-    vector<vector<int>> matrix(m, vector<int>(n));
-    for (int i = 0; i < m; i++)
-        for (int j = 0; j < n; j++) cin >> matrix[i][j];
-
-    // 在这里计算螺旋顺序数组 result，并将元素空格分隔后输出一行
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行为 m n（行数与列数）；随后 m 行，每行 n 个整数（空格分隔）` },
   },
 
   solutions: {
@@ -221,34 +166,40 @@ vector<int> spiralOrder(vector<vector<int>> matrix) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const [m, n] = lines[0].trim().split(/\\s+/).map(Number);
-const matrix = [];
-for (let i = 1; i <= m; i++) {
-  matrix.push(lines[i].trim().split(/\\s+/).map(Number));
+      javascript: `const fs = require('node:fs');
+
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const [m, n] = lines[0].trim().split(/\\s+/).map(Number);
+  const matrix = [];
+  for (let i = 1; i <= m; i++) {
+    matrix.push(lines[i].trim().split(/\\s+/).map(Number));
+  }
+
+  const result = [];
+  let top = 0;
+  let bottom = matrix.length - 1;
+  let left = 0;
+  let right = matrix[0].length - 1;
+  while (top <= bottom && left <= right) {
+    for (let j = left; j <= right; j++) result.push(matrix[top][j]);
+    top++;
+    for (let i = top; i <= bottom; i++) result.push(matrix[i][right]);
+    right--;
+    if (top <= bottom) {
+      for (let j = right; j >= left; j--) result.push(matrix[bottom][j]);
+      bottom--;
+    }
+    if (left <= right) {
+      for (let i = bottom; i >= top; i--) result.push(matrix[i][left]);
+      left++;
+    }
+  }
+
+  console.log(result.join(' '));
 }
 
-const result = [];
-let top = 0;
-let bottom = matrix.length - 1;
-let left = 0;
-let right = matrix[0].length - 1;
-while (top <= bottom && left <= right) {
-  for (let j = left; j <= right; j++) result.push(matrix[top][j]);
-  top++;
-  for (let i = top; i <= bottom; i++) result.push(matrix[i][right]);
-  right--;
-  if (top <= bottom) {
-    for (let j = right; j >= left; j--) result.push(matrix[bottom][j]);
-    bottom--;
-  }
-  if (left <= right) {
-    for (let i = bottom; i >= top; i--) result.push(matrix[i][left]);
-    left++;
-  }
-}
-
-console.log(result.join(' '));
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

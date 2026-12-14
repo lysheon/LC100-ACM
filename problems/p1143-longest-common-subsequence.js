@@ -88,69 +88,14 @@ var longestCommonSubsequence = function(text1, text2) {
     # 返回两个字符串的最长公共子序列长度
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回两个字符串的最长公共子序列长度
+      cpp: `// 返回两个字符串的最长公共子序列长度
 int longestCommonSubsequence(string text1, string text2) {
     // TODO: 在这里实现
     return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行为 text1，第二行为 text2
-// 注意：不要对整个 input 用 trim()，应 split('\\n') 后按下标取行
-const lines = input.split('\\n');
-const text1 = lines[0];
-const text2 = lines.length > 1 ? lines[1] : '';
-
-// 在这里写你的代码，用 console.log 输出最长公共子序列的长度
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行为 text1，第二行为 text2
-# 注意：不要对整个输入用 strip()，应 split('\\n') 后按下标取行
-import sys
-
-lines = sys.stdin.read().split('\\n')
-text1 = lines[0]
-text2 = lines[1] if len(lines) > 1 else ''
-
-# 在这里写你的代码，用 print 输出最长公共子序列的长度
-`,
-      cpp: `// ACM 模式：用 cin/getline 读输入，用 cout 输出答案
-// 输入格式：第一行为 text1，第二行为 text2
-// 注意：不要对整个输入 trim，应按行读取
-#include <iostream>
-#include <string>
-#include <vector>
-#include <algorithm>
-using namespace std;
-
-int main() {
-    string text1, text2;
-    getline(cin, text1);
-    getline(cin, text2);
-
-    // TODO: 在这里实现，用 cout 输出最长公共子序列的长度
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行为 text1，第二行为 text2` },
   },
 
   solutions: {
@@ -215,23 +160,29 @@ int longestCommonSubsequence(string text1, string text2) {
 `,
     },
     acm: {
-      javascript: `// 不要对整个 input 用 trim()
-const lines = input.split('\\n');
-const text1 = lines[0];
-const text2 = lines.length > 1 ? lines[1] : '';
+      javascript: `const fs = require('node:fs');
 
-const m = text1.length, n = text2.length;
-const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-for (let i = 1; i <= m; i++) {
-  for (let j = 1; j <= n; j++) {
-    if (text1[i - 1] === text2[j - 1]) {
-      dp[i][j] = dp[i - 1][j - 1] + 1;
-    } else {
-      dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+function main(input) {
+  // 不要对整个 input 用 trim()
+  const lines = input.split('\\n');
+  const text1 = lines[0];
+  const text2 = lines.length > 1 ? lines[1] : '';
+
+  const m = text1.length, n = text2.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (text1[i - 1] === text2[j - 1]) {
+        dp[i][j] = dp[i - 1][j - 1] + 1;
+      } else {
+        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
     }
   }
+  console.log(dp[m][n]);
 }
-console.log(dp[m][n]);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

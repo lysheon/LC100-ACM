@@ -81,60 +81,14 @@ var longestValidParentheses = function(s) {
     # 返回最长有效括号子串的长度
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回最长有效括号子串的长度
+      cpp: `// 返回最长有效括号子串的长度
 int longestValidParentheses(string s) {
   // TODO: 在这里实现
   return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行为括号字符串（可能为空行，表示空串）
-const s = input.split('\\n')[0];
-
-// 在这里写你的代码，用 console.log(ans) 输出最长长度
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行为括号字符串（可能为空行，表示空串）
-import sys
-
-s = sys.stdin.read().split('\\n')[0]
-
-# 在这里写你的代码，用 print(ans) 输出最长长度
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行为括号字符串（可能为空行，表示空串）
-#include <iostream>
-#include <string>
-using namespace std;
-
-int main() {
-  string s;
-  getline(cin, s);
-
-  // 在这里写你的代码，用 cout 输出最长长度
-  // TODO: 在这里实现
-
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行为括号字符串（可能为空行，表示空串）` },
   },
 
   solutions: {
@@ -205,23 +159,29 @@ int longestValidParentheses(string s) {
 `,
     },
     acm: {
-      javascript: `const s = input.split('\\n')[0];
+      javascript: `const fs = require('node:fs');
 
-let ans = 0;
-const stack = [-1];
-for (let i = 0; i < s.length; i++) {
-  if (s[i] === '(') {
-    stack.push(i);
-  } else {
-    stack.pop();
-    if (stack.length === 0) {
+function main(input) {
+  const s = input.split('\\n')[0];
+
+  let ans = 0;
+  const stack = [-1];
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '(') {
       stack.push(i);
     } else {
-      ans = Math.max(ans, i - stack[stack.length - 1]);
+      stack.pop();
+      if (stack.length === 0) {
+        stack.push(i);
+      } else {
+        ans = Math.max(ans, i - stack[stack.length - 1]);
+      }
     }
   }
+  console.log(ans);
 }
-console.log(ans);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

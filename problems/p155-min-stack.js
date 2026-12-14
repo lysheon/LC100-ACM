@@ -165,21 +165,7 @@ class MinStack:
     def getMin(self):
         pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 设计一个最小栈：push / pop / top / getMin 均为 O(1)
+      cpp: `// 设计一个最小栈：push / pop / top / getMin 均为 O(1)
 class MinStack {
 public:
   MinStack() {
@@ -202,108 +188,7 @@ public:
 };
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n；随后 n 行，每行为 "MinStack" / "push val" / "pop" / "top" / "getMin"
-// 输出：top / getMin 输出返回值，MinStack / push / pop 输出 null
-class MinStack {
-  constructor() {
-    
-  }
-  push(val) {
-    
-  }
-  pop() {
-    
-  }
-  top() {
-    
-  }
-  getMin() {
-    
-  }
-}
-
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-let s = null;
-for (let i = 1; i <= n; i++) {
-  const parts = lines[i].trim().split(/\\s+/);
-  const op = parts[0];
-  // 在这里根据 op 分发操作并用 console.log 输出结果
-}
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n；随后 n 行，每行为 "MinStack" / "push val" / "pop" / "top" / "getMin"
-# 输出：top / getMin 输出返回值，MinStack / push / pop 输出 null
-import sys
-
-class MinStack:
-    def __init__(self):
-        pass
-
-    def push(self, val):
-        pass
-
-    def pop(self):
-        pass
-
-    def top(self):
-        pass
-
-    def getMin(self):
-        pass
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-s = None
-for i in range(1, n + 1):
-    parts = lines[i].split()
-    op = parts[0]
-    # 在这里根据 op 分发操作并用 print 输出结果
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n；随后 n 行，每行为 "MinStack" / "push val" / "pop" / "top" / "getMin"
-// 输出：top / getMin 输出返回值，MinStack / push / pop 输出 null
-#include <iostream>
-#include <string>
-using namespace std;
-
-// 设计一个最小栈：push / pop / top / getMin 均为 O(1)
-class MinStack {
-public:
-  MinStack() {
-    // TODO: 在这里实现
-  }
-  void push(int val) {
-    // TODO: 在这里实现
-  }
-  void pop() {
-    // TODO: 在这里实现
-  }
-  int top() {
-    // TODO: 在这里实现
-    return 0;
-  }
-  int getMin() {
-    // TODO: 在这里实现
-    return 0;
-  }
-};
-
-int main() {
-  int n;
-  cin >> n;
-  MinStack* s = nullptr;
-  for (int i = 0; i < n; i++) {
-    string op;
-    cin >> op;
-    // 在这里根据 op 分发操作并用 cout 输出结果
-  }
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n；随后 n 行，每行为 "MinStack" / "push val" / "pop" / "top" / "getMin"` },
   },
 
   solutions: {
@@ -380,49 +265,55 @@ public:
 `,
     },
     acm: {
-      javascript: `class MinStack {
-  constructor() {
-    this.stack = [];
-    this.mins = [];
+      javascript: `const fs = require('node:fs');
+
+function main(input) {
+  class MinStack {
+    constructor() {
+      this.stack = [];
+      this.mins = [];
+    }
+    push(val) {
+      this.stack.push(val);
+      const cur = this.mins.length ? this.mins[this.mins.length - 1] : Infinity;
+      this.mins.push(Math.min(cur, val));
+    }
+    pop() {
+      this.stack.pop();
+      this.mins.pop();
+    }
+    top() {
+      return this.stack[this.stack.length - 1];
+    }
+    getMin() {
+      return this.mins[this.mins.length - 1];
+    }
   }
-  push(val) {
-    this.stack.push(val);
-    const cur = this.mins.length ? this.mins[this.mins.length - 1] : Infinity;
-    this.mins.push(Math.min(cur, val));
-  }
-  pop() {
-    this.stack.pop();
-    this.mins.pop();
-  }
-  top() {
-    return this.stack[this.stack.length - 1];
-  }
-  getMin() {
-    return this.mins[this.mins.length - 1];
+
+  const lines = input.trim().split('\\n');
+  const n = Number(lines[0]);
+  let s = null;
+  for (let i = 1; i <= n; i++) {
+    const parts = lines[i].trim().split(/\\s+/);
+    const op = parts[0];
+    if (op === 'MinStack') {
+      s = new MinStack();
+      console.log('null');
+    } else if (op === 'push') {
+      s.push(Number(parts[1]));
+      console.log('null');
+    } else if (op === 'pop') {
+      s.pop();
+      console.log('null');
+    } else if (op === 'top') {
+      console.log(s.top());
+    } else if (op === 'getMin') {
+      console.log(s.getMin());
+    }
   }
 }
 
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-let s = null;
-for (let i = 1; i <= n; i++) {
-  const parts = lines[i].trim().split(/\\s+/);
-  const op = parts[0];
-  if (op === 'MinStack') {
-    s = new MinStack();
-    console.log('null');
-  } else if (op === 'push') {
-    s.push(Number(parts[1]));
-    console.log('null');
-  } else if (op === 'pop') {
-    s.pop();
-    console.log('null');
-  } else if (op === 'top') {
-    console.log(s.top());
-  } else if (op === 'getMin') {
-    console.log(s.getMin());
-  }
-}
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

@@ -90,21 +90,7 @@ var invertTree = function(root) {
     # root 为二叉树根节点（TreeNode），返回翻转后的根节点
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 判题环境已预定义 struct TreeNode（val/left/right）与构造函数 TreeNode(v, left, right)，请勿重复定义
+      cpp: `// 判题环境已预定义 struct TreeNode（val/left/right）与构造函数 TreeNode(v, left, right)，请勿重复定义
 // root 为二叉树根节点，返回翻转后的根节点
 TreeNode* invertTree(TreeNode* root) {
     // TODO: 在这里实现
@@ -112,60 +98,7 @@ TreeNode* invertTree(TreeNode* root) {
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个标记（整数或 null，层序；n = 0 时为空行）
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const tokens = n > 0 ? lines[1].trim().split(/\\s+/) : [];
-const arr = tokens.map((t) => (t === 'null' ? null : Number(t)));
-
-// 按层序数组 arr 构造二叉树，翻转后按层序输出（null 保留、末尾 null 省略）
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个标记（整数或 null，层序；n = 0 时为空行）
-import sys
-
-class TreeNode:
-    def __init__(self, val=0, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-tokens = lines[1].split() if n > 0 else []
-arr = [None if t == 'null' else int(t) for t in tokens]
-
-# 按层序数组 arr 构造二叉树，翻转后按层序输出（null 保留、末尾 null 省略）
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个标记（整数或 null，层序；n = 0 时为空行）
-#include <iostream>
-#include <string>
-#include <vector>
-using namespace std;
-
-struct TreeNode {
-    int val;
-    TreeNode* left;
-    TreeNode* right;
-    TreeNode(int v = 0, TreeNode* l = nullptr, TreeNode* r = nullptr) : val(v), left(l), right(r) {}
-};
-
-int main() {
-    int n;
-    cin >> n;
-    vector<string> tokens(n);
-    for (int i = 0; i < n; i++) cin >> tokens[i];
-
-    // 按层序标记构造二叉树，翻转后按层序输出（null 保留、末尾 null 省略；空树输出一个空行）
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个标记（整数或 null，层序；n = 0 时为空行）` },
   },
 
   solutions: {
@@ -214,52 +147,58 @@ TreeNode* invertTree(TreeNode* root) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const tokens = n > 0 ? lines[1].trim().split(/\\s+/) : [];
-const arr = tokens.map((t) => (t === 'null' ? null : Number(t)));
+      javascript: `const fs = require('node:fs');
 
-// 按层序数组构造二叉树
-let root = null;
-if (arr.length > 0 && arr[0] !== null) {
-  const nodes = arr.map((v) => (v === null ? null : { val: v, left: null, right: null }));
-  let j = 1;
-  for (let i = 0; i < nodes.length; i++) {
-    if (nodes[i] === null) continue;
-    if (j < nodes.length) nodes[i].left = nodes[j++] || null;
-    if (j < nodes.length) nodes[i].right = nodes[j++] || null;
-  }
-  root = nodes[0];
-}
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const tokens = n > 0 ? lines[1].trim().split(/\\s+/) : [];
+  const arr = tokens.map((t) => (t === 'null' ? null : Number(t)));
 
-// 递归翻转
-function invert(node) {
-  if (node === null) return null;
-  const left = invert(node.left);
-  const right = invert(node.right);
-  node.left = right;
-  node.right = left;
-  return node;
-}
-invert(root);
-
-// 层序序列化：中间 null 保留，末尾 null 省略
-const out = [];
-if (root !== null) {
-  const queue = [root];
-  while (queue.length > 0) {
-    const node = queue.shift();
-    if (node === null) {
-      out.push('null');
-    } else {
-      out.push(String(node.val));
-      queue.push(node.left);
-      queue.push(node.right);
+  // 按层序数组构造二叉树
+  let root = null;
+  if (arr.length > 0 && arr[0] !== null) {
+    const nodes = arr.map((v) => (v === null ? null : { val: v, left: null, right: null }));
+    let j = 1;
+    for (let i = 0; i < nodes.length; i++) {
+      if (nodes[i] === null) continue;
+      if (j < nodes.length) nodes[i].left = nodes[j++] || null;
+      if (j < nodes.length) nodes[i].right = nodes[j++] || null;
     }
+    root = nodes[0];
   }
-  while (out.length > 0 && out[out.length - 1] === 'null') out.pop();
+
+  // 递归翻转
+  function invert(node) {
+    if (node === null) return null;
+    const left = invert(node.left);
+    const right = invert(node.right);
+    node.left = right;
+    node.right = left;
+    return node;
+  }
+  invert(root);
+
+  // 层序序列化：中间 null 保留，末尾 null 省略
+  const out = [];
+  if (root !== null) {
+    const queue = [root];
+    while (queue.length > 0) {
+      const node = queue.shift();
+      if (node === null) {
+        out.push('null');
+      } else {
+        out.push(String(node.val));
+        queue.push(node.left);
+        queue.push(node.right);
+      }
+    }
+    while (out.length > 0 && out[out.length - 1] === 'null') out.pop();
+  }
+  console.log(out.join(' '));
 }
-console.log(out.join(' '));
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

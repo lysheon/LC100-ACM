@@ -95,21 +95,7 @@ var addTwoNumbers = function(l1, l2) {
     # 注意：请自己定义节点类来创建新节点（判题环境中 ListNode 不可直接引用）
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 判题环境已预定义 struct ListNode（val/next）与构造函数 ListNode(v, next)，请勿重复定义
+      cpp: `// 判题环境已预定义 struct ListNode（val/next）与构造函数 ListNode(v, next)，请勿重复定义
 // l1、l2 为两条链表的头节点，返回和链表的头节点
 ListNode* addTwoNumbers(ListNode* l1, ListNode* l2) {
     // TODO: 在这里实现
@@ -117,76 +103,7 @@ ListNode* addTwoNumbers(ListNode* l1, ListNode* l2) {
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数；第三行 m，第四行 m 个整数
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const a = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-const m = Number(lines[2]);
-const b = m > 0 ? lines[3].trim().split(/\\s+/).map(Number) : [];
-
-// 用 a、b 构造两条链表（节点为 { val, next } 对象），逐位相加后用 console.log 输出结果的各位
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数；第三行 m，第四行 m 个整数
-import sys
-
-class ListNode:
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-a = list(map(int, lines[1].split())) if n > 0 else []
-m = int(lines[2])
-b = list(map(int, lines[3].split())) if m > 0 else []
-
-# 用 a、b 构造两条链表，逐位相加后用 print 输出结果的各位
-`,
-      cpp: `// ACM 模式：用 cin 读输入、cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数；第三行 m，第四行 m 个整数
-#include <iostream>
-#include <vector>
-using namespace std;
-
-struct ListNode {
-    int val;
-    ListNode* next;
-    ListNode(int v = 0, ListNode* nxt = nullptr) : val(v), next(nxt) {}
-};
-
-// 由数组构造链表
-ListNode* buildList(const vector<int>& arr) {
-    ListNode* dummy = new ListNode(0);
-    ListNode* cur = dummy;
-    for (int v : arr) {
-        cur->next = new ListNode(v);
-        cur = cur->next;
-    }
-    return dummy->next;
-}
-
-int main() {
-    int n, m;
-    cin >> n;
-    vector<int> a(n);
-    for (int i = 0; i < n; i++) cin >> a[i];
-    cin >> m;
-    vector<int> b(m);
-    for (int i = 0; i < m; i++) cin >> b[i];
-
-    ListNode* l1 = buildList(a);
-    ListNode* l2 = buildList(b);
-
-    // 在这里写你的代码：逐位相加后用 cout 输出结果的各位（空格分隔）
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数；第三行 m，第四行 m 个整数` },
   },
 
   solutions: {
@@ -265,39 +182,45 @@ ListNode* addTwoNumbers(ListNode* l1, ListNode* l2) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const a = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-const m = Number(lines[2]);
-const b = m > 0 ? lines[3].trim().split(/\\s+/).map(Number) : [];
+      javascript: `const fs = require('node:fs');
 
-// 由数组构造链表
-function buildList(arr) {
-  const dummy = { val: 0, next: null };
-  let cur = dummy;
-  for (const v of arr) {
-    cur.next = { val: v, next: null };
-    cur = cur.next;
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const a = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+  const m = Number(lines[2]);
+  const b = m > 0 ? lines[3].trim().split(/\\s+/).map(Number) : [];
+
+  // 由数组构造链表
+  function buildList(arr) {
+    const dummy = { val: 0, next: null };
+    let cur = dummy;
+    for (const v of arr) {
+      cur.next = { val: v, next: null };
+      cur = cur.next;
+    }
+    return dummy.next;
   }
-  return dummy.next;
+
+  let l1 = buildList(a);
+  let l2 = buildList(b);
+
+  // 逐位相加，结果存入数组
+  const out = [];
+  let carry = 0;
+  while (l1 !== null || l2 !== null || carry > 0) {
+    const x = l1 !== null ? l1.val : 0;
+    const y = l2 !== null ? l2.val : 0;
+    const sum = x + y + carry;
+    carry = Math.floor(sum / 10);
+    out.push(sum % 10);
+    if (l1 !== null) l1 = l1.next;
+    if (l2 !== null) l2 = l2.next;
+  }
+  console.log(out.join(' '));
 }
 
-let l1 = buildList(a);
-let l2 = buildList(b);
-
-// 逐位相加，结果存入数组
-const out = [];
-let carry = 0;
-while (l1 !== null || l2 !== null || carry > 0) {
-  const x = l1 !== null ? l1.val : 0;
-  const y = l2 !== null ? l2.val : 0;
-  const sum = x + y + carry;
-  carry = Math.floor(sum / 10);
-  out.push(sum % 10);
-  if (l1 !== null) l1 = l1.next;
-  if (l2 !== null) l2 = l2.next;
-}
-console.log(out.join(' '));
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

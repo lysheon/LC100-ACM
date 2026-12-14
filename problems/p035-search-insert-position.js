@@ -88,68 +88,14 @@ var searchInsert = function(nums, target) {
     # 返回目标值下标，或它应按顺序插入的位置（整数）
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回目标值下标，或它应按顺序插入的位置（整数）
+      cpp: `// 返回目标值下标，或它应按顺序插入的位置（整数）
 int searchInsert(vector<int>& nums, int target) {
   // TODO: 在这里实现
   return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个升序整数，第三行 target
-const lines = input.split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-const target = Number(lines[2]);
-
-// 在这里写你的代码，用 console.log 输出一个整数
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个升序整数，第三行 target
-import sys
-
-lines = sys.stdin.read().split('\\n')
-nums = list(map(int, lines[1].split()))
-target = int(lines[2])
-
-# 在这里写你的代码，用 print 输出一个整数
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个升序整数，第三行 target
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-  int n;
-  cin >> n;
-  vector<int> nums(n);
-  for (auto& v : nums) cin >> v;
-  int target;
-  cin >> target;
-
-  // 在这里写你的代码，用 cout 输出一个整数
-  // TODO: 在这里实现
-
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个升序整数，第三行 target` },
   },
 
   solutions: {
@@ -202,19 +148,25 @@ int searchInsert(vector<int>& nums, int target) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-const target = Number(lines[2]);
+      javascript: `const fs = require('node:fs');
 
-// 二分找第一个 >= target 的位置
-let lo = 0;
-let hi = nums.length;
-while (lo < hi) {
-  const mid = (lo + hi) >> 1;
-  if (nums[mid] < target) lo = mid + 1;
-  else hi = mid;
+function main(input) {
+  const lines = input.split('\\n');
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
+  const target = Number(lines[2]);
+
+  // 二分找第一个 >= target 的位置
+  let lo = 0;
+  let hi = nums.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (nums[mid] < target) lo = mid + 1;
+    else hi = mid;
+  }
+  console.log(lo);
 }
-console.log(lo);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

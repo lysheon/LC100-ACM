@@ -91,21 +91,7 @@ var pathSum = function(root, targetSum) {
     # root 为二叉树根节点（TreeNode），返回和为 targetSum 的向下路径条数
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 判题环境已预定义 struct TreeNode（val/left/right）与构造函数 TreeNode(v, left, right)，请勿重复定义
+      cpp: `// 判题环境已预定义 struct TreeNode（val/left/right）与构造函数 TreeNode(v, left, right)，请勿重复定义
 // root 为二叉树根节点，返回和为 targetSum 的向下路径条数
 int pathSum(TreeNode* root, int targetSum) {
     // TODO: 在这里实现
@@ -113,80 +99,7 @@ int pathSum(TreeNode* root, int targetSum) {
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个标记（整数或 null，层序；n = 0 时为空行），第三行 targetSum
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const tokens = n > 0 ? lines[1].trim().split(/\\s+/) : [];
-const targetSum = Number(lines[2]);
-
-// 将层序标记构造成二叉树（节点为 { val, left, right }），统计路径数目后用 console.log 输出
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个标记（整数或 null，层序；n = 0 时为空行），第三行 targetSum
-import sys
-
-class TreeNode:
-    def __init__(self, val=0, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-tokens = lines[1].split() if n > 0 else []
-target_sum = int(lines[2])
-
-# 将层序标记构造成二叉树（TreeNode），统计路径数目后用 print 输出
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个标记（整数或 null，层序；n = 0 时为空行），第三行 targetSum
-#include <iostream>
-#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-#include <sstream>
-using namespace std;
-
-struct TreeNode {
-    int val;
-    TreeNode* left;
-    TreeNode* right;
-    TreeNode(int v = 0) : val(v), left(nullptr), right(nullptr) {}
-};
-
-int main() {
-    int n;
-    cin >> n;
-    string line;
-    getline(cin, line); // 吃掉第一行末尾的换行
-    getline(cin, line); // 第二行：n 个标记（n = 0 时为空行）
-    vector<string> tokens;
-    if (n > 0) {
-        istringstream iss(line);
-        string t;
-        while (iss >> t) tokens.push_back(t);
-    }
-    int targetSum;
-    cin >> targetSum;
-
-    // 将层序标记构造成二叉树（TreeNode），统计路径数目后用 cout 输出
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个标记（整数或 null，层序；n = 0 时为空行），第三行 targetSum` },
   },
 
   solutions: {
@@ -267,41 +180,47 @@ int pathSum(TreeNode* root, int targetSum) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const tokens = n > 0 ? lines[1].trim().split(/\\s+/) : [];
-const targetSum = Number(lines[2]);
-const arr = tokens.map((t) => (t === 'null' ? null : Number(t)));
+      javascript: `const fs = require('node:fs');
 
-// 层序数组构造二叉树
-function buildTree(a) {
-  if (a.length === 0 || a[0] === null) return null;
-  const nodes = a.map((v) => (v === null ? null : { val: v, left: null, right: null }));
-  let j = 1;
-  for (let i = 0; i < nodes.length; i++) {
-    if (nodes[i] === null) continue;
-    if (j < nodes.length) nodes[i].left = nodes[j++];
-    if (j < nodes.length) nodes[i].right = nodes[j++];
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const tokens = n > 0 ? lines[1].trim().split(/\\s+/) : [];
+  const targetSum = Number(lines[2]);
+  const arr = tokens.map((t) => (t === 'null' ? null : Number(t)));
+
+  // 层序数组构造二叉树
+  function buildTree(a) {
+    if (a.length === 0 || a[0] === null) return null;
+    const nodes = a.map((v) => (v === null ? null : { val: v, left: null, right: null }));
+    let j = 1;
+    for (let i = 0; i < nodes.length; i++) {
+      if (nodes[i] === null) continue;
+      if (j < nodes.length) nodes[i].left = nodes[j++];
+      if (j < nodes.length) nodes[i].right = nodes[j++];
+    }
+    return nodes[0];
   }
-  return nodes[0];
+
+  // 前缀和 + 哈希表
+  const map = new Map();
+  map.set(0, 1);
+  let count = 0;
+  const dfs = (node, curr) => {
+    if (node === null) return;
+    curr += node.val;
+    count += map.get(curr - targetSum) || 0;
+    map.set(curr, (map.get(curr) || 0) + 1);
+    dfs(node.left, curr);
+    dfs(node.right, curr);
+    map.set(curr, map.get(curr) - 1);
+  };
+
+  dfs(buildTree(arr), 0);
+  console.log(count);
 }
 
-// 前缀和 + 哈希表
-const map = new Map();
-map.set(0, 1);
-let count = 0;
-const dfs = (node, curr) => {
-  if (node === null) return;
-  curr += node.val;
-  count += map.get(curr - targetSum) || 0;
-  map.set(curr, (map.get(curr) || 0) + 1);
-  dfs(node.left, curr);
-  dfs(node.right, curr);
-  map.set(curr, map.get(curr) - 1);
-};
-
-dfs(buildTree(arr), 0);
-console.log(count);
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

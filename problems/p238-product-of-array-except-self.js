@@ -86,53 +86,14 @@ var productExceptSelf = function(nums) {
     # 返回除自身以外数组的乘积（不使用除法）
     pass
 `,
-      cpp: `#include <vector>
-using namespace std;
-
-// 返回除自身以外数组的乘积（不使用除法）
+      cpp: `// 返回除自身以外数组的乘积（不使用除法）
 vector<int> productExceptSelf(vector<int>& nums) {
     // TODO: 在这里实现
     return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-
-// 在这里写你的代码，用 console.log 输出结果数组（空格分隔）
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-nums = list(map(int, lines[1].split()))
-
-# 在这里写你的代码，用 print 输出结果数组（空格分隔）
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> nums(n);
-    for (int i = 0; i < n; i++) cin >> nums[i];
-
-    // 在这里写你的代码，用 cout 输出结果数组（空格分隔）
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数` },
   },
 
   solutions: {
@@ -193,24 +154,30 @@ vector<int> productExceptSelf(vector<int>& nums) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const nums = lines[1].trim().split(/\\s+/).map(Number);
+      javascript: `const fs = require('node:fs');
 
-// 前后缀乘积：先存左侧乘积，再从右往左乘上右侧乘积
-const ans = new Array(n);
-let left = 1;
-for (let i = 0; i < n; i++) {
-  ans[i] = left;
-  left *= nums[i];
-}
-let right = 1;
-for (let i = n - 1; i >= 0; i--) {
-  ans[i] *= right;
-  right *= nums[i];
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const n = Number(lines[0]);
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
+
+  // 前后缀乘积：先存左侧乘积，再从右往左乘上右侧乘积
+  const ans = new Array(n);
+  let left = 1;
+  for (let i = 0; i < n; i++) {
+    ans[i] = left;
+    left *= nums[i];
+  }
+  let right = 1;
+  for (let i = n - 1; i >= 0; i--) {
+    ans[i] *= right;
+    right *= nums[i];
+  }
+
+  console.log(ans.join(' '));
 }
 
-console.log(ans.join(' '));
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

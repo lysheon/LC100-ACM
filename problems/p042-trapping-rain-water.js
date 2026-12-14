@@ -81,65 +81,14 @@ var trap = function(height) {
     # height 为非负整数数组，返回能接的雨水总量
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// height 为非负整数数组，返回能接的雨水总量
+      cpp: `// height 为非负整数数组，返回能接的雨水总量
 int trap(vector<int> height) {
     // TODO: 在这里实现
     return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n（柱子数量），第二行 n 个非负整数
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const height = lines[1].trim().split(/\\s+/).map(Number);
-
-// 在这里写你的代码，用 console.log 输出接到的雨水总量
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n（柱子数量），第二行 n 个非负整数
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-height = list(map(int, lines[1].split()))
-
-# 在这里写你的代码，用 print 输出接到的雨水总量
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n（柱子数量），第二行 n 个非负整数
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> height(n);
-    for (int i = 0; i < n; i++) cin >> height[i];
-
-    // 在这里写你的代码，用 cout 输出接到的雨水总量
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n（柱子数量），第二行 n 个非负整数` },
   },
 
   solutions: {
@@ -201,24 +150,30 @@ int trap(vector<int> height) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const height = lines[1].trim().split(/\\s+/).map(Number);
+      javascript: `const fs = require('node:fs');
 
-let left = 0, right = height.length - 1;
-let leftMax = 0, rightMax = 0;
-let water = 0;
-while (left < right) {
-  leftMax = Math.max(leftMax, height[left]);
-  rightMax = Math.max(rightMax, height[right]);
-  if (leftMax < rightMax) {
-    water += leftMax - height[left];
-    left++;
-  } else {
-    water += rightMax - height[right];
-    right--;
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const height = lines[1].trim().split(/\\s+/).map(Number);
+
+  let left = 0, right = height.length - 1;
+  let leftMax = 0, rightMax = 0;
+  let water = 0;
+  while (left < right) {
+    leftMax = Math.max(leftMax, height[left]);
+    rightMax = Math.max(rightMax, height[right]);
+    if (leftMax < rightMax) {
+      water += leftMax - height[left];
+      left++;
+    } else {
+      water += rightMax - height[right];
+      right--;
+    }
   }
+  console.log(water);
 }
-console.log(water);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

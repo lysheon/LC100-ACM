@@ -94,21 +94,7 @@ var levelOrder = function(root) {
     # root 为二叉树根节点（TreeNode），返回每层节点值组成的二维列表
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 判题环境已预定义 struct TreeNode（val/left/right）与构造函数 TreeNode(v, left, right)，请勿重复定义
+      cpp: `// 判题环境已预定义 struct TreeNode（val/left/right）与构造函数 TreeNode(v, left, right)，请勿重复定义
 
 // root 为二叉树根节点，返回每层节点值组成的二维数组
 vector<vector<int>> levelOrder(TreeNode* root) {
@@ -117,63 +103,7 @@ vector<vector<int>> levelOrder(TreeNode* root) {
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个标记（整数或 null，层序；n = 0 时为空行）
-// 输出：每层一行（值空格分隔），空树不输出任何内容
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const tokens = n > 0 ? lines[1].trim().split(/\\s+/) : [];
-const arr = tokens.map((t) => (t === 'null' ? null : Number(t)));
-
-// 将层序标记构造成二叉树（节点为 { val, left, right }），逐层用 console.log 输出
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个标记（整数或 null，层序；n = 0 时为空行）
-# 输出：每层一行（值空格分隔），空树不输出任何内容
-import sys
-
-class TreeNode:
-    def __init__(self, val=0, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-tokens = lines[1].split() if n > 0 else []
-arr = [None if t == 'null' else int(t) for t in tokens]
-
-# 将层序标记构造成二叉树（TreeNode），逐层用 print 输出
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个标记（整数或 null，层序；n = 0 时为空行）
-// 输出：每层一行（值空格分隔），空树不输出任何内容
-#include <iostream>
-#include <vector>
-#include <string>
-using namespace std;
-
-struct TreeNode {
-    int val;
-    TreeNode* left;
-    TreeNode* right;
-    TreeNode(int v) : val(v), left(nullptr), right(nullptr) {}
-};
-
-int main() {
-    int n;
-    cin >> n;
-    vector<string> tokens(n);
-    for (int i = 0; i < n; i++) cin >> tokens[i];
-
-    // 将层序标记构造成二叉树，逐层用 cout 输出（空树不输出任何内容）
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个标记（整数或 null，层序；n = 0 时为空行）` },
   },
 
   solutions: {
@@ -252,40 +182,46 @@ vector<vector<int>> levelOrder(TreeNode* root) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const tokens = n > 0 ? lines[1].trim().split(/\\s+/) : [];
-const arr = tokens.map((t) => (t === 'null' ? null : Number(t)));
+      javascript: `const fs = require('node:fs');
 
-// 层序数组构造二叉树
-function buildTree(a) {
-  if (a.length === 0 || a[0] === null) return null;
-  const nodes = a.map((v) => (v === null ? null : { val: v, left: null, right: null }));
-  let j = 1;
-  for (let i = 0; i < nodes.length; i++) {
-    if (nodes[i] === null) continue;
-    if (j < nodes.length) nodes[i].left = nodes[j++];
-    if (j < nodes.length) nodes[i].right = nodes[j++];
-  }
-  return nodes[0];
-}
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const tokens = n > 0 ? lines[1].trim().split(/\\s+/) : [];
+  const arr = tokens.map((t) => (t === 'null' ? null : Number(t)));
 
-// BFS 逐层输出
-const root = buildTree(arr);
-if (root !== null) {
-  const queue = [root];
-  while (queue.length > 0) {
-    const size = queue.length;
-    const level = [];
-    for (let i = 0; i < size; i++) {
-      const node = queue.shift();
-      level.push(node.val);
-      if (node.left !== null) queue.push(node.left);
-      if (node.right !== null) queue.push(node.right);
+  // 层序数组构造二叉树
+  function buildTree(a) {
+    if (a.length === 0 || a[0] === null) return null;
+    const nodes = a.map((v) => (v === null ? null : { val: v, left: null, right: null }));
+    let j = 1;
+    for (let i = 0; i < nodes.length; i++) {
+      if (nodes[i] === null) continue;
+      if (j < nodes.length) nodes[i].left = nodes[j++];
+      if (j < nodes.length) nodes[i].right = nodes[j++];
     }
-    console.log(level.join(' '));
+    return nodes[0];
+  }
+
+  // BFS 逐层输出
+  const root = buildTree(arr);
+  if (root !== null) {
+    const queue = [root];
+    while (queue.length > 0) {
+      const size = queue.length;
+      const level = [];
+      for (let i = 0; i < size; i++) {
+        const node = queue.shift();
+        level.push(node.val);
+        if (node.left !== null) queue.push(node.left);
+        if (node.right !== null) queue.push(node.right);
+      }
+      console.log(level.join(' '));
+    }
   }
 }
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

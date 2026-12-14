@@ -90,81 +90,14 @@ var flatten = function(root) {
     # root 为二叉树根节点（TreeNode），原地展开为右链，不需要返回值
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 判题环境已预定义 struct TreeNode（val/left/right）与构造函数 TreeNode(v, left, right)，请勿重复定义
+      cpp: `// 判题环境已预定义 struct TreeNode（val/left/right）与构造函数 TreeNode(v, left, right)，请勿重复定义
 // root 为二叉树根节点，原地展开为右链（前序顺序，左指针全部置空），不需要返回值
 void flatten(TreeNode* root) {
     // TODO: 在这里实现
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个标记（整数或 null，层序；n = 0 时该行为空行）
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const tokens = n > 0 ? lines[1].trim().split(/\\s+/) : [];
-
-// 按层序构造二叉树（节点为 { val, left, right } 对象，null 表示空节点），
-// 原地展开为右链后，按层序输出（null 保留、末尾 null 省略；空树输出一个空行）
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个标记（整数或 null，层序；n = 0 时该行为空行）
-import sys
-
-class TreeNode:
-    def __init__(self, val=0, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-tokens = lines[1].split() if n > 0 else []
-
-# 按层序构造二叉树，原地展开为右链后，按层序输出（null 保留、末尾 null 省略；空树输出一个空行）
-`,
-      cpp: `// ACM 模式：用 cin/cout 读写
-// 输入格式：第一行 n，第二行 n 个标记（整数或 null，层序；n = 0 时该行为空行）
-#include <iostream>
-#include <string>
-#include <vector>
-#include <queue>
-using namespace std;
-
-struct TreeNode {
-    int val;
-    TreeNode* left;
-    TreeNode* right;
-    TreeNode(int v = 0, TreeNode* l = nullptr, TreeNode* r = nullptr) : val(v), left(l), right(r) {}
-};
-
-int main() {
-    int n;
-    cin >> n;
-    vector<string> tokens(n);
-    for (int i = 0; i < n; i++) cin >> tokens[i];
-
-    // TODO: 按层序构造二叉树（null 表示空节点），原地展开为右链后，
-    // 按层序输出（null 保留以表结构、末尾 null 省略；空树输出一个空行）
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个标记（整数或 null，层序；n = 0 时该行为空行）` },
   },
 
   solutions: {
@@ -229,54 +162,60 @@ void flatten(TreeNode* root) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const tokens = n > 0 ? lines[1].trim().split(/\\s+/) : [];
+      javascript: `const fs = require('node:fs');
 
-// 按层序构造二叉树（null 表示空节点）
-function buildTree(tokens) {
-  if (tokens.length === 0 || tokens[0] === 'null') return null;
-  const nodes = tokens.map(function(t) {
-    return t === 'null' ? null : { val: Number(t), left: null, right: null };
-  });
-  let j = 1;
-  for (let i = 0; i < nodes.length; i++) {
-    if (nodes[i] === null) continue;
-    if (j < nodes.length) nodes[i].left = nodes[j++];
-    if (j < nodes.length) nodes[i].right = nodes[j++];
-  }
-  return nodes[0];
-}
-const root = buildTree(tokens);
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const tokens = n > 0 ? lines[1].trim().split(/\\s+/) : [];
 
-// 原地展开：寻找左子树最右节点，O(1) 额外空间
-let cur = root;
-while (cur !== null) {
-  if (cur.left !== null) {
-    let prev = cur.left;
-    while (prev.right !== null) prev = prev.right;
-    prev.right = cur.right;
-    cur.right = cur.left;
-    cur.left = null;
+  // 按层序构造二叉树（null 表示空节点）
+  function buildTree(tokens) {
+    if (tokens.length === 0 || tokens[0] === 'null') return null;
+    const nodes = tokens.map(function(t) {
+      return t === 'null' ? null : { val: Number(t), left: null, right: null };
+    });
+    let j = 1;
+    for (let i = 0; i < nodes.length; i++) {
+      if (nodes[i] === null) continue;
+      if (j < nodes.length) nodes[i].left = nodes[j++];
+      if (j < nodes.length) nodes[i].right = nodes[j++];
+    }
+    return nodes[0];
   }
-  cur = cur.right;
+  const root = buildTree(tokens);
+
+  // 原地展开：寻找左子树最右节点，O(1) 额外空间
+  let cur = root;
+  while (cur !== null) {
+    if (cur.left !== null) {
+      let prev = cur.left;
+      while (prev.right !== null) prev = prev.right;
+      prev.right = cur.right;
+      cur.right = cur.left;
+      cur.left = null;
+    }
+    cur = cur.right;
+  }
+
+  // 层序序列化（末尾 null 省略）
+  const out = [];
+  const queue = [root];
+  while (queue.length > 0) {
+    const node = queue.shift();
+    if (node === null) {
+      out.push('null');
+    } else {
+      out.push(String(node.val));
+      queue.push(node.left);
+      queue.push(node.right);
+    }
+  }
+  while (out.length > 0 && out[out.length - 1] === 'null') out.pop();
+  console.log(out.join(' '));
 }
 
-// 层序序列化（末尾 null 省略）
-const out = [];
-const queue = [root];
-while (queue.length > 0) {
-  const node = queue.shift();
-  if (node === null) {
-    out.push('null');
-  } else {
-    out.push(String(node.val));
-    queue.push(node.left);
-    queue.push(node.right);
-  }
-}
-while (out.length > 0 && out[out.length - 1] === 'null') out.pop();
-console.log(out.join(' '));
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

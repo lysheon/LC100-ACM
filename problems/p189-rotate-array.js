@@ -89,67 +89,13 @@ var rotate = function(nums, k) {
     # 原地修改 nums（k 可能大于数组长度），不需要返回值
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 原地修改 nums（k 可能大于数组长度），不需要返回值
+      cpp: `// 原地修改 nums（k 可能大于数组长度），不需要返回值
 void rotate(vector<int>& nums, int k) {
   // TODO: 在这里实现
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数，第三行 k
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-const k = Number(lines[2]);
-
-// 在这里写你的代码（原地轮转 nums），用 console.log 输出轮转后的数组（空格分隔）
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数，第三行 k
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-nums = list(map(int, lines[1].split()))
-k = int(lines[2])
-
-# 在这里写你的代码（原地轮转 nums），用 print 输出轮转后的数组（空格分隔）
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数，第三行 k
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-  int n, k;
-  cin >> n;
-  vector<int> nums(n);
-  for (int i = 0; i < n; i++) cin >> nums[i];
-  cin >> k;
-
-  // 在这里写你的代码（原地轮转 nums），用 cout 输出轮转后的数组（空格分隔）
-
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数，第三行 k` },
   },
 
   solutions: {
@@ -209,27 +155,33 @@ void rotate(vector<int>& nums, int k) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-const k = Number(lines[2]);
+      javascript: `const fs = require('node:fs');
 
-// 三次反转法（原地）
-const kk = k % n;
-const reverse = function(l, r) {
-  while (l < r) {
-    const t = nums[l];
-    nums[l] = nums[r];
-    nums[r] = t;
-    l++;
-    r--;
-  }
-};
-reverse(0, n - 1);
-reverse(0, kk - 1);
-reverse(kk, n - 1);
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
+  const k = Number(lines[2]);
 
-console.log(nums.join(' '));
+  // 三次反转法（原地）
+  const kk = k % n;
+  const reverse = function(l, r) {
+    while (l < r) {
+      const t = nums[l];
+      nums[l] = nums[r];
+      nums[r] = t;
+      l++;
+      r--;
+    }
+  };
+  reverse(0, n - 1);
+  reverse(0, kk - 1);
+  reverse(kk, n - 1);
+
+  console.log(nums.join(' '));
+}
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

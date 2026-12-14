@@ -90,57 +90,14 @@ var coinChange = function(coins, amount) {
     # 返回凑成 amount 所需的最少硬币个数，凑不出返回 -1
     pass
 `,
-      cpp: `#include <vector>
-#include <algorithm>
-using namespace std;
-
-// 返回凑成 amount 所需的最少硬币个数，凑不出返回 -1
+      cpp: `// 返回凑成 amount 所需的最少硬币个数，凑不出返回 -1
 int coinChange(vector<int>& coins, int amount) {
     // TODO: 在这里实现
     return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个硬币面额，第三行 amount
-const lines = input.trim().split('\\n');
-const coins = lines[1].trim().split(/\\s+/).map(Number);
-const amount = Number(lines[2]);
-
-// 在这里写你的代码，用 console.log 输出最少硬币个数（凑不出输出 -1）
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个硬币面额，第三行 amount
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-coins = list(map(int, lines[1].split()))
-amount = int(lines[2])
-
-# 在这里写你的代码，用 print 输出最少硬币个数（凑不出输出 -1）
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个硬币面额，第三行 amount
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> coins(n);
-    for (int i = 0; i < n; i++) cin >> coins[i];
-    int amount;
-    cin >> amount;
-
-    // 在这里写你的代码，用 cout 输出最少硬币个数（凑不出输出 -1）
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个硬币面额，第三行 amount` },
   },
 
   solutions: {
@@ -188,20 +145,26 @@ int coinChange(vector<int>& coins, int amount) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const coins = lines[1].trim().split(/\\s+/).map(Number);
-const amount = Number(lines[2]);
+      javascript: `const fs = require('node:fs');
 
-// dp[i] = 凑出金额 i 所需的最少硬币数，amount + 1 作为「不可达」哨兵
-const INF = amount + 1;
-const dp = new Array(amount + 1).fill(INF);
-dp[0] = 0;
-for (let i = 1; i <= amount; i++) {
-  for (const c of coins) {
-    if (c <= i) dp[i] = Math.min(dp[i], dp[i - c] + 1);
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const coins = lines[1].trim().split(/\\s+/).map(Number);
+  const amount = Number(lines[2]);
+
+  // dp[i] = 凑出金额 i 所需的最少硬币数，amount + 1 作为「不可达」哨兵
+  const INF = amount + 1;
+  const dp = new Array(amount + 1).fill(INF);
+  dp[0] = 0;
+  for (let i = 1; i <= amount; i++) {
+    for (const c of coins) {
+      if (c <= i) dp[i] = Math.min(dp[i], dp[i - c] + 1);
+    }
   }
+  console.log(dp[amount] > amount ? -1 : dp[amount]);
 }
-console.log(dp[amount] > amount ? -1 : dp[amount]);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

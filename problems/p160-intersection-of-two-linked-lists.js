@@ -95,21 +95,7 @@ var getIntersectionNode = function(headA, headB) {
     # 返回相交的起始节点；不相交返回 None
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 判题环境已预定义 struct ListNode（val/next）与构造函数 ListNode(v, next)，请勿重复定义
+      cpp: `// 判题环境已预定义 struct ListNode（val/next）与构造函数 ListNode(v, next)，请勿重复定义
 // 返回相交的起始节点；不相交返回 nullptr
 ListNode* getIntersectionNode(ListNode* headA, ListNode* headB) {
   // TODO: 在这里实现
@@ -117,75 +103,7 @@ ListNode* getIntersectionNode(ListNode* headA, ListNode* headB) {
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行共享段长度 c；第二行共享段 c 个整数（c = 0 时为空行）；
-//          第三行 a；第四行 A 独有段 a 个整数；第五行 b；第六行 B 独有段 b 个整数
-// 输出：相交节点的值，无交点输出 null
-const lines = input.split('\\n');
-const c = Number(lines[0]);
-const shared = c > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-const a = Number(lines[2]);
-const aOnly = a > 0 ? lines[3].trim().split(/\\s+/).map(Number) : [];
-const b = Number(lines[4]);
-const bOnly = b > 0 ? lines[5].trim().split(/\\s+/).map(Number) : [];
-
-// 先构造共享段链表，再把两条独有段的末尾接到共享段头节点上，得到 headA 与 headB
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行共享段长度 c；第二行共享段 c 个整数（c = 0 时为空行）；
-#          第三行 a；第四行 A 独有段 a 个整数；第五行 b；第六行 B 独有段 b 个整数
-# 输出：相交节点的值，无交点输出 null
-import sys
-
-class ListNode:
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-
-lines = sys.stdin.read().split('\\n')
-c = int(lines[0])
-shared = list(map(int, lines[1].split())) if c > 0 else []
-a = int(lines[2])
-a_only = list(map(int, lines[3].split())) if a > 0 else []
-b = int(lines[4])
-b_only = list(map(int, lines[5].split())) if b > 0 else []
-
-# 先构造共享段链表，再把两条独有段的末尾接到共享段头节点上，得到 head_a 与 head_b
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行共享段长度 c；第二行共享段 c 个整数（c = 0 时为空行）；
-//          第三行 a；第四行 A 独有段 a 个整数；第五行 b；第六行 B 独有段 b 个整数
-// 输出：相交节点的值，无交点输出 null
-#include <iostream>
-#include <vector>
-using namespace std;
-
-struct ListNode {
-  int val;
-  ListNode* next;
-  ListNode(int v = 0, ListNode* n = nullptr) : val(v), next(n) {}
-};
-
-int main() {
-  int c, a, b;
-  cin >> c;
-  vector<int> shared(c);
-  for (int i = 0; i < c; i++) cin >> shared[i];
-  cin >> a;
-  vector<int> aOnly(a);
-  for (int i = 0; i < a; i++) cin >> aOnly[i];
-  cin >> b;
-  vector<int> bOnly(b);
-  for (int i = 0; i < b; i++) cin >> bOnly[i];
-
-  // 先构造共享段链表，再把两条独有段的末尾接到共享段头节点上，得到 headA 与 headB
-
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行共享段长度 c；第二行共享段 c 个整数（c = 0 时为空行）；` },
   },
 
   solutions: {
@@ -226,47 +144,53 @@ ListNode* getIntersectionNode(ListNode* headA, ListNode* headB) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const c = Number(lines[0]);
-const shared = c > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-const a = Number(lines[2]);
-const aOnly = a > 0 ? lines[3].trim().split(/\\s+/).map(Number) : [];
-const b = Number(lines[4]);
-const bOnly = b > 0 ? lines[5].trim().split(/\\s+/).map(Number) : [];
+      javascript: `const fs = require('node:fs');
 
-const build = (vals) => {
-  let head = null;
-  let tail = null;
-  for (const v of vals) {
-    const node = { val: v, next: null };
-    if (head === null) head = node;
-    else tail.next = node;
-    tail = node;
+function main(input) {
+  const lines = input.split('\\n');
+  const c = Number(lines[0]);
+  const shared = c > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+  const a = Number(lines[2]);
+  const aOnly = a > 0 ? lines[3].trim().split(/\\s+/).map(Number) : [];
+  const b = Number(lines[4]);
+  const bOnly = b > 0 ? lines[5].trim().split(/\\s+/).map(Number) : [];
+
+  const build = (vals) => {
+    let head = null;
+    let tail = null;
+    for (const v of vals) {
+      const node = { val: v, next: null };
+      if (head === null) head = node;
+      else tail.next = node;
+      tail = node;
+    }
+    return head;
+  };
+
+  // 共享段只构造一次，两条独有段的末尾都指向它：交点在两条链表中是同一个对象
+  const sharedHead = build(shared);
+  const attach = (only) => {
+    if (only.length === 0) return sharedHead;
+    const h = build(only);
+    let t = h;
+    while (t.next !== null) t = t.next;
+    t.next = sharedHead;
+    return h;
+  };
+  const headA = attach(aOnly);
+  const headB = attach(bOnly);
+
+  // 双指针：走完自己的链表后换到对方链表头，必在交点（或 null）相遇
+  let pA = headA;
+  let pB = headB;
+  while (pA !== pB) {
+    pA = pA === null ? headB : pA.next;
+    pB = pB === null ? headA : pB.next;
   }
-  return head;
-};
-
-// 共享段只构造一次，两条独有段的末尾都指向它：交点在两条链表中是同一个对象
-const sharedHead = build(shared);
-const attach = (only) => {
-  if (only.length === 0) return sharedHead;
-  const h = build(only);
-  let t = h;
-  while (t.next !== null) t = t.next;
-  t.next = sharedHead;
-  return h;
-};
-const headA = attach(aOnly);
-const headB = attach(bOnly);
-
-// 双指针：走完自己的链表后换到对方链表头，必在交点（或 null）相遇
-let pA = headA;
-let pB = headB;
-while (pA !== pB) {
-  pA = pA === null ? headB : pA.next;
-  pB = pB === null ? headA : pB.next;
+  console.log(pA === null ? 'null' : pA.val);
 }
-console.log(pA === null ? 'null' : pA.val);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

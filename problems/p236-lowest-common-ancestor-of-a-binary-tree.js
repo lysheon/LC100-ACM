@@ -95,11 +95,7 @@ var lowestCommonAncestor = function(root, p, q) {
     # p、q 为树中一定存在的两个节点，返回它们的最近公共祖先节点
     pass
 `,
-      cpp: `#include <vector>
-#include <queue>
-using namespace std;
-
-// 判题环境已预定义 struct TreeNode（val/left/right）与构造函数 TreeNode(v, left, right)，请勿重复定义
+      cpp: `// 判题环境已预定义 struct TreeNode（val/left/right）与构造函数 TreeNode(v, left, right)，请勿重复定义
 
 // p、q 为树中一定存在的两个节点，返回它们的最近公共祖先节点
 TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
@@ -108,66 +104,7 @@ TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个标记（整数或 null，层序），第三行 p 的值，第四行 q 的值
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const tokens = n > 0 ? lines[1].trim().split(/\\s+/) : [];
-const pVal = Number(lines[2]);
-const qVal = Number(lines[3]);
-
-// 将层序标记构造成二叉树（节点为 { val, left, right }），按值找到 p、q 两个节点，
-// 求最近公共祖先后用 console.log 输出它的值
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个标记（整数或 null，层序），第三行 p 的值，第四行 q 的值
-import sys
-
-class TreeNode:
-    def __init__(self, val=0, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-tokens = lines[1].split() if n > 0 else []
-p_val = int(lines[2])
-q_val = int(lines[3])
-
-# 将层序标记构造成二叉树（TreeNode），按值找到 p、q 两个节点，
-# 求最近公共祖先后用 print 输出它的值
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个标记（整数或 null，层序），第三行 p 的值，第四行 q 的值
-#include <iostream>
-#include <string>
-#include <vector>
-using namespace std;
-
-struct TreeNode {
-    int val;
-    TreeNode* left;
-    TreeNode* right;
-    TreeNode(int v = 0, TreeNode* l = nullptr, TreeNode* r = nullptr) : val(v), left(l), right(r) {}
-};
-
-int main() {
-    int n;
-    cin >> n;
-    vector<string> tokens(n);
-    for (int i = 0; i < n; i++) cin >> tokens[i];
-    int pVal, qVal;
-    cin >> pVal >> qVal;
-
-    // 将层序标记构造成二叉树（TreeNode），按值找到 p、q 两个节点，
-    // 求最近公共祖先后用 cout 输出它的值
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个标记（整数或 null，层序），第三行 p 的值，第四行 q 的值` },
   },
 
   solutions: {
@@ -208,45 +145,51 @@ TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const tokens = n > 0 ? lines[1].trim().split(/\\s+/) : [];
-const pVal = Number(lines[2]);
-const qVal = Number(lines[3]);
-const arr = tokens.map((t) => (t === 'null' ? null : Number(t)));
+      javascript: `const fs = require('node:fs');
 
-// 层序数组构造二叉树
-function buildTree(a) {
-  if (a.length === 0 || a[0] === null) return null;
-  const nodes = a.map((v) => (v === null ? null : { val: v, left: null, right: null }));
-  let j = 1;
-  for (let i = 0; i < nodes.length; i++) {
-    if (nodes[i] === null) continue;
-    if (j < nodes.length) nodes[i].left = nodes[j++];
-    if (j < nodes.length) nodes[i].right = nodes[j++];
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const tokens = n > 0 ? lines[1].trim().split(/\\s+/) : [];
+  const pVal = Number(lines[2]);
+  const qVal = Number(lines[3]);
+  const arr = tokens.map((t) => (t === 'null' ? null : Number(t)));
+
+  // 层序数组构造二叉树
+  function buildTree(a) {
+    if (a.length === 0 || a[0] === null) return null;
+    const nodes = a.map((v) => (v === null ? null : { val: v, left: null, right: null }));
+    let j = 1;
+    for (let i = 0; i < nodes.length; i++) {
+      if (nodes[i] === null) continue;
+      if (j < nodes.length) nodes[i].left = nodes[j++];
+      if (j < nodes.length) nodes[i].right = nodes[j++];
+    }
+    return nodes[0];
   }
-  return nodes[0];
+
+  // 按值查找节点（题目保证值唯一且存在）
+  function find(root, val) {
+    if (root === null) return null;
+    if (root.val === val) return root;
+    return find(root.left, val) || find(root.right, val);
+  }
+
+  // 后序遍历求最近公共祖先
+  function lca(root, p, q) {
+    if (root === null || root === p || root === q) return root;
+    const left = lca(root.left, p, q);
+    const right = lca(root.right, p, q);
+    if (left !== null && right !== null) return root;
+    return left !== null ? left : right;
+  }
+
+  const root = buildTree(arr);
+  const ans = lca(root, find(root, pVal), find(root, qVal));
+  console.log(ans === null ? null : ans.val);
 }
 
-// 按值查找节点（题目保证值唯一且存在）
-function find(root, val) {
-  if (root === null) return null;
-  if (root.val === val) return root;
-  return find(root.left, val) || find(root.right, val);
-}
-
-// 后序遍历求最近公共祖先
-function lca(root, p, q) {
-  if (root === null || root === p || root === q) return root;
-  const left = lca(root.left, p, q);
-  const right = lca(root.right, p, q);
-  if (left !== null && right !== null) return root;
-  return left !== null ? left : right;
-}
-
-const root = buildTree(arr);
-const ans = lca(root, find(root, pVal), find(root, qVal));
-console.log(ans === null ? null : ans.val);
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

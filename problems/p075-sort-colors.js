@@ -90,62 +90,13 @@ var sortColors = function(nums) {
     # 原地修改 nums，无需返回值
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-void sortColors(vector<int>& nums) {
+      cpp: `void sortColors(vector<int>& nums) {
     // 原地修改 nums，无需返回值
     // TODO: 在这里实现
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数（仅 0/1/2）
-const lines = input.trim().split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-
-// 在这里原地排序 nums，并用 console.log(nums.join(' ')) 输出结果
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数（仅 0/1/2）
-import sys
-
-lines = sys.stdin.read().split('\\n')
-nums = list(map(int, lines[1].split()))
-
-# 在这里原地排序 nums，并用 print(' '.join(map(str, nums))) 输出结果
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数（仅 0/1/2）
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> nums(n);
-    for (int i = 0; i < n; i++) cin >> nums[i];
-
-    // 在这里原地排序 nums，并用 cout 空格分隔输出结果（末尾换行）
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数（仅 0/1/2）` },
   },
 
   solutions: {
@@ -212,22 +163,28 @@ void sortColors(vector<int>& nums) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
+      javascript: `const fs = require('node:fs');
 
-let lo = 0, i = 0, hi = nums.length - 1;
-while (i <= hi) {
-  if (nums[i] === 0) {
-    const t = nums[lo]; nums[lo] = nums[i]; nums[i] = t;
-    lo++; i++;
-  } else if (nums[i] === 2) {
-    const t = nums[hi]; nums[hi] = nums[i]; nums[i] = t;
-    hi--;
-  } else {
-    i++;
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
+
+  let lo = 0, i = 0, hi = nums.length - 1;
+  while (i <= hi) {
+    if (nums[i] === 0) {
+      const t = nums[lo]; nums[lo] = nums[i]; nums[i] = t;
+      lo++; i++;
+    } else if (nums[i] === 2) {
+      const t = nums[hi]; nums[hi] = nums[i]; nums[i] = t;
+      hi--;
+    } else {
+      i++;
+    }
   }
+  console.log(nums.join(' '));
 }
-console.log(nums.join(' '));
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

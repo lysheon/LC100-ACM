@@ -153,12 +153,7 @@ class MedianFinder:
     def findMedian(self):
         pass
 `,
-      cpp: `#include <vector>
-#include <queue>
-#include <functional>
-using namespace std;
-
-// 设计数据流中位数结构：addNum O(log n)，findMedian O(1)
+      cpp: `// 设计数据流中位数结构：addNum O(log n)，findMedian O(1)
 class MedianFinder {
 public:
     MedianFinder() {
@@ -174,88 +169,7 @@ public:
 };
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n；随后 n 行，每行为 "MedianFinder" / "addNum num" / "findMedian"
-// 输出：findMedian 输出中位数，MedianFinder / addNum 输出 null
-class MedianFinder {
-  constructor() {
-    
-  }
-  addNum(num) {
-    
-  }
-  findMedian() {
-    
-  }
-}
-
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-let mf = null;
-for (let i = 1; i <= n; i++) {
-  const parts = lines[i].trim().split(/\\s+/);
-  const op = parts[0];
-  // 在这里根据 op 分发操作并用 console.log 输出结果
-}
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n；随后 n 行，每行为 "MedianFinder" / "addNum num" / "findMedian"
-# 输出：findMedian 输出中位数，MedianFinder / addNum 输出 null
-import sys
-
-class MedianFinder:
-    def __init__(self):
-        pass
-
-    def addNum(self, num):
-        pass
-
-    def findMedian(self):
-        pass
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-mf = None
-for i in range(1, n + 1):
-    parts = lines[i].split()
-    op = parts[0]
-    # 在这里根据 op 分发操作并用 print 输出结果
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n；随后 n 行，每行为 "MedianFinder" / "addNum num" / "findMedian"
-// 输出：findMedian 输出中位数，MedianFinder / addNum 输出 null
-#include <iostream>
-#include <string>
-using namespace std;
-
-class MedianFinder {
-public:
-    MedianFinder() {
-        // TODO: 在这里初始化
-    }
-    void addNum(int num) {
-        // TODO: 在这里实现
-    }
-    double findMedian() {
-        // TODO: 在这里实现
-        return 0;
-    }
-};
-
-int main() {
-    int n;
-    cin >> n;
-    MedianFinder* mf = nullptr;
-    for (int i = 0; i < n; i++) {
-        string op;
-        cin >> op;
-        // 在这里根据 op 分发操作并用 cout 输出结果
-    }
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n；随后 n 行，每行为 "MedianFinder" / "addNum num" / "findMedian"` },
   },
 
   solutions: {
@@ -383,81 +297,87 @@ public:
 `,
     },
     acm: {
-      javascript: `function heapPush(heap, val, cmp) {
-  heap.push(val);
-  let i = heap.length - 1;
-  while (i > 0) {
-    const p = (i - 1) >> 1;
-    if (!cmp(heap[i], heap[p])) break;
-    const t = heap[i];
-    heap[i] = heap[p];
-    heap[p] = t;
-    i = p;
-  }
-}
-function heapPop(heap, cmp) {
-  const top = heap[0];
-  const last = heap.pop();
-  if (heap.length > 0) {
-    heap[0] = last;
-    let i = 0;
-    for (;;) {
-      const l = i * 2 + 1;
-      const r = l + 1;
-      let best = i;
-      if (l < heap.length && cmp(heap[l], heap[best])) best = l;
-      if (r < heap.length && cmp(heap[r], heap[best])) best = r;
-      if (best === i) break;
+      javascript: `const fs = require('node:fs');
+
+function main(input) {
+  function heapPush(heap, val, cmp) {
+    heap.push(val);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (!cmp(heap[i], heap[p])) break;
       const t = heap[i];
-      heap[i] = heap[best];
-      heap[best] = t;
-      i = best;
+      heap[i] = heap[p];
+      heap[p] = t;
+      i = p;
     }
   }
-  return top;
-}
-
-const maxFirst = (a, b) => a > b;
-const minFirst = (a, b) => a < b;
-
-class MedianFinder {
-  constructor() {
-    this.small = [];
-    this.large = [];
+  function heapPop(heap, cmp) {
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length > 0) {
+      heap[0] = last;
+      let i = 0;
+      for (;;) {
+        const l = i * 2 + 1;
+        const r = l + 1;
+        let best = i;
+        if (l < heap.length && cmp(heap[l], heap[best])) best = l;
+        if (r < heap.length && cmp(heap[r], heap[best])) best = r;
+        if (best === i) break;
+        const t = heap[i];
+        heap[i] = heap[best];
+        heap[best] = t;
+        i = best;
+      }
+    }
+    return top;
   }
-  addNum(num) {
-    if (this.small.length === this.large.length) {
-      heapPush(this.small, num, maxFirst);
-      heapPush(this.large, heapPop(this.small, maxFirst), minFirst);
-    } else {
-      heapPush(this.large, num, minFirst);
-      heapPush(this.small, heapPop(this.large, minFirst), maxFirst);
+
+  const maxFirst = (a, b) => a > b;
+  const minFirst = (a, b) => a < b;
+
+  class MedianFinder {
+    constructor() {
+      this.small = [];
+      this.large = [];
+    }
+    addNum(num) {
+      if (this.small.length === this.large.length) {
+        heapPush(this.small, num, maxFirst);
+        heapPush(this.large, heapPop(this.small, maxFirst), minFirst);
+      } else {
+        heapPush(this.large, num, minFirst);
+        heapPush(this.small, heapPop(this.large, minFirst), maxFirst);
+      }
+    }
+    findMedian() {
+      if (this.small.length === this.large.length) {
+        return (this.small[0] + this.large[0]) / 2;
+      }
+      return this.large[0];
     }
   }
-  findMedian() {
-    if (this.small.length === this.large.length) {
-      return (this.small[0] + this.large[0]) / 2;
+
+  const lines = input.trim().split('\\n');
+  const n = Number(lines[0]);
+  let mf = null;
+  for (let i = 1; i <= n; i++) {
+    const parts = lines[i].trim().split(/\\s+/);
+    const op = parts[0];
+    if (op === 'MedianFinder') {
+      mf = new MedianFinder();
+      console.log('null');
+    } else if (op === 'addNum') {
+      mf.addNum(Number(parts[1]));
+      console.log('null');
+    } else if (op === 'findMedian') {
+      console.log(mf.findMedian());
     }
-    return this.large[0];
   }
 }
 
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-let mf = null;
-for (let i = 1; i <= n; i++) {
-  const parts = lines[i].trim().split(/\\s+/);
-  const op = parts[0];
-  if (op === 'MedianFinder') {
-    mf = new MedianFinder();
-    console.log('null');
-  } else if (op === 'addNum') {
-    mf.addNum(Number(parts[1]));
-    console.log('null');
-  } else if (op === 'findMedian') {
-    console.log(mf.findMedian());
-  }
-}
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 import heapq

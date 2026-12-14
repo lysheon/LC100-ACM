@@ -10,7 +10,7 @@ export const CPP_SENTINEL = '@@JUDGE@@';
 
 // ---------- C++ 运行期 preamble：结构体 / 构造器 / 序列化器 ----------
 
-const CPP_PREAMBLE = `#include <iostream>
+const CPP_DRIVER = `#include <iostream>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -23,6 +23,13 @@ const CPP_PREAMBLE = `#include <iostream>
 #include <unordered_set>
 #include <cstdio>
 
+class __JudgeError : public std::runtime_error {
+ public:
+  explicit __JudgeError(const std::string& msg) : std::runtime_error(msg) {}
+};
+`;
+
+const CPP_NODES = `
 struct ListNode {
   int val;
   ListNode* next;
@@ -41,11 +48,9 @@ struct RandomNode {
   explicit RandomNode(int v = 0) : val(v), next(nullptr), random(nullptr) {}
 };
 
-class __JudgeError : public std::runtime_error {
- public:
-  explicit __JudgeError(const std::string& msg) : std::runtime_error(msg) {}
-};
+`;
 
+const CPP_HELPERS = `
 static ListNode* __buildList(const std::vector<int>& arr) {
   ListNode dummy;
   ListNode* cur = &dummy;
@@ -566,11 +571,11 @@ function cppDesignMain(problem) {
   return 'int main() {\n' + cases.join('\n') + '\nreturn 0;\n}\n';
 }
 
-// 生成完整可编译的 C++ 源码：preamble + 用户代码 + harness main。
+// 仅将节点声明放在解答之前，判题器的头文件对解答不可见。
 // 用户代码前加 #line 1 "solution"，编译报错的行号即编辑器行号。
 export function cppCoreSource(problem, code) {
   const main = problem.design ? cppDesignMain(problem) : cppCoreMain(problem);
-  return CPP_PREAMBLE + '\n#line 1 "solution"\n' + code + '\n#line 1 "judge_main"\n' + main;
+  return CPP_NODES + '\n#line 1 "solution"\n' + code + '\n#line 1 "judge_main"\n' + CPP_DRIVER + CPP_HELPERS + main;
 }
 
 // ACM 模式：用户代码即完整程序（自带 main），原样提交

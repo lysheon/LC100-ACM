@@ -81,74 +81,14 @@ var canPartition = function(nums) {
     # 能分割成两个等和子集返回 True，否则返回 False
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 能分割成两个等和子集返回 true，否则返回 false
+      cpp: `// 能分割成两个等和子集返回 true，否则返回 false
 bool canPartition(vector<int>& nums) {
     // TODO: 在这里实现
     return false;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数；输出 true 或 false（小写）
-const lines = input.trim().split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-
-// 在这里写你的代码，用 console.log('true' / 'false') 输出结果
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数；输出 true 或 false（小写）
-import sys
-
-lines = sys.stdin.read().split('\\n')
-nums = list(map(int, lines[1].split()))
-
-# 在这里写你的代码，用 print('true' if ok else 'false') 输出结果
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数；输出 true 或 false（小写）
-#include <iostream>
-#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> nums(n);
-    for (int i = 0; i < n; i++) cin >> nums[i];
-
-    // 在这里写你的代码，用 cout << (ok ? "true" : "false") 输出结果
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数；输出 true 或 false（小写）` },
   },
 
   solutions: {
@@ -220,26 +160,32 @@ bool canPartition(vector<int>& nums) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const nums = lines[1].trim().split(/\\s+/).map(Number);
+      javascript: `const fs = require('node:fs');
 
-let sum = 0;
-for (const x of nums) sum += x;
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const n = Number(lines[0]);
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
 
-let ok = false;
-if (sum % 2 === 0) {
-  const target = sum / 2;
-  const dp = new Array(target + 1).fill(false);
-  dp[0] = true;
-  for (const x of nums) {
-    for (let j = target; j >= x; j--) {
-      if (dp[j - x]) dp[j] = true;
+  let sum = 0;
+  for (const x of nums) sum += x;
+
+  let ok = false;
+  if (sum % 2 === 0) {
+    const target = sum / 2;
+    const dp = new Array(target + 1).fill(false);
+    dp[0] = true;
+    for (const x of nums) {
+      for (let j = target; j >= x; j--) {
+        if (dp[j - x]) dp[j] = true;
+      }
     }
+    ok = dp[target];
   }
-  ok = dp[target];
+  console.log(ok ? 'true' : 'false');
 }
-console.log(ok ? 'true' : 'false');
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

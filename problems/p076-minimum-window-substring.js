@@ -85,65 +85,14 @@ var minWindow = function(s, t) {
     # 返回 s 中涵盖 t 所有字符的最小子串，无解返回空串
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-string minWindow(string s, string t) {
+      cpp: `string minWindow(string s, string t) {
     // 返回 s 中涵盖 t 所有字符的最小子串，无解返回空串
     // TODO: 在这里实现
     return "";
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 s，第二行 t（均不含空格）
-const lines = input.split('\\n');
-const s = lines[0];
-const t = lines[1];
-
-// 在这里写你的代码，用 console.log 输出最小覆盖子串（无解输出空行）
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 s，第二行 t（均不含空格）
-import sys
-
-lines = sys.stdin.read().split('\\n')
-s = lines[0]
-t = lines[1]
-
-# 在这里写你的代码，用 print 输出最小覆盖子串（无解输出空行）
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 s，第二行 t（均不含空格）
-#include <iostream>
-#include <string>
-#include <vector>
-using namespace std;
-
-int main() {
-    string s, t;
-    getline(cin, s);
-    getline(cin, t);
-
-    // 在这里写你的代码，用 cout 输出最小覆盖子串（无解输出空行）
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 s，第二行 t（均不含空格）` },
   },
 
   solutions: {
@@ -248,36 +197,42 @@ string minWindow(string s, string t) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const s = lines[0];
-const t = lines[1];
+      javascript: `const fs = require('node:fs');
 
-const need = new Map();
-for (const ch of t) need.set(ch, (need.get(ch) || 0) + 1);
-let missing = t.length;
-let start = 0;
-let minLen = Infinity;
-let left = 0;
-for (let right = 0; right < s.length; right++) {
-  const c = s[right];
-  if (need.has(c)) {
-    if (need.get(c) > 0) missing--;
-    need.set(c, need.get(c) - 1);
-  }
-  while (missing === 0) {
-    if (right - left + 1 < minLen) {
-      minLen = right - left + 1;
-      start = left;
+function main(input) {
+  const lines = input.split('\\n');
+  const s = lines[0];
+  const t = lines[1];
+
+  const need = new Map();
+  for (const ch of t) need.set(ch, (need.get(ch) || 0) + 1);
+  let missing = t.length;
+  let start = 0;
+  let minLen = Infinity;
+  let left = 0;
+  for (let right = 0; right < s.length; right++) {
+    const c = s[right];
+    if (need.has(c)) {
+      if (need.get(c) > 0) missing--;
+      need.set(c, need.get(c) - 1);
     }
-    const d = s[left];
-    if (need.has(d)) {
-      need.set(d, need.get(d) + 1);
-      if (need.get(d) > 0) missing++;
+    while (missing === 0) {
+      if (right - left + 1 < minLen) {
+        minLen = right - left + 1;
+        start = left;
+      }
+      const d = s[left];
+      if (need.has(d)) {
+        need.set(d, need.get(d) + 1);
+        if (need.get(d) > 0) missing++;
+      }
+      left++;
     }
-    left++;
   }
+  console.log(minLen === Infinity ? '' : s.slice(start, start + minLen));
 }
-console.log(minLen === Infinity ? '' : s.slice(start, start + minLen));
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

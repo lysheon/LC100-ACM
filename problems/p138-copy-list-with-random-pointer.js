@@ -104,21 +104,7 @@ var copyRandomList = function(head) {
     # 返回深拷贝后的头节点；判题环境不提供节点类，需要新建节点时请自行定义
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 判题环境已预定义 struct RandomNode（val/next/random）与构造函数 RandomNode(v)，请勿重复定义
+      cpp: `// 判题环境已预定义 struct RandomNode（val/next/random）与构造函数 RandomNode(v)，请勿重复定义
 // head 为带 random 指针链表的头节点
 // 返回深拷贝后的头节点（必须由全新节点组成，且不得修改原链表）
 RandomNode* copyRandomList(RandomNode* head) {
@@ -127,57 +113,7 @@ RandomNode* copyRandomList(RandomNode* head) {
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n；随后 n 行，每行为 "值 random下标"（random 为空时写 -1）
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-
-// 构造带 random 指针的链表（节点为 { val, next, random } 对象），
-// 完成深拷贝后逐行输出 "值 random下标"
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n；随后 n 行，每行为 "值 random下标"（random 为空时写 -1）
-import sys
-
-class Node:
-    def __init__(self, val=0, next=None, random=None):
-        self.val = val
-        self.next = next
-        self.random = random
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-
-# 构造带 random 指针的链表，完成深拷贝后逐行输出 "值 random下标"
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n；随后 n 行，每行为 "值 random下标"（random 为空时写 -1）
-#include <iostream>
-#include <vector>
-#include <unordered_map>
-using namespace std;
-
-struct Node {
-    int val;
-    Node* next;
-    Node* random;
-    Node(int v = 0) : val(v), next(nullptr), random(nullptr) {}
-};
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> vals(n), rIdx(n);
-    for (int i = 0; i < n; i++) cin >> vals[i] >> rIdx[i];
-
-    // 构造带 random 指针的链表，完成深拷贝后逐行输出 "值 random下标"（random 为空输出 -1）
-    // TODO: 在这里实现
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n；随后 n 行，每行为 "值 random下标"（random 为空时写 -1）` },
   },
 
   solutions: {
@@ -264,50 +200,56 @@ RandomNode* copyRandomList(RandomNode* head) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
+      javascript: `const fs = require('node:fs');
 
-// 构造带 random 指针的链表（节点为 { val, next, random } 对象）
-const nodes = [];
-const rIdx = [];
-for (let i = 0; i < n; i++) {
-  const parts = lines[i + 1].trim().split(/\\s+/);
-  nodes.push({ val: Number(parts[0]), next: null, random: null });
-  rIdx.push(Number(parts[1]));
-}
-for (let i = 0; i < n; i++) {
-  nodes[i].next = i + 1 < n ? nodes[i + 1] : null;
-  nodes[i].random = rIdx[i] === -1 ? null : nodes[rIdx[i]];
-}
-const head = n > 0 ? nodes[0] : null;
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
 
-// 哈希表深拷贝：第一遍建拷贝节点，第二遍接线
-const map = new Map(); // 原节点 -> 拷贝节点
-let cur = head;
-while (cur !== null) {
-  map.set(cur, { val: cur.val, next: null, random: null });
-  cur = cur.next;
-}
-cur = head;
-while (cur !== null) {
-  const copy = map.get(cur);
-  copy.next = cur.next === null ? null : map.get(cur.next);
-  copy.random = cur.random === null ? null : map.get(cur.random);
-  cur = cur.next;
+  // 构造带 random 指针的链表（节点为 { val, next, random } 对象）
+  const nodes = [];
+  const rIdx = [];
+  for (let i = 0; i < n; i++) {
+    const parts = lines[i + 1].trim().split(/\\s+/);
+    nodes.push({ val: Number(parts[0]), next: null, random: null });
+    rIdx.push(Number(parts[1]));
+  }
+  for (let i = 0; i < n; i++) {
+    nodes[i].next = i + 1 < n ? nodes[i + 1] : null;
+    nodes[i].random = rIdx[i] === -1 ? null : nodes[rIdx[i]];
+  }
+  const head = n > 0 ? nodes[0] : null;
+
+  // 哈希表深拷贝：第一遍建拷贝节点，第二遍接线
+  const map = new Map(); // 原节点 -> 拷贝节点
+  let cur = head;
+  while (cur !== null) {
+    map.set(cur, { val: cur.val, next: null, random: null });
+    cur = cur.next;
+  }
+  cur = head;
+  while (cur !== null) {
+    const copy = map.get(cur);
+    copy.next = cur.next === null ? null : map.get(cur.next);
+    copy.random = cur.random === null ? null : map.get(cur.random);
+    cur = cur.next;
+  }
+
+  // 序列化拷贝链表并输出
+  const copies = [];
+  cur = head === null ? null : map.get(head);
+  while (cur !== null) {
+    copies.push(cur);
+    cur = cur.next;
+  }
+  const index = new Map(); // 拷贝节点 -> 下标
+  copies.forEach((node, i) => index.set(node, i));
+  for (const node of copies) {
+    console.log(node.val + ' ' + (node.random === null ? -1 : index.get(node.random)));
+  }
 }
 
-// 序列化拷贝链表并输出
-const copies = [];
-cur = head === null ? null : map.get(head);
-while (cur !== null) {
-  copies.push(cur);
-  cur = cur.next;
-}
-const index = new Map(); // 拷贝节点 -> 下标
-copies.forEach((node, i) => index.set(node, i));
-for (const node of copies) {
-  console.log(node.val + ' ' + (node.random === null ? -1 : index.get(node.random)));
-}
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

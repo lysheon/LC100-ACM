@@ -4,8 +4,7 @@
 // - retry/upgrade：加载失败后可重试，并将降级编辑区中的内容无损升级到 Monaco
 
 import { getThemePref } from './store.js';
-import { registerAlgoIntelliSense } from './intellisense.js';
-import { TS_CONSOLE } from './languages.js';
+import { TS_NODE } from './languages.js';
 
 const MONACO_CDN = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs';
 // 本地自托管的 Monaco（vendor/monaco/vs），离线可用；缺失或加载失败时回退 CDN。
@@ -77,11 +76,19 @@ function configureMonaco(monaco) {
   tsDefaults.setCompilerOptions({
     target: monaco.languages.typescript.ScriptTarget.ES2022,
     lib: ['lib.es2022.d.ts'],
+    esModuleInterop: true,
+    module: monaco.languages.typescript.ModuleKind.CommonJS,
     allowNonTsExtensions: true,
     skipLibCheck: true,
   });
-  tsDefaults.addExtraLib(TS_CONSOLE + '\ndeclare const input: string;', 'lc100-acm.d.ts');
-  registerAlgoIntelliSense(monaco);
+  tsDefaults.addExtraLib(TS_NODE, 'file:///lc100-node.d.ts');
+  // 只有当前文档的单词能进入候选列表。保留语言服务的语法诊断。
+  for (const defaults of [jsDefaults, tsDefaults]) {
+    defaults.setModeConfiguration({
+      ...defaults.modeConfiguration,
+      completionItems: false, signatureHelp: false, hovers: false, codeActions: false,
+    });
+  }
   configuredMonaco.add(monaco);
 }
 
@@ -182,7 +189,7 @@ function loadMonaco() {
 // 返回统一接口 { getValue, setValue, setLanguage, setError, clearError, layout, retry, upgrade, dispose }
 // setError(line, message)：在某行标红（line 为空则仅清除）；无行号时也可只显示提示
 // lazy: true 时不自动加载 Monaco，由调用方在首次聚焦或进入视口时再调 upgrade() 升级
-export async function createEditor(container, { language, value, onChange, lazy = false }) {
+export async function createEditor(container, { language, value, onChange, lazy = false, legacyInput = false }) {
   let currentLanguage = language;
   let currentValue = String(value ?? '');
   let currentError = null;
@@ -191,6 +198,16 @@ export async function createEditor(container, { language, value, onChange, lazy 
   let disposed = false;
   let upgradePromise = null;
   let backend = null;
+  let inputLib = null;
+
+  function syncInputType() {
+    inputLib?.dispose();
+    inputLib = null;
+    if (legacyInput && currentLanguage === 'typescript' && backend) {
+      inputLib = backend.monaco.languages.typescript.typescriptDefaults.addExtraLib(
+        'declare const input: string;', 'file:///lc100-legacy.d.ts');
+    }
+  }
 
   const textarea = document.createElement('textarea');
   textarea.className = 'editor-fallback';
@@ -304,14 +321,15 @@ export async function createEditor(container, { language, value, onChange, lazy 
           renderWhitespace: 'none',
           quickSuggestions: { other: true, comments: false, strings: false },
           quickSuggestionsDelay: 50,
-          suggestOnTriggerCharacters: true,
+          suggestOnTriggerCharacters: false,
           acceptSuggestionOnEnter: 'on',
-          acceptSuggestionOnCommitCharacter: true,
-          snippetSuggestions: 'top',
+          acceptSuggestionOnCommitCharacter: false,
+          snippetSuggestions: 'none',
           suggestSelection: 'first',
-          tabCompletion: 'on',
+          tabCompletion: 'off',
           wordBasedSuggestions: 'currentDocument',
-          parameterHints: { enabled: true, cycle: true },
+          parameterHints: { enabled: false },
+          inlineSuggest: { enabled: false },
           autoIndent: 'full',
           matchBrackets: 'always',
           autoClosingBrackets: 'always',
@@ -319,15 +337,10 @@ export async function createEditor(container, { language, value, onChange, lazy 
           bracketPairColorization: { enabled: true },
           suggest: {
             showWords: true,
-            showSnippets: true,
-            showKeywords: true,
-            showMethods: true,
-            showFunctions: true,
-            showClasses: true,
-            showConstants: true,
-            preview: true,
-            insertMode: 'replace',
-            filterGraceful: true,
+            showSnippets: false,
+            preview: false,
+            insertMode: 'insert',
+            filterGraceful: false,
           },
           renderLineHighlight: 'line',
           smoothScrolling: true,
@@ -371,6 +384,7 @@ export async function createEditor(container, { language, value, onChange, lazy 
           if (typeof onChange === 'function') onChange(currentValue);
         });
         backend = { monaco, mount, model, editor, contentDisposable, mouseDisposable, renderDecorations };
+        syncInputType();
         renderDecorations();
         applyMonacoError();
 
@@ -412,8 +426,10 @@ export async function createEditor(container, { language, value, onChange, lazy 
       if (backend) backend.editor.setValue(currentValue);
       else textarea.value = currentValue;
     },
-    setLanguage: (nextLanguage) => {
+    setLanguage: (nextLanguage, useInput = false) => {
       currentLanguage = nextLanguage;
+      legacyInput = useInput;
+      syncInputType();
       if (backend) backend.monaco.editor.setModelLanguage(backend.model, currentLanguage);
     },
     setError: (line, message) => {
@@ -444,6 +460,7 @@ export async function createEditor(container, { language, value, onChange, lazy 
     dispose: () => {
       if (disposed) return;
       disposed = true;
+      inputLib?.dispose();
 
       textarea.removeEventListener('input', emitChange);
       textarea.removeEventListener('keydown', handleIndentKeydown);

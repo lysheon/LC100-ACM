@@ -83,65 +83,14 @@ var rob = function(nums) {
     # 返回不触动警报能偷到的最高金额
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回不触动警报能偷到的最高金额
+      cpp: `// 返回不触动警报能偷到的最高金额
 int rob(vector<int>& nums) {
     // TODO: 在这里实现
     return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个非负整数
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-
-// 在这里写你的代码，用 console.log(金额) 输出最高金额
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个非负整数
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-nums = list(map(int, lines[1].split())) if n > 0 else []
-
-# 在这里写你的代码，用 print(金额) 输出最高金额
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个非负整数
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> nums(n);
-    for (int i = 0; i < n; i++) cin >> nums[i];
-
-    // 在这里写你的代码，用 cout << 金额 << endl 输出最高金额
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个非负整数` },
   },
 
   solutions: {
@@ -191,19 +140,25 @@ int rob(vector<int>& nums) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+      javascript: `const fs = require('node:fs');
 
-let prev2 = 0;
-let prev1 = 0;
-for (const x of nums) {
-  const cur = Math.max(prev1, prev2 + x);
-  prev2 = prev1;
-  prev1 = cur;
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const n = Number(lines[0]);
+  const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+
+  let prev2 = 0;
+  let prev1 = 0;
+  for (const x of nums) {
+    const cur = Math.max(prev1, prev2 + x);
+    prev2 = prev1;
+    prev1 = cur;
+  }
+
+  console.log(prev1);
 }
 
-console.log(prev1);
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

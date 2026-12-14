@@ -88,59 +88,14 @@ var uniquePaths = function(m, n) {
     # 返回从网格左上角到右下角的不同路径总数
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-int uniquePaths(int m, int n) {
+      cpp: `int uniquePaths(int m, int n) {
     // 返回从网格左上角到右下角的不同路径总数
     // TODO: 在这里实现
     return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：仅一行，两个整数 m n（空格分隔）
-const [m, n] = input.trim().split(/\\s+/).map(Number);
-
-// 在这里写你的代码，用 console.log 输出路径总数
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：仅一行，两个整数 m n（空格分隔）
-import sys
-
-m, n = map(int, sys.stdin.read().split())
-
-# 在这里写你的代码，用 print 输出路径总数
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：仅一行，两个整数 m n（空格分隔）
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int m, n;
-    cin >> m >> n;
-
-    // 在这里写你的代码，用 cout 输出路径总数
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `仅一行，两个整数 m n（空格分隔）` },
   },
 
   solutions: {
@@ -188,15 +143,21 @@ int uniquePaths(int m, int n) {
 `,
     },
     acm: {
-      javascript: `const [m, n] = input.trim().split(/\\s+/).map(Number);
+      javascript: `const fs = require('node:fs');
 
-const dp = new Array(n).fill(1);
-for (let i = 1; i < m; i++) {
-  for (let j = 1; j < n; j++) {
-    dp[j] += dp[j - 1];
+function main(input) {
+  const [m, n] = input.trim().split(/\\s+/).map(Number);
+
+  const dp = new Array(n).fill(1);
+  for (let i = 1; i < m; i++) {
+    for (let j = 1; j < n; j++) {
+      dp[j] += dp[j - 1];
+    }
   }
+  console.log(dp[n - 1]);
 }
-console.log(dp[n - 1]);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

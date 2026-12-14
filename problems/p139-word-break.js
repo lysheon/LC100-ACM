@@ -90,69 +90,14 @@ var wordBreak = function(s, wordDict) {
     # 判断 s 能否由 wordDict 中的单词（可重复使用）拼成，返回 True / False
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-bool wordBreak(string s, vector<string> wordDict) {
+      cpp: `bool wordBreak(string s, vector<string> wordDict) {
     // 判断 s 能否由 wordDict 中的单词（可重复使用）拼成，返回 true / false
     // TODO: 在这里实现
     return false;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 s，第二行 m，第三行 m 个单词（空格分隔）
-const lines = input.split('\\n');
-const s = lines[0];
-const wordDict = lines[2].trim().split(/\\s+/);
-
-// 在这里写你的代码，用 console.log 输出 true 或 false（小写）
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 s，第二行 m，第三行 m 个单词（空格分隔）
-import sys
-
-lines = sys.stdin.read().split('\\n')
-s = lines[0]
-m = int(lines[1])
-word_dict = lines[2].split()
-
-# 在这里写你的代码，用 print 输出 true 或 false（小写）
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 s，第二行 m，第三行 m 个单词（空格分隔）
-#include <iostream>
-#include <string>
-#include <vector>
-#include <unordered_set>
-using namespace std;
-
-int main() {
-    string s;
-    getline(cin, s);
-    int m;
-    cin >> m;
-    vector<string> wordDict(m);
-    for (int i = 0; i < m; i++) cin >> wordDict[i];
-
-    // 在这里写你的代码，用 cout 输出 true 或 false（小写），行尾换行
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 s，第二行 m，第三行 m 个单词（空格分隔）` },
   },
 
   solutions: {
@@ -220,24 +165,30 @@ bool wordBreak(string s, vector<string> wordDict) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const s = lines[0];
-const wordDict = lines[2].trim().split(/\\s+/);
+      javascript: `const fs = require('node:fs');
 
-const dict = new Set(wordDict);
-const n = s.length;
-// dp[i] = s 的前 i 个字符能否由字典单词拼成
-const dp = new Array(n + 1).fill(false);
-dp[0] = true;
-for (let i = 1; i <= n; i++) {
-  for (let j = 0; j < i; j++) {
-    if (dp[j] && dict.has(s.slice(j, i))) {
-      dp[i] = true;
-      break;
+function main(input) {
+  const lines = input.split('\\n');
+  const s = lines[0];
+  const wordDict = lines[2].trim().split(/\\s+/);
+
+  const dict = new Set(wordDict);
+  const n = s.length;
+  // dp[i] = s 的前 i 个字符能否由字典单词拼成
+  const dp = new Array(n + 1).fill(false);
+  dp[0] = true;
+  for (let i = 1; i <= n; i++) {
+    for (let j = 0; j < i; j++) {
+      if (dp[j] && dict.has(s.slice(j, i))) {
+        dp[i] = true;
+        break;
+      }
     }
   }
+  console.log(dp[n] ? 'true' : 'false');
 }
-console.log(dp[n] ? 'true' : 'false');
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

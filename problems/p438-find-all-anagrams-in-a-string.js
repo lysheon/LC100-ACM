@@ -84,75 +84,14 @@ var findAnagrams = function(s, p) {
     # 返回所有异位词子串的起始下标
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回所有异位词子串的起始下标
+      cpp: `// 返回所有异位词子串的起始下标
 vector<int> findAnagrams(string s, string p) {
     // TODO: 在这里实现
     return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 s，第二行 p（均不含空格）
-const lines = input.split('\\n');
-const s = lines[0];
-const p = lines[1];
-
-// 在这里写你的代码，用 console.log 输出所有起始下标（空格分隔，无答案输出空行）
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 s，第二行 p（均不含空格）
-import sys
-
-lines = sys.stdin.read().split('\\n')
-s = lines[0]
-p = lines[1]
-
-# 在这里写你的代码，用 print 输出所有起始下标（空格分隔，无答案输出空行）
-`,
-      cpp: `// ACM 模式：用 cin/getline 读输入，用 cout 输出答案
-// 输入格式：第一行 s，第二行 p（均不含空格）
-#include <iostream>
-#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-int main() {
-    string s, p;
-    getline(cin, s);
-    getline(cin, p);
-
-    // 在这里写你的代码，用 cout 输出所有起始下标（空格分隔，无答案输出空行）
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 s，第二行 p（均不含空格）` },
   },
 
   solutions: {
@@ -238,33 +177,39 @@ vector<int> findAnagrams(string s, string p) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const s = lines[0];
-const p = lines[1];
+      javascript: `const fs = require('node:fs');
 
-const m = s.length;
-const n = p.length;
-const res = [];
-const base = 'a'.charCodeAt(0);
-const cntS = new Array(26).fill(0);
-const cntP = new Array(26).fill(0);
-for (let i = 0; i < n; i++) cntP[p.charCodeAt(i) - base]++;
-if (m >= n) {
-  for (let i = 0; i < n; i++) cntS[s.charCodeAt(i) - base]++;
-  const same = function() {
-    for (let i = 0; i < 26; i++) {
-      if (cntS[i] !== cntP[i]) return false;
+function main(input) {
+  const lines = input.split('\\n');
+  const s = lines[0];
+  const p = lines[1];
+
+  const m = s.length;
+  const n = p.length;
+  const res = [];
+  const base = 'a'.charCodeAt(0);
+  const cntS = new Array(26).fill(0);
+  const cntP = new Array(26).fill(0);
+  for (let i = 0; i < n; i++) cntP[p.charCodeAt(i) - base]++;
+  if (m >= n) {
+    for (let i = 0; i < n; i++) cntS[s.charCodeAt(i) - base]++;
+    const same = function() {
+      for (let i = 0; i < 26; i++) {
+        if (cntS[i] !== cntP[i]) return false;
+      }
+      return true;
+    };
+    if (same()) res.push(0);
+    for (let i = n; i < m; i++) {
+      cntS[s.charCodeAt(i) - base]++;
+      cntS[s.charCodeAt(i - n) - base]--;
+      if (same()) res.push(i - n + 1);
     }
-    return true;
-  };
-  if (same()) res.push(0);
-  for (let i = n; i < m; i++) {
-    cntS[s.charCodeAt(i) - base]++;
-    cntS[s.charCodeAt(i - n) - base]--;
-    if (same()) res.push(i - n + 1);
   }
+  console.log(res.join(' '));
 }
-console.log(res.join(' '));
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

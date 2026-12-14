@@ -91,73 +91,14 @@ var combinationSum = function(candidates, target) {
     # 返回所有和为 target 的组合（每个数字可重复选取）
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回所有和为 target 的组合（每个数字可重复选取）
+      cpp: `// 返回所有和为 target 的组合（每个数字可重复选取）
 vector<vector<int>> combinationSum(vector<int> candidates, int target) {
     // TODO: 在这里实现
     return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个互不相同的整数，第三行 target
-// 输出：每个组合一行，组内升序空格分隔，各行按字典序排序；无组合时不输出
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const candidates = lines[1].trim().split(/\\s+/).map(Number);
-const target = Number(lines[2]);
-
-// 在这里写你的代码
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个互不相同的整数，第三行 target
-# 输出：每个组合一行，组内升序空格分隔，各行按字典序排序；无组合时不输出
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-candidates = list(map(int, lines[1].split()))
-target = int(lines[2])
-
-# 在这里写你的代码
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个互不相同的整数，第三行 target
-// 输出：每个组合一行，组内升序空格分隔，各行按字典序排序；无组合时不输出
-#include <iostream>
-#include <vector>
-#include <string>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> candidates(n);
-    for (int i = 0; i < n; i++) cin >> candidates[i];
-    int target;
-    cin >> target;
-
-    // 在这里写你的代码
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个互不相同的整数，第三行 target` },
   },
 
   solutions: {
@@ -229,32 +170,38 @@ vector<vector<int>> combinationSum(vector<int> candidates, int target) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const candidates = lines[1].trim().split(/\\s+/).map(Number);
-const target = Number(lines[2]);
-candidates.sort((a, b) => a - b);
+      javascript: `const fs = require('node:fs');
 
-const out = [];
-const path = [];
-const dfs = (start, remain) => {
-  if (remain === 0) {
-    out.push(path.join(' '));
-    return;
-  }
-  for (let i = start; i < candidates.length; i++) {
-    if (candidates[i] > remain) break;
-    path.push(candidates[i]);
-    dfs(i, remain - candidates[i]);
-    path.pop();
-  }
-};
-dfs(0, target);
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const n = Number(lines[0]);
+  const candidates = lines[1].trim().split(/\\s+/).map(Number);
+  const target = Number(lines[2]);
+  candidates.sort((a, b) => a - b);
 
-out.sort(); // 各行按字符串字典序排序
-for (const line of out) {
-  console.log(line);
+  const out = [];
+  const path = [];
+  const dfs = (start, remain) => {
+    if (remain === 0) {
+      out.push(path.join(' '));
+      return;
+    }
+    for (let i = start; i < candidates.length; i++) {
+      if (candidates[i] > remain) break;
+      path.push(candidates[i]);
+      dfs(i, remain - candidates[i]);
+      path.pop();
+    }
+  };
+  dfs(0, target);
+
+  out.sort(); // 各行按字符串字典序排序
+  for (const line of out) {
+    console.log(line);
+  }
 }
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

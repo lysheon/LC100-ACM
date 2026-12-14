@@ -93,73 +93,14 @@ var searchMatrix = function(matrix, target) {
     # target 在矩阵中返回 True，否则返回 False
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-bool searchMatrix(vector<vector<int>>& matrix, int target) {
+      cpp: `bool searchMatrix(vector<vector<int>>& matrix, int target) {
     // target 在矩阵中返回 true，否则返回 false
     // TODO: 在这里实现
     return false;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 m n，随后 m 行每行 n 个整数，最后一行 target
-const lines = input.split('\\n');
-const [m, n] = lines[0].trim().split(/\\s+/).map(Number);
-const matrix = [];
-for (let i = 0; i < m; i++) {
-  matrix.push(lines[1 + i].trim().split(/\\s+/).map(Number));
-}
-const target = Number(lines[1 + m]);
-
-// 在这里写你的代码，用 console.log 输出 true 或 false（小写）
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 m n，随后 m 行每行 n 个整数，最后一行 target
-import sys
-
-lines = sys.stdin.read().split('\\n')
-m, n = map(int, lines[0].split())
-matrix = [list(map(int, lines[1 + i].split())) for i in range(m)]
-target = int(lines[1 + m])
-
-# 在这里写你的代码，用 print 输出 true 或 false（小写）
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 m n，随后 m 行每行 n 个整数，最后一行 target
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int m, n;
-    cin >> m >> n;
-    vector<vector<int>> matrix(m, vector<int>(n));
-    for (int i = 0; i < m; i++)
-        for (int j = 0; j < n; j++) cin >> matrix[i][j];
-    int target;
-    cin >> target;
-
-    // 在这里写你的代码，用 cout 输出 true 或 false（小写）
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 m n，随后 m 行每行 n 个整数，最后一行 target` },
   },
 
   solutions: {
@@ -224,29 +165,35 @@ bool searchMatrix(vector<vector<int>>& matrix, int target) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const [m, n] = lines[0].trim().split(/\\s+/).map(Number);
-const matrix = [];
-for (let i = 0; i < m; i++) {
-  matrix.push(lines[1 + i].trim().split(/\\s+/).map(Number));
-}
-const target = Number(lines[1 + m]);
+      javascript: `const fs = require('node:fs');
 
-// 把矩阵当成一维升序数组做二分
-let lo = 0;
-let hi = m * n - 1;
-let found = false;
-while (lo <= hi) {
-  const mid = (lo + hi) >> 1;
-  const v = matrix[(mid / n) | 0][mid % n];
-  if (v === target) {
-    found = true;
-    break;
+function main(input) {
+  const lines = input.split('\\n');
+  const [m, n] = lines[0].trim().split(/\\s+/).map(Number);
+  const matrix = [];
+  for (let i = 0; i < m; i++) {
+    matrix.push(lines[1 + i].trim().split(/\\s+/).map(Number));
   }
-  if (v < target) lo = mid + 1;
-  else hi = mid - 1;
+  const target = Number(lines[1 + m]);
+
+  // 把矩阵当成一维升序数组做二分
+  let lo = 0;
+  let hi = m * n - 1;
+  let found = false;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const v = matrix[(mid / n) | 0][mid % n];
+    if (v === target) {
+      found = true;
+      break;
+    }
+    if (v < target) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  console.log(found ? 'true' : 'false');
 }
-console.log(found ? 'true' : 'false');
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

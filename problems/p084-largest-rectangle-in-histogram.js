@@ -83,65 +83,14 @@ var largestRectangleArea = function(heights) {
     # 返回柱状图中最大矩形的面积
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回柱状图中最大矩形的面积
+      cpp: `// 返回柱状图中最大矩形的面积
 int largestRectangleArea(vector<int>& heights) {
     // TODO: 在这里实现
     return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个非负整数
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const heights = lines[1].trim().split(/\\s+/).map(Number);
-
-// 在这里写你的代码，用 console.log 输出最大矩形面积
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个非负整数
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-heights = list(map(int, lines[1].split()))
-
-# 在这里写你的代码，用 print 输出最大矩形面积
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个非负整数
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> heights(n);
-    for (int i = 0; i < n; i++) cin >> heights[i];
-
-    // 在这里写你的代码，用 cout 输出最大矩形面积
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个非负整数` },
   },
 
   solutions: {
@@ -209,21 +158,27 @@ int largestRectangleArea(vector<int>& heights) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const heights = lines[1].trim().split(/\\s+/).map(Number);
+      javascript: `const fs = require('node:fs');
 
-const h = [0, ...heights, 0]; // 两端补 0 作哨兵
-const stack = [0];
-let ans = 0;
-for (let i = 1; i < h.length; i++) {
-  while (h[i] < h[stack[stack.length - 1]]) {
-    const height = h[stack.pop()];
-    ans = Math.max(ans, height * (i - stack[stack.length - 1] - 1));
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const n = Number(lines[0]);
+  const heights = lines[1].trim().split(/\\s+/).map(Number);
+
+  const h = [0, ...heights, 0]; // 两端补 0 作哨兵
+  const stack = [0];
+  let ans = 0;
+  for (let i = 1; i < h.length; i++) {
+    while (h[i] < h[stack[stack.length - 1]]) {
+      const height = h[stack.pop()];
+      ans = Math.max(ans, height * (i - stack[stack.length - 1] - 1));
+    }
+    stack.push(i);
   }
-  stack.push(i);
+  console.log(ans);
 }
-console.log(ans);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

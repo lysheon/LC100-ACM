@@ -83,65 +83,14 @@ var canJump = function(nums) {
     # 返回布尔值：能否到达最后一个下标
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-bool canJump(vector<int>& nums) {
+      cpp: `bool canJump(vector<int>& nums) {
     // 返回布尔值：能否到达最后一个下标
     // TODO: 在这里实现
     return false;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个非负整数
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-
-// 在这里写你的代码，用 console.log('true') 或 console.log('false') 输出结果
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个非负整数
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-nums = list(map(int, lines[1].split())) if n > 0 else []
-
-# 在这里写你的代码，用 print('true') 或 print('false') 输出结果
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个非负整数
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> nums(n);
-    for (int i = 0; i < n; i++) cin >> nums[i];
-
-    // 在这里写你的代码，用 cout 输出 true 或 false（小写）
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个非负整数` },
   },
 
   solutions: {
@@ -192,21 +141,27 @@ bool canJump(vector<int>& nums) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+      javascript: `const fs = require('node:fs');
 
-let farthest = 0;
-let ok = true;
-for (let i = 0; i < nums.length; i++) {
-  if (i > farthest) {
-    ok = false;
-    break;
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const n = Number(lines[0]);
+  const nums = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+
+  let farthest = 0;
+  let ok = true;
+  for (let i = 0; i < nums.length; i++) {
+    if (i > farthest) {
+      ok = false;
+      break;
+    }
+    farthest = Math.max(farthest, i + nums[i]);
   }
-  farthest = Math.max(farthest, i + nums[i]);
+
+  console.log(ok ? 'true' : 'false');
 }
 
-console.log(ok ? 'true' : 'false');
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

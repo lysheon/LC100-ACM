@@ -82,47 +82,14 @@ var numSquares = function(n) {
     # 返回和为 n 的完全平方数的最少数量
     pass
 `,
-      cpp: `#include <vector>
-#include <algorithm>
-using namespace std;
-
-// 返回和为 n 的完全平方数的最少数量
+      cpp: `// 返回和为 n 的完全平方数的最少数量
 int numSquares(int n) {
     // TODO: 在这里实现
     return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：一行，整数 n
-const n = Number(input.trim());
-
-// 在这里写你的代码，用 console.log 输出最少完全平方数的个数
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：一行，整数 n
-import sys
-
-n = int(sys.stdin.read().strip())
-
-# 在这里写你的代码，用 print 输出最少完全平方数的个数
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：一行，整数 n
-#include <iostream>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-
-    // 在这里写你的代码，用 cout 输出最少完全平方数的个数
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `一行，整数 n` },
   },
 
   solutions: {
@@ -172,18 +139,24 @@ int numSquares(int n) {
 `,
     },
     acm: {
-      javascript: `const n = Number(input.trim());
+      javascript: `const fs = require('node:fs');
 
-// dp[i] = 和为 i 的完全平方数的最少数量
-const dp = new Array(n + 1).fill(0);
-for (let i = 1; i <= n; i++) {
-  let best = Infinity;
-  for (let j = 1; j * j <= i; j++) {
-    best = Math.min(best, dp[i - j * j]);
+function main(input) {
+  const n = Number(input.trim());
+
+  // dp[i] = 和为 i 的完全平方数的最少数量
+  const dp = new Array(n + 1).fill(0);
+  for (let i = 1; i <= n; i++) {
+    let best = Infinity;
+    for (let j = 1; j * j <= i; j++) {
+      best = Math.min(best, dp[i - j * j]);
+    }
+    dp[i] = best + 1;
   }
-  dp[i] = best + 1;
+  console.log(dp[n]);
 }
-console.log(dp[n]);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

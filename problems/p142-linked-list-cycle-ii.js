@@ -90,21 +90,7 @@ var detectCycle = function(head) {
     # 返回环入口节点；无环返回 None
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 判题环境已预定义 struct ListNode（val/next）与构造函数 ListNode(v, next)，请勿重复定义
+      cpp: `// 判题环境已预定义 struct ListNode（val/next）与构造函数 ListNode(v, next)，请勿重复定义
 // 返回环入口节点；无环返回 nullptr
 ListNode* detectCycle(ListNode* head) {
   // TODO: 在这里实现
@@ -112,61 +98,7 @@ ListNode* detectCycle(ListNode* head) {
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数（n = 0 时为空行），第三行 pos（-1 表示无环）
-// 输出：环入口下标，无环输出 -1
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const vals = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-const pos = Number(lines[2]);
-
-// 构造带环链表（尾节点指向第 pos 个节点），找到环入口后用 console.log 输出其下标
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数（n = 0 时为空行），第三行 pos（-1 表示无环）
-# 输出：环入口下标，无环输出 -1
-import sys
-
-class ListNode:
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-vals = list(map(int, lines[1].split())) if n > 0 else []
-pos = int(lines[2])
-
-# 构造带环链表（尾节点指向第 pos 个节点），找到环入口后用 print 输出其下标
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数（n = 0 时为空行），第三行 pos（-1 表示无环）
-// 输出：环入口下标，无环输出 -1
-#include <iostream>
-#include <vector>
-using namespace std;
-
-struct ListNode {
-  int val;
-  ListNode* next;
-  ListNode(int v = 0, ListNode* n = nullptr) : val(v), next(n) {}
-};
-
-int main() {
-  int n, pos;
-  cin >> n;
-  vector<int> vals(n);
-  for (int i = 0; i < n; i++) cin >> vals[i];
-  cin >> pos;
-
-  // 构造带环链表（尾节点指向第 pos 个节点），找到环入口后用 cout 输出其下标
-
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数（n = 0 时为空行），第三行 pos（-1 表示无环）` },
   },
 
   solutions: {
@@ -229,36 +161,42 @@ ListNode* detectCycle(ListNode* head) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const vals = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-const pos = Number(lines[2]);
+      javascript: `const fs = require('node:fs');
 
-// 构造带环链表：nodes 保存所有节点，尾节点指向 nodes[pos]
-const nodes = vals.map((v) => ({ val: v, next: null }));
-for (let i = 0; i + 1 < n; i++) nodes[i].next = nodes[i + 1];
-if (pos >= 0 && pos < n) nodes[n - 1].next = nodes[pos];
-const head = n > 0 ? nodes[0] : null;
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const vals = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+  const pos = Number(lines[2]);
 
-// Floyd 快慢指针
-let slow = head;
-let fast = head;
-let entry = null;
-while (fast !== null && fast.next !== null) {
-  slow = slow.next;
-  fast = fast.next.next;
-  if (slow === fast) {
-    let p = head;
-    while (p !== slow) {
-      p = p.next;
-      slow = slow.next;
+  // 构造带环链表：nodes 保存所有节点，尾节点指向 nodes[pos]
+  const nodes = vals.map((v) => ({ val: v, next: null }));
+  for (let i = 0; i + 1 < n; i++) nodes[i].next = nodes[i + 1];
+  if (pos >= 0 && pos < n) nodes[n - 1].next = nodes[pos];
+  const head = n > 0 ? nodes[0] : null;
+
+  // Floyd 快慢指针
+  let slow = head;
+  let fast = head;
+  let entry = null;
+  while (fast !== null && fast.next !== null) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) {
+      let p = head;
+      while (p !== slow) {
+        p = p.next;
+        slow = slow.next;
+      }
+      entry = p;
+      break;
     }
-    entry = p;
-    break;
   }
+
+  console.log(entry === null ? -1 : nodes.indexOf(entry));
 }
 
-console.log(entry === null ? -1 : nodes.indexOf(entry));
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

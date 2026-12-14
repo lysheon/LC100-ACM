@@ -88,72 +88,14 @@ var findMedianSortedArrays = function(nums1, nums2) {
     # 返回两个正序数组合并后的中位数（浮点数）
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回两个正序数组合并后的中位数
+      cpp: `// 返回两个正序数组合并后的中位数
 double findMedianSortedArrays(vector<int>& nums1, vector<int>& nums2) {
     // TODO: 在这里实现
     return 0.0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 m，第二行 m 个整数（m = 0 时为空行），第三行 n，第四行 n 个整数（n = 0 时为空行）
-const lines = input.split('\\n');
-const m = Number(lines[0]);
-const nums1 = m > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-const n = Number(lines[2]);
-const nums2 = n > 0 ? lines[3].trim().split(/\\s+/).map(Number) : [];
-
-// 在这里写你的代码，用 console.log 输出中位数
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 m，第二行 m 个整数（m = 0 时为空行），第三行 n，第四行 n 个整数（n = 0 时为空行）
-import sys
-
-lines = sys.stdin.read().split('\\n')
-m = int(lines[0])
-nums1 = list(map(int, lines[1].split())) if m > 0 else []
-n = int(lines[2])
-nums2 = list(map(int, lines[3].split())) if n > 0 else []
-
-# 在这里写你的代码，用 print 输出中位数
-`,
-      cpp: `// ACM 模式：用 cin 读输入、cout 输出答案
-// 输入格式：第一行 m，第二行 m 个整数（m = 0 时为空行），第三行 n，第四行 n 个整数（n = 0 时为空行）
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int m, n;
-    cin >> m;
-    vector<int> nums1(m);
-    for (int i = 0; i < m; i++) cin >> nums1[i];
-    cin >> n;
-    vector<int> nums2(n);
-    for (int i = 0; i < n; i++) cin >> nums2[i];
-
-    // 在这里写你的代码，用 cout 输出中位数
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 m，第二行 m 个整数（m = 0 时为空行），第三行 n，第四行 n 个整数（n = 0 时为空行）` },
   },
 
   solutions: {
@@ -250,37 +192,43 @@ double findMedianSortedArrays(vector<int>& nums1, vector<int>& nums2) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const m = Number(lines[0]);
-const nums1 = m > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-const n = Number(lines[2]);
-const nums2 = n > 0 ? lines[3].trim().split(/\\s+/).map(Number) : [];
+      javascript: `const fs = require('node:fs');
 
-// 在较短的数组上二分划分位置
-function median(a, b) {
-  if (a.length > b.length) return median(b, a);
-  const m = a.length;
-  const n = b.length;
-  const half = (m + n + 1) >> 1;
-  let lo = 0;
-  let hi = m;
-  while (lo <= hi) {
-    const i = (lo + hi) >> 1;
-    const j = half - i;
-    const l1 = i === 0 ? -Infinity : a[i - 1];
-    const r1 = i === m ? Infinity : a[i];
-    const l2 = j === 0 ? -Infinity : b[j - 1];
-    const r2 = j === n ? Infinity : b[j];
-    if (l1 <= r2 && l2 <= r1) {
-      if ((m + n) % 2 === 1) return Math.max(l1, l2);
-      return (Math.max(l1, l2) + Math.min(r1, r2)) / 2;
+function main(input) {
+  const lines = input.split('\\n');
+  const m = Number(lines[0]);
+  const nums1 = m > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+  const n = Number(lines[2]);
+  const nums2 = n > 0 ? lines[3].trim().split(/\\s+/).map(Number) : [];
+
+  // 在较短的数组上二分划分位置
+  function median(a, b) {
+    if (a.length > b.length) return median(b, a);
+    const m = a.length;
+    const n = b.length;
+    const half = (m + n + 1) >> 1;
+    let lo = 0;
+    let hi = m;
+    while (lo <= hi) {
+      const i = (lo + hi) >> 1;
+      const j = half - i;
+      const l1 = i === 0 ? -Infinity : a[i - 1];
+      const r1 = i === m ? Infinity : a[i];
+      const l2 = j === 0 ? -Infinity : b[j - 1];
+      const r2 = j === n ? Infinity : b[j];
+      if (l1 <= r2 && l2 <= r1) {
+        if ((m + n) % 2 === 1) return Math.max(l1, l2);
+        return (Math.max(l1, l2) + Math.min(r1, r2)) / 2;
+      }
+      if (l1 > r2) hi = i - 1;
+      else lo = i + 1;
     }
-    if (l1 > r2) hi = i - 1;
-    else lo = i + 1;
+    return 0;
   }
-  return 0;
+  console.log(median(nums1, nums2));
 }
-console.log(median(nums1, nums2));
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

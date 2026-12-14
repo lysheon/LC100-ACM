@@ -102,62 +102,14 @@ var isValid = function(s) {
     # 判断括号字符串 s 是否有效，返回 True / False
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 判断括号字符串 s 是否有效
+      cpp: `// 判断括号字符串 s 是否有效
 bool isValid(string s) {
     // TODO: 在这里实现
     return false;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：一行括号字符串（可能是空行，表示空串）；输出 true 或 false（小写）
-// 注意：不要对 input 整体 trim()，用 split('\\n') 后取第一行
-const s = input.split('\\n')[0];
-
-// 在这里写你的代码，用 console.log(...) 输出 true 或 false
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：一行括号字符串（可能是空行，表示空串）；输出 true 或 false（小写）
-# 注意：不要对输入整体 strip()，用 split('\\n') 后取第一行
-import sys
-
-s = sys.stdin.read().split('\\n')[0]
-
-# 在这里写你的代码，用 print(...) 输出小写的 true / false
-`,
-      cpp: `// ACM 模式：用 cin/cout 读写标准输入输出
-// 输入格式：一行括号字符串（可能是空行，表示空串）；输出 true 或 false（小写）
-// 注意：必须用 getline 读取整行；cin >> s 在空行用例下会读取失败
-#include <iostream>
-#include <string>
-using namespace std;
-
-int main() {
-    string s;
-    getline(cin, s);
-
-    // 在这里写你的代码，用 cout 输出 true 或 false（小写）
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `一行括号字符串（可能是空行，表示空串）；输出 true 或 false（小写）` },
   },
 
   solutions: {
@@ -220,24 +172,30 @@ bool isValid(string s) {
 `,
     },
     acm: {
-      javascript: `const s = input.split('\\n')[0];
+      javascript: `const fs = require('node:fs');
 
-const pair = { ')': '(', ']': '[', '}': '{' };
-const stack = [];
-let ok = true;
-for (const ch of s) {
-  if (ch === '(' || ch === '[' || ch === '{') {
-    stack.push(ch);
-  } else {
-    if (stack.length === 0 || stack[stack.length - 1] !== pair[ch]) {
-      ok = false;
-      break;
+function main(input) {
+  const s = input.split('\\n')[0];
+
+  const pair = { ')': '(', ']': '[', '}': '{' };
+  const stack = [];
+  let ok = true;
+  for (const ch of s) {
+    if (ch === '(' || ch === '[' || ch === '{') {
+      stack.push(ch);
+    } else {
+      if (stack.length === 0 || stack[stack.length - 1] !== pair[ch]) {
+        ok = false;
+        break;
+      }
+      stack.pop();
     }
-    stack.pop();
   }
+  if (stack.length !== 0) ok = false;
+  console.log(ok ? 'true' : 'false');
 }
-if (stack.length !== 0) ok = false;
-console.log(ok ? 'true' : 'false');
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

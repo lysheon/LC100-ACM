@@ -93,67 +93,14 @@ var twoSum = function(nums, target) {
     # 返回两个下标组成的列表
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回两个下标组成的 vector
+      cpp: `// 返回两个下标组成的 vector
 vector<int> twoSum(vector<int>& nums, int target) {
     // TODO: 在这里实现
     return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数，第三行 target
-const lines = input.trim().split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-const target = Number(lines[2]);
-
-// 在这里写你的代码，用 console.log(a, b) 输出两个下标
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数，第三行 target
-import sys
-
-lines = sys.stdin.read().split('\\n')
-nums = list(map(int, lines[1].split()))
-target = int(lines[2])
-
-# 在这里写你的代码，用 print(a, b) 输出两个下标
-`,
-      cpp: `// ACM 模式：用 cin 读输入、cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数，第三行 target
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> nums(n);
-    for (int i = 0; i < n; i++) cin >> nums[i];
-    int target;
-    cin >> target;
-
-    // 在这里写你的代码，用 cout << a << " " << b << endl 输出两个下标
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数，第三行 target` },
   },
 
   solutions: {
@@ -208,19 +155,25 @@ vector<int> twoSum(vector<int>& nums, int target) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-const target = Number(lines[2]);
+      javascript: `const fs = require('node:fs');
 
-const map = new Map();
-for (let i = 0; i < nums.length; i++) {
-  const need = target - nums[i];
-  if (map.has(need)) {
-    console.log(map.get(need), i);
-    return;
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
+  const target = Number(lines[2]);
+
+  const map = new Map();
+  for (let i = 0; i < nums.length; i++) {
+    const need = target - nums[i];
+    if (map.has(need)) {
+      console.log(map.get(need), i);
+      return;
+    }
+    map.set(nums[i], i);
   }
-  map.set(nums[i], i);
 }
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

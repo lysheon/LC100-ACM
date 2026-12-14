@@ -96,61 +96,14 @@ var partition = function(s) {
     # 返回所有分割方案，每个方案是若干回文子串组成的列表
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回所有分割方案，每个方案是若干回文子串组成的列表
+      cpp: `// 返回所有分割方案，每个方案是若干回文子串组成的列表
 vector<vector<string>> partition(string s) {
     // TODO: 在这里实现
     return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行为字符串 s
-const s = input.split('\\n')[0];
-
-// 在这里写你的代码
-// 输出：每种分割方案一行，各段用一个空格分隔；所有方案按字典序排列
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行为字符串 s
-import sys
-
-s = sys.stdin.read().split('\\n')[0]
-
-# 在这里写你的代码
-# 输出：每种分割方案一行，各段用一个空格分隔；所有方案按字典序排列
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行为字符串 s
-#include <iostream>
-#include <string>
-using namespace std;
-
-int main() {
-    string s;
-    getline(cin, s);
-
-    // TODO: 在这里实现算法
-    // 输出：每种分割方案一行，各段用一个空格分隔；所有方案按字典序排列
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行为字符串 s` },
   },
 
   solutions: {
@@ -226,6 +179,7 @@ int main() {
 #include <numeric>
 #include <cmath>
 #include <climits>
+#include <functional>
 using namespace std;
 
 vector<vector<string>> partition(string s) {
@@ -262,39 +216,45 @@ vector<vector<string>> partition(string s) {
 `,
     },
     acm: {
-      javascript: `const s = input.split('\\n')[0];
+      javascript: `const fs = require('node:fs');
 
-const res = [];
-const path = [];
+function main(input) {
+  const s = input.split('\\n')[0];
 
-const isPal = (l, r) => {
-  while (l < r) {
-    if (s[l] !== s[r]) return false;
-    l++;
-    r--;
-  }
-  return true;
-};
+  const res = [];
+  const path = [];
 
-const dfs = (start) => {
-  if (start === s.length) {
-    res.push(path.slice());
-    return;
-  }
-  for (let end = start; end < s.length; end++) {
-    if (isPal(start, end)) {
-      path.push(s.slice(start, end + 1));
-      dfs(end + 1);
-      path.pop();
+  const isPal = (l, r) => {
+    while (l < r) {
+      if (s[l] !== s[r]) return false;
+      l++;
+      r--;
     }
-  }
-};
-dfs(0);
+    return true;
+  };
 
-// 每种方案拼成一行（各段空格分隔），按字典序排序后输出
-const out = res.map((p) => p.join(' '));
-out.sort();
-console.log(out.join('\\n'));
+  const dfs = (start) => {
+    if (start === s.length) {
+      res.push(path.slice());
+      return;
+    }
+    for (let end = start; end < s.length; end++) {
+      if (isPal(start, end)) {
+        path.push(s.slice(start, end + 1));
+        dfs(end + 1);
+        path.pop();
+      }
+    }
+  };
+  dfs(0);
+
+  // 每种方案拼成一行（各段空格分隔），按字典序排序后输出
+  const out = res.map((p) => p.join(' '));
+  out.sort();
+  console.log(out.join('\\n'));
+}
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

@@ -226,11 +226,11 @@ function body(sig) {
 }
 
 export function source(sig, code) {
-  return `${headers}
-${nodeDefinition(sig)}
+  return `${nodeDefinition(sig)}
 #line 1 "solution"
 ${code}
 #line 1 "driver"
+${headers}
 ${helpers}
 ${nodeHelpers(sig)}
 static void lc_test(void) {

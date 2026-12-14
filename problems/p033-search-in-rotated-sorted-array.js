@@ -93,68 +93,14 @@ var search = function(nums, target) {
     # 返回 target 的下标，不存在返回 -1
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回 target 的下标，不存在返回 -1
+      cpp: `// 返回 target 的下标，不存在返回 -1
 int search(vector<int>& nums, int target) {
   // TODO: 在这里实现
   return -1;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数（旋转后的升序数组），第三行 target
-const lines = input.split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-const target = Number(lines[2]);
-
-// 在这里写你的代码，用 console.log 输出一个整数
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数（旋转后的升序数组），第三行 target
-import sys
-
-lines = sys.stdin.read().split('\\n')
-nums = list(map(int, lines[1].split()))
-target = int(lines[2])
-
-# 在这里写你的代码，用 print 输出一个整数
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数（旋转后的升序数组），第三行 target
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-  int n;
-  cin >> n;
-  vector<int> nums(n);
-  for (auto& v : nums) cin >> v;
-  int target;
-  cin >> target;
-
-  // 在这里写你的代码，用 cout 输出一个整数
-  // TODO: 在这里实现
-
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数（旋转后的升序数组），第三行 target` },
   },
 
   solutions: {
@@ -233,29 +179,35 @@ int search(vector<int>& nums, int target) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-const target = Number(lines[2]);
+      javascript: `const fs = require('node:fs');
 
-// 一次二分：每步先判断哪一半有序，再看 target 是否落在有序半边
-let lo = 0;
-let hi = nums.length - 1;
-let ans = -1;
-while (lo <= hi) {
-  const mid = (lo + hi) >> 1;
-  if (nums[mid] === target) {
-    ans = mid;
-    break;
+function main(input) {
+  const lines = input.split('\\n');
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
+  const target = Number(lines[2]);
+
+  // 一次二分：每步先判断哪一半有序，再看 target 是否落在有序半边
+  let lo = 0;
+  let hi = nums.length - 1;
+  let ans = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (nums[mid] === target) {
+      ans = mid;
+      break;
+    }
+    if (nums[lo] <= nums[mid]) {
+      if (nums[lo] <= target && target < nums[mid]) hi = mid - 1;
+      else lo = mid + 1;
+    } else {
+      if (nums[mid] < target && target <= nums[hi]) lo = mid + 1;
+      else hi = mid - 1;
+    }
   }
-  if (nums[lo] <= nums[mid]) {
-    if (nums[lo] <= target && target < nums[mid]) hi = mid - 1;
-    else lo = mid + 1;
-  } else {
-    if (nums[mid] < target && target <= nums[hi]) lo = mid + 1;
-    else hi = mid - 1;
-  }
+  console.log(ans);
 }
-console.log(ans);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

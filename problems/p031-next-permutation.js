@@ -94,63 +94,13 @@ var nextPermutation = function(nums) {
     # 原地修改 nums 为下一个排列，无需返回值
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 原地修改 nums 为下一个排列，无需返回值
+      cpp: `// 原地修改 nums 为下一个排列，无需返回值
 void nextPermutation(vector<int>& nums) {
   // TODO: 在这里实现
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数
-const lines = input.trim().split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-
-// 在这里原地修改 nums 为下一个排列，并用 console.log(nums.join(' ')) 输出结果
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数
-import sys
-
-lines = sys.stdin.read().split('\\n')
-nums = list(map(int, lines[1].split()))
-
-# 在这里原地修改 nums 为下一个排列，并用 print(' '.join(map(str, nums))) 输出结果
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-  int n;
-  cin >> n;
-  vector<int> nums(n);
-  for (auto& v : nums) cin >> v;
-
-  // 在这里原地修改 nums 为下一个排列，并用 cout 空格分隔输出结果
-  // TODO: 在这里实现
-
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数` },
   },
 
   solutions: {
@@ -224,23 +174,29 @@ void nextPermutation(vector<int>& nums) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
+      javascript: `const fs = require('node:fs');
 
-const n = nums.length;
-let i = n - 2;
-while (i >= 0 && nums[i] >= nums[i + 1]) i--;
-if (i >= 0) {
-  let j = n - 1;
-  while (nums[j] <= nums[i]) j--;
-  const t = nums[i]; nums[i] = nums[j]; nums[j] = t;
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
+
+  const n = nums.length;
+  let i = n - 2;
+  while (i >= 0 && nums[i] >= nums[i + 1]) i--;
+  if (i >= 0) {
+    let j = n - 1;
+    while (nums[j] <= nums[i]) j--;
+    const t = nums[i]; nums[i] = nums[j]; nums[j] = t;
+  }
+  let lo = i + 1, hi = n - 1;
+  while (lo < hi) {
+    const t = nums[lo]; nums[lo] = nums[hi]; nums[hi] = t;
+    lo++; hi--;
+  }
+  console.log(nums.join(' '));
 }
-let lo = i + 1, hi = n - 1;
-while (lo < hi) {
-  const t = nums[lo]; nums[lo] = nums[hi]; nums[hi] = t;
-  lo++; hi--;
-}
-console.log(nums.join(' '));
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

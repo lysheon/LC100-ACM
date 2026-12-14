@@ -7,8 +7,36 @@ const reads = {
   'ListNode[]': '(0..<lcNum()).map { _ in lcNodes[lcNum()] }',
 };
 
-const helpers = `
-import Foundation
+// 同一 Swift 文件里的 import 对解答也可见，驱动只使用 Swift 标准库。
+const helpers = String.raw`
+private enum LCNull { case value }
+private func lcQuote(_ text: String) -> String {
+    var out = "\""
+    for u in text.unicodeScalars {
+        switch u.value {
+        case 34: out += "\\\""
+        case 92: out += "\\\\"
+        case 0...31:
+            let hex = String(u.value, radix: 16)
+            out += "\\u" + String(repeating: "0", count: 4 - hex.count) + hex
+        default: out.unicodeScalars.append(u)
+        }
+    }
+    return out + "\""
+}
+private func lcJSON(_ value: Any) -> String {
+    switch value {
+    case is LCNull: return "null"
+    case let n as Int: return String(n)
+    case let b as Bool: return String(b)
+    case let d as Double where d.isFinite: return String(d)
+    case let s as String: return lcQuote(s)
+    case let c as Character: return lcQuote(String(c))
+    case let a as [Any]: return "[" + a.map(lcJSON).joined(separator: ",") + "]"
+    case let e as [String: String]: return "{\"error\":" + lcQuote(e["error"] ?? "判题错误") + "}"
+    default: return "{\"error\":\"无法序列化返回值\"}"
+    }
+}
 private let lcInput = readLine()!.split(separator: " ").map { Int($0)! }
 private var lcIndex = 0
 private func lcNum() -> Int { defer { lcIndex += 1 }; return lcInput[lcIndex] }
@@ -70,7 +98,7 @@ private func lcSerialize(_ root: ${node}?) -> Any {
     while pos < q.count {
         let current = q[pos]
         pos += 1
-        guard let p = current else { ${tree ? 'result.append(NSNull());' : ''} continue }
+        guard let p = current else { ${tree ? 'result.append(LCNull.value);' : ''} continue }
         if !seen.insert(ObjectIdentifier(p)).inserted || seen.count > 100000 { return ["error": "节点重复或过多"] }
         result.append(p.val)
         ${tree ? 'q.append(p.left); q.append(p.right)' : 'q.append(p.next)'}
@@ -101,7 +129,7 @@ private func lcSerialize(_ head: Node?) -> Any {
     }
     var result: [[Any]] = []
     for p in copy {
-        var target: Any = NSNull()
+        var target: Any = LCNull.value
         if let link = p.random {
             guard let index = ids[ObjectIdentifier(link)] else { return ["error": "随机指针必须指向复制链表内部"] }
             target = index
@@ -119,11 +147,11 @@ function body(sig) {
   if (sig.methods) {
     const cases = sig.methods.slice(1).map((m, i) => {
       const call = `obj.${m.name}(${args(m)})`;
-      return `case ${i + 1}: ${m.result === 'void' ? `${call}; result.append(NSNull())` : `result.append(${call})`}`;
+      return `case ${i + 1}: ${m.result === 'void' ? `${call}; result.append(LCNull.value)` : `result.append(${call})`}`;
     });
     return `let count = lcNum()
     let obj = ${sig.name}(${args(sig.methods[0])})
-    var result: [Any] = [NSNull()]
+    var result: [Any] = [LCNull.value]
     for _ in 0..<count {
         switch lcNum() {
         ${cases.join('\n        ')}
@@ -154,12 +182,7 @@ private func lcTest() -> Any {
 }
 private let lcCases = lcNum()
 for _ in 0..<lcCases {
-    let result = lcTest()
-    if let data = try? JSONSerialization.data(withJSONObject: result, options: [.fragmentsAllowed]) {
-        print("\\n@@JUDGE@@" + String(decoding: data, as: UTF8.self))
-    } else {
-        print("\\n@@JUDGE@@ " + "{\\"error\\":\\"无法序列化返回值\\"}")
-    }
+    print("\\n@@JUDGE@@" + lcJSON(lcTest()))
 }
 `;
 }

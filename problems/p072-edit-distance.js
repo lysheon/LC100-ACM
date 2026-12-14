@@ -90,68 +90,14 @@ var minDistance = function(word1, word2) {
     # 返回把 word1 转换成 word2 所需的最少操作数
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-int minDistance(string word1, string word2) {
+      cpp: `int minDistance(string word1, string word2) {
     // 返回把 word1 转换成 word2 所需的最少操作数
     // TODO: 在这里实现
     return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行为 word1，第二行为 word2（可能为空行）
-// 注意：不要对整个 input 用 trim()，否则空串用例会被吞掉；应 split('\\n') 后按下标取行
-const lines = input.split('\\n');
-const word1 = lines[0];
-const word2 = lines.length > 1 ? lines[1] : '';
-
-// 在这里写你的代码，用 console.log 输出最少操作数
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行为 word1，第二行为 word2（可能为空行）
-# 注意：不要对整个输入用 strip()，否则空串用例会被吞掉；应 split('\\n') 后按下标取行
-import sys
-
-lines = sys.stdin.read().split('\\n')
-word1 = lines[0]
-word2 = lines[1] if len(lines) > 1 else ''
-
-# 在这里写你的代码，用 print 输出最少操作数
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行为 word1，第二行为 word2（可能为空行）
-// 注意：不要用 cin >> 读取，否则空串用例（空行）会被跳过；用 getline 按行读取
-#include <iostream>
-#include <string>
-#include <vector>
-using namespace std;
-
-int main() {
-    string word1, word2;
-    getline(cin, word1);
-    getline(cin, word2);
-
-    // 在这里写你的代码，用 cout 输出最少操作数
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行为 word1，第二行为 word2（可能为空行）` },
   },
 
   solutions: {
@@ -235,25 +181,31 @@ int minDistance(string word1, string word2) {
 `,
     },
     acm: {
-      javascript: `// 不要对整个 input 用 trim()，否则空串用例会被吞掉
-const lines = input.split('\\n');
-const word1 = lines[0];
-const word2 = lines.length > 1 ? lines[1] : '';
+      javascript: `const fs = require('node:fs');
 
-const m = word1.length, n = word2.length;
-const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-for (let i = 0; i <= m; i++) dp[i][0] = i;
-for (let j = 0; j <= n; j++) dp[0][j] = j;
-for (let i = 1; i <= m; i++) {
-  for (let j = 1; j <= n; j++) {
-    if (word1[i - 1] === word2[j - 1]) {
-      dp[i][j] = dp[i - 1][j - 1];
-    } else {
-      dp[i][j] = Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]) + 1;
+function main(input) {
+  // 不要对整个 input 用 trim()，否则空串用例会被吞掉
+  const lines = input.split('\\n');
+  const word1 = lines[0];
+  const word2 = lines.length > 1 ? lines[1] : '';
+
+  const m = word1.length, n = word2.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (word1[i - 1] === word2[j - 1]) {
+        dp[i][j] = dp[i - 1][j - 1];
+      } else {
+        dp[i][j] = Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]) + 1;
+      }
     }
   }
+  console.log(dp[m][n]);
 }
-console.log(dp[m][n]);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

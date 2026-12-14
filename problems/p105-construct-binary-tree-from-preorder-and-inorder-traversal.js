@@ -91,21 +91,7 @@ var buildTree = function(preorder, inorder) {
     # preorder / inorder 为前序、中序遍历序列（整数列表，无重复元素），返回构造出的二叉树根节点
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 判题环境已预定义 struct TreeNode（val/left/right）与构造函数 TreeNode(v, left, right)，请勿重复定义
+      cpp: `// 判题环境已预定义 struct TreeNode（val/left/right）与构造函数 TreeNode(v, left, right)，请勿重复定义
 
 // preorder / inorder 为前序、中序遍历序列（无重复元素），返回构造出的二叉树根节点
 TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder) {
@@ -114,62 +100,7 @@ TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder) {
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行前序 n 个整数，第三行中序 n 个整数（n = 0 时两行为空行）
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const preorder = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-const inorder = n > 0 ? lines[2].trim().split(/\\s+/).map(Number) : [];
-
-// 由前序、中序序列构造二叉树（节点为 { val, left, right } 对象），
-// 再按层序输出（null 保留、末尾 null 省略；空树输出一个空行）
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行前序 n 个整数，第三行中序 n 个整数（n = 0 时两行为空行）
-import sys
-
-class TreeNode:
-    def __init__(self, val=0, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-preorder = list(map(int, lines[1].split())) if n > 0 else []
-inorder = list(map(int, lines[2].split())) if n > 0 else []
-
-# 由前序、中序序列构造二叉树，再按层序输出（null 保留、末尾 null 省略；空树输出一个空行）
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行前序 n 个整数，第三行中序 n 个整数（n = 0 时两行为空行）
-#include <iostream>
-#include <vector>
-#include <string>
-using namespace std;
-
-struct TreeNode {
-    int val;
-    TreeNode* left;
-    TreeNode* right;
-    TreeNode(int v) : val(v), left(nullptr), right(nullptr) {}
-};
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> preorder(n), inorder(n);
-    for (int i = 0; i < n; i++) cin >> preorder[i];
-    for (int i = 0; i < n; i++) cin >> inorder[i];
-
-    // 由前序、中序序列构造二叉树，再按层序输出（null 保留、末尾 null 省略；空树输出一个空行）
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行前序 n 个整数，第三行中序 n 个整数（n = 0 时两行为空行）` },
   },
 
   solutions: {
@@ -247,40 +178,46 @@ TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const preorder = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-const inorder = n > 0 ? lines[2].trim().split(/\\s+/).map(Number) : [];
+      javascript: `const fs = require('node:fs');
 
-// 哈希表定位中序根下标 + 分治构造
-const index = new Map();
-for (let i = 0; i < inorder.length; i++) index.set(inorder[i], i);
-let pre = 0;
-function build(lo, hi) {
-  if (lo > hi) return null;
-  const node = { val: preorder[pre++], left: null, right: null };
-  const mid = index.get(node.val);
-  node.left = build(lo, mid - 1);
-  node.right = build(mid + 1, hi);
-  return node;
-}
-const root = build(0, inorder.length - 1);
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const preorder = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+  const inorder = n > 0 ? lines[2].trim().split(/\\s+/).map(Number) : [];
 
-// 层序序列化（末尾 null 省略）
-const out = [];
-const queue = [root];
-while (queue.length > 0) {
-  const node = queue.shift();
-  if (node === null) {
-    out.push('null');
-  } else {
-    out.push(String(node.val));
-    queue.push(node.left);
-    queue.push(node.right);
+  // 哈希表定位中序根下标 + 分治构造
+  const index = new Map();
+  for (let i = 0; i < inorder.length; i++) index.set(inorder[i], i);
+  let pre = 0;
+  function build(lo, hi) {
+    if (lo > hi) return null;
+    const node = { val: preorder[pre++], left: null, right: null };
+    const mid = index.get(node.val);
+    node.left = build(lo, mid - 1);
+    node.right = build(mid + 1, hi);
+    return node;
   }
+  const root = build(0, inorder.length - 1);
+
+  // 层序序列化（末尾 null 省略）
+  const out = [];
+  const queue = [root];
+  while (queue.length > 0) {
+    const node = queue.shift();
+    if (node === null) {
+      out.push('null');
+    } else {
+      out.push(String(node.val));
+      queue.push(node.left);
+      queue.push(node.right);
+    }
+  }
+  while (out.length > 0 && out[out.length - 1] === 'null') out.pop();
+  console.log(out.join(' '));
 }
-while (out.length > 0 && out[out.length - 1] === 'null') out.pop();
-console.log(out.join(' '));
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

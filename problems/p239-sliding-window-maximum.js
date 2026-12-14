@@ -89,56 +89,14 @@ var maxSlidingWindow = function(nums, k) {
     # 返回每个窗口的最大值组成的列表
     pass
 `,
-      cpp: `#include <vector>
-#include <deque>
-using namespace std;
-
-// 返回每个窗口的最大值组成的数组
+      cpp: `// 返回每个窗口的最大值组成的数组
 vector<int> maxSlidingWindow(vector<int>& nums, int k) {
     // TODO: 在这里实现
     return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数，第三行 k
-const lines = input.trim().split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-const k = Number(lines[2]);
-
-// 在这里写你的代码，用 console.log 输出各窗口最大值（空格分隔）
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数，第三行 k
-import sys
-
-lines = sys.stdin.read().split('\\n')
-nums = list(map(int, lines[1].split()))
-k = int(lines[2])
-
-# 在这里写你的代码，用 print 输出各窗口最大值（空格分隔）
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数，第三行 k
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> nums(n);
-    for (int i = 0; i < n; i++) cin >> nums[i];
-    int k;
-    cin >> k;
-
-    // 在这里写你的代码，用 cout 输出各窗口最大值（空格分隔）
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数，第三行 k` },
   },
 
   solutions: {
@@ -198,23 +156,29 @@ vector<int> maxSlidingWindow(vector<int>& nums, int k) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-const k = Number(lines[2]);
+      javascript: `const fs = require('node:fs');
 
-const dq = []; // 双端队列：存下标，对应值从队首到队尾单调递减
-let head = 0;  // 队首指针，用下标前移代替 shift，保证 O(1) 出队
-const ans = [];
-for (let i = 0; i < nums.length; i++) {
-  // 队尾所有比 nums[i] 小的元素都不可能再成为最大值，弹出
-  while (dq.length > head && nums[dq[dq.length - 1]] <= nums[i]) dq.pop();
-  dq.push(i);
-  // 队首下标滑出窗口 [i-k+1, i] 时出队
-  if (dq[head] <= i - k) head++;
-  // 窗口形成后，队首就是当前窗口最大值
-  if (i >= k - 1) ans.push(nums[dq[head]]);
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
+  const k = Number(lines[2]);
+
+  const dq = []; // 双端队列：存下标，对应值从队首到队尾单调递减
+  let head = 0;  // 队首指针，用下标前移代替 shift，保证 O(1) 出队
+  const ans = [];
+  for (let i = 0; i < nums.length; i++) {
+    // 队尾所有比 nums[i] 小的元素都不可能再成为最大值，弹出
+    while (dq.length > head && nums[dq[dq.length - 1]] <= nums[i]) dq.pop();
+    dq.push(i);
+    // 队首下标滑出窗口 [i-k+1, i] 时出队
+    if (dq[head] <= i - k) head++;
+    // 窗口形成后，队首就是当前窗口最大值
+    if (i >= k - 1) ans.push(nums[dq[head]]);
+  }
+  console.log(ans.join(' '));
 }
-console.log(ans.join(' '));
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 from collections import deque

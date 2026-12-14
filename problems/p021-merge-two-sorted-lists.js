@@ -108,21 +108,7 @@ var mergeTwoLists = function(list1, list2) {
     # list1 / list2 为两条升序链表的头节点（ListNode），返回合并后的头节点
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 判题环境已预定义 struct ListNode（val/next）与构造函数 ListNode(v, next)，请勿重复定义
+      cpp: `// 判题环境已预定义 struct ListNode（val/next）与构造函数 ListNode(v, next)，请勿重复定义
 // list1 / list2 为两条升序链表的头节点，返回合并后的头节点
 ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {
   // TODO: 在这里实现
@@ -130,64 +116,7 @@ ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数（n = 0 时为空行）；第三行 m，第四行 m 个整数（m = 0 时为空行）
-const lines = input.split('\\n');
-const n = Number(lines[0]);
-const vals1 = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-const m = Number(lines[2]);
-const vals2 = m > 0 ? lines[3].trim().split(/\\s+/).map(Number) : [];
-
-// 构造两条链表（节点为 { val, next } 对象），合并后用 console.log 输出结果（空链表输出空行）
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数（n = 0 时为空行）；第三行 m，第四行 m 个整数（m = 0 时为空行）
-import sys
-
-class ListNode:
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-vals1 = list(map(int, lines[1].split())) if n > 0 else []
-m = int(lines[2])
-vals2 = list(map(int, lines[3].split())) if m > 0 else []
-
-# 构造两条链表，合并后用 print 输出结果（空链表输出空行）
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数（n = 0 时为空行）；第三行 m，第四行 m 个整数（m = 0 时为空行）
-#include <iostream>
-#include <vector>
-using namespace std;
-
-struct ListNode {
-  int val;
-  ListNode* next;
-  ListNode(int v = 0, ListNode* n = nullptr) : val(v), next(n) {}
-};
-
-int main() {
-  int n;
-  cin >> n;
-  vector<int> vals1(n);
-  for (auto& v : vals1) cin >> v;
-  int m;
-  cin >> m;
-  vector<int> vals2(m);
-  for (auto& v : vals2) cin >> v;
-
-  // 构造两条链表，合并后用 cout 输出结果（空链表输出一个空行）
-  // TODO: 在这里实现
-
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数（n = 0 时为空行）；第三行 m，第四行 m 个整数（m = 0 时为空行）` },
   },
 
   solutions: {
@@ -242,44 +171,50 @@ ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const n = Number(lines[0]);
-const vals1 = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
-const m = Number(lines[2]);
-const vals2 = m > 0 ? lines[3].trim().split(/\\s+/).map(Number) : [];
+      javascript: `const fs = require('node:fs');
 
-// 构造链表
-function buildList(vals) {
-  const dummy = { val: 0, next: null };
-  let cur = dummy;
-  for (const v of vals) {
-    cur.next = { val: v, next: null };
-    cur = cur.next;
+function main(input) {
+  const lines = input.split('\\n');
+  const n = Number(lines[0]);
+  const vals1 = n > 0 ? lines[1].trim().split(/\\s+/).map(Number) : [];
+  const m = Number(lines[2]);
+  const vals2 = m > 0 ? lines[3].trim().split(/\\s+/).map(Number) : [];
+
+  // 构造链表
+  function buildList(vals) {
+    const dummy = { val: 0, next: null };
+    let cur = dummy;
+    for (const v of vals) {
+      cur.next = { val: v, next: null };
+      cur = cur.next;
+    }
+    return dummy.next;
   }
-  return dummy.next;
-}
 
-// 递归合并
-function merge(l1, l2) {
-  if (l1 === null) return l2;
-  if (l2 === null) return l1;
-  if (l1.val <= l2.val) {
-    l1.next = merge(l1.next, l2);
-    return l1;
+  // 递归合并
+  function merge(l1, l2) {
+    if (l1 === null) return l2;
+    if (l2 === null) return l1;
+    if (l1.val <= l2.val) {
+      l1.next = merge(l1.next, l2);
+      return l1;
+    }
+    l2.next = merge(l1, l2.next);
+    return l2;
   }
-  l2.next = merge(l1, l2.next);
-  return l2;
+
+  let head = merge(buildList(vals1), buildList(vals2));
+
+  // 输出合并后的链表（空链表输出空行）
+  const out = [];
+  while (head !== null) {
+    out.push(head.val);
+    head = head.next;
+  }
+  console.log(out.join(' '));
 }
 
-let head = merge(buildList(vals1), buildList(vals2));
-
-// 输出合并后的链表（空链表输出空行）
-const out = [];
-while (head !== null) {
-  out.push(head.val);
-  head = head.next;
-}
-console.log(out.join(' '));
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

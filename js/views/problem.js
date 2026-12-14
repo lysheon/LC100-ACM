@@ -5,8 +5,8 @@ import { officialProblemIds } from '../studyplan.js';
 import { compilerLocation, judge, runCustom, debugPython, isPythonReady, prewarmPython, checkPythonSyntax } from '../judge.js';
 import { compareAcmOutput } from '../compare.js';
 import { createEditor } from '../editor.js';
-import { LANG_LABEL } from '../languages.js';
-import { starterCode } from '../templates.js';
+import { LANG_LABEL, isNodeLanguage } from '../languages.js';
+import { editorDraft, NODE_DRAFT } from '../templates.js';
 import { enhanceSelect } from '../components/select.js';
 import { loadSolutionGuide } from '../components/solution-guide.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
@@ -131,6 +131,7 @@ export function renderProblem(container, problem) {
   let lastSubmission = null; // { verdict, runLang, assisted }
   let lastCustomRun = null;  // { res, snapshot, input, expected, elapsedMs }
   let editor = null;
+  let draftTarget;
   let draftTimer = null;
   let syntaxTimer = null;
   let customInputTimer = null;
@@ -185,6 +186,7 @@ export function renderProblem(container, problem) {
         <section class="code-pane" id="code-pane" role="tabpanel" aria-labelledby="mobile-tab-code">
           <div class="editor-wrap">
             <div class="editor-toolbar">
+              <button type="button" class="btn small ghost" id="legacy-input" hidden title="保留代码并改用 Node.js 标准输入，需要自行读取数据">旧版 input · 切换</button>
               <div class="toolbar-right">
                 <button type="button" class="timer-pill tabular" id="timer-toggle" title="点击开始 / 暂停计时" aria-label="做题计时器">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3M10 2h4"/></svg>
@@ -392,18 +394,20 @@ export function renderProblem(container, problem) {
 
   // ---------- 代码与草稿 ----------
 
-  function templateCode() {
-    return starterCode(problem, state.mode, state.lang);
+  function legacyInput() {
+    return draftTarget === 'acm' && isNodeLanguage(state.lang);
   }
 
-  function initialCode() {
-    const draft = getDraft(problem.id, state.mode, state.lang);
-    return draft === null ? templateCode() : draft;
+  function initialCode(reset = false) {
+    const { target, code } = editorDraft(problem, state.mode, state.lang, reset ? () => null : getDraft);
+    draftTarget = target;
+    $('#legacy-input').hidden = !legacyInput();
+    return code;
   }
 
   function stageCurrentDraft(code = editor?.getValue()) {
     if (code === undefined) return true;
-    return reportStorage(stageDraft(problem.id, state.mode, state.lang, code), '暂存草稿');
+    return reportStorage(stageDraft(problem.id, draftTarget, state.lang, code), '暂存草稿');
   }
 
   function flushDraft() {
@@ -646,7 +650,7 @@ export function renderProblem(container, problem) {
     let bannerTitle = '自测完成';
     if (res.error) {
       bannerCls = 'fail';
-      bannerTitle = '自测运行错误';
+      bannerTitle = '自测运行错误' + (res.errorLine ? `（第 ${res.errorLine} 行）` : '');
     } else if (acmPass === true) {
       bannerCls = 'pass';
       bannerTitle = '自测通过';
@@ -715,7 +719,7 @@ export function renderProblem(container, problem) {
     const status = $('#custom-status');
     const input = $('#custom-input').value;
     const expected = state.mode === 'acm' ? $('#custom-expected').value : '';
-    const snapshot = Object.freeze({ code: editor.getValue(), problem, mode: state.mode, lang: state.lang });
+    const snapshot = Object.freeze({ code: editor.getValue(), problem, mode: state.mode, lang: state.lang, nodeStdio: !legacyInput() });
     if (snapshot.mode === 'core' && !input.trim()) {
       renderCustomResult({ res: { error: '请填写函数参数（JSON 数组格式）' }, snapshot, input, expected, elapsedMs: null });
       return;
@@ -737,6 +741,10 @@ export function renderProblem(container, problem) {
         },
       });
       if (!validRoute(token, customToken)) return;
+      if (editor?.getValue() === snapshot.code) {
+        if (res.errorLine) editor.setError(res.errorLine, res.error);
+        else editor.clearError();
+      }
       const elapsedMs = typeof res.timeMs === 'number' ? res.timeMs : Math.max(1, Math.round(performance.now() - t0));
       renderCustomResult({ res, snapshot, input, expected, elapsedMs });
       reportStorage(recordSampleRun(problem.id, snapshot.mode, { lang: snapshot.lang }), '保存运行记录');
@@ -1409,6 +1417,7 @@ export function renderProblem(container, problem) {
       mode: state.mode,
       lang: state.lang,
       assisted: state.assisted,
+      nodeStdio: !legacyInput(),
     });
     const token = ++runToken;
     state.running = true;
@@ -1420,6 +1429,7 @@ export function renderProblem(container, problem) {
         problem: snapshot.problem,
         mode: snapshot.mode,
         lang: snapshot.lang,
+        nodeStdio: snapshot.nodeStdio,
         onStatus: (stage) => {
           if (!validRoute(token, runToken)) return;
           runStatus.textContent = stage === 'loading' ? '加载 Python 环境中…' : stage === 'compiling' ? `${compilerLocation}编译运行 ${LANG_LABEL[snapshot.lang] || snapshot.lang}…` : '判题中…';
@@ -1463,8 +1473,9 @@ export function renderProblem(container, problem) {
     state.solLang = referenceLang(state.lang);
     syncSelectors();
     if (editor) {
-      editor.setLanguage(state.lang);
-      editor.setValue(initialCode());
+      const code = initialCode();
+      editor.setLanguage(state.lang, legacyInput());
+      editor.setValue(code);
     }
     updateHint();
     syncCustomTest();
@@ -1555,6 +1566,20 @@ export function renderProblem(container, problem) {
     else return;
     event.preventDefault();
   });
+  $('#legacy-input').addEventListener('click', async () => {
+    if (!editor || !legacyInput()) return;
+    const ok = await confirmDialog({
+      title: '切换为 Node.js 标准输入',
+      message: '保留当前代码。切换后不再提供 input 变量，请自行导入 fs 或 readline 并读取输入。',
+      confirmText: '切换',
+    });
+    if (!ok || disposed || !legacyInput() || !flushDraft()) return;
+    invalidateAsync();
+    draftTarget = NODE_DRAFT;
+    $('#legacy-input').hidden = true;
+    editor.setLanguage(state.lang);
+    flushDraft();
+  });
   $('#reset-btn').addEventListener('click', async () => {
     if (!editor) return;
     const ok = await confirmDialog({
@@ -1565,9 +1590,10 @@ export function renderProblem(container, problem) {
     });
     if (!ok) return;
     invalidateAsync();
-    reportStorage(clearDraft(problem.id, state.mode, state.lang), '清除草稿');
-    editor.setValue(templateCode());
-    stageCurrentDraft(templateCode());
+    reportStorage(clearDraft(problem.id, draftTarget, state.lang), '清除草稿');
+    const code = initialCode(true);
+    editor.setLanguage(state.lang, legacyInput());
+    editor.setValue(code);
     flushDraft();
   });
   runBtn.addEventListener('click', run);
@@ -1816,9 +1842,10 @@ export function renderProblem(container, problem) {
 
   // 快捷键
   const onKeydown = (event) => {
-    if (event.target.id === 'problem-summary') return;
+    if (event.isComposing || event.target.id === 'problem-summary') return;
     if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
       event.preventDefault();
+      event.stopPropagation();
       run();
       return;
     }
@@ -1836,7 +1863,7 @@ export function renderProblem(container, problem) {
       }
     }
   };
-  document.addEventListener('keydown', onKeydown);
+  document.addEventListener('keydown', onKeydown, true);
 
   const onPageHide = () => flushDraft();
   window.addEventListener('pagehide', onPageHide);
@@ -1844,8 +1871,9 @@ export function renderProblem(container, problem) {
   createEditor(editorHost, {
     language: state.lang,
     value: initialCode(),
+    legacyInput: legacyInput(),
     onChange: (value) => {
-      reportStorage(stageDraft(problem.id, state.mode, state.lang, value), '暂存草稿');
+      stageCurrentDraft(value);
       clearTimeout(draftTimer);
       draftTimer = setTimeout(() => reportStorage(flushDrafts(), '保存草稿'), 400);
       editor?.clearError();
@@ -1878,7 +1906,7 @@ export function renderProblem(container, problem) {
     directory.dispose();
     flushCustomInput();
     disposed = true;
-    document.removeEventListener('keydown', onKeydown);
+    document.removeEventListener('keydown', onKeydown, true);
     window.removeEventListener('pagehide', onPageHide);
     mobileMedia.removeEventListener('change', onMobileMediaChange);
     resizeEl.removeEventListener('pointerdown', onResizePointerDown);

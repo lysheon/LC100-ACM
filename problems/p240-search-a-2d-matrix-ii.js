@@ -91,61 +91,14 @@ var searchMatrix = function(matrix, target) {
     # 返回 True 或 False
     pass
 `,
-      cpp: `#include <vector>
-using namespace std;
-
-// 返回 true 或 false
+      cpp: `// 返回 true 或 false
 bool searchMatrix(vector<vector<int>>& matrix, int target) {
     // TODO: 在这里实现
     return false;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行为 m n（行数与列数）；随后 m 行，每行 n 个整数（空格分隔）；最后一行为 target
-const lines = input.trim().split('\\n');
-const [m, n] = lines[0].trim().split(/\\s+/).map(Number);
-const matrix = [];
-for (let i = 1; i <= m; i++) {
-  matrix.push(lines[i].trim().split(/\\s+/).map(Number));
-}
-const target = Number(lines[m + 1]);
-
-// 在这里搜索 target，用 console.log('true') 或 console.log('false') 输出结果
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行为 m n（行数与列数）；随后 m 行，每行 n 个整数（空格分隔）；最后一行为 target
-import sys
-
-lines = sys.stdin.read().split('\\n')
-m, n = map(int, lines[0].split())
-matrix = [list(map(int, lines[i + 1].split())) for i in range(m)]
-target = int(lines[m + 1])
-
-# 在这里搜索 target，用 print('true') 或 print('false') 输出结果
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行为 m n（行数与列数）；随后 m 行，每行 n 个整数（空格分隔）；最后一行为 target
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int m, n;
-    cin >> m >> n;
-    vector<vector<int>> matrix(m, vector<int>(n));
-    for (int i = 0; i < m; i++)
-        for (int j = 0; j < n; j++) cin >> matrix[i][j];
-    int target;
-    cin >> target;
-
-    // 在这里搜索 target，用 cout 输出 true 或 false
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行为 m n（行数与列数）；随后 m 行，每行 n 个整数（空格分隔）；最后一行为 target` },
   },
 
   solutions: {
@@ -199,26 +152,32 @@ bool searchMatrix(vector<vector<int>>& matrix, int target) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const [m, n] = lines[0].trim().split(/\\s+/).map(Number);
-const matrix = [];
-for (let i = 1; i <= m; i++) {
-  matrix.push(lines[i].trim().split(/\\s+/).map(Number));
-}
-const target = Number(lines[m + 1]);
+      javascript: `const fs = require('node:fs');
 
-let i = 0;
-let j = n - 1;
-let found = false;
-while (i < m && j >= 0) {
-  if (matrix[i][j] === target) {
-    found = true;
-    break;
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const [m, n] = lines[0].trim().split(/\\s+/).map(Number);
+  const matrix = [];
+  for (let i = 1; i <= m; i++) {
+    matrix.push(lines[i].trim().split(/\\s+/).map(Number));
   }
-  if (matrix[i][j] > target) j--;
-  else i++;
+  const target = Number(lines[m + 1]);
+
+  let i = 0;
+  let j = n - 1;
+  let found = false;
+  while (i < m && j >= 0) {
+    if (matrix[i][j] === target) {
+      found = true;
+      break;
+    }
+    if (matrix[i][j] > target) j--;
+    else i++;
+  }
+  console.log(found ? 'true' : 'false');
 }
-console.log(found ? 'true' : 'false');
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

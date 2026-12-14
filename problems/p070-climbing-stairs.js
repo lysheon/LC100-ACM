@@ -82,58 +82,14 @@ var climbStairs = function(n) {
     # 返回爬到 n 阶楼顶的不同方法数
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-int climbStairs(int n) {
+      cpp: `int climbStairs(int n) {
     // 返回爬到 n 阶楼顶的不同方法数
     // TODO: 在这里实现
     return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：一行，整数 n
-const n = Number(input.trim());
-
-// 在这里写你的代码，用 console.log 输出方法数
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：一行，整数 n
-import sys
-
-n = int(sys.stdin.read().strip())
-
-# 在这里写你的代码，用 print 输出方法数
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：一行，整数 n
-#include <iostream>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-
-    // 在这里写你的代码，用 cout 输出方法数
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `一行，整数 n` },
   },
 
   solutions: {
@@ -182,15 +138,21 @@ int climbStairs(int n) {
 `,
     },
     acm: {
-      javascript: `const n = Number(input.trim());
+      javascript: `const fs = require('node:fs');
 
-let a = 1, b = 1;
-for (let i = 2; i <= n; i++) {
-  const c = a + b;
-  a = b;
-  b = c;
+function main(input) {
+  const n = Number(input.trim());
+
+  let a = 1, b = 1;
+  for (let i = 2; i <= n; i++) {
+    const c = a + b;
+    a = b;
+    b = c;
+  }
+  console.log(b);
 }
-console.log(b);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

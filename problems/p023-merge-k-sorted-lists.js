@@ -105,21 +105,7 @@ var mergeKLists = function(lists) {
     # lists 为链表头节点组成的列表（元素可能为 None），返回合并后的头节点
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 判题环境已预定义 struct ListNode（val/next）与构造函数 ListNode(v, next)，请勿重复定义
+      cpp: `// 判题环境已预定义 struct ListNode（val/next）与构造函数 ListNode(v, next)，请勿重复定义
 // lists 为链表头节点组成的数组（元素可能为 nullptr），返回合并后的头节点
 ListNode* mergeKLists(vector<ListNode*>& lists) {
   // TODO: 在这里实现
@@ -127,59 +113,7 @@ ListNode* mergeKLists(vector<ListNode*>& lists) {
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 k；随后 k 行，每行为 "n v1 v2 ... vn"（n = 0 时只有 0）
-const lines = input.trim().split('\\n');
-const k = Number(lines[0]);
-
-// 解析出 k 个链表的值数组，构造链表（节点为 { val, next } 对象），合并后用 console.log 输出结果
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 k；随后 k 行，每行为 "n v1 v2 ... vn"（n = 0 时只有 0）
-import sys
-
-class ListNode:
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-
-lines = sys.stdin.read().split('\\n')
-k = int(lines[0])
-
-# 解析出 k 个链表的值数组，构造链表，合并后用 print 输出结果
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 k；随后 k 行，每行为 "n v1 v2 ... vn"（n = 0 时只有 0）
-#include <iostream>
-#include <vector>
-using namespace std;
-
-struct ListNode {
-  int val;
-  ListNode* next;
-  ListNode(int v = 0, ListNode* n = nullptr) : val(v), next(n) {}
-};
-
-int main() {
-  int k;
-  cin >> k;
-  vector<vector<int>> values(k);
-  for (auto& vals : values) {
-    int cnt;
-    cin >> cnt;
-    vals.resize(cnt);
-    for (auto& v : vals) cin >> v;
-  }
-
-  // values 已读入 k 个链表的值数组，构造链表，合并后用 cout 输出结果（空链表输出一个空行）
-  // TODO: 在这里实现
-
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 k；随后 k 行，每行为 "n v1 v2 ... vn"（n = 0 时只有 0）` },
   },
 
   solutions: {
@@ -298,60 +232,66 @@ ListNode* mergeKLists(vector<ListNode*>& lists) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const k = Number(lines[0]);
+      javascript: `const fs = require('node:fs');
 
-// 解析 k 个链表并构造（节点为 { val, next }）
-const buildList = (vals) => {
-  let head = null;
-  let tail = null;
-  for (const v of vals) {
-    const node = { val: v, next: null };
-    if (head === null) head = node;
-    else tail.next = node;
-    tail = node;
-  }
-  return head;
-};
-const lists = [];
-for (let i = 1; i <= k; i++) {
-  const parts = lines[i].trim().split(/\\s+/).map(Number);
-  lists.push(buildList(parts.slice(1)));
-}
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const k = Number(lines[0]);
 
-const mergeTwo = function(l1, l2) {
-  const dummy = { val: 0, next: null };
-  let cur = dummy;
-  while (l1 !== null && l2 !== null) {
-    if (l1.val <= l2.val) {
-      cur.next = l1;
-      l1 = l1.next;
-    } else {
-      cur.next = l2;
-      l2 = l2.next;
+  // 解析 k 个链表并构造（节点为 { val, next }）
+  const buildList = (vals) => {
+    let head = null;
+    let tail = null;
+    for (const v of vals) {
+      const node = { val: v, next: null };
+      if (head === null) head = node;
+      else tail.next = node;
+      tail = node;
     }
+    return head;
+  };
+  const lists = [];
+  for (let i = 1; i <= k; i++) {
+    const parts = lines[i].trim().split(/\\s+/).map(Number);
+    lists.push(buildList(parts.slice(1)));
+  }
+
+  const mergeTwo = function(l1, l2) {
+    const dummy = { val: 0, next: null };
+    let cur = dummy;
+    while (l1 !== null && l2 !== null) {
+      if (l1.val <= l2.val) {
+        cur.next = l1;
+        l1 = l1.next;
+      } else {
+        cur.next = l2;
+        l2 = l2.next;
+      }
+      cur = cur.next;
+    }
+    cur.next = l1 !== null ? l1 : l2;
+    return dummy.next;
+  };
+
+  let arr = lists.filter((h) => h !== null);
+  while (arr.length > 1) {
+    const next = [];
+    for (let i = 0; i < arr.length; i += 2) {
+      next.push(i + 1 < arr.length ? mergeTwo(arr[i], arr[i + 1]) : arr[i]);
+    }
+    arr = next;
+  }
+
+  const out = [];
+  let cur = arr.length ? arr[0] : null;
+  while (cur !== null) {
+    out.push(cur.val);
     cur = cur.next;
   }
-  cur.next = l1 !== null ? l1 : l2;
-  return dummy.next;
-};
-
-let arr = lists.filter((h) => h !== null);
-while (arr.length > 1) {
-  const next = [];
-  for (let i = 0; i < arr.length; i += 2) {
-    next.push(i + 1 < arr.length ? mergeTwo(arr[i], arr[i + 1]) : arr[i]);
-  }
-  arr = next;
+  console.log(out.join(' '));
 }
 
-const out = [];
-let cur = arr.length ? arr[0] : null;
-while (cur !== null) {
-  out.push(cur.val);
-  cur = cur.next;
-}
-console.log(out.join(' '));
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

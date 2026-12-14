@@ -52,17 +52,26 @@ chmod -R a+rX "${REL_DIR}"
 # 切换软链前先核对题库索引与基础启动文件
 (cd "${REL_DIR}" && npm run check:manifests)
 
-# 同步只读 gVisor 沙箱中的判题运行时文件
-if [ -d "${SANDBOX_APP}" ]; then
+# 切换网站前先用生产沙箱验证标准输入和 Swift 导入，失败时恢复配套运行时。
+sync_runtime() {
+  local release="$1"
   mkdir -p "${SANDBOX_APP}/tools" "${SANDBOX_APP}/js"
-  install -m 0644 "${REL_DIR}/tools/local-judge.js" "${SANDBOX_APP}/tools/local-judge.js"
-  install -m 0644 "${REL_DIR}/tools/sandbox-entry.js" "${SANDBOX_APP}/tools/sandbox-entry.js"
-  install -m 0644 "${REL_DIR}/js/judge-contract.js" "${SANDBOX_APP}/js/judge-contract.js"
-  install -m 0644 "${REL_DIR}/js/languages.js" "${SANDBOX_APP}/js/languages.js"
-  if [ "${NEED_NPM_CI}" -eq 1 ] && [ -d "${REL_DIR}/node_modules/typescript" ]; then
+  for file in js/judge-contract.js js/languages.js tools/local-judge.js tools/sandbox-entry.js; do
+    install -m 0644 "${release}/${file}" "${SANDBOX_APP}/${file}"
+  done
+  if [ "${NEED_NPM_CI}" -eq 1 ] && [ -d "${release}/node_modules/typescript" ]; then
     rm -rf "${SANDBOX_APP}/node_modules/typescript"
-    cp -a "${REL_DIR}/node_modules/typescript" "${SANDBOX_APP}/node_modules/typescript"
+    cp -a "${release}/node_modules/typescript" "${SANDBOX_APP}/node_modules/typescript"
     chmod -R a+rX "${SANDBOX_APP}/node_modules/typescript"
+  fi
+}
+
+if [ -d "${SANDBOX_APP}" ]; then
+  sync_runtime "${REL_DIR}"
+  if [ -n "${PREV_DIR}" ] && ! (cd "${REL_DIR}" && node tools/test-sandbox.mjs); then
+    sync_runtime "${PREV_DIR}"
+    echo "Sandbox check failed. Kept ${PREV_DIR}." >&2
+    exit 1
   fi
 fi
 

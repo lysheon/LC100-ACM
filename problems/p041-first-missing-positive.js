@@ -84,65 +84,14 @@ var firstMissingPositive = function(nums) {
     # 返回数组中没有出现的最小正整数
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回数组中没有出现的最小正整数
+      cpp: `// 返回数组中没有出现的最小正整数
 int firstMissingPositive(vector<int> nums) {
     // TODO: 在这里实现
     return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n，第二行 n 个整数
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-
-// 在这里写你的代码，用 console.log 输出一个整数
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n，第二行 n 个整数
-import sys
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-nums = list(map(int, lines[1].split()))
-
-# 在这里写你的代码，用 print 输出一个整数
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n，第二行 n 个整数
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int n;
-    cin >> n;
-    vector<int> nums(n);
-    for (int i = 0; i < n; i++) cin >> nums[i];
-
-    // 在这里写你的代码，用 cout 输出一个整数
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n，第二行 n 个整数` },
   },
 
   solutions: {
@@ -200,28 +149,34 @@ int firstMissingPositive(vector<int> nums) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-const nums = lines[1].trim().split(/\\s+/).map(Number);
+      javascript: `const fs = require('node:fs');
 
-// 原地哈希：把值 x 交换到下标 x - 1 上
-for (let i = 0; i < n; i++) {
-  while (nums[i] >= 1 && nums[i] <= n && nums[nums[i] - 1] !== nums[i]) {
-    const j = nums[i] - 1;
-    const t = nums[i];
-    nums[i] = nums[j];
-    nums[j] = t;
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const n = Number(lines[0]);
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
+
+  // 原地哈希：把值 x 交换到下标 x - 1 上
+  for (let i = 0; i < n; i++) {
+    while (nums[i] >= 1 && nums[i] <= n && nums[nums[i] - 1] !== nums[i]) {
+      const j = nums[i] - 1;
+      const t = nums[i];
+      nums[i] = nums[j];
+      nums[j] = t;
+    }
   }
+
+  let ans = n + 1;
+  for (let i = 0; i < n; i++) {
+    if (nums[i] !== i + 1) {
+      ans = i + 1;
+      break;
+    }
+  }
+  console.log(ans);
 }
 
-let ans = n + 1;
-for (let i = 0; i < n; i++) {
-  if (nums[i] !== i + 1) {
-    ans = i + 1;
-    break;
-  }
-}
-console.log(ans);
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

@@ -140,72 +140,14 @@ var exist = function(board, word) {
     # board 为字符二维列表，word 为字符串；返回 True 或 False
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// board 为字符串二维数组（每格是单字符字符串），word 为字符串；返回 word 是否存在于网格中
+      cpp: `// board 为字符串二维数组（每格是单字符字符串），word 为字符串；返回 word 是否存在于网格中
 bool exist(vector<vector<string>>& board, string word) {
     // TODO: 在这里实现
     return false;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 m n；随后 m 行，每行一个长度为 n 的字符串；最后一行为 word
-const lines = input.split('\\n');
-const mn = lines[0].trim().split(/\\s+/).map(Number);
-const m = mn[0], n = mn[1];
-const board = [];
-for (let i = 0; i < m; i++) board.push(lines[1 + i].trim().split(''));
-const word = lines[1 + m].trim();
-
-// 在这里写你的代码，用 console.log 输出 true 或 false（小写）
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 m n；随后 m 行，每行一个长度为 n 的字符串；最后一行为 word
-import sys
-
-lines = sys.stdin.read().split('\\n')
-m, n = map(int, lines[0].split())
-board = [list(lines[1 + i].strip()) for i in range(m)]
-word = lines[1 + m].strip()
-
-# 在这里写你的代码，用 print 输出 true 或 false（小写）
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 m n；随后 m 行，每行一个长度为 n 的字符串；最后一行为 word
-#include <iostream>
-#include <vector>
-#include <string>
-using namespace std;
-
-int main() {
-    int m, n;
-    cin >> m >> n;
-    vector<string> board(m);
-    for (int i = 0; i < m; i++) cin >> board[i];
-    string word;
-    cin >> word;
-
-    // 在这里写你的代码，用 cout 输出 true 或 false（小写）
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 m n；随后 m 行，每行一个长度为 n 的字符串；最后一行为 word` },
   },
 
   solutions: {
@@ -296,38 +238,44 @@ bool exist(vector<vector<string>>& board, string word) {
 `,
     },
     acm: {
-      javascript: `const lines = input.split('\\n');
-const mn = lines[0].trim().split(/\\s+/).map(Number);
-const m = mn[0], n = mn[1];
-const board = [];
-for (let i = 0; i < m; i++) board.push(lines[1 + i].trim().split(''));
-const word = lines[1 + m].trim();
+      javascript: `const fs = require('node:fs');
 
-const dfs = (i, j, k) => {
-  if (k === word.length) return true;
-  if (i < 0 || i >= m || j < 0 || j >= n || board[i][j] !== word[k]) return false;
-  const tmp = board[i][j];
-  board[i][j] = '#';
-  const found =
-    dfs(i + 1, j, k + 1) ||
-    dfs(i - 1, j, k + 1) ||
-    dfs(i, j + 1, k + 1) ||
-    dfs(i, j - 1, k + 1);
-  board[i][j] = tmp;
-  return found;
-};
+function main(input) {
+  const lines = input.split('\\n');
+  const mn = lines[0].trim().split(/\\s+/).map(Number);
+  const m = mn[0], n = mn[1];
+  const board = [];
+  for (let i = 0; i < m; i++) board.push(lines[1 + i].trim().split(''));
+  const word = lines[1 + m].trim();
 
-let ok = false;
-outer:
-for (let i = 0; i < m; i++) {
-  for (let j = 0; j < n; j++) {
-    if (dfs(i, j, 0)) {
-      ok = true;
-      break outer;
+  const dfs = (i, j, k) => {
+    if (k === word.length) return true;
+    if (i < 0 || i >= m || j < 0 || j >= n || board[i][j] !== word[k]) return false;
+    const tmp = board[i][j];
+    board[i][j] = '#';
+    const found =
+      dfs(i + 1, j, k + 1) ||
+      dfs(i - 1, j, k + 1) ||
+      dfs(i, j + 1, k + 1) ||
+      dfs(i, j - 1, k + 1);
+    board[i][j] = tmp;
+    return found;
+  };
+
+  let ok = false;
+  outer:
+  for (let i = 0; i < m; i++) {
+    for (let j = 0; j < n; j++) {
+      if (dfs(i, j, 0)) {
+        ok = true;
+        break outer;
+      }
     }
   }
+  console.log(ok ? 'true' : 'false');
 }
-console.log(ok ? 'true' : 'false');
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

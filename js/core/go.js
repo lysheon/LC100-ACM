@@ -130,19 +130,18 @@ function body(sig) {
 }
 
 export function source(sig, code) {
-  // 使用独立别名，用户代码可以自行 import fmt 等标准库。
+  // 驱动的包别名不能被用户代码引用，也不能与用户声明重名。
   const user = code.replace(/^[ \t]*package\s+main[ \t]*;?/m, '');
-  return `package main
-import (
+  let prefix = 'lc';
+  while (['Bufio', 'Json', 'Fmt', 'Os'].some(name => user.includes(prefix + name))) prefix += '_';
+  const driver = part => part.replace(/\blc(Bufio|Json|Fmt|Os)\b/g, prefix + '$1');
+  const imports = driver(`import (
   lcBufio "bufio"
   lcJson "encoding/json"
   lcFmt "fmt"
   lcOs "os"
-)
-//line solution.go:1
-${user}
-//line driver.go:1
-${helpers}
+)`);
+  const main = driver(`${helpers}
 ${nodeHelpers(sig)}
 func lcTest() interface{} {
   ${body(sig)}
@@ -157,5 +156,6 @@ func main() {
   }()
   for count := lcNum(); count > 0; count-- { lcPrint(lcTest()) }
 }
-`;
+`);
+  return `package main\n${imports}\n//line solution.go:1\n${user}\n//line driver.go:1\n${main}`;
 }

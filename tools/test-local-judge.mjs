@@ -36,7 +36,8 @@ ans = 0
 for x in list(map(int, sys.stdin.read().split()))[1:]:
     ans ^= x
 print(ans)`,
-    javascript: `console.log(input.trim().split(/\\s+/).slice(1).reduce((a, x) => a ^ Number(x), 0));`,
+    javascript: `const input = require('node:fs').readFileSync(0, 'utf8');
+console.log(input.trim().split(/\\s+/).slice(1).reduce((a, x) => a ^ Number(x), 0));`,
     c: String.raw`#include <stdio.h>
 int main(void) {
   int n, x, ans = 0;
@@ -52,7 +53,8 @@ fn main() {
   let ans = data.split_whitespace().skip(1).fold(0, |a, x| a ^ x.parse::<i32>().unwrap());
   println!("{}", ans);
 }`,
-    typescript: `const values: number[] = input.trim().split(/\\s+/).map(Number);
+    typescript: `import fs from 'node:fs';
+const values: number[] = fs.readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);
 console.log(values.slice(1).reduce((a, b) => a ^ b, 0));`,
     cpp: problem.solutions.acm.cpp,
     java: `import java.util.Scanner;
@@ -107,13 +109,58 @@ func main() {
     const custom = await runCustom({ problem, code, lang, mode: 'core', input: '[[3,9,3]]' });
     assert.equal(custom.output, '9', lang + ': ' + JSON.stringify(custom));
   }
+  // 解答之前看不到驱动使用的包。两次提交仅相差用户手写的导入行。
+  const missing = {
+    python: ['from collections import Counter', 'def singleNumber(nums):\n    return min(Counter(nums), key=Counter(nums).get)'],
+    cpp: ['#include <vector>', 'int singleNumber(std::vector<int>& nums) { int a = 0; for (int v : nums) a ^= v; return a; }'],
+    c: ['#include <stdlib.h>', 'int singleNumber(int *nums, int n) { int a = atoi("0"); while(n) a ^= nums[--n]; return a; }'],
+    java: ['import java.util.HashMap;', 'class Solution { int singleNumber(int[] a) { HashMap<Integer,Integer> m = new HashMap<>(); int n = 0; for (int v:a) n ^= v; return n; } }'],
+    go: ['import "fmt"', 'func singleNumber(nums []int) int { _ = fmt.Sprint(nums); a := 0; for _, v := range nums { a ^= v }; return a }'],
+    rust: ['use std::collections::HashSet;', 'impl Solution { pub fn single_number(nums: Vec<i32>) -> i32 { let _ = HashSet::<i32>::new(); nums.into_iter().fold(0, |a,b| a^b) } }'],
+    javascript: ["import fs from 'node:fs';", 'function singleNumber(nums) { void fs.readFileSync; return nums.reduce((a,b)=>a^b,0) }'],
+    typescript: ["import * as fs from 'fs';", 'function singleNumber(nums: number[]) { void fs.readFileSync; return nums.reduce((a,b)=>a^b,0) }'],
+  };
+  if (coreSolutions.swift) missing.swift = ['import Foundation', 'class Solution { func singleNumber(_ nums: [Int]) -> Int { _ = Date(); return nums.reduce(0, ^) } }'];
+  for (const [lang, [header, body]] of Object.entries(missing)) {
+    const job = { problem, mode: 'core', lang };
+    const failed = await judge({ ...job, code: '\n' + body });
+    assert.ok(['fail', 'compileError'].includes(failed.status), lang + ': ' + JSON.stringify(failed));
+    assert.equal(failed.errorLine, lang === 'python' ? 3 : 2, lang + ': ' + JSON.stringify(failed));
+    const custom = await runCustom({ ...job, input: '[[3,9,3]]', code: '\n' + body });
+    assert.equal(custom.errorLine, failed.errorLine, lang + ': ' + JSON.stringify(custom));
+    const ok = await judge({ ...job, code: header + '\n' + body });
+    assert.equal(ok.status, 'pass', lang + ': ' + JSON.stringify(ok));
+  }
+  for (const lang of ['javascript', 'typescript']) {
+    const acm = { lang, problem, mode: 'acm' };
+    const code = 'console.log(input.trim().split(/\\s+/).slice(1).reduce((a, x) => a ^ Number(x), 0));';
+    const old = { ...acm, code, nodeStdio: false };
+    assert.equal((await judge(old)).status, 'pass');
+    assert.equal((await runCustom({ ...old, input: '3\n1 2 2' })).output.trim(), '1');
+    const failed = await judge({ ...acm, code });
+    assert.equal(failed.errorLine, 1, lang + ': ' + JSON.stringify(failed));
+    const absent = await runCustom({ ...acm, input: 'abc', code: "\nconsole.log(fs.readFileSync(0, 'utf8'));" });
+    assert.equal(absent.errorLine, 2, JSON.stringify(absent));
+    const header = lang === 'javascript' ? "import {createInterface} from 'node:readline';"
+      : "const {createInterface} = require('readline');";
+    const example = await runCustom({ ...acm, input: 'abc\nxyz\n', code:
+      header + "\ncreateInterface({input:process.stdin}).on('line', line => console.log(line.toUpperCase()));" });
+    assert.equal(example.output.trim(), 'ABC\nXYZ', JSON.stringify(example));
+  }
+  const shared = await loadProblem(226);
+  const treeCode = 'impl Solution { pub fn invert_tree(root: Option<Rc<RefCell<TreeNode>>>) -> Option<Rc<RefCell<TreeNode>>> { root } }';
+  const rustTree = { problem: shared, lang: 'rust', mode: 'core', input: '[[1]]' };
+  assert.match((await runCustom({ ...rustTree, code: treeCode })).error, /Rc|RefCell/);
+  assert.equal((await runCustom({ ...rustTree, code: 'use std::{cell::RefCell,rc::Rc};\n' + treeCode })).output, '[1]');
+  assert.match((await runCustom({ problem, mode: 'core', lang: 'go', input: '[[1]]',
+    code: 'func singleNumber(a []int) int { _ = lcFmt.Sprint(a); return 1 }' })).error, /lcFmt/);
   const runtime = await judge({
     problem, lang: 'typescript', mode: 'core',
     code: 'type Num = number;\nfunction singleNumber(nums: Num[]): Num {\n  throw new Error("oops");\n}',
   });
   assert.equal(runtime.status, 'fail');
   assert.equal(runtime.errorLine, 3, JSON.stringify(runtime.cases[0]));
-  for (const lang of ['c', 'rust', 'typescript']) {
+  for (const lang of ['c', 'rust', 'typescript', 'javascript']) {
     const extra = await runCustom({ problem, code: solutions[lang], lang, mode: 'acm', input: '3\n5 7 5\n' });
     assert.equal(extra.output.trim(), '7');
   }

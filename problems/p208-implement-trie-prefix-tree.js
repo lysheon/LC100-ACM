@@ -159,21 +159,7 @@ class Trie:
     def startsWith(self, prefix):
         pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 实现 Trie（前缀树）：insert / search / startsWith 均为 O(L)
+      cpp: `// 实现 Trie（前缀树）：insert / search / startsWith 均为 O(L)
 class Trie {
 public:
     Trie() {
@@ -196,103 +182,7 @@ public:
 };
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 n；随后 n 行，每行为 "Trie" / "insert word" / "search word" / "startsWith prefix"
-// 输出：search / startsWith 输出 true 或 false，Trie / insert 输出 null
-class Trie {
-  constructor() {
-    
-  }
-  insert(word) {
-    
-  }
-  search(word) {
-    
-  }
-  startsWith(prefix) {
-    
-  }
-}
-
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-let trie = null;
-for (let i = 1; i <= n; i++) {
-  const parts = lines[i].trim().split(/\\s+/);
-  const op = parts[0];
-  const word = parts[1]; // 单词参数（Trie 操作没有该参数）
-  // 在这里根据 op 分发操作并用 console.log 输出结果
-}
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 n；随后 n 行，每行为 "Trie" / "insert word" / "search word" / "startsWith prefix"
-# 输出：search / startsWith 输出 true 或 false，Trie / insert 输出 null
-import sys
-
-class Trie:
-    def __init__(self):
-        pass
-
-    def insert(self, word):
-        pass
-
-    def search(self, word):
-        pass
-
-    def startsWith(self, prefix):
-        pass
-
-lines = sys.stdin.read().split('\\n')
-n = int(lines[0])
-trie = None
-for i in range(1, n + 1):
-    parts = lines[i].split()
-    op = parts[0]
-    # 在这里根据 op 分发操作并用 print 输出结果（注意布尔要输出小写 true / false）
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 n；随后 n 行，每行为 "Trie" / "insert word" / "search word" / "startsWith prefix"
-// 输出：search / startsWith 输出 true 或 false，Trie / insert 输出 null
-#include <iostream>
-#include <string>
-#include <unordered_map>
-using namespace std;
-
-class Trie {
-public:
-    Trie() {
-        // TODO: 在这里实现
-    }
-
-    void insert(string word) {
-        // TODO: 在这里实现
-    }
-
-    bool search(string word) {
-        // TODO: 在这里实现
-        return false;
-    }
-
-    bool startsWith(string prefix) {
-        // TODO: 在这里实现
-        return false;
-    }
-};
-
-int main() {
-    int n;
-    cin >> n;
-    Trie* trie = nullptr;
-    for (int i = 0; i < n; i++) {
-        string op;
-        cin >> op;
-        // 在这里根据 op 分发操作并用 cout 输出结果（布尔要输出小写 true / false）
-    }
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 n；随后 n 行，每行为 "Trie" / "insert word" / "search word" / "startsWith prefix"` },
   },
 
   solutions: {
@@ -413,55 +303,61 @@ public:
 `,
     },
     acm: {
-      javascript: `class Trie {
-  constructor() {
-    this.children = {};
-    this.isEnd = false;
-  }
-  insert(word) {
-    let node = this;
-    for (const ch of word) {
-      if (!node.children[ch]) node.children[ch] = new Trie();
-      node = node.children[ch];
+      javascript: `const fs = require('node:fs');
+
+function main(input) {
+  class Trie {
+    constructor() {
+      this.children = {};
+      this.isEnd = false;
     }
-    node.isEnd = true;
-  }
-  searchPrefix(word) {
-    let node = this;
-    for (const ch of word) {
-      if (!node.children[ch]) return null;
-      node = node.children[ch];
+    insert(word) {
+      let node = this;
+      for (const ch of word) {
+        if (!node.children[ch]) node.children[ch] = new Trie();
+        node = node.children[ch];
+      }
+      node.isEnd = true;
     }
-    return node;
+    searchPrefix(word) {
+      let node = this;
+      for (const ch of word) {
+        if (!node.children[ch]) return null;
+        node = node.children[ch];
+      }
+      return node;
+    }
+    search(word) {
+      const node = this.searchPrefix(word);
+      return node !== null && node.isEnd;
+    }
+    startsWith(prefix) {
+      return this.searchPrefix(prefix) !== null;
+    }
   }
-  search(word) {
-    const node = this.searchPrefix(word);
-    return node !== null && node.isEnd;
-  }
-  startsWith(prefix) {
-    return this.searchPrefix(prefix) !== null;
+
+  const lines = input.trim().split('\\n');
+  const n = Number(lines[0]);
+  let trie = null;
+  for (let i = 1; i <= n; i++) {
+    const parts = lines[i].trim().split(/\\s+/);
+    const op = parts[0];
+    const word = parts[1];
+    if (op === 'Trie') {
+      trie = new Trie();
+      console.log('null');
+    } else if (op === 'insert') {
+      trie.insert(word);
+      console.log('null');
+    } else if (op === 'search') {
+      console.log(trie.search(word));
+    } else if (op === 'startsWith') {
+      console.log(trie.startsWith(word));
+    }
   }
 }
 
-const lines = input.trim().split('\\n');
-const n = Number(lines[0]);
-let trie = null;
-for (let i = 1; i <= n; i++) {
-  const parts = lines[i].trim().split(/\\s+/);
-  const op = parts[0];
-  const word = parts[1];
-  if (op === 'Trie') {
-    trie = new Trie();
-    console.log('null');
-  } else if (op === 'insert') {
-    trie.insert(word);
-    console.log('null');
-  } else if (op === 'search') {
-    console.log(trie.search(word));
-  } else if (op === 'startsWith') {
-    console.log(trie.startsWith(word));
-  }
-}
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

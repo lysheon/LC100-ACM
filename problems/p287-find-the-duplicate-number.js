@@ -88,51 +88,14 @@ var findDuplicate = function(nums) {
     # 返回重复的那个整数（不修改数组，O(1) 额外空间）
     pass
 `,
-      cpp: `#include <vector>
-using namespace std;
-
-// 返回重复的那个整数（不修改数组，O(1) 额外空间）
+      cpp: `// 返回重复的那个整数（不修改数组，O(1) 额外空间）
 int findDuplicate(vector<int>& nums) {
     // TODO: 在这里实现
     return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 m（数组长度），第二行 m 个整数（取值范围 1 ~ m-1）
-const lines = input.trim().split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
-
-// 在这里写你的代码，用 console.log(答案) 输出重复的整数
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 m（数组长度），第二行 m 个整数（取值范围 1 ~ m-1）
-import sys
-
-lines = sys.stdin.read().split('\\n')
-nums = list(map(int, lines[1].split()))
-
-# 在这里写你的代码，用 print(答案) 输出重复的整数
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 m（数组长度），第二行 m 个整数（取值范围 1 ~ m-1）
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int m;
-    cin >> m;
-    vector<int> nums(m);
-    for (int i = 0; i < m; i++) cin >> nums[i];
-
-    // 在这里写你的代码，用 cout 输出重复的整数
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 m（数组长度），第二行 m 个整数（取值范围 1 ~ m-1）` },
   },
 
   solutions: {
@@ -192,20 +155,26 @@ int findDuplicate(vector<int>& nums) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const nums = lines[1].trim().split(/\\s+/).map(Number);
+      javascript: `const fs = require('node:fs');
 
-let slow = nums[0], fast = nums[0];
-do {
-  slow = nums[slow];
-  fast = nums[nums[fast]];
-} while (slow !== fast);
-slow = nums[0];
-while (slow !== fast) {
-  slow = nums[slow];
-  fast = nums[fast];
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const nums = lines[1].trim().split(/\\s+/).map(Number);
+
+  let slow = nums[0], fast = nums[0];
+  do {
+    slow = nums[slow];
+    fast = nums[nums[fast]];
+  } while (slow !== fast);
+  slow = nums[0];
+  while (slow !== fast) {
+    slow = nums[slow];
+    fast = nums[fast];
+  }
+  console.log(slow);
 }
-console.log(slow);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

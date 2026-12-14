@@ -620,64 +620,14 @@ var generateParenthesis = function(n) {
     # 返回所有有效括号组合组成的列表
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回所有有效括号组合组成的数组
+      cpp: `// 返回所有有效括号组合组成的数组
 vector<string> generateParenthesis(int n) {
   // TODO: 在这里实现
   return {};
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行为整数 n（括号对数）
-// 输出：每个合法括号串一行，按字典序排列
-const n = Number(input.trim());
-
-// 在这里写你的代码
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行为整数 n（括号对数）
-# 输出：每个合法括号串一行，按字典序排列
-import sys
-
-n = int(sys.stdin.read().strip())
-
-# 在这里写你的代码
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行为整数 n（括号对数）
-// 输出：每个合法括号串一行，按字典序排列
-#include <iostream>
-#include <vector>
-#include <string>
-using namespace std;
-
-int main() {
-  int n;
-  cin >> n;
-
-  // 在这里写你的代码，逐行输出合法括号串
-  // TODO: 在这里实现
-
-  return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行为整数 n（括号对数）` },
   },
 
   solutions: {
@@ -765,32 +715,38 @@ vector<string> generateParenthesis(int n) {
 `,
     },
     acm: {
-      javascript: `const n = Number(input.trim());
+      javascript: `const fs = require('node:fs');
 
-const ans = [];
-const path = [];
-const dfs = (open, close) => {
-  if (path.length === 2 * n) {
-    ans.push(path.join(''));
-    return;
-  }
-  if (open < n) {
-    path.push('(');
-    dfs(open + 1, close);
-    path.pop();
-  }
-  if (close < open) {
-    path.push(')');
-    dfs(open, close + 1);
-    path.pop();
-  }
-};
-dfs(0, 0);
+function main(input) {
+  const n = Number(input.trim());
 
-ans.sort(); // 回溯生成的顺序本就是字典序，排序作保险
-for (const s of ans) {
-  console.log(s);
+  const ans = [];
+  const path = [];
+  const dfs = (open, close) => {
+    if (path.length === 2 * n) {
+      ans.push(path.join(''));
+      return;
+    }
+    if (open < n) {
+      path.push('(');
+      dfs(open + 1, close);
+      path.pop();
+    }
+    if (close < open) {
+      path.push(')');
+      dfs(open, close + 1);
+      path.pop();
+    }
+  };
+  dfs(0, 0);
+
+  ans.sort(); // 回溯生成的顺序本就是字典序，排序作保险
+  for (const s of ans) {
+    console.log(s);
+  }
 }
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

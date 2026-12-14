@@ -89,69 +89,14 @@ var minPathSum = function(grid) {
     # grid 为非负整数二维数组，返回从左上角到右下角的最小路径和
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-int minPathSum(vector<vector<int>>& grid) {
+      cpp: `int minPathSum(vector<vector<int>>& grid) {
     // grid 为非负整数二维数组，返回从左上角到右下角的最小路径和
     // TODO: 在这里实现
     return 0;
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行 m n（行数 列数），随后 m 行每行 n 个整数（空格分隔）
-const lines = input.trim().split('\\n');
-const [m, n] = lines[0].trim().split(/\\s+/).map(Number);
-const grid = [];
-for (let i = 0; i < m; i++) {
-  grid.push(lines[i + 1].trim().split(/\\s+/).map(Number));
-}
-
-// 在这里写你的代码，用 console.log 输出最小路径和
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行 m n（行数 列数），随后 m 行每行 n 个整数（空格分隔）
-import sys
-
-lines = sys.stdin.read().split('\\n')
-m, n = map(int, lines[0].split())
-grid = [list(map(int, lines[i + 1].split())) for i in range(m)]
-
-# 在这里写你的代码，用 print 输出最小路径和
-`,
-      cpp: `// ACM 模式：用 cin 读输入，用 cout 输出答案
-// 输入格式：第一行 m n（行数 列数），随后 m 行每行 n 个整数（空格分隔）
-#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    int m, n;
-    cin >> m >> n;
-    vector<vector<int>> grid(m, vector<int>(n));
-    for (int i = 0; i < m; i++)
-        for (int j = 0; j < n; j++) cin >> grid[i][j];
-
-    // 在这里写你的代码，用 cout 输出最小路径和
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行 m n（行数 列数），随后 m 行每行 n 个整数（空格分隔）` },
   },
 
   solutions: {
@@ -209,22 +154,28 @@ int minPathSum(vector<vector<int>>& grid) {
 `,
     },
     acm: {
-      javascript: `const lines = input.trim().split('\\n');
-const [m, n] = lines[0].trim().split(/\\s+/).map(Number);
-const grid = [];
-for (let i = 0; i < m; i++) {
-  grid.push(lines[i + 1].trim().split(/\\s+/).map(Number));
+      javascript: `const fs = require('node:fs');
+
+function main(input) {
+  const lines = input.trim().split('\\n');
+  const [m, n] = lines[0].trim().split(/\\s+/).map(Number);
+  const grid = [];
+  for (let i = 0; i < m; i++) {
+    grid.push(lines[i + 1].trim().split(/\\s+/).map(Number));
+  }
+
+  for (let i = 0; i < m; i++) {
+    for (let j = 0; j < n; j++) {
+      if (i === 0 && j === 0) continue;
+      const up = i > 0 ? grid[i - 1][j] : Infinity;
+      const left = j > 0 ? grid[i][j - 1] : Infinity;
+      grid[i][j] += Math.min(up, left);
+    }
+  }
+  console.log(grid[m - 1][n - 1]);
 }
 
-for (let i = 0; i < m; i++) {
-  for (let j = 0; j < n; j++) {
-    if (i === 0 && j === 0) continue;
-    const up = i > 0 ? grid[i - 1][j] : Infinity;
-    const left = j > 0 ? grid[i][j - 1] : Infinity;
-    grid[i][j] += Math.min(up, left);
-  }
-}
-console.log(grid[m - 1][n - 1]);
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 

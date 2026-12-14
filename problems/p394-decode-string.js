@@ -89,70 +89,14 @@ var decodeString = function(s) {
     # 返回解码后的字符串
     pass
 `,
-      cpp: `#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-// 返回解码后的字符串
+      cpp: `// 返回解码后的字符串
 string decodeString(string s) {
     // TODO: 在这里实现
     return "";
 }
 `,
     },
-    acm: {
-      javascript: `// ACM 模式：input 是全部输入（字符串），用 console.log 输出答案
-// 输入格式：第一行为编码后的字符串 s
-const s = input.split('\\n')[0];
-
-// 在这里写你的代码，用 console.log 输出解码后的字符串
-
-`,
-      python: `# ACM 模式：用 input() 或 sys.stdin 读输入，用 print 输出答案
-# 输入格式：第一行为编码后的字符串 s
-import sys
-
-s = sys.stdin.read().split('\\n')[0]
-
-# 在这里写你的代码，用 print 输出解码后的字符串
-`,
-      cpp: `// ACM 模式：用 cin/getline 读输入，用 cout 输出答案
-// 输入格式：第一行为编码后的字符串 s
-#include <iostream>
-#include <vector>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <queue>
-#include <stack>
-#include <deque>
-#include <list>
-#include <algorithm>
-#include <numeric>
-#include <cmath>
-#include <climits>
-using namespace std;
-
-int main() {
-    string s;
-    getline(cin, s);
-
-    // 在这里写你的代码，用 cout 输出解码后的字符串
-
-    return 0;
-}
-`,
-    },
+    acm: { inputFormat: `第一行为编码后的字符串 s` },
   },
 
   solutions: {
@@ -247,29 +191,35 @@ string decodeString(string s) {
 `,
     },
     acm: {
-      javascript: `const s = input.split('\\n')[0];
+      javascript: `const fs = require('node:fs');
 
-const numStack = [];
-const strStack = [];
-let num = 0;
-let cur = '';
+function main(input) {
+  const s = input.split('\\n')[0];
 
-for (const ch of s) {
-  if (ch >= '0' && ch <= '9') {
-    num = num * 10 + (ch.charCodeAt(0) - 48);
-  } else if (ch === '[') {
-    numStack.push(num);
-    strStack.push(cur);
-    num = 0;
-    cur = '';
-  } else if (ch === ']') {
-    const k = numStack.pop();
-    cur = strStack.pop() + cur.repeat(k);
-  } else {
-    cur += ch;
+  const numStack = [];
+  const strStack = [];
+  let num = 0;
+  let cur = '';
+
+  for (const ch of s) {
+    if (ch >= '0' && ch <= '9') {
+      num = num * 10 + (ch.charCodeAt(0) - 48);
+    } else if (ch === '[') {
+      numStack.push(num);
+      strStack.push(cur);
+      num = 0;
+      cur = '';
+    } else if (ch === ']') {
+      const k = numStack.pop();
+      cur = strStack.pop() + cur.repeat(k);
+    } else {
+      cur += ch;
+    }
   }
+  console.log(cur);
 }
-console.log(cur);
+
+main(fs.readFileSync(0, 'utf8'));
 `,
       python: `import sys
 
