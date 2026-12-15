@@ -3,6 +3,19 @@
 export const LEARNING_VERSION = 2;
 export const MAX_HISTORY = 200;
 
+// 每题保留最近的明细。自测、手动复习和正式判题共用历史，但只有判题计入提交。
+export function submissionHistory(entry) {
+  return (entry.history || []).filter(h =>
+    h && h.type !== 'sample' && h.type !== 'review' && Number.isFinite(h.at) &&
+    ['pass', 'fail', 'error'].includes(h.outcome)
+  );
+}
+
+export function submissionCount(entry, history = submissionHistory(entry)) {
+  const { core, acm } = entry.modes || {};
+  return Math.max((core?.attempts || 0) + (acm?.attempts || 0), history.length);
+}
+
 export function emptyLearningState() {
   return { version: LEARNING_VERSION, revision: 0, problems: {} };
 }

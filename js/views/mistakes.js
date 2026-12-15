@@ -8,8 +8,8 @@ import {
   recordProblemReview,
   removeMistake,
 } from '../account.js';
-import { isReviewDue } from '../review.js';
-import { topbarHtml, bindTopbar } from './topbar.js';
+import { isReviewComplete, isReviewDue } from '../review.js';
+import { topbarHtml, bindTopbar, refreshReviewBadge } from './topbar.js';
 import { confirmDialog } from '../components/confirm.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
@@ -37,7 +37,7 @@ function fmtTime(ts) {
 }
 
 function groupForReview(review, now, todayStart, tomorrowStart) {
-  if (review && (review.stage >= 3 || (review.dueAt === 0 && review.lastReviewedAt > 0))) return 'mastered';
+  if (isReviewComplete(review)) return 'mastered';
   if (!review || !review.dueAt) return 'today';
   if (isReviewDue(review, now) && review.dueAt < todayStart) return 'overdue';
   if (review.dueAt < tomorrowStart) return 'today';
@@ -45,8 +45,8 @@ function groupForReview(review, now, todayStart, tomorrowStart) {
 }
 
 function reviewText(review) {
+  if (isReviewComplete(review)) return '三轮已完成';
   if (!review || !review.dueAt) return '待开始复习';
-  if (review.stage >= 3 || review.dueAt === 0) return '三轮已完成';
   return `进度 ${review.stage}/3 · 下次 ${fmtTime(review.dueAt)}`;
 }
 
@@ -101,6 +101,7 @@ export function renderMistakes(container) {
   function render() {
     const mistakes = getMistakes();
     const state = getLearningState();
+    refreshReviewBadge(container, mistakes, state);
     const now = Date.now();
     const today = new Date(now);
     const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
@@ -176,7 +177,7 @@ export function renderMistakes(container) {
       } catch {
         // ignore
       }
-      location.hash = `#/problem/${ids[0]}`;
+      location.hash = `#/problem/${ids[0]}?review=1`;
       return;
     }
 

@@ -18,6 +18,10 @@ export function recordReview(review, passed, at = Date.now()) {
   };
 }
 
+export function isReviewComplete(review) {
+  return Boolean(review && (review.stage >= 3 || (review.dueAt === 0 && review.lastReviewedAt > 0)));
+}
+
 export function isReviewDue(review, at = Date.now()) {
-  return Boolean(review && review.dueAt > 0 && review.dueAt <= at);
+  return Boolean(review && !isReviewComplete(review) && review.dueAt > 0 && review.dueAt <= at);
 }

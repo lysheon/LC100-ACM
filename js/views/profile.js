@@ -15,6 +15,7 @@ import {
 import { problems } from '../../problems/index.js';
 import { enhanceSelect } from '../components/select.js';
 import { LANG_LABEL } from '../languages.js';
+import { MAX_HISTORY, submissionCount, submissionHistory } from '../learning.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
 
 const problemMap = new Map(problems.map((p) => [p.id, p]));
@@ -147,12 +148,10 @@ function computeStats() {
 
   for (const [rawId, entry] of Object.entries(learning.problems || {})) {
     const id = Number(rawId);
-    const history = Array.isArray(entry?.history) ? entry.history : [];
+    const history = submissionHistory(entry);
+    totalSubmissions += submissionCount(entry, history);
     for (const h of history) {
-      if (!h || !Number.isFinite(h.at) || h.type === 'review') continue;
-      const isSample = h.type === 'sample';
-      const isPass = !isSample && h.outcome === 'pass';
-      totalSubmissions += 1;
+      const isPass = h.outcome === 'pass';
       if (isPass) totalPasses += 1;
 
       const d = new Date(h.at);
@@ -165,11 +164,9 @@ function computeStats() {
         byDay.set(key, rec);
       }
 
-      if (!isSample && typeof h.outcome === 'string') {
-        const item = { id, at: h.at, mode: h.mode, lang: h.lang, outcome: h.outcome };
-        judgeList.push(item);
-        if (isPass) passedList.push(item);
-      }
+      const item = { id, at: h.at, mode: h.mode, lang: h.lang, outcome: h.outcome };
+      judgeList.push(item);
+      if (isPass) passedList.push(item);
     }
   }
 
@@ -261,7 +258,7 @@ function renderHeatmapHtml(hm) {
           const tip = day.total
             ? `${day.key}：提交 ${day.total} 次${day.pass ? `（通过 ${day.pass} 次）` : ''}`
             : `${day.key}：无提交`;
-          return `<span class="hm-cell lv-${day.level}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}"></span>`;
+          return `<span role="img" class="hm-cell lv-${day.level}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}"></span>`;
         })
         .join('');
       return `
@@ -373,7 +370,7 @@ export function renderProfile(container) {
               <span class="profile-tab-count tabular" id="tab-count-pass">0</span>
             </button>
             <button type="button" role="tab" data-recent-tab="all" aria-selected="false">
-              <span>全部判题</span>
+              <span>判题记录</span>
               <span class="profile-tab-count tabular" id="tab-count-all">0</span>
             </button>
           </div>
@@ -405,8 +402,8 @@ export function renderProfile(container) {
       </div>
     `;
     $('#profile-mini-stats').innerHTML = `
-      <div><dt>累计提交</dt><dd>${stats.totalSubmissions}</dd></div>
-      <div><dt>正常通过</dt><dd>${stats.totalPasses}</dd></div>
+      <div title="核心代码和 ACM 正式提交，不含自测与复习确认"><dt>累计提交</dt><dd>${stats.totalSubmissions}</dd></div>
+      <div title="按保留的判题明细统计，每题最多保留最近 ${MAX_HISTORY} 条记录"><dt>通过记录</dt><dd>${stats.totalPasses}</dd></div>
       <div><dt>错题集</dt><dd>${stats.mistakeCount}</dd></div>
     `;
   }

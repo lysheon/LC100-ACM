@@ -66,7 +66,6 @@ export function enhanceSelect(selectEl) {
   trigger.setAttribute('aria-haspopup', 'listbox');
   trigger.setAttribute('aria-expanded', 'false');
   const labelAttr = selectEl.getAttribute('aria-label');
-  if (labelAttr) trigger.setAttribute('aria-label', labelAttr);
 
   const labelSpan = document.createElement('span');
   labelSpan.className = 'cselect-label';
@@ -75,6 +74,11 @@ export function enhanceSelect(selectEl) {
 
   const menu = document.createElement('div');
   menu.className = 'cselect-menu';
+  if (labelAttr) menu.setAttribute('aria-label', labelAttr);
+  if (selectEl.id) {
+    menu.id = selectEl.id + '-options';
+    trigger.setAttribute('aria-controls', menu.id);
+  }
   menu.setAttribute('role', 'listbox');
   menu.hidden = true;
 
@@ -92,11 +96,12 @@ export function enhanceSelect(selectEl) {
     const currentVal = selectEl.value;
     const selectedOpt = opts.find((o) => o.value === currentVal) || opts[0];
     labelSpan.textContent = selectedOpt ? selectedOpt.textContent : '';
+    if (labelAttr) trigger.setAttribute('aria-label', labelSpan.textContent + ' · ' + labelAttr);
 
     menu.innerHTML = opts
       .map((o, idx) => {
         const selected = o.value === currentVal;
-        return `<button type="button" class="cselect-opt${selected ? ' selected' : ''}" role="option" aria-selected="${selected}" data-val="${escapeHtml(o.value)}" data-idx="${idx}">
+        return `<button type="button" class="cselect-opt${selected ? ' selected' : ''}" role="option" tabindex="-1" aria-selected="${selected}" data-val="${escapeHtml(o.value)}" data-idx="${idx}">
           <span class="cselect-opt-text">${escapeHtml(o.textContent)}</span>
           ${selected ? CHECK_SVG : '<span class="cselect-check-spacer"></span>'}
         </button>`;
@@ -159,6 +164,10 @@ export function enhanceSelect(selectEl) {
   });
 
   trigger.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab' && isOpen) {
+      close();
+      return;
+    }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       if (!isOpen) open();
@@ -167,7 +176,7 @@ export function enhanceSelect(selectEl) {
         if (!opts.length) return;
         if (e.key === 'ArrowDown') focusIdx = (focusIdx + 1) % opts.length;
         else if (e.key === 'ArrowUp') focusIdx = (focusIdx - 1 + opts.length) % opts.length;
-        else if (e.key === 'Enter' && opts[focusIdx]) {
+        else if ((e.key === 'Enter' || e.key === ' ') && opts[focusIdx]) {
           commitValue(opts[focusIdx].dataset.val);
           return;
         }

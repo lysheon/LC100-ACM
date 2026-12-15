@@ -38,20 +38,32 @@ function applyTheme(theme) {
   });
 }
 
-export function topbarHtml(active) {
-  const mistakes = getMistakes();
-  const learning = getLearningState();
+export const modKey = /Mac|iPhone|iPad/i.test(globalThis.navigator?.platform || '') ? '⌘' : 'Ctrl';
+
+function reviewCount(mistakes, learning) {
   const now = Date.now();
-  const dueCount = Object.keys(mistakes).filter((id) =>
+  return Object.keys(mistakes).filter((id) =>
     isReviewDue(learning.problems[String(id)]?.review, now)
   ).length;
+}
+
+export function refreshReviewBadge(container, mistakes = getMistakes(), learning = getLearningState()) {
+  const badge = container.querySelector('[data-review-count]');
+  if (!badge) return;
+  const count = reviewCount(mistakes, learning);
+  badge.hidden = !count;
+  badge.textContent = String(count);
+}
+
+export function topbarHtml(active) {
+  const dueCount = reviewCount(getMistakes(), getLearningState());
   const current = (name) => (active === name ? ' aria-current="page"' : '');
   const isDark = getThemePref() === 'dark';
 
   return `
     <div class="topbar-wrap">
       <header class="topbar">
-        <a class="brand" href="#/" aria-label="LeetCode Hot100 首页">
+        <a class="brand" href="#/" title="题库首页">
           <span class="brand-mark">LC</span>
           <span><span class="brand-prefix">LeetCode </span>Hot100</span>
         </a>
@@ -59,7 +71,7 @@ export function topbarHtml(active) {
           <a href="#/" class="${active === 'list' ? 'active' : ''}"${current('list')}>题库</a>
           <a href="#/mistakes" class="${active === 'mistakes' ? 'active' : ''}"${current('mistakes')}>
             <span>错题集</span>
-            ${dueCount ? `<span class="nav-badge">${dueCount}</span>` : ''}
+            <span class="nav-badge" data-review-count${dueCount ? '' : ' hidden'}>${dueCount}</span>
           </a>
         </nav>
         <a class="top-btn github-star" href="https://github.com/lysheon/LC100-ACM" target="_blank" rel="noopener noreferrer"
@@ -73,10 +85,10 @@ export function topbarHtml(active) {
           </svg>
         </a>
         <div class="topbar-actions">
-          <button type="button" class="top-btn cmdk-trigger" data-open-cmdk aria-label="全局搜索 (⌘K)">
+          <button type="button" class="top-btn cmdk-trigger" data-open-cmdk aria-label="搜索 ${modKey}${modKey === '⌘' ? '' : '+'}K">
             ${SEARCH_SVG}
             <span class="cmdk-label">搜索</span>
-            <span class="kbd-pill">⌘K</span>
+            <span class="kbd-pill">${modKey}${modKey === '⌘' ? '' : '+'}K</span>
           </button>
           <button type="button" class="top-btn icon-only" data-toggle-theme title="${isDark ? '切换到浅色模式' : '切换到深色模式'}" aria-label="${isDark ? '切换到浅色模式' : '切换到深色模式'}">
             ${isDark ? SUN_SVG : MOON_SVG}
@@ -84,7 +96,7 @@ export function topbarHtml(active) {
           ${!accountsAvailable || user ? `<button type="button" class="top-btn icon-only" data-open-backup title="本地数据导出与导入" aria-label="本地数据备份">
             ${BACKUP_SVG}
           </button>` : ''}
-          ${accountsAvailable ? `<button type="button" class="top-btn account-trigger${active === 'profile' ? ' active' : ''}" data-open-account title="${escapeHtml(user ? user.name + '的个人看板' : '登录或注册')}" aria-label="${escapeHtml(user ? user.name + '的个人看板' : '登录或注册')}">${accountBtnInner()}</button>` : `<a class="top-btn${active === 'profile' ? ' active' : ''}" href="#/profile">看板</a>`}
+          ${accountsAvailable ? `<button type="button" class="top-btn account-trigger${active === 'profile' ? ' active' : ''}" data-open-account title="${escapeHtml(user ? user.name + '的个人看板' : '登录或注册')}">${accountBtnInner()}</button>` : `<a class="top-btn${active === 'profile' ? ' active' : ''}" href="#/profile">看板</a>`}
         </div>
       </header>
     </div>`;
@@ -92,15 +104,6 @@ export function topbarHtml(active) {
 
 export function bindTopbar(container) {
   if (document.documentElement.dataset.theme !== getThemePref()) applyTheme(getThemePref());
-  const updateAccount = () => {
-    const account = container.querySelector('[data-open-account]');
-    if (!account) return;
-    account.innerHTML = accountBtnInner();
-    account.title = user ? user.name + '的个人看板' : '登录或注册';
-    account.setAttribute('aria-label', account.title);
-  };
-  updateAccount();
-  window.addEventListener('lc100-sync', updateAccount);
   const onClick = (e) => {
     if (e.target.closest('[data-open-account]')) {
       if (!user) {
@@ -128,6 +131,5 @@ export function bindTopbar(container) {
   container.addEventListener('click', onClick);
   return () => {
     container.removeEventListener('click', onClick);
-    window.removeEventListener('lc100-sync', updateAccount);
   };
 }

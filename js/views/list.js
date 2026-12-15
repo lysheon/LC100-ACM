@@ -14,7 +14,10 @@ import {
   getListFilters,
   setListFilters,
 } from '../account.js';
-import { STUDY_PLAN_SECTIONS, getShowTags, setShowTags } from '../studyplan.js';
+import { getShowTags, setShowTags } from '../studyplan.js';
+import { groupProblems, LIST_QUEUE_KEY } from '../problem-list.js';
+import { problemMatcher } from '../problem-search.js';
+export { codeTopRows } from '../problem-list.js';
 import { isReviewDue } from '../review.js';
 import { topbarHtml, bindTopbar } from './topbar.js';
 import { openProblemPreviewDrawer } from '../components/drawer.js';
@@ -23,51 +26,12 @@ import { rankings, updated } from '../codetop-data.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
 const DIFF_ORDER = ['easy', 'medium', 'hard'];
-const DIFF_RANK = { easy: 0, medium: 1, hard: 2 };
 const VIEWS = [
   ['plan', '官方榜单'],
   ['diff', '按难度分组'],
   ['tags', '按专题分组'],
   ['flat', '平铺列表'],
 ];
-
-const CATEGORY_PRIORITY = [
-  '单调栈', '单调队列', '滑动窗口', '链表', '堆（优先队列）', '双指针',
-  '前缀和', '贪心', '回溯', '动态规划', '字典树', '设计',
-  '二分查找', '记忆化搜索', '拓扑排序', '位运算', '二叉搜索树', '二叉树',
-  '树', '图', '深度优先搜索', '广度优先搜索', '哈希表', '双向链表',
-  '栈', '队列', '数据流', '矩阵', '数学', '字符串',
-  '模拟', '排序', '计数', '分治', '归并排序', '快速选择',
-  '桶排序', '组合数学', '并查集', '递归', '数组',
-];
-const CATEGORY_RANK = new Map(CATEGORY_PRIORITY.map((t, i) => [t, i]));
-
-const TOPIC_ORDER = [
-  '数学', '模拟', '数组', '哈希表', '前缀和', '计数', '字符串',
-  '双指针', '滑动窗口',
-  '链表', '双向链表', '递归',
-  '栈', '队列', '单调栈', '单调队列',
-  '树', '二叉树', '二叉搜索树', '深度优先搜索', '广度优先搜索',
-  '图', '并查集', '拓扑排序', '矩阵',
-  '二分查找', '回溯', '动态规划', '记忆化搜索',
-  '堆（优先队列）', '贪心', '排序', '设计',
-  '位运算', '字典树', '分治', '归并排序', '快速选择', '桶排序', '组合数学', '数据流',
-];
-const TOPIC_RANK = new Map(TOPIC_ORDER.map((t, i) => [t, i]));
-export { TOPIC_ORDER, TOPIC_RANK };
-
-export function primaryCategory(p) {
-  let best = p.tags[0] || '其他';
-  let bestRank = CATEGORY_RANK.get(best) ?? CATEGORY_PRIORITY.length;
-  for (const t of p.tags) {
-    const rank = CATEGORY_RANK.get(t) ?? CATEGORY_PRIORITY.length;
-    if (rank < bestRank) {
-      best = t;
-      bestRank = rank;
-    }
-  }
-  return best;
-}
 
 const STATUS_FILTERS = [
   ['', '全部状态'],
@@ -78,7 +42,6 @@ const STATUS_FILTERS = [
   ['review', '待复习'],
 ];
 
-const LIST_QUEUE_KEY = 'hot100_list_queue';
 const LIST_SCROLL_KEY = 'hot100_list_scroll_y';
 
 function escapeHtml(s) {
@@ -87,13 +50,6 @@ function escapeHtml(s) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-}
-
-export function codeTopRows(list, company) {
-  const { frequency } = rankings[Object.hasOwn(rankings, company) ? company : '0'];
-  return list.filter(p => Object.hasOwn(frequency, p.id))
-    .map(p => ({ ...p, frequency: frequency[p.id] }))
-    .sort((a, b) => b.frequency - a.frequency || a.id - b.id);
 }
 
 export function renderList(container) {
@@ -123,17 +79,16 @@ export function renderList(container) {
     return { d, label: DIFF_LABEL[d], solved, total: list.length };
   });
 
-  const problemById = new Map(problems.map((p) => [p.id, p]));
 
   function statusIcon(id) {
     const st = problemStatus(id, progress);
     if (st === 'solved') {
-      return '<span class="status-icon solved" aria-label="已通过" title="已通过"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="rgba(16,185,129,0.12)" stroke="currentColor" stroke-width="1.6"/><path d="m8.5 12.5 2.3 2.3 4.7-5"/></svg></span>';
+      return '<span role="img" class="status-icon solved" aria-label="已通过" title="已通过"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="rgba(16,185,129,0.12)" stroke="currentColor" stroke-width="1.6"/><path d="m8.5 12.5 2.3 2.3 4.7-5"/></svg></span>';
     }
     if (st === 'attempted') {
-      return '<span class="status-icon attempted" aria-label="已尝试" title="已尝试"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke-dasharray="28 10"/></svg></span>';
+      return '<span role="img" class="status-icon attempted" aria-label="已尝试" title="已尝试"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke-dasharray="28 10"/></svg></span>';
     }
-    return '<span class="status-icon" aria-label="未开始" title="未开始"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/></svg></span>';
+    return '<span role="img" class="status-icon" aria-label="未开始" title="未开始"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/></svg></span>';
   }
 
   function rowHtml(p) {
@@ -177,7 +132,7 @@ export function renderList(container) {
         <div class="filter-bar" role="search" aria-label="题目筛选">
           <div class="search-field">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="search" id="f-q" aria-label="搜索题目" placeholder="搜索编号或题名" value="${escapeHtml(state.q)}">
+            <input type="search" id="f-q" aria-label="搜索题目" placeholder="题号、题名或力扣链接" value="${escapeHtml(state.q)}">
           </div>
           <div class="filter-selects">
             <select id="f-diff" aria-label="按难度筛选">
@@ -277,50 +232,52 @@ export function renderList(container) {
   const cleanupSelects = enhanceSelects(container);
 
   function match(p) {
-    const q = state.q.trim().toLowerCase();
     if (state.diff && p.difficulty !== state.diff) return false;
     if (state.tag && !p.tags.includes(state.tag)) return false;
     if (state.status === 'mistake') {
       if (!mistakes[p.id]) return false;
     } else if (state.status === 'review') {
-      if (!isReviewDue(learning.problems[String(p.id)]?.review, now)) return false;
+      if (!mistakes[p.id] || !isReviewDue(learning.problems[String(p.id)]?.review, now)) return false;
     } else if (state.status && problemStatus(p.id, progress) !== state.status) {
       return false;
     }
-    if (q && !(`${p.id}`.includes(q) || p.title.toLowerCase().includes(q) || p.slug.includes(q))) return false;
-    return true;
+    return matchesQuery(p);
   }
 
-  function orderedFilteredProblems() {
-    if (state.view === 'codetop') return codeTopRows(problems.filter(match), state.company);
-    if (state.view === 'plan') {
-      const list = [];
-      for (const sec of STUDY_PLAN_SECTIONS) {
-        for (const id of sec.problemIds) {
-          const p = problemById.get(id);
-          if (p && match(p)) list.push(p);
-        }
-      }
-      return list;
-    }
-    return problems.filter(match);
-  }
+  let matchesQuery;
+  let visibleRows;
 
   function writeListQueue() {
     try {
-      sessionStorage.setItem(sessionKey(LIST_QUEUE_KEY), JSON.stringify(orderedFilteredProblems().map((p) => p.id)));
+      sessionStorage.setItem(sessionKey(LIST_QUEUE_KEY), JSON.stringify({
+        view: state.view, company: state.company, ids: visibleRows.map(p => p.id),
+      }));
     } catch {
       // ignore
     }
   }
 
+  let saveFiltersTimer = null;
   function persistFilters() {
+    clearTimeout(saveFiltersTimer);
+    saveFiltersTimer = null;
     setListFilters({ q: state.q, diff: state.diff, tag: state.tag, status: state.status, company: state.company });
   }
 
-  // diff 视图默认折叠；plan 和 tags 视图默认展开
+  // 搜索结果自动展开，不改动平时的章节折叠偏好。
+  const collapsedSearch = new Set();
   function isGroupCollapsed(key) {
+    if (state.q.trim()) return collapsedSearch.has(key);
     return state.view === 'diff' ? !collapsed.has(key) : collapsed.has(key);
+  }
+
+  function toggleSections(keys, close) {
+    const searching = Boolean(state.q.trim());
+    const set = searching ? collapsedSearch : collapsed;
+    const add = !searching && state.view === 'diff' ? !close : close;
+    keys.forEach(key => add ? set.add(key) : set.delete(key));
+    if (!searching) setCollapsedGroups([...collapsed]);
+    renderRows();
   }
 
   function groupHtml(key, label, list, chapterIdx = null) {
@@ -355,7 +312,7 @@ export function renderList(container) {
   let lastGroupKeys = [];
 
   function syncToggleGroupsBtn() {
-    toggleBtn.hidden = state.view === 'flat' || state.view === 'codetop';
+    toggleBtn.hidden = !lastGroupKeys.length;
     if (toggleBtn.hidden) return;
     const allCollapsed = lastGroupKeys.length > 0 && lastGroupKeys.every((k) => isGroupCollapsed(k));
     toggleBtn.textContent = allCollapsed ? '全部展开' : '全部折叠';
@@ -363,14 +320,14 @@ export function renderList(container) {
   }
 
   function renderPlanIndices(planGroups) {
-    const isPlan = state.view === 'plan';
+    const isPlan = state.view === 'plan' && planGroups.length > 0;
     planLayoutEl.classList.toggle('has-rail', isPlan);
     planRailEl.hidden = !isPlan;
     mobileIndexEl.hidden = !isPlan || planGroups.length === 0;
     if (!isPlan) return;
 
     railNavEl.innerHTML = planGroups
-      .map(([key, label, list, idx]) => {
+      .map(({ key, label, list, idx }) => {
         const solved = list.filter((p) => problemStatus(p.id, progress) === 'solved').length;
         const done = list.length > 0 && solved === list.length;
         return `
@@ -383,7 +340,7 @@ export function renderList(container) {
       .join('');
 
     mobileIndexEl.innerHTML = planGroups
-      .map(([key, label, list, idx]) => {
+      .map(({ key, label, list, idx }) => {
         const solved = list.filter((p) => problemStatus(p.id, progress) === 'solved').length;
         return `
           <button type="button" class="mobile-idx-pill" data-jump="${escapeHtml(key)}">
@@ -397,7 +354,7 @@ export function renderList(container) {
 
   function renderRows(currentProgress = getProgress()) {
     progress = currentProgress;
-    mistakes = state.status === 'mistake' ? getMistakes() : null;
+    mistakes = ['mistake', 'review'].includes(state.status) ? getMistakes() : null;
     const byFrequency = state.view === 'codetop';
     for (const button of sourceButtons) {
       const active = (button.dataset.source === 'codetop') === byFrequency;
@@ -408,14 +365,17 @@ export function renderList(container) {
     container.querySelector('#company-filter').hidden = !byFrequency;
     container.querySelector('.codetop-meta').hidden = !byFrequency;
     syncResetFiltersBtn();
+    matchesQuery = problemMatcher(state.q);
+    const groups = groupProblems(problems.filter(match), state.view, state.company);
+    visibleRows = groups.flatMap(g => g.list);
+    renderPlanIndices(groups);
     if (state.view === 'flat' || byFrequency) {
-      const rows = orderedFilteredProblems();
+      const rows = visibleRows;
       if (byFrequency) {
         const solved = rows.filter(p => problemStatus(p.id, progress) === 'solved').length;
-        container.querySelector('#frequency-summary').textContent = `已通过 ${solved} / ${rows.length}`;
+        container.querySelector('#frequency-summary').textContent = rows.length === total ? `共 ${total} 题，按频度降序` : `筛选结果 · 已通过 ${solved} / ${rows.length}`;
       }
       randomBtn.disabled = !rows.length;
-      renderPlanIndices([]);
       wrapEl.innerHTML = `<div class="plist">${
         rows.length ? rows.map((p) => rowHtml(p)).join('') : '<div class="empty-tip">没有匹配的题目</div>'
       }</div>`;
@@ -425,58 +385,18 @@ export function renderList(container) {
       return;
     }
 
-    let groups;
-    if (state.view === 'plan') {
-      groups = STUDY_PLAN_SECTIONS.map((sec, idx) => [
-        `plan:${sec.id}`,
-        sec.title,
-        sec.problemIds.map((id) => problemById.get(id)).filter((p) => p && match(p)),
-        idx,
-      ]).filter(([, , list]) => list.length > 0);
-      renderPlanIndices(groups);
-    } else if (state.view === 'diff') {
-      const rows = problems.filter(match);
-      renderPlanIndices([]);
-      groups = DIFF_ORDER
-        .map((d) => [`diff:${d}`, DIFF_LABEL[d], rows.filter((p) => p.difficulty === d), null])
-        .filter(([, , list]) => list.length);
-    } else {
-      const rows = problems.filter(match);
-      renderPlanIndices([]);
-      const map = new Map();
-      for (const p of rows) {
-        const cat = primaryCategory(p);
-        if (!map.has(cat)) map.set(cat, []);
-        map.get(cat).push(p);
-      }
-      groups = [...map.entries()]
-        .map(([t, list]) => [
-          `tag:${t}`,
-          t,
-          list.sort((x, y) => DIFF_RANK[x.difficulty] - DIFF_RANK[y.difficulty] || x.id - y.id),
-          null,
-        ])
-        .sort(
-          (a, b) =>
-            (TOPIC_RANK.get(a[1]) ?? TOPIC_ORDER.length) - (TOPIC_RANK.get(b[1]) ?? TOPIC_ORDER.length)
-        );
-    }
-
     wrapEl.innerHTML = groups.length
-      ? groups.map(([key, label, list, idx]) => groupHtml(key, label, list, idx)).join('')
+      ? groups.map(({ key, label, list, idx }) => groupHtml(key, label, list, idx)).join('')
       : '<div class="plist"><div class="empty-tip">没有匹配的题目</div></div>';
 
     wrapEl.querySelectorAll('.pgroup-head').forEach((btn) =>
       btn.addEventListener('click', () => {
         const key = btn.closest('.pgroup').dataset.group;
-        if (collapsed.has(key)) collapsed.delete(key);
-        else collapsed.add(key);
-        setCollapsedGroups([...collapsed]);
-        renderRows();
+        toggleSections([key], !isGroupCollapsed(key));
       })
     );
 
-    lastGroupKeys = groups.map(([key]) => key);
+    lastGroupKeys = groups.map(g => g.key);
     randomBtn.disabled = !groups.length;
     syncToggleGroupsBtn();
     bindScrollSpy();
@@ -513,16 +433,11 @@ export function renderList(container) {
   }
 
   function jumpToGroup(key) {
-    if (isGroupCollapsed(key)) {
-      if (state.view === 'diff') collapsed.add(key);
-      else collapsed.delete(key);
-      setCollapsedGroups([...collapsed]);
-      renderRows();
-    }
+    if (isGroupCollapsed(key)) toggleSections([key], false);
     const target = container.querySelector(`#sec-${CSS.escape(key.replace(':', '-'))}`);
     if (target) {
-      const top = target.getBoundingClientRect().top + window.scrollY - 76;
-      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      const top = target.getBoundingClientRect().top + window.scrollY - container.querySelector('.topbar-wrap').offsetHeight - 12;
+      window.scrollTo({ top: Math.max(0, top), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
   }
 
@@ -539,11 +454,27 @@ export function renderList(container) {
     shellEl.classList.toggle('tags-hidden', !state.showTags);
   });
 
-  container.querySelector('#f-q').addEventListener('input', (e) => {
-    state.q = e.target.value;
-    persistFilters();
+  const search = container.querySelector('#f-q');
+  function updateSearch(event) {
+    if (event.isComposing || search.value === state.q) return;
+    state.q = search.value;
+    collapsedSearch.clear();
+    clearTimeout(saveFiltersTimer);
+    saveFiltersTimer = setTimeout(persistFilters, 350);
     renderRows();
+  }
+  function flushSearch() {
+    if (saveFiltersTimer !== null) persistFilters();
+  }
+  search.addEventListener('input', updateSearch);
+  search.addEventListener('compositionend', updateSearch);
+  search.addEventListener('keydown', event => {
+    if (event.isComposing || event.keyCode === 229 || event.key !== 'Enter' || visibleRows.length !== 1) return;
+    event.preventDefault();
+    writeListQueue();
+    location.hash = '#/problem/' + visibleRows[0].id;
   });
+  window.addEventListener('pagehide', flushSearch);
   diffSel.addEventListener('change', (e) => {
     state.diff = e.target.value;
     persistFilters();
@@ -579,7 +510,7 @@ export function renderList(container) {
   });
 
   randomBtn.addEventListener('click', () => {
-    const rows = orderedFilteredProblems();
+    const rows = visibleRows;
     if (!rows.length) return;
     const pool = rows.filter((p) => problemStatus(p.id, progress) !== 'solved');
     const finalPool = pool.length ? pool : rows;
@@ -590,6 +521,7 @@ export function renderList(container) {
 
   resetFiltersBtn.addEventListener('click', () => {
     state.q = '';
+    collapsedSearch.clear();
     state.diff = '';
     state.tag = '';
     state.status = '';
@@ -604,13 +536,7 @@ export function renderList(container) {
 
   toggleBtn.addEventListener('click', () => {
     const allCollapsed = lastGroupKeys.length > 0 && lastGroupKeys.every((k) => isGroupCollapsed(k));
-    if (allCollapsed) {
-      lastGroupKeys.forEach((k) => (state.view === 'diff' ? collapsed.add(k) : collapsed.delete(k)));
-    } else {
-      lastGroupKeys.forEach((k) => (state.view === 'diff' ? collapsed.delete(k) : collapsed.add(k)));
-    }
-    setCollapsedGroups([...collapsed]);
-    renderRows();
+    toggleSections(lastGroupKeys, !allCollapsed);
   });
 
   const handleRowInteraction = (e) => {
@@ -636,12 +562,14 @@ export function renderList(container) {
   try {
     const scrollY = Number(sessionStorage.getItem(sessionKey(LIST_SCROLL_KEY)));
     sessionStorage.removeItem(sessionKey(LIST_SCROLL_KEY));
-    if (Number.isFinite(scrollY) && scrollY > 0) window.scrollTo(0, scrollY);
+    if (Number.isFinite(scrollY) && scrollY > 0) window.scrollTo({ top: scrollY, behavior: 'instant' });
   } catch {
     // ignore
   }
 
   return () => {
+    window.removeEventListener('pagehide', flushSearch);
+    flushSearch();
     cleanupSelects();
     spyObserver?.disconnect();
     unbindTopbar();

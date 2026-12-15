@@ -4,7 +4,11 @@ import ts from 'typescript';
 import { problems, loadProblem } from '../problems/index.js';
 import { officialProblemIds } from '../js/studyplan.js';
 import { rankings, updated } from '../js/codetop-data.js';
-import { codeTopRows } from '../js/views/list.js';
+import { codeTopRows, groupProblems, problemNavigation } from '../js/problem-list.js';
+import { problemMatcher } from '../js/problem-search.js';
+import { caseInput, problemSample } from '../js/judge.js';
+import { MAX_HISTORY, submissionCount, submissionHistory } from '../js/learning.js';
+import { isReviewComplete, isReviewDue, recordReview } from '../js/review.js';
 import { loadSolutionGuide } from '../js/components/solution-guide.js';
 import { guides } from '../js/solution-guides.js';
 import { links, updated as solutionsUpdated } from '../js/solution-links.js';
@@ -35,9 +39,37 @@ for (const [company, { name, frequency }] of Object.entries(rankings)) {
   }
   const medium = codeTopRows(problems.filter(p => p.difficulty === 'medium'), company);
   assert.deepEqual(medium, rows.filter(p => p.difficulty === 'medium'));
+  const queue = { view: 'codetop', company, ids: medium.map(p => p.id) };
+  if (medium.length) {
+    const nav = problemNavigation(problems, medium[0].id, 'plan', '0', queue);
+    assert.deepEqual(nav.groups[0].list, medium);
+    assert.equal(nav.next?.id, medium[1]?.id);
+  }
 }
 assert.deepEqual(codeTopRows(problems, 'unknown'), codeTopRows(problems, '0'));
 assert.ok(problems.every(p => !Object.hasOwn(p, 'frequency')));
+for (const q of ['1', '#1', 'LC 1', '两数 之和', 'Two Sum', 'two_sum', 'twoSum',
+  'https://leetcode.cn/problems/two-sum/description/']) {
+  assert.deepEqual(problems.filter(problemMatcher(q)).map(p => p.id), [1], q);
+}
+assert.equal(problemNavigation(problems, 1, 'plan').next.id, 49);
+const reviewNav = problemNavigation(problems, 20, 'plan', '0', null, [20, 21]);
+assert.equal(reviewNav.next.id, 21);
+assert.equal(reviewNav.groups[0].list.length, 2);
+assert.equal(problemNavigation(problems, 20, 'plan').next.id, 155);
+const completed = recordReview({ stage: 2 }, true);
+assert.equal(isReviewComplete(completed), true);
+assert.equal(isReviewDue(completed), false);
+assert.equal(isReviewComplete(null), false);
+for (const view of ['plan', 'diff', 'tags', 'flat']) {
+  const rows = groupProblems(problems, view).flatMap(g => g.list);
+  assert.deepEqual(new Set(rows.map(p => p.id)), new Set(problems.map(p => p.id)));
+  for (const [i, p] of rows.entries()) {
+    const nav = problemNavigation(problems, p.id, view);
+    assert.equal(nav.prev?.id, rows[i - 1]?.id);
+    assert.equal(nav.next?.id, rows[i + 1]?.id);
+  }
+}
 
 const entries = new Map();
 store.bindRecordStorage({
@@ -108,6 +140,13 @@ assert.match(solutionsUpdated, /^\d{4}-\d{2}-\d{2}$/);
 assert.deepEqual(new Set(Object.keys(links).map(Number)), officialProblemIds);
 for (const id of officialProblemIds) {
   const p = await loadProblem(id);
+  const example = problemSample(p, 'acm');
+  assert.ok(p.description.includes('ACM 输入示例：\n```\n' + example.input + '```'), '题面与自测样例不一致 #' + id);
+  assert.equal(problemSample(p, 'core'), p.tests[0]);
+  for (const test of p.tests) {
+    assert.deepEqual(JSON.parse(caseInput(p, 'core', test)), p.design ? [test.ops, test.params] : test.args);
+  }
+  for (const test of p.acmTests) assert.equal(caseInput(p, 'acm', test), test.input);
   const guide = guides[id];
   assert.ok(guide?.question && guide.reason && guide.example && guide.pitfall, '讲解缺失 #' + id);
   const html = await loadSolutionGuide(p);
@@ -171,6 +210,16 @@ store.recordProblemReview(1, true);
 store.recordLearningAttempt(1, 'acm', 'pass', { lang: 'rust' });
 store.removeMistake(1);
 assert.equal(store.getProblemSummary(1), withSummaries.data.learning.problems[1].summary);
+store.recordLearningAttempt(49, 'core', 'fail');
+store.recordLearningAttempt(49, 'acm', 'pass');
+for (let i = 0; i < 55; i++) store.recordSampleRun(49, 'core');
+store.recordProblemReview(49, true);
+const record = store.getLearningState().problems[49];
+assert.equal(record.history.length, 58, '确认复习不应截断判题历史');
+assert.deepEqual(submissionHistory(record).map(h => h.outcome), ['fail', 'pass']);
+assert.equal(submissionCount(record), 2);
+assert.equal(submissionCount({ ...record, history: [] }), 2, '旧备份或明细超限时沿用累计尝试次数');
+assert.ok(record.history.length <= MAX_HISTORY);
 
 // 一次类型检查覆盖全部模板，每题的核心代码单独隔离。
 const options = { target: ts.ScriptTarget.ES2022, lib: ['lib.es2022.d.ts'], noEmit: true, noResolve: true, skipLibCheck: true };

@@ -3,16 +3,11 @@
 // - fixed 悬浮不占位；点击条目跳转并自动收起；点击面板外任意处或 Esc 收起
 // - 开合状态存 localStorage（默认收起）
 
-import { problems } from '../problems/index.js';
-import { getListView, getProgress, problemStatus } from './store.js';
-import { primaryCategory, TOPIC_RANK, TOPIC_ORDER } from './views/list.js';
-import { STUDY_PLAN_SECTIONS } from './studyplan.js';
+import { getProgress, problemStatus } from './store.js';
 
 const OPEN_KEY = 'hot100_dir_open_v1';
 const COLLAPSED_KEY = 'hot100_dir_collapsed_v1';
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
-const DIFF_ORDER = ['easy', 'medium', 'hard'];
-const DIFF_RANK = { easy: 0, medium: 1, hard: 2 };
 
 function readJson(key, fallback) {
   try {
@@ -45,61 +40,22 @@ function statusIcon(st) {
   return '<span title="未开始">—</span>';
 }
 
-// 分组数据：{ key, label, list }；平铺视图返回空 key 的单组（不渲染组头、不可折叠）
-function problemGroups(currentId) {
-  const view = getListView();
-  if (view === 'plan') {
-    const byId = new Map(problems.map((p) => [p.id, p]));
-    return STUDY_PLAN_SECTIONS.map((sec) => ({
-      key: `plan:${sec.id}`,
-      label: sec.title,
-      list: sec.problemIds.map((id) => byId.get(id)).filter(Boolean),
-    })).filter((g) => g.list.length);
-  }
-  if (view === 'flat') {
-    return [{ key: '', label: '', list: problems }];
-  }
-  if (view === 'tags') {
-    const map = new Map();
-    for (const p of problems) {
-      const cat = primaryCategory(p);
-      if (!map.has(cat)) map.set(cat, []);
-      map.get(cat).push(p);
-    }
-    return [...map.entries()]
-      .map(([t, list]) => ({ key: `tag:${t}`, label: t, list: list.sort((x, y) => DIFF_RANK[x.difficulty] - DIFF_RANK[y.difficulty] || x.id - y.id) }))
-      .sort((a, b) => (TOPIC_RANK.get(a.label) ?? TOPIC_ORDER.length) - (TOPIC_RANK.get(b.label) ?? TOPIC_ORDER.length));
-  }
-  return DIFF_ORDER.map((d) => ({
-    key: `diff:${d}`,
-    label: DIFF_LABEL[d],
-    list: problems.filter((p) => p.difficulty === d),
-  }));
-}
-
-export function mountDirectory(currentId) {
-  const tab = document.createElement('button');
-  tab.type = 'button';
-  tab.className = 'dir-tab';
-  tab.textContent = '目录';
-  tab.setAttribute('aria-label', '打开跳转目录');
-
+export function mountDirectory(currentId, tab, { title, groups, review }) {
   const panel = document.createElement('nav');
+  panel.id = 'dir-panel';
   panel.className = 'dir-panel';
   panel.setAttribute('aria-label', '跳转目录');
   panel.hidden = true;
 
-  document.body.append(tab, panel);
+  document.body.append(panel);
 
-  const title = '全部题目';
   panel.innerHTML = `
-    <div class="dir-head"><span>${title}</span><button type="button" class="dir-close" aria-label="收起目录">×</button></div>
+    <div class="dir-head"><span>${escapeHtml(title)}</span><button type="button" class="dir-close" aria-label="收起目录">×</button></div>
     <div class="dir-body"></div>
   `;
   const body = panel.querySelector('.dir-body');
 
   // 分组折叠状态：localStorage 里的已折叠 key 集合；null = 尚未初始化（默认只展开当前所在组）
-  const groups = problemGroups(currentId);
   const currentGroupKey = groups.find((g) => g.key && g.list.some((p) => p.id === currentId))?.key ?? null;
   let collapsed = readJson(COLLAPSED_KEY, null);
   if (!Array.isArray(collapsed)) {
@@ -113,7 +69,7 @@ export function mountDirectory(currentId) {
 
   function problemRowHtml(p, progress) {
     return `
-      <button type="button" class="dir-row${p.id === currentId ? ' active' : ''}" data-hash="#/problem/${p.id}">
+      <button type="button" class="dir-row${p.id === currentId ? ' active' : ''}" data-hash="#/problem/${p.id}${review ? '?review=1' : ''}">
         <span class="status">${statusIcon(problemStatus(p.id, progress))}</span>
         <span class="pid">${p.id}</span>
         <span class="ptitle">${escapeHtml(p.title)}</span>
@@ -143,7 +99,7 @@ export function mountDirectory(currentId) {
 
   function setOpen(open, { persist = true } = {}) {
     panel.hidden = !open;
-    tab.hidden = open;
+    tab.setAttribute('aria-expanded', String(open));
     if (persist) writeJson(OPEN_KEY, open);
   }
 
@@ -158,10 +114,16 @@ export function mountDirectory(currentId) {
   }
 
   tab.addEventListener('click', () => {
-    setOpen(true);
+    setOpen(panel.hidden);
+    if (panel.hidden) return;
     locateCurrent();
+    panel.querySelector('.dir-row.active')?.focus({ preventScroll: true });
   });
-  panel.querySelector('.dir-close').addEventListener('click', () => setOpen(false));
+  const close = () => {
+    setOpen(false);
+    tab.focus({ preventScroll: true });
+  };
+  panel.querySelector('.dir-close').addEventListener('click', close);
 
   panel.addEventListener('click', (e) => {
     // 组头折叠/展开
@@ -188,7 +150,7 @@ export function mountDirectory(currentId) {
     setOpen(false);
   };
   const onKeydown = (e) => {
-    if (e.key === 'Escape' && !panel.hidden) setOpen(false);
+    if (e.key === 'Escape' && !panel.hidden) close();
   };
   document.addEventListener('click', onDocClick, true);
   document.addEventListener('keydown', onKeydown);
@@ -200,7 +162,6 @@ export function mountDirectory(currentId) {
     dispose() {
       document.removeEventListener('click', onDocClick, true);
       document.removeEventListener('keydown', onKeydown);
-      tab.remove();
       panel.remove();
     },
   };

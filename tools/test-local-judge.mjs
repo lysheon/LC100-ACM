@@ -28,8 +28,29 @@ try {
     return httpFetch(new URL(path, base), init);
   };
 
-  const { judge, runCustom } = await import('../js/judge.js');
+  const { judge, runCustom, caseInput } = await import('../js/judge.js');
   const problem = await loadProblem(136);
+  const twoSum = await loadProblem(1);
+  const simple = { problem: twoSum, lang: 'python', mode: 'core', code: 'def twoSum(nums, target): return [1, 0]' };
+  const reversed = await runCustom({ ...simple, input: '[[2, 7, 11, 15], 9]' });
+  assert.equal(reversed.pass, true, '自测与正式判题都接受合法的逆序答案');
+  assert.deepEqual(JSON.parse(reversed.expected), [0, 1]);
+  const free = await runCustom({ ...simple, input: '[[101, 117], 218]' });
+  assert.equal(free.pass, undefined);
+  assert.equal(free.expected, undefined);
+  const hidden = await runCustom({ ...simple, exam: true, input: caseInput(twoSum, 'core', twoSum.tests[1]) });
+  assert.equal(hidden.expected, undefined);
+  const group = { problem: await loadProblem(49), lang: 'python', mode: 'core', code: 'def groupAnagrams(strs): return []' };
+  const first = (await judge(group)).cases[0];
+  const retry = await runCustom({ ...group, input: first.input });
+  assert.equal(retry.pass, false);
+  assert.equal(retry.expected, first.expected);
+  assert.equal(retry.output, first.got);
+  const beforeInvalid = submissions;
+  assert.match((await runCustom({ ...group, input: '["eat","tea"]' })).error, /外层/);
+  assert.equal(submissions, beforeInvalid);
+  const empty = await runCustom({ problem, lang: 'python', mode: 'acm', code: 'pass', input: '' });
+  assert.equal(empty.output, '', '空输出不能被替换为界面占位文字');
   const solutions = {
     python: `import sys
 ans = 0
@@ -200,6 +221,9 @@ func main() {
     code: 'class MinStack { int val; void push(int n){val=n;} void pop(){} int top(){return val;} int getMin(){return val;} }',
   });
   assert.deepEqual(JSON.parse(stackRun.output), [null, null, 5]);
+  const designSelf = await runCustom({ problem: stack, lang: 'javascript', mode: 'core',
+    input: design.cases[0].input, code: stack.solutions.core.javascript });
+  assert.equal(designSelf.pass, true, '设计题可直接复测判题结果中展示的输入');
   assert.match((await runCustom({ problem: stack, mode: 'core', lang: 'cpp',
     input: '[["MinStack","oops"],[[],[]]]', code: '' })).error, /操作无效/);
   const copy = await judge({ problem: await loadProblem(138), mode: 'core', lang: 'go',

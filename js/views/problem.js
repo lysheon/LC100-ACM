@@ -2,18 +2,20 @@
 
 import { createSummaryEditor } from '../components/summary.js';
 import { officialProblemIds } from '../studyplan.js';
-import { compilerLocation, judge, runCustom, debugPython, isPythonReady, prewarmPython, checkPythonSyntax } from '../judge.js';
+import { caseInput, problemSample, compilerLocation, judge, runCustom, debugPython, isPythonReady, prewarmPython, checkPythonSyntax } from '../judge.js';
 import { compareAcmOutput } from '../compare.js';
 import { createEditor } from '../editor.js';
 import { LANG_LABEL, isNodeLanguage } from '../languages.js';
 import { editorDraft, NODE_DRAFT } from '../templates.js';
 import { enhanceSelect } from '../components/select.js';
 import { loadSolutionGuide } from '../components/solution-guide.js';
-import { topbarHtml, bindTopbar } from './topbar.js';
+import { topbarHtml, bindTopbar, modKey, refreshReviewBadge } from './topbar.js';
+import { isReviewComplete } from '../review.js';
 import { confirmDialog } from '../components/confirm.js';
 import { renderTabbedCodeBlock, bindCodeCopy } from '../components/codeblock.js';
 import { md } from '../md.js';
 import { mountDirectory } from '../directory.js';
+import { LIST_QUEUE_KEY, problemNavigation } from '../problem-list.js';
 import { problems } from '../../problems/index.js';
 import { loadPySolutions } from '../../problems/py-solutions/index.js';
 import {
@@ -29,7 +31,10 @@ import {
   removeMistake,
   isMistake,
   getLangPref,
+  getListFilters,
+  getListView,
   setLangPref,
+  DEFAULT_EDITOR_HEIGHT,
   getEditorHeight,
   setEditorHeight as saveEditorHeight,
   getAssistState,
@@ -42,6 +47,7 @@ import {
 } from '../account.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
+const TARGET_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>';
 
 function referenceLang(lang) {
   if (lang === 'typescript') return 'javascript';
@@ -59,7 +65,6 @@ const RESET_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" s
 const PLAY_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
 const SUBMIT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const SHIELD_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M9 12h6"/></svg>';
-const TARGET_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>';
 
 const JUDGE_MODE_KEY = 'hot100_judge_mode_v1';
 function getJudgeMode() {
@@ -128,16 +133,18 @@ export function renderProblem(container, problem) {
   let pySolData = undefined; // undefined=未加载, null=无数据, object=已加载
   let pySolLoading = false;
   let guideHtml = '';
-  let lastSubmission = null; // { verdict, runLang, assisted }
+  let lastSubmission = null; // { verdict, snapshot, reviewDone }
   let lastCustomRun = null;  // { res, snapshot, input, expected, elapsedMs }
   let editor = null;
   let draftTarget;
   let draftTimer = null;
+  let replacingDraft = false;
   let syntaxTimer = null;
   let customInputTimer = null;
   let disposed = false;
   let runToken = 0;
   let customToken = 0;
+  let debugToken = 0;
   let syntaxToken = 0;
   const routeAtMount = location.hash;
 
@@ -146,10 +153,13 @@ export function renderProblem(container, problem) {
     <div class="page-shell">
     <div class="problem-storage-warning" id="storage-warning" role="alert" aria-live="assertive" hidden></div>
     <div class="phead">
-      <a class="btn small ghost back-btn" href="#/">${ARROW_LEFT_SVG}<span>题库</span></a>
+      <button type="button" class="btn small ghost dir-tab" aria-label="打开题目目录" aria-expanded="false" aria-controls="dir-panel">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></svg>目录
+      </button>
+      <nav class="pnav" id="pnav" aria-label="切换题目"></nav>
       <h1>${problem.id}. ${escapeHtml(problem.title)}</h1>
+      <span class="diff ${problem.difficulty}">${DIFF_LABEL[problem.difficulty]}</span>
       <div class="head-tags">
-        <span class="diff ${problem.difficulty}">${DIFF_LABEL[problem.difficulty]}</span>
         ${problem.tags
           .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
           .join('')}
@@ -166,7 +176,6 @@ export function renderProblem(container, problem) {
           `<option value="${id}">${label}</option>`).join('')}
       </select>
     </div>
-    <div id="mistake-info-slot"></div>
     <div class="mobile-work-tabs" id="mobile-work-tabs" role="tablist" aria-label="做题区域">
       <button type="button" role="tab" id="mobile-tab-problem" data-mobile-tab="problem" aria-controls="problem-pane">题目</button>
       <button type="button" role="tab" id="mobile-tab-code" data-mobile-tab="code" aria-controls="code-pane">代码</button>
@@ -181,60 +190,59 @@ export function renderProblem(container, problem) {
         </div>
         <div class="panel-body" id="panel-body" role="tabpanel" aria-labelledby="content-tab-desc" tabindex="0"></div>
       </section>
-      <div class="split-gutter" id="split-gutter" role="separator" aria-orientation="vertical" aria-label="拖拽调整左右分栏宽度" title="拖拽调整左右宽度（双击重置）" tabindex="0"></div>
+      <div class="split-gutter" id="split-gutter" role="separator" aria-orientation="vertical" aria-label="调整左右分栏宽度" aria-valuemin="30" aria-valuemax="68" aria-valuenow="46" title="拖拽或按左右键调整宽度，双击重置" tabindex="0"></div>
       <div class="work">
         <section class="code-pane" id="code-pane" role="tabpanel" aria-labelledby="mobile-tab-code">
           <div class="editor-wrap">
             <div class="editor-toolbar">
+              <div class="judge-mode-bar" id="judge-mode-bar">
+                <div class="judge-mode-seg" id="judge-mode-seg" role="group" aria-label="判题显示模式">
+                  <button type="button" data-judge-mode="practice" title="显示未通过用例，方便排查错误" class="${state.judgeMode === 'practice' ? 'active' : ''}" aria-pressed="${state.judgeMode === 'practice'}">练习模式</button>
+                  <button type="button" data-judge-mode="exam" title="隐藏未通过用例详情，模拟真实机考" class="${state.judgeMode === 'exam' ? 'active' : ''}" aria-pressed="${state.judgeMode === 'exam'}">考试模式</button>
+                </div>
+              </div>
               <button type="button" class="btn small ghost" id="legacy-input" hidden title="保留代码并改用 Node.js 标准输入，需要自行读取数据">旧版 input · 切换</button>
               <div class="toolbar-right">
-                <button type="button" class="timer-pill tabular" id="timer-toggle" title="点击开始 / 暂停计时" aria-label="做题计时器">
+                <button type="button" class="timer-pill tabular" id="timer-toggle" title="点击开始 / 暂停计时" aria-label="00:00 开始计时" aria-pressed="false">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3M10 2h4"/></svg>
                   <span id="timer-display">00:00</span>
                 </button>
                 <button type="button" class="btn small ghost icon-btn" id="timer-reset" title="重置计时" aria-label="重置计时" hidden>${RESET_SVG}</button>
                 <button type="button" class="btn small ghost" id="mistake-btn" title="加入或移出错题集"></button>
-                <button type="button" class="btn small ghost" id="reset-btn" title="重置为初始模板">${RESET_SVG}<span>重置</span></button>
+                <button type="button" class="btn small ghost" id="reset-btn" aria-label="重置代码" title="重置为初始模板">${RESET_SVG}<span>重置</span></button>
               </div>
             </div>
             <div class="editor-host" id="editor-host" aria-label="代码编辑器"></div>
-            <div class="editor-resize" id="editor-resize" role="separator" tabindex="0" aria-label="调整编辑器高度" aria-orientation="horizontal" aria-valuemin="200" title="拖拽或用方向键调整编辑器高度"></div>
           </div>
         </section>
 
+        <div class="editor-resize" id="editor-resize" role="separator" tabindex="0" aria-label="调整代码和结果区域高度" aria-orientation="horizontal" aria-valuemin="200" title="拖拽或按上下键调整高度，双击恢复默认"></div>
         <section class="result-pane" id="result-pane" role="tabpanel" aria-labelledby="mobile-tab-result" tabindex="-1">
           <div class="console-panel" id="console-panel">
-            <div class="console-resize" id="console-resize" role="separator" tabindex="0" aria-label="调整控制台高度" aria-orientation="horizontal" aria-valuemin="160" title="拖拽或用方向键调整控制台高度"></div>
             <button type="button" class="console-collapse-btn" id="console-collapse-btn" aria-expanded="true" aria-label="收起或展开控制台" title="收起 / 展开控制台">
               ${CHEVRON_SVG}
             </button>
             <div class="console-head">
               <div class="console-tabs" id="console-tabs" role="tablist" aria-label="运行控制台">
-                <button type="button" role="tab" id="console-tab-result" data-console-tab="result" class="active" aria-selected="true">执行结果</button>
-                <button type="button" role="tab" id="console-tab-input" data-console-tab="input" aria-selected="false">自测输入</button>
-                <button type="button" role="tab" id="console-tab-history" data-console-tab="history" aria-selected="false">提交记录</button>
-                <button type="button" role="tab" id="console-tab-debug" data-console-tab="debug" aria-selected="false">调试器</button>
+                <button type="button" role="tab" id="console-tab-result" data-console-tab="result" aria-controls="console-pane-result" class="active" aria-selected="true">执行结果</button>
+                <button type="button" role="tab" id="console-tab-input" data-console-tab="input" aria-controls="console-pane-input" aria-selected="false">自测输入</button>
+                <button type="button" role="tab" id="console-tab-history" data-console-tab="history" aria-controls="console-pane-history" aria-selected="false">提交记录</button>
+                <button type="button" role="tab" id="console-tab-debug" data-console-tab="debug" aria-controls="console-pane-debug" aria-selected="false">调试器</button>
               </div>
               <div class="console-actions">
                 <span class="run-status" id="run-status" role="status" aria-live="polite"></span>
                 <button type="button" class="console-icon-btn" id="debug-btn" title="Python 断点单步调试（点击行号左侧可打断点）" aria-label="Python 单步调试">${BUG_SVG}</button>
                 <button type="button" class="btn small" id="custom-run">${PLAY_SVG}<span>自测运行</span></button>
-                <button type="button" class="btn small submit-btn" id="run-btn" title="⌘/Ctrl + Enter">${SUBMIT_SVG}<span>保存并提交</span></button>
+                <button type="button" class="btn small submit-btn" id="run-btn" title="${modKey} + Enter">${SUBMIT_SVG}<span>保存并提交</span></button>
               </div>
             </div>
             <div class="console-body" id="console-body">
               <div class="console-pane" id="console-pane-result" role="tabpanel" aria-labelledby="console-tab-result">
-                <div class="judge-mode-bar" id="judge-mode-bar">
-                  <div class="judge-mode-seg" id="judge-mode-seg" role="group" aria-label="判题显示模式">
-                    <button type="button" data-judge-mode="practice" class="${state.judgeMode === 'practice' ? 'active' : ''}" aria-pressed="${state.judgeMode === 'practice'}">练习模式</button>
-                    <button type="button" data-judge-mode="exam" class="${state.judgeMode === 'exam' ? 'active' : ''}" aria-pressed="${state.judgeMode === 'exam'}">考试模式</button>
-                  </div>
-                  <span class="judge-mode-desc" id="judge-mode-desc">${state.judgeMode === 'exam' ? '隐藏未通过用例详情，模拟真实机考' : '提示未通过的测试用例，便于代码调试'}</span>
-                </div>
                 <div class="console-empty" id="result-empty" role="status">
-                  点击「自测运行」调试单组输入；点击「保存并提交」或按 <kbd>⌘/Ctrl</kbd>+<kbd>Enter</kbd> 运行全部测试用例。
+                  自测运行一个用例，提交检查全部用例。<kbd>${modKey}</kbd> + <kbd>Enter</kbd> 提交
                 </div>
                 <div class="console-results" id="results" aria-live="polite" hidden>
+                  <div id="result-stale" class="mode-note" hidden>代码已修改，以下结果对应上次运行的代码。</div>
                   <div class="verdict-banner" id="results-head"></div>
                   <div class="results-body" id="results-body"></div>
                 </div>
@@ -244,15 +252,15 @@ export function renderProblem(container, problem) {
                 <div class="console-input-bar">
                   <span class="console-input-hint" id="custom-input-hint">标准输入 / 函数参数</span>
                   <div class="console-input-tools">
-                    <span class="run-status" id="custom-status" role="status" aria-live="polite"></span>
+                    <button type="button" class="btn small ghost" id="custom-restore" hidden>恢复输入</button>
                     <button type="button" class="btn small ghost" id="custom-sample">填入样例</button>
                   </div>
                 </div>
                 <textarea id="custom-input" rows="3" spellcheck="false" aria-label="自测输入"></textarea>
                 <div id="custom-expected-wrap" hidden>
-                  <label class="console-field-label" for="custom-expected">期望输出（可选，填写后按 ACM 规则比对）</label>
+                  <label class="console-field-label" for="custom-expected">期望输出（可选）</label>
                   <textarea id="custom-expected" rows="2" spellcheck="false"></textarea>
-                  <label class="custom-ws-toggle"><input type="checkbox" id="custom-ws-toggle"> 可视化行尾空格（·）与换行（⏎）</label>
+                  <label class="custom-ws-toggle"><input type="checkbox" id="custom-ws-toggle"> 显示空格、制表符和换行</label>
                 </div>
               </div>
 
@@ -277,7 +285,6 @@ export function renderProblem(container, problem) {
               </div>
             </div>
           </div>
-          <div class="pnav" id="pnav"></div>
         </section>
       </div>
     </div>
@@ -295,6 +302,15 @@ export function renderProblem(container, problem) {
   const resultEmpty = $('#result-empty');
   const storageWarning = $('#storage-warning');
   const consolePanel = $('#console-panel');
+  const consoleBody = $('#console-body');
+  const resultStale = $('#result-stale');
+
+  function updateResultContext(code = editor?.getValue()) {
+    const snapshot = lastSubmission?.snapshot ?? lastCustomRun?.snapshot;
+    const current = !snapshot || snapshot.code === code;
+    if (resultStale.hidden !== current) resultStale.hidden = current;
+    return current;
+  }
   const consoleCollapseBtn = $('#console-collapse-btn');
 
   function validRoute(token, currentToken) {
@@ -315,7 +331,10 @@ export function renderProblem(container, problem) {
     state.consoleCollapsed = Boolean(collapsed);
     consolePanel.classList.toggle('collapsed', state.consoleCollapsed);
     consoleCollapseBtn.setAttribute('aria-expanded', String(!state.consoleCollapsed));
-    $('#console-body').hidden = state.consoleCollapsed;
+    consoleBody.hidden = state.consoleCollapsed;
+    $('.work').classList.toggle('console-closed', state.consoleCollapsed);
+    $('#editor-resize').tabIndex = state.consoleCollapsed ? -1 : 0;
+    if (!state.consoleCollapsed) sizeWorkspace();
   }
 
   function setConsoleTab(tab, { expand = true } = {}) {
@@ -323,6 +342,7 @@ export function renderProblem(container, problem) {
     if (expand && state.consoleCollapsed) setConsoleCollapsed(false);
     container.querySelectorAll('[data-console-tab]').forEach((btn) => {
       const selected = btn.dataset.consoleTab === tab;
+      btn.tabIndex = selected ? 0 : -1;
       btn.classList.toggle('active', selected);
       btn.setAttribute('aria-selected', String(selected));
     });
@@ -330,6 +350,7 @@ export function renderProblem(container, problem) {
       $(`#console-pane-${name}`).hidden = name !== tab;
     }
     if (tab === 'history') renderProblemHistory();
+    consoleBody.scrollTop = 0;
   }
 
   consoleCollapseBtn.addEventListener('click', () => {
@@ -342,23 +363,39 @@ export function renderProblem(container, problem) {
     setConsoleTab(btn.dataset.consoleTab, { expand: true });
   });
 
+  $('#console-tabs').addEventListener('keydown', event => {
+    const buttons = [...container.querySelectorAll('[data-console-tab]:not([hidden])')];
+    const target = tabDestination(buttons, event);
+    if (!target) return;
+    setConsoleTab(target.dataset.consoleTab);
+    target.focus({ preventScroll: true });
+  });
+
   function setJudgeMode(mode) {
     const nextMode = mode === 'exam' ? 'exam' : 'practice';
     if (state.judgeMode === nextMode) return;
     state.judgeMode = nextMode;
     setJudgeModePref(nextMode);
+    if (nextMode === 'exam') {
+      // 练习时临时载入的判题数据不能残留在考试输入栏或自测结果里。
+      if (previewingCase) restoreCustomInput();
+      if (lastCustomRun?.snapshot.fromCase ||
+          (lastCustomRun?.res.expected !== undefined && lastCustomRun.input !== sampleInput())) {
+        lastCustomRun = null;
+        resultsEl.hidden = true;
+        resultEmpty.hidden = false;
+      }
+    }
     container.querySelectorAll('[data-judge-mode]').forEach((btn) => {
       const active = btn.dataset.judgeMode === nextMode;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
-    const desc = $('#judge-mode-desc');
-    if (desc) {
-      desc.textContent = nextMode === 'exam' ? '隐藏未通过用例详情，模拟真实机考' : '提示未通过的测试用例，便于代码调试';
+    if (lastSubmission?.verdict.status === 'fail' && !resultsEl.hidden) {
+      renderVerdict(lastSubmission.verdict, lastSubmission.snapshot, { focus: false });
     }
-    if (lastSubmission && !resultsEl.hidden) {
-      renderVerdict(lastSubmission.verdict, lastSubmission.runLang, lastSubmission.assisted, { focus: false });
-    }
+    const transfer = $('#case-to-input');
+    if (transfer) transfer.hidden = nextMode === 'exam';
   }
 
   $('#judge-mode-seg').addEventListener('click', (event) => {
@@ -381,7 +418,7 @@ export function renderProblem(container, problem) {
         const isSample = entry.type === 'sample';
         const badgeCls = isSample ? 'sample' : entry.outcome || 'error';
         const badgeText = isSample ? '自测' : OUTCOME_LABEL[entry.outcome] || '错误';
-        const modeText = entry.mode === 'acm' ? 'ACM' : '核心代码';
+        const modeText = entry.type === 'review' ? '复习确认' : entry.mode === 'acm' ? 'ACM' : '核心代码';
         const langText = entry.lang ? ` · ${LANG_LABEL[entry.lang] || entry.lang}` : '';
         return `<div class="console-history-row">
           <span class="account-outcome ${badgeCls}">${badgeText}</span>
@@ -413,8 +450,18 @@ export function renderProblem(container, problem) {
   function flushDraft() {
     clearTimeout(draftTimer);
     draftTimer = null;
-    stageCurrentDraft();
+    // 输入事件已暂存实际修改。离开页面时不能用旧标签页的编辑器内容覆盖已同步的草稿。
     return reportStorage(flushDrafts(), '保存草稿');
+  }
+
+  function loadEditorDraft(code) {
+    replacingDraft = true;
+    try {
+      editor.setLanguage(state.lang, legacyInput());
+      editor.setValue(code);
+    } finally {
+      replacingDraft = false;
+    }
   }
 
   function cancelSyntaxCheck() {
@@ -431,7 +478,6 @@ export function renderProblem(container, problem) {
     runBtn.disabled = false;
     $('#custom-run').disabled = false;
     runStatus.textContent = '';
-    $('#custom-status').textContent = '';
     if (clearResults) {
       lastSubmission = null;
       lastCustomRun = null;
@@ -452,6 +498,9 @@ export function renderProblem(container, problem) {
   let dbgIdx = 0;
 
   function stopDebug() {
+    debugToken += 1;
+    if (debugBtn.disabled) runStatus.textContent = '';
+    debugBtn.disabled = false;
     dbgTrace = null;
     dbgIdx = 0;
     debugPanel.hidden = true;
@@ -498,11 +547,13 @@ export function renderProblem(container, problem) {
   }
 
   async function startDebug() {
-    if (state.lang !== 'python' || !editor || state.running) return;
+    if (state.lang !== 'python' || !editor || state.running || debugBtn.disabled || $('#custom-run').disabled) return;
     cancelSyntaxCheck();
     flushDraft();
     stopDebug();
+    const token = ++debugToken;
     setConsoleTab('debug', { expand: true });
+    if (mobileMedia.matches) showMobileTab('result');
     debugBtn.disabled = true;
     runStatus.textContent = '正在采集单步轨迹…';
     try {
@@ -512,10 +563,11 @@ export function renderProblem(container, problem) {
         mode: state.mode,
         customInput: $('#custom-input')?.value || '',
         onStatus: (stage) => {
+          if (!validRoute(token, debugToken)) return;
           runStatus.textContent = stage === 'loading' ? '正在加载 Python 环境…' : '正在采集单步轨迹…';
         },
       });
-      if (disposed) return;
+      if (!validRoute(token, debugToken)) return;
       debugEmpty.hidden = true;
       debugPanel.hidden = false;
       if (res.compileError) {
@@ -536,12 +588,13 @@ export function renderProblem(container, problem) {
       dbgIdx = firstHit >= 0 ? firstHit : 0;
       renderDebugStep();
     } catch (err) {
+      if (!validRoute(token, debugToken)) return;
       debugEmpty.hidden = true;
       debugPanel.hidden = false;
       debugStepEl.textContent = '调试失败';
       debugBodyEl.innerHTML = `<div class="has-fail">${escapeHtml(String(err))}</div>`;
     } finally {
-      if (!disposed) {
+      if (validRoute(token, debugToken)) {
         debugBtn.disabled = false;
         runStatus.textContent = '';
       }
@@ -592,69 +645,80 @@ export function renderProblem(container, problem) {
   // ---------- 自测输入 ----------
 
   function sampleInput() {
-    if (state.mode === 'acm') return problem.acmTests?.[0]?.input || '';
-    const sample = problem.tests?.[0];
-    return sample ? JSON.stringify(problem.design ? [sample.ops, sample.params] : sample.args) : '';
+    const sample = problemSample(problem, state.mode);
+    return sample ? caseInput(problem, state.mode, sample) : '';
   }
 
+  let customMode;
+  let customDirty = false;
+  let filledExpected;
+  let savedCustom;
+  let previewingCase = false;
+
   function syncCustomTest() {
+    if (customMode === state.mode) return;
+    customMode = state.mode;
+    savedCustom = null;
+    previewingCase = false;
     const ta = $('#custom-input');
     const core = state.mode === 'core';
     ta.value = getCustomInput(problem.id, state.mode) || sampleInput();
+    setExpected(!core && ta.value === sampleInput() ? problemSample(problem, state.mode).output : undefined);
+    $('#custom-restore').hidden = true;
     $('#custom-expected-wrap').hidden = core;
-    $('#custom-input-hint').textContent = !core ? '标准输入内容（原样作为 stdin）'
+    $('#custom-input-hint').textContent = !core ? '标准输入'
       : problem.design ? '操作序列（JSON 格式 [操作列表, 参数列表]）' : '函数参数（JSON 数组格式）';
     ta.placeholder = core ? '如 ' + sampleInput() : '输入测试数据，或点击右上角「填入样例」';
   }
 
   function flushCustomInput() {
     clearTimeout(customInputTimer);
-    reportStorage(saveCustomInput(problem.id, state.mode, $('#custom-input').value), '保存自测输入');
+    if (!customDirty) return;
+    if (reportStorage(saveCustomInput(problem.id, state.mode, $('#custom-input').value), '保存自测输入')) customDirty = false;
   }
 
   function scheduleCustomInputSave() {
+    customDirty = true;
+    savedCustom = null;
+    previewingCase = false;
+    $('#custom-restore').hidden = true;
+    if (filledExpected !== undefined) setExpected(undefined);
     clearTimeout(customInputTimer);
     customInputTimer = setTimeout(flushCustomInput, 400);
   }
 
   function visualizeWhitespace(text) {
-    return escapeHtml(text)
-      .replace(/ /g, '<span class="whitespace">·</span>')
-      .replace(/\n/g, '<span class="whitespace">⏎</span>\n');
+    const symbols = { ' ': '·', '\t': '⇥', '\n': '⏎' };
+    return escapeHtml(text).replace(/[ \t\n]/g, c =>
+      `<span class="whitespace">${symbols[c]}</span>` + (c === '\n' ? '\n' : '')
+    );
   }
 
-  function diffPairVisual(expected, got) {
-    const d = diffPair(expected, got);
-    const mark = (html) =>
-      html
-        .replace(/ /g, '<span class="whitespace">·</span>')
-        .replace(/\n/g, '<span class="whitespace">⏎</span>\n')
-        .replace(/(^|\n)(?=\n|$)/g, '$1<span class="diff-blank">（空行）</span>');
-    return { expectedHtml: mark(d.expectedHtml), gotHtml: mark(d.gotHtml) };
+  function whitespaceMismatch(expected, got) {
+    return expected !== got && expected.replace(/\s/g, '') === got.replace(/\s/g, '');
   }
 
   function renderCustomResult({ res, snapshot, input, expected, elapsedMs }, { focus = true } = {}) {
     lastCustomRun = { res, snapshot, input, expected, elapsedMs };
     lastSubmission = null;
+    updateResultContext();
     resultEmpty.hidden = true;
     resultsEl.hidden = false;
     resultsHead.className = 'verdict-banner';
-    editor?.clearError();
-
-    const wsOn = $('#custom-ws-toggle').checked;
-    const fmt = (text) => (wsOn ? visualizeWhitespace(text) : escapeHtml(text));
-    const hasExpected = snapshot.mode === 'acm' && Boolean(expected && expected.trim());
-    const acmPass = hasExpected && !res.error ? compareAcmOutput(expected, res.output ?? '', problem.numericTolerance ?? null) : null;
+    const wsOn = snapshot.mode === 'acm' && $('#custom-ws-toggle').checked;
+    const hasExpected = expected !== undefined;
+    const passed = !hasExpected || res.error ? undefined : snapshot.mode === 'core'
+      ? res.pass : compareAcmOutput(expected, res.output ?? '', problem.numericTolerance ?? null);
 
     let bannerCls = 'info';
     let bannerTitle = '自测完成';
     if (res.error) {
       bannerCls = 'fail';
       bannerTitle = '自测运行错误' + (res.errorLine ? `（第 ${res.errorLine} 行）` : '');
-    } else if (acmPass === true) {
+    } else if (passed === true) {
       bannerCls = 'pass';
       bannerTitle = '自测通过';
-    } else if (acmPass === false) {
+    } else if (passed === false) {
       bannerCls = 'fail';
       bannerTitle = '与期望输出不一致';
     }
@@ -672,8 +736,9 @@ export function renderProblem(container, problem) {
 
     let expectedHtml;
     let gotHtml;
-    if (acmPass === false) {
-      const d = wsOn ? diffPairVisual(expected, res.output ?? '') : diffPair(expected, res.output ?? '');
+    if (passed === false) {
+      const output = res.output ?? '';
+      const d = diffPair(expected, output, wsOn || whitespaceMismatch(expected, output));
       expectedHtml = d.expectedHtml;
       gotHtml = d.gotHtml;
     } else if (wsOn) {
@@ -682,12 +747,12 @@ export function renderProblem(container, problem) {
     }
 
     const rows = [
-      resultValue('自测输入', input || '（空）'),
+      resultValue('自测输入', input),
       hasExpected ? resultValue('预期输出', expected, expectedHtml) : '',
       !res.error || res.output ? resultValue('实际输出', res.output ?? '', gotHtml) : '',
-      res.stdout && snapshot.mode === 'core' ? resultValue('控制台', res.stdout, wsOn ? fmt(res.stdout) : undefined) : '',
+      res.stdout && snapshot.mode === 'core' ? resultValue('控制台', res.stdout) : '',
       res.error ? resultValue('错误信息', res.error) : '',
-      hasExpected ? '<div class="mode-note">ACM 比对规则：忽略行尾空格，空行有意义。</div>' : '',
+      hasExpected && snapshot.mode === 'acm' ? whitespaceNote(expected, res.output, passed) : '',
     ].join('');
 
     resultsBody.innerHTML = `<div class="custom-result-wrap">${rows}</div>`;
@@ -699,54 +764,68 @@ export function renderProblem(container, problem) {
     if (focus) focusResults();
   }
 
-  function fillSampleInputIfEmpty() {
-    const ta = $('#custom-input');
-    if (ta.value.trim()) return;
-    fillSampleInput();
+  function setExpected(value) {
+    filledExpected = value;
+    $('#custom-expected').value = value ?? '';
   }
 
-  function fillSampleInput() {
-    $('#custom-input').value = sampleInput();
-    if (state.mode === 'acm' && !$('#custom-expected').value) $('#custom-expected').value = problem.acmTests?.[0]?.output || '';
+  function loadCase(test) {
+    if (!test) return;
+    flushCustomInput();
+    const input = caseInput(problem, state.mode, test);
+    const previous = $('#custom-input').value;
+    const expected = $('#custom-expected').value;
+    if (!savedCustom && !previewingCase && (previous !== sampleInput() || (state.mode === 'acm' && filledExpected === undefined))) {
+      savedCustom = { input: previous, expected, filledExpected };
+    }
+    previewingCase = test !== problemSample(problem, state.mode);
+    $('#custom-restore').hidden = !savedCustom ||
+      (savedCustom.input === input && (state.mode !== 'acm' || savedCustom.expected === test.output));
+    $('#custom-input').value = input;
+    setExpected(state.mode === 'acm' ? test.output : undefined);
+    setConsoleTab('input');
+    $('#custom-input').focus({ preventScroll: true });
   }
 
   async function runCustomTest() {
-    if ($('#custom-run').disabled || !editor) return;
+    if ($('#custom-run').disabled || state.running || !editor) return;
+    stopDebug();
     cancelSyntaxCheck();
     flushDraft();
-    fillSampleInputIfEmpty();
     flushCustomInput();
-    const status = $('#custom-status');
     const input = $('#custom-input').value;
-    const expected = state.mode === 'acm' ? $('#custom-expected').value : '';
-    const snapshot = Object.freeze({ code: editor.getValue(), problem, mode: state.mode, lang: state.lang, nodeStdio: !legacyInput() });
+    const expected = state.mode === 'acm' ? ($('#custom-expected').value || filledExpected) : undefined;
+    const snapshot = Object.freeze({ code: editor.getValue(), problem, mode: state.mode, lang: state.lang,
+      nodeStdio: !legacyInput(), fromCase: previewingCase });
     if (snapshot.mode === 'core' && !input.trim()) {
       renderCustomResult({ res: { error: '请填写函数参数（JSON 数组格式）' }, snapshot, input, expected, elapsedMs: null });
       return;
     }
     const token = ++customToken;
     $('#custom-run').disabled = true;
-    status.textContent = '运行中…';
+    runBtn.disabled = true;
     runStatus.textContent = '自测运行中…';
     const t0 = performance.now();
     try {
       const res = await runCustom({
         ...snapshot,
         input,
+        exam: state.judgeMode === 'exam',
         onStatus: (stage) => {
           if (!validRoute(token, customToken)) return;
           const msg = stage === 'loading' ? '加载 Python 环境中…' : stage === 'compiling' ? `${compilerLocation}编译运行中…` : '运行中…';
-          status.textContent = msg;
           runStatus.textContent = msg;
         },
       });
       if (!validRoute(token, customToken)) return;
+      if (state.judgeMode === 'exam' && snapshot.fromCase) return;
       if (editor?.getValue() === snapshot.code) {
         if (res.errorLine) editor.setError(res.errorLine, res.error);
         else editor.clearError();
       }
       const elapsedMs = typeof res.timeMs === 'number' ? res.timeMs : Math.max(1, Math.round(performance.now() - t0));
-      renderCustomResult({ res, snapshot, input, expected, elapsedMs });
+      const known = state.judgeMode === 'exam' && input !== sampleInput() ? undefined : res.expected;
+      renderCustomResult({ res, snapshot, input, expected: expected ?? known, elapsedMs });
       reportStorage(recordSampleRun(problem.id, snapshot.mode, { lang: snapshot.lang }), '保存运行记录');
       if (state.consoleTab === 'history') renderProblemHistory();
       syncRecords().catch(() => {});
@@ -756,7 +835,7 @@ export function renderProblem(container, problem) {
     } finally {
       if (validRoute(token, customToken)) {
         $('#custom-run').disabled = false;
-        status.textContent = '';
+        runBtn.disabled = false;
         runStatus.textContent = '';
       }
     }
@@ -767,9 +846,24 @@ export function renderProblem(container, problem) {
   $('#custom-ws-toggle').addEventListener('change', () => {
     if (lastCustomRun && !resultsEl.hidden) renderCustomResult(lastCustomRun, { focus: false });
   });
-  $('#custom-sample').addEventListener('click', () => {
-    fillSampleInput();
-    scheduleCustomInputSave();
+  $('#custom-expected').addEventListener('input', () => { filledExpected = undefined; });
+  $('#custom-sample').addEventListener('click', () => loadCase(problemSample(problem, state.mode)));
+  function restoreCustomInput() {
+    if (!savedCustom) {
+      customMode = undefined;
+      syncCustomTest();
+      return;
+    }
+    $('#custom-input').value = savedCustom.input;
+    $('#custom-expected').value = savedCustom.expected;
+    filledExpected = savedCustom.filledExpected;
+    savedCustom = null;
+    previewingCase = false;
+    $('#custom-restore').hidden = true;
+  }
+  $('#custom-restore').addEventListener('click', () => {
+    restoreCustomInput();
+    $('#custom-input').focus({ preventScroll: true });
   });
 
   // ---------- 左侧：题目描述 / 提示 / 题解 / 总结 ----------
@@ -957,6 +1051,18 @@ export function renderProblem(container, problem) {
     });
   }
 
+  const meta = $('.head-tags');
+  const compactHeader = window.matchMedia('(max-width: 1120px)');
+  function placeTags() {
+    if (compactHeader.matches) {
+      meta.remove();
+      panelBody.querySelector('.desc')?.prepend(meta);
+    } else {
+      $('.phead .spacer').before(meta);
+    }
+  }
+  compactHeader.addEventListener('change', placeTags);
+
   function renderPanel() {
     container.querySelectorAll('.panel-tabs button').forEach((button) => {
       const selected = button.dataset.tab === state.tab;
@@ -978,6 +1084,7 @@ export function renderProblem(container, problem) {
         : '';
       const description = state.mode === 'acm' ? problem.description : problem.description.split(/^### ACM 模式输入输出格式\s*$/m, 1)[0];
       panelBody.innerHTML = `<div class="desc">${anchor}${md(description)}</div>${assistanceHtml()}`;
+      placeTags();
       panelBody.querySelectorAll('.desc h3').forEach((h) => {
         if (h.textContent.trim() === '提示') h.textContent = '数据范围';
       });
@@ -1051,50 +1158,55 @@ export function renderProblem(container, problem) {
     bindCodeCopy(panelBody, () => disposed);
   }
 
-  const directory = mountDirectory(problem.id);
+  let listQueue;
+  try { listQueue = JSON.parse(sessionStorage.getItem(sessionKey(LIST_QUEUE_KEY))); } catch {}
+  const reviewIds = routeAtMount.endsWith('?review=1') ? readQueue('hot100_review_queue') : null;
+  const navigation = problemNavigation(problems, problem.id, getListView(), getListFilters().company, listQueue, reviewIds);
+  const problemHref = id => '#/problem/' + id + (navigation.review ? '?review=1' : '');
+  const directory = mountDirectory(problem.id, $('.dir-tab'), navigation);
 
   // ---------- 判题结果 ----------
 
-  function diffPair(expected, got) {
-    const eLines = String(expected).split('\n');
-    const gLines = String(got).split('\n');
+  function whitespaceNote(expected, got, passed) {
+    if (passed !== false || got === undefined || !whitespaceMismatch(expected, got)) return '';
+    const reason = expected.endsWith('\n') && !got.endsWith('\n') ? '实际输出末尾缺少换行' : '输出的空白字符不同';
+    return `<div class="mode-note">${reason}。⏎ 表示换行，· 表示空格，⇥ 表示制表符。</div>`;
+  }
+
+  function diffPair(expected, got, showWhitespace = false) {
+    if (expected.length > RESULT_TRUNC || got.length > RESULT_TRUNC) return {};
+    // 比较含换行符的原始行，先转义文本再着色，避免把标记自身的空格也替换掉。
+    const lines = text => text.match(/[^\n]*\n|[^\n]+$/g) || [];
+    const eLines = lines(expected);
+    const gLines = lines(got);
     const n = Math.max(eLines.length, gLines.length);
     const eOut = [];
     const gOut = [];
-    const wrap = (t, cls) => (t === '' ? '' : `<span class="${cls}">${escapeHtml(t)}</span>`);
+    const format = showWhitespace ? visualizeWhitespace : escapeHtml;
+    const wrap = (t, cls) => (t === '' ? '' : `<span class="${cls}">${format(t)}</span>`);
     for (let i = 0; i < n; i++) {
-      const e = eLines[i];
-      const g = gLines[i];
-      if (e === undefined) {
-        gOut.push(wrap(g, 'diff-bad'));
-        eOut.push('');
-        continue;
-      }
-      if (g === undefined) {
-        eOut.push(wrap(e, 'diff-ok'));
-        gOut.push('');
-        continue;
-      }
+      const e = eLines[i] ?? '';
+      const g = gLines[i] ?? '';
       if (e === g) {
-        eOut.push(escapeHtml(e));
-        gOut.push(escapeHtml(g));
+        eOut.push(format(e));
+        gOut.push(format(g));
         continue;
       }
       let p = 0;
       while (p < e.length && p < g.length && e[p] === g[p]) p++;
       let s = 0;
       while (s < e.length - p && s < g.length - p && e[e.length - 1 - s] === g[g.length - 1 - s]) s++;
-      eOut.push(escapeHtml(e.slice(0, p)) + wrap(e.slice(p, e.length - s), 'diff-ok') + escapeHtml(e.slice(e.length - s)));
-      gOut.push(escapeHtml(g.slice(0, p)) + wrap(g.slice(p, g.length - s), 'diff-bad') + escapeHtml(g.slice(g.length - s)));
+      eOut.push(format(e.slice(0, p)) + wrap(e.slice(p, e.length - s), 'diff-ok') + format(e.slice(e.length - s)));
+      gOut.push(format(g.slice(0, p)) + wrap(g.slice(p, g.length - s), 'diff-bad') + format(g.slice(g.length - s)));
     }
-    return { expectedHtml: eOut.join('\n'), gotHtml: gOut.join('\n') };
+    return { expectedHtml: eOut.join(''), gotHtml: gOut.join('') };
   }
 
   const RESULT_TRUNC = 400;
 
   function resultValue(label, value, html) {
     const text = String(value ?? '');
-    const rendered = html ?? escapeHtml(text);
+    const rendered = text === '' ? '<span class="empty-value">（空）</span>' : html ?? escapeHtml(text);
     if (text.length <= RESULT_TRUNC) {
       return `<div class="io-row"><span class="io-label">${label}</span><div class="io-box"><pre>${rendered}</pre><button type="button" class="result-copy io-copy" data-copy-result="${escapeHtml(text)}" aria-label="复制${label}">复制</button></div></div>`;
     }
@@ -1115,25 +1227,17 @@ export function renderProblem(container, problem) {
     }
   }
 
-  function reviewQueueNext() {
-    const queue = readQueue('hot100_review_queue');
-    if (!queue) return null;
-    const idx = queue.indexOf(problem.id);
-    if (idx === -1) return null;
-    return { queue, idx, next: queue[idx + 1] };
-  }
-
   function reviewProgressText(review) {
     if (!review) return '';
-    if (review.stage >= 3 || (review.dueAt === 0 && review.lastReviewedAt > 0)) return '三轮复习已完成';
+    if (isReviewComplete(review)) return '三轮复习已完成';
     return `复习进度 ${review.stage}/3`;
   }
 
   function reviewBannerHtml(verdict, assisted) {
+    if (lastSubmission?.reviewDone || !isMistake(problem.id)) return '';
     const learning = getLearningState().problems[String(problem.id)];
     const review = learning?.review;
-    const inProgress = review && !(review.stage >= 3 || (review.dueAt === 0 && review.lastReviewedAt > 0));
-    if (!inProgress) return '';
+    if (!review || isReviewComplete(review)) return '';
     if (verdict.status === 'pass' && !assisted) {
       return `<div class="review-banner" role="group" aria-label="复习确认">
         <span>记为复习通过？</span>
@@ -1158,59 +1262,48 @@ export function renderProblem(container, problem) {
   function bindReviewBanner() {
     const status = resultsBody.querySelector('.review-status');
     const afterMark = () => {
+      lastSubmission.reviewDone = true;
       const learning = getLearningState().problems[String(problem.id)];
       const text = reviewProgressText(learning?.review);
-      const q = reviewQueueNext();
-      if (q && q.next !== undefined) {
-        status.innerHTML = `${escapeHtml(text)} · <a class="review-next" href="#/problem/${q.next}">继续下一道错题 →</a>`;
-      } else if (q) {
-        try { sessionStorage.removeItem(sessionKey('hot100_review_queue')); } catch { /* 忽略 */ }
-        status.textContent = `${text} · 复习队列已完成`;
-      } else {
-        status.textContent = text;
-      }
-      renderMistakeInfo();
+      status.textContent = text;
+      status.closest('.review-banner').replaceChildren(status);
+      refreshReviewBadge(container);
+      updateMistakeBtn();
     };
     $('#review-pass-btn')?.addEventListener('click', () => {
       const result = recordProblemReview(problem.id, true);
       if (!reportStorage(result, '记录复习')) return;
-      $('#review-pass-btn').disabled = true;
-      $('#review-ignore-btn').disabled = true;
       afterMark();
     });
     $('#review-ignore-btn')?.addEventListener('click', () => {
+      lastSubmission.reviewDone = true;
       $('#review-pass-btn').closest('.review-banner').remove();
     });
     $('#review-fail-btn')?.addEventListener('click', () => {
       const result = recordProblemReview(problem.id, false);
       if (!reportStorage(result, '记录复习')) return;
-      $('#review-fail-btn').disabled = true;
       afterMark();
     });
   }
 
-  function renderMistakeInfo() {
-    const slot = $('#mistake-info-slot');
-    if (!isMistake(problem.id)) {
-      slot.innerHTML = '';
-      return;
+  resultsBody.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-copy-result]');
+    if (!button || button.disabled) return;
+    const label = button.textContent;
+    button.disabled = true;
+    try {
+      await navigator.clipboard.writeText(button.dataset.copyResult);
+      button.textContent = '已复制';
+    } catch {
+      button.textContent = '复制失败';
     }
-    const learning = getLearningState().problems[String(problem.id)];
-    const progress = reviewProgressText(learning?.review);
-    slot.innerHTML = `<div class="mistake-info">已收录至错题集${progress ? ' · ' + progress : ''}</div>`;
-  }
+    setTimeout(() => {
+      button.textContent = label;
+      button.disabled = false;
+    }, 1400);
+  });
 
   function bindResultActions(verdict) {
-    resultsBody.querySelectorAll('[data-copy-result]').forEach((button) => {
-      button.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(button.dataset.copyResult);
-          button.textContent = '已复制 ✓';
-        } catch {
-          button.textContent = '复制失败';
-        }
-      });
-    });
     bindReviewBanner();
     if (!['fail', 'compileError', 'timeout'].includes(verdict.status) || $('#write-summary')) return;
     const write = document.createElement('button');
@@ -1229,19 +1322,19 @@ export function renderProblem(container, problem) {
   function focusResults() {
     setConsoleTab('result', { expand: true });
     if (mobileMedia.matches) showMobileTab('result');
-    const rect = consolePanel.getBoundingClientRect();
-    const visible = rect.top >= 0 && rect.bottom <= window.innerHeight;
-    if (!visible) consolePanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    consoleBody.scrollTop = 0;
   }
 
-  function renderVerdict(verdict, runLang, assisted, { focus = true } = {}) {
-    lastSubmission = { verdict, runLang, assisted };
+  function renderVerdict(verdict, snapshot, { focus = true } = {}) {
+    if (lastSubmission?.verdict !== verdict) lastSubmission = { verdict, snapshot };
+    const { lang: runLang, assisted } = snapshot;
     lastCustomRun = null;
+    const markEditor = updateResultContext() && focus;
     resultEmpty.hidden = true;
     resultsEl.hidden = false;
     resultsHead.className = 'verdict-banner';
     if (verdict.status === 'unavailable') {
-      editor?.clearError();
+      if (markEditor) editor?.clearError();
       resultsHead.classList.add('warn');
       resultsHead.innerHTML = '<span class="verdict-title">判题环境不可用</span>';
       resultsBody.innerHTML = resultValue('提示', verdict.error);
@@ -1254,12 +1347,12 @@ export function renderProblem(container, problem) {
       resultsBody.innerHTML =
         resultValue('错误信息', verdict.error) +
         (verdict.rawError ? `<details class="raw-error-wrap"><summary>原始错误堆栈</summary><pre class="raw-error">${escapeHtml(verdict.rawError)}</pre></details>` : '');
-      if (editor && verdict.errorLine) editor.setError(verdict.errorLine, verdict.error);
+      if (markEditor && editor && verdict.errorLine) editor.setError(verdict.errorLine, verdict.error);
       bindResultActions(verdict);
       if (focus) focusResults();
       return;
     }
-    editor?.clearError();
+    if (markEditor) editor?.clearError();
     if (verdict.status === 'timeout') {
       const message = verdict.loading
         ? 'Python 运行环境加载超时，请检查网络后重试。'
@@ -1294,13 +1387,16 @@ export function renderProblem(container, problem) {
       typeof verdict.totalTimeMs === 'number'
         ? `<span class="verdict-metric tabular">${CLOCK_SVG} 运行时间 <strong>${verdict.totalTimeMs}ms</strong></span>`
         : '';
-    const nextLink = verdict.status === 'pass' && nextProblem
-      ? `<a class="btn small primary result-next" href="#/problem/${nextProblem.id}">下一题 →</a>`
-      : '';
+    const continueLink = next
+      ? `<a class="btn small primary result-next" href="${problemHref(next.id)}">${navigation.review ? '下一道错题' : '下一题'} →</a>`
+      : navigation.review ? '<a class="btn small result-next" href="#/mistakes">返回错题集</a>' : '';
+    const nextLink = verdict.status === 'pass' || navigation.review ? continueLink : '';
     resultsHead.classList.add(verdict.status === 'pass' ? 'pass' : 'fail');
+    const firstFail = verdict.cases.find(c => !c.pass);
+    const reason = firstFail?.error ? (/超时/.test(firstFail.error) ? '执行超时' : '运行错误') : '答案错误';
     const failHeadline = isExam
-      ? `答案错误 · 通过 ${passed}/${total} (${passPct}%)`
-      : `答案错误 (${passed}/${total})`;
+      ? `${reason} · 通过 ${passed}/${total} (${passPct}%)`
+      : `${reason} (${passed}/${total})`;
     resultsHead.innerHTML = `
       <div class="verdict-left">
         <span class="verdict-title">${verdict.status === 'pass' ? `全部通过 (${total}/${total})` : failHeadline}</span>
@@ -1313,32 +1409,29 @@ export function renderProblem(container, problem) {
     const caseCard = (c) => {
       let expectedHtml;
       let gotHtml;
-      if (!c.pass && c.got !== undefined && c.expected !== undefined && String(c.expected).length <= RESULT_TRUNC && String(c.got).length <= RESULT_TRUNC) {
-        const diff = diffPair(c.expected, c.got);
+      if (!c.pass && c.got !== undefined && c.expected !== undefined) {
+        const diff = diffPair(c.expected, c.got, state.mode === 'acm' && whitespaceMismatch(c.expected, c.got));
         expectedHtml = diff.expectedHtml;
         gotHtml = diff.gotHtml;
       }
       const errorBadge = c.errorType ? `<span class="error-badge">${escapeHtml(c.errorType)}</span>` : '';
-      const timeBadge = typeof c.timeMs === 'number' ? `<span class="case-time tabular">${c.timeMs} ms</span>` : '';
       const rawError = c.rawError
         ? `<details class="raw-error-wrap"><summary>原始错误堆栈</summary><pre class="raw-error">${escapeHtml(c.rawError)}</pre></details>`
         : '';
       const stdout = c.stdout ? resultValue('控制台', c.stdout) : '';
       return `<div class="case ${c.pass ? 'pass' : 'fail'}">
-        <div class="case-title">${c.pass ? '<span class="ok">✓</span>' : '<span class="no">✗</span>'} 用例 ${c.index + 1} ${errorBadge}${timeBadge}</div>
+        ${errorBadge}
+        ${c.error ? resultValue('错误信息', c.error) : ''}
         ${resultValue('输入', c.input)}
         ${resultValue('预期输出', c.expected, expectedHtml)}
         ${c.got !== undefined ? resultValue('实际输出', c.got, gotHtml) : ''}
+        ${state.mode === 'acm' && !c.error ? whitespaceNote(c.expected, c.got, c.pass) : ''}
         ${stdout}
-        ${c.error ? resultValue('错误信息', c.error) : ''}
         ${rawError}
       </div>`;
     };
 
-    const passedCases = verdict.cases.filter((c) => c.pass);
-    const failedCases = verdict.cases.filter((c) => !c.pass);
     if (isExam && verdict.status === 'fail') {
-      const firstFail = failedCases[0];
       const firstFailNote = firstFail
         ? `第 ${firstFail.index + 1} 组用例未通过${firstFail.errorType ? `（${escapeHtml(firstFail.errorType)}）` : ''}`
         : '';
@@ -1363,43 +1456,56 @@ export function renderProblem(container, problem) {
         setJudgeMode('practice');
       });
     } else {
-      const passedSummary = passedCases.length
-        ? `<details class="passed-cases">
-            <summary>✓ ${passedCases.length} 个通过（点击展开）</summary>
-            <div class="passed-case-tabs" role="tablist" aria-label="已通过用例">
-              ${passedCases
-                .map((c, idx) => `<button type="button" role="tab" class="passed-case-pill${idx === 0 ? ' active' : ''}" data-passed-idx="${idx}" aria-selected="${idx === 0}">用例 ${c.index + 1}</button>`)
-                .join('')}
-            </div>
-            <div class="passed-case-detail">${caseCard(passedCases[0])}</div>
-          </details>`
-        : '';
-      resultsBody.innerHTML =
-        reviewBannerHtml(verdict, assisted) +
-        passedSummary +
-        failedCases.map(caseCard).join('');
-      const passedBox = resultsBody.querySelector('.passed-cases');
-      if (passedBox && passedCases.length > 1) {
-        passedBox.addEventListener('click', (e) => {
-          const pill = e.target.closest('[data-passed-idx]');
-          if (!pill) return;
-          const idx = Number(pill.dataset.passedIdx);
-          const target = passedCases[idx];
-          if (!target) return;
-          passedBox.querySelectorAll('[data-passed-idx]').forEach((btn, i) => {
-            const active = i === idx;
-            btn.classList.toggle('active', active);
-            btn.setAttribute('aria-selected', String(active));
-          });
-          const detail = passedBox.querySelector('.passed-case-detail');
-          if (detail) {
-            detail.innerHTML = caseCard(target);
-            bindResultActions(verdict);
-          }
+      const cases = verdict.cases;
+      const buttons = cases.map((c, i) =>
+        `<button type="button" role="tab" id="case-tab-${i}" data-case="${i}" title="用例 ${c.index + 1}${typeof c.timeMs === 'number' ? ` · ${c.timeMs} ms` : ''}" class="case-tab ${c.pass ? 'pass' : 'fail'}" aria-controls="case-detail" aria-label="用例 ${c.index + 1} ${c.pass ? '通过' : '未通过'}">${c.pass ? '✓' : '×'} ${c.index + 1}</button>`
+      ).join('');
+      const review = reviewBannerHtml(verdict, assisted);
+      resultsBody.innerHTML = (navigation.review ? review : '') + `
+        <div class="case-bar">
+          <div class="case-tabs" role="tablist" aria-label="测试用例">${buttons}</div>
+          <button type="button" class="btn small ghost" id="case-to-input" title="将当前用例填入自测输入"${isExam ? ' hidden' : ''}>转到自测</button>
+        </div>
+        <div id="case-detail" role="tabpanel" tabindex="0"></div>` + (navigation.review ? '' : review);
+      const tabs = $('.case-tabs');
+      const pills = Array.from(tabs.children);
+      const detail = $('#case-detail');
+      let selected;
+      const selectCase = (i, focusTab = false) => {
+        if (!cases[i]) return;
+        selected = cases[i];
+        pills.forEach((button, index) => {
+          button.setAttribute('aria-selected', String(index === i));
+          button.tabIndex = index === i ? 0 : -1;
         });
-      }
+        const pill = pills[i];
+        if (focusTab) pill.focus({ preventScroll: true });
+        const left = pill.offsetLeft - tabs.scrollLeft;
+        const right = left + pill.offsetWidth - tabs.clientWidth;
+        tabs.scrollLeft += Math.min(0, left) || Math.max(0, right);
+        detail.setAttribute('aria-labelledby', pill.id);
+        detail.innerHTML = caseCard(selected);
+      };
+      selectCase(firstFail ? cases.indexOf(firstFail) : 0);
+      tabs.addEventListener('click', (e) => {
+        const button = e.target.closest('[data-case]');
+        if (button) selectCase(Number(button.dataset.case));
+      });
+      tabs.addEventListener('keydown', (e) => {
+        const i = pills.indexOf(e.target);
+        if (i < 0) return;
+        const count = pills.length;
+        const index = { ArrowLeft: (i + count - 1) % count, ArrowRight: (i + 1) % count, Home: 0, End: count - 1 }[e.key];
+        if (index === undefined) return;
+        e.preventDefault();
+        selectCase(index, true);
+      });
+      $('#case-to-input').addEventListener('click', () => {
+        const tests = state.mode === 'acm' ? problem.acmTests : problem.tests;
+        loadCase(tests[selected.index]);
+      });
     }
-    if (verdict.status === 'fail' && verdict.errorLine && editor) {
+    if (markEditor && verdict.status === 'fail' && verdict.errorLine && editor) {
       const failing = verdict.cases.find((c) => !c.pass && c.errorLine);
       editor.setError(verdict.errorLine, failing ? failing.error : '此行出错');
     }
@@ -1408,7 +1514,8 @@ export function renderProblem(container, problem) {
   }
 
   async function run() {
-    if (state.running || !editor) return;
+    if (state.running || runBtn.disabled || !editor) return;
+    stopDebug();
     cancelSyntaxCheck();
     flushDraft();
     const snapshot = Object.freeze({
@@ -1422,6 +1529,7 @@ export function renderProblem(container, problem) {
     const token = ++runToken;
     state.running = true;
     runBtn.disabled = true;
+    $('#custom-run').disabled = true;
     runStatus.textContent = '判题中…';
     try {
       const verdict = await judge({
@@ -1436,21 +1544,21 @@ export function renderProblem(container, problem) {
         },
       });
       if (!validRoute(token, runToken)) return;
-      renderVerdict(verdict, snapshot.lang, snapshot.assisted);
+      renderVerdict(verdict, snapshot);
       if (verdict.status === 'unavailable') return;
       const outcome = verdict.status === 'pass' ? 'pass' : verdict.status === 'fail' ? 'fail' : 'error';
       reportStorage(recordLearningAttempt(problem.id, snapshot.mode, outcome, { assisted: snapshot.assisted, lang: snapshot.lang }), '保存学习记录');
       updateMistakeBtn();
-      renderMistakeInfo();
       if (state.consoleTab === 'history') renderProblemHistory();
       await syncRecords().catch(() => {});
     } catch (err) {
       if (!validRoute(token, runToken)) return;
-      renderVerdict({ status: 'compileError', error: String(err), cases: [] }, snapshot.lang, snapshot.assisted);
+      renderVerdict({ status: 'compileError', error: String(err), cases: [] }, snapshot);
     } finally {
       if (validRoute(token, runToken)) {
         state.running = false;
         runBtn.disabled = false;
+        $('#custom-run').disabled = false;
         runStatus.textContent = '';
       }
     }
@@ -1472,11 +1580,7 @@ export function renderProblem(container, problem) {
     state.solMode = state.mode;
     state.solLang = referenceLang(state.lang);
     syncSelectors();
-    if (editor) {
-      const code = initialCode();
-      editor.setLanguage(state.lang, legacyInput());
-      editor.setValue(code);
-    }
+    if (editor) loadEditorDraft(initialCode());
     updateHint();
     syncCustomTest();
     renderPanel();
@@ -1486,6 +1590,7 @@ export function renderProblem(container, problem) {
 
   function showMobileTab(tab, { focus = false } = {}) {
     state.mobileTab = tab;
+    $('.work').dataset.area = tab;
     const mobile = mobileMedia.matches;
     $('#mobile-work-tabs').hidden = !mobile;
     container.querySelectorAll('[data-mobile-tab]').forEach((button) => {
@@ -1500,11 +1605,12 @@ export function renderProblem(container, problem) {
     const resultPane = $('#result-pane');
     problemPane.hidden = mobile && tab !== 'problem';
     codePane.hidden = mobile && tab !== 'code';
-    // 移动端在「代码」页签下也保留底部控制台，便于直接点击「自测运行 / 执行并判题」
+    // 手机上「代码」只保留运行按钮，选择「结果」时展示完整控制台。
     resultPane.hidden = mobile && tab === 'problem';
     problemPane.setAttribute('aria-hidden', String(problemPane.hidden));
     codePane.setAttribute('aria-hidden', String(codePane.hidden));
     resultPane.setAttribute('aria-hidden', String(resultPane.hidden));
+    if (mobile && tab === 'result' && state.consoleCollapsed) setConsoleCollapsed(false);
     if (!mobile || tab === 'code') requestAnimationFrame(() => editor?.layout?.());
   }
 
@@ -1513,22 +1619,25 @@ export function renderProblem(container, problem) {
     return buttons[(index + direction + buttons.length) % buttons.length];
   }
 
-  function moveTabFocus(buttons, current, direction) {
-    adjacentTab(buttons, current, direction).focus();
+  function tabDestination(buttons, event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || !buttons.includes(event.target)) return;
+    let target;
+    if (event.key === 'ArrowRight') target = adjacentTab(buttons, event.target, 1);
+    else if (event.key === 'ArrowLeft') target = adjacentTab(buttons, event.target, -1);
+    else if (event.key === 'Home') target = buttons[0];
+    else if (event.key === 'End') target = buttons.at(-1);
+    else return;
+    event.preventDefault();
+    return target;
   }
 
   $('#mobile-work-tabs').addEventListener('click', (event) => {
     const tab = event.target.dataset.mobileTab;
     if (tab) showMobileTab(tab);
   });
-  $('#mobile-work-tabs').addEventListener('keydown', (event) => {
-    const buttons = [...container.querySelectorAll('[data-mobile-tab]')];
-    let next;
-    if (event.key === 'ArrowRight') next = adjacentTab(buttons, event.target, 1);
-    else if (event.key === 'ArrowLeft') next = adjacentTab(buttons, event.target, -1);
-    else return;
-    event.preventDefault();
-    showMobileTab(next.dataset.mobileTab, { focus: true });
+  $('#mobile-work-tabs').addEventListener('keydown', event => {
+    const next = tabDestination([...container.querySelectorAll('[data-mobile-tab]')], event);
+    if (next) showMobileTab(next.dataset.mobileTab, { focus: true });
   });
   const onMobileMediaChange = () => showMobileTab(state.mobileTab);
   mobileMedia.addEventListener('change', onMobileMediaChange);
@@ -1553,18 +1662,21 @@ export function renderProblem(container, problem) {
     reportStorage(setLangPref(lang), '保存语言偏好');
     switchTarget();
   });
-  container.querySelectorAll('.panel-tabs button').forEach((button) => {
-    button.addEventListener('click', () => {
-      state.tab = button.dataset.tab;
-      renderPanel();
-    });
-  });
-  $('.panel-tabs').addEventListener('keydown', (event) => {
-    const buttons = [...container.querySelectorAll('.panel-tabs button')];
-    if (event.key === 'ArrowRight') moveTabFocus(buttons, event.target, 1);
-    else if (event.key === 'ArrowLeft') moveTabFocus(buttons, event.target, -1);
-    else return;
-    event.preventDefault();
+  const panelScroll = { desc: 0, solution: 0, summary: 0 };
+  const contentTabs = [...container.querySelectorAll('.panel-tabs button')];
+  function selectContentTab(tab) {
+    if (tab === state.tab) return;
+    panelScroll[state.tab] = panelBody.scrollTop;
+    state.tab = tab;
+    renderPanel();
+    panelBody.scrollTop = panelScroll[tab];
+  }
+  contentTabs.forEach(button => button.addEventListener('click', () => selectContentTab(button.dataset.tab)));
+  $('.panel-tabs').addEventListener('keydown', event => {
+    const target = tabDestination(contentTabs, event);
+    if (!target) return;
+    selectContentTab(target.dataset.tab);
+    target.focus({ preventScroll: true });
   });
   $('#legacy-input').addEventListener('click', async () => {
     if (!editor || !legacyInput()) return;
@@ -1578,7 +1690,7 @@ export function renderProblem(container, problem) {
     draftTarget = NODE_DRAFT;
     $('#legacy-input').hidden = true;
     editor.setLanguage(state.lang);
-    flushDraft();
+    if (stageCurrentDraft()) flushDraft();
   });
   $('#reset-btn').addEventListener('click', async () => {
     if (!editor) return;
@@ -1588,13 +1700,13 @@ export function renderProblem(container, problem) {
       confirmText: '确认重置',
       danger: true,
     });
-    if (!ok) return;
+    if (!ok || disposed) return;
     invalidateAsync();
-    reportStorage(clearDraft(problem.id, draftTarget, state.lang), '清除草稿');
+    if (!reportStorage(clearDraft(problem.id, draftTarget, state.lang), '清除草稿')) return;
     const code = initialCode(true);
-    editor.setLanguage(state.lang, legacyInput());
-    editor.setValue(code);
-    flushDraft();
+    loadEditorDraft(code);
+    // 重置 Node.js 草稿时要保留新版键，防止刷新后重新载入旧版 input 代码。
+    if (draftTarget === NODE_DRAFT && stageCurrentDraft(code)) flushDraft();
   });
   runBtn.addEventListener('click', run);
 
@@ -1603,16 +1715,20 @@ export function renderProblem(container, problem) {
   function updateMistakeBtn() {
     const saved = isMistake(problem.id);
     const btn = $('#mistake-btn');
-    btn.innerHTML = `${saved ? STAR_FILLED_SVG : STAR_SVG}<span>错题</span>`;
-    btn.title = saved ? '已在错题集（点击移除）' : '加入错题集';
+    const review = saved && getLearningState().problems[String(problem.id)]?.review;
+    const progress = review ? reviewProgressText(review) : '';
+    btn.innerHTML = `${saved ? STAR_FILLED_SVG : STAR_SVG}<span>错题</span>${review ? `<span class="mistake-progress">${review.stage}/3</span>` : ''}`;
+    btn.title = saved ? '已在错题集，点击移除' + (progress ? ' · ' + progress : '') : '加入错题集';
+    btn.setAttribute('aria-label', btn.textContent + ' · ' + btn.title);
     btn.classList.toggle('is-saved', saved);
     btn.setAttribute('aria-pressed', String(saved));
   }
   $('#mistake-btn').addEventListener('click', () => {
     const result = isMistake(problem.id) ? removeMistake(problem.id) : addMistake(problem.id);
-    reportStorage(result, '更新错题集');
+    if (!reportStorage(result, '更新错题集')) return;
+    if (!isMistake(problem.id)) resultsBody.querySelector('.review-banner')?.remove();
+    refreshReviewBadge(container);
     updateMistakeBtn();
-    renderMistakeInfo();
   });
 
   // ---------- 初始化 ----------
@@ -1620,134 +1736,92 @@ export function renderProblem(container, problem) {
   renderPanel();
   updateHint();
   syncCustomTest();
+  setConsoleTab(state.consoleTab, { expand: false });
   updateMistakeBtn();
-  renderMistakeInfo();
   showMobileTab('problem');
   syncSelectors();
   const cleanupLanguage = enhanceSelect($('#lang-seg'));
 
   // 上一题 / 下一题
-  const listQueue = readQueue('hot100_list_queue');
-  let prev = null;
-  let next = null;
-  if (listQueue && listQueue.includes(problem.id)) {
-    const qi = listQueue.indexOf(problem.id);
-    prev = problems.find((item) => item.id === listQueue[qi - 1]) || null;
-    next = problems.find((item) => item.id === listQueue[qi + 1]) || null;
-  } else {
-    const idx = problems.findIndex((item) => item.id === problem.id);
-    prev = problems[idx - 1] || null;
-    next = problems[idx + 1] || null;
-  }
-  const nextProblem = next;
-  $('#pnav').innerHTML = `
-    ${prev ? `<a class="btn" href="#/problem/${prev.id}" aria-label="上一题：${escapeHtml(prev.title)}">← ${prev.id}. ${escapeHtml(prev.title)}</a>` : '<span></span>'}
-    ${next ? `<a class="btn" href="#/problem/${next.id}" aria-label="下一题：${escapeHtml(next.title)}">${next.id}. ${escapeHtml(next.title)} →</a>` : '<span></span>'}
-  `;
+  const { prev, next } = navigation;
+  const navItem = (item, direction) => {
+    const title = item ? `${direction} · ${item.id}. ${escapeHtml(item.title)}` : direction;
+    const arrow = direction === '上一题' ? 'prev' : 'next';
+    return item
+      ? `<a class="nav-${arrow}" href="${problemHref(item.id)}" aria-label="${title}" title="${title}">${ARROW_LEFT_SVG}</a>`
+      : `<span class="nav-${arrow}" aria-hidden="true">${ARROW_LEFT_SVG}</span>`;
+  };
+  $('#pnav').innerHTML = navItem(prev, '上一题') + navItem(next, '下一题');
 
-  // 编辑器高度
+  // 两个面板共享可用空间。拖动同一条分隔线，判题结果再长也不会把代码挤出窗口。
   const editorHost = $('#editor-host');
   const resizeEl = $('#editor-resize');
+  const work = $('.work');
   const minEditorHeight = 200;
-  const maxEditorHeight = () => Math.min(1200, Math.max(minEditorHeight, Math.round(window.innerHeight * 0.8)));
-  let resizeStart = null;
+  const minResultHeight = 164;
+  // 旧账号导入/备份会写入 400px 默认值。未手调时按当前窗口自动分配。
+  const savedHeight = getEditorHeight();
+  let preferredHeight = savedHeight === DEFAULT_EDITOR_HEIGHT ? null : savedHeight;
+  let resizeStart;
+  let previousConsoleHeight;
+  try { previousConsoleHeight = Number(localStorage.getItem('hot100_console_height_v1')); } catch {}
 
-  function setEditorHeight(height) {
-    const nextHeight = Math.min(Math.max(Math.round(height), minEditorHeight), maxEditorHeight());
-    editorHost.style.height = `${nextHeight}px`;
-    const fallback = editorHost.querySelector('.editor-fallback');
-    if (fallback) fallback.style.height = `${nextHeight}px`;
-    resizeEl.setAttribute('aria-valuenow', String(nextHeight));
-    resizeEl.setAttribute('aria-valuemax', String(maxEditorHeight()));
+  function sizeWorkspace() {
+    if (mobileMedia.matches || !work.clientHeight || state.consoleCollapsed) return;
+    const room = work.clientHeight - resizeEl.offsetHeight;
+    const toolbar = $('.editor-toolbar').offsetHeight + 2;
+    const maxEditor = Math.max(minEditorHeight, room - minResultHeight - toolbar);
+    const nominal = previousConsoleHeight > 0 ? previousConsoleHeight + 44 : Math.min(360, Math.max(248, room * 0.4));
+    const next = Math.round(Math.max(minEditorHeight, Math.min(maxEditor, preferredHeight ?? (room - toolbar - nominal))));
+    work.style.setProperty('--console-size', (room - toolbar - next) + 'px');
+    resizeEl.setAttribute('aria-valuenow', String(next));
+    resizeEl.setAttribute('aria-valuemax', String(maxEditor));
   }
+
+  const workspaceObserver = new ResizeObserver(sizeWorkspace);
+  workspaceObserver.observe(work);
+  workspaceObserver.observe($('.editor-toolbar'));
+  sizeWorkspace();
 
   function persistEditorHeight() {
-    reportStorage(saveEditorHeight(editorHost.offsetHeight), '保存编辑器高度');
+    preferredHeight = Math.min(1200, Math.max(minEditorHeight, Number(resizeEl.getAttribute('aria-valuenow'))));
+    reportStorage(saveEditorHeight(preferredHeight), '保存编辑器高度');
   }
 
-  setEditorHeight(getEditorHeight());
-
-  const onResizePointerMove = (event) => {
-    if (!resizeStart || event.pointerId !== resizeStart.pointerId) return;
-    setEditorHeight(resizeStart.height + event.clientY - resizeStart.y);
-  };
-  const onResizePointerEnd = (event) => {
-    if (!resizeStart || event.pointerId !== resizeStart.pointerId) return;
-    resizeStart = null;
-    if (resizeEl.hasPointerCapture(event.pointerId)) resizeEl.releasePointerCapture(event.pointerId);
-    persistEditorHeight();
-  };
-  const onResizePointerDown = (event) => {
+  resizeEl.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || state.consoleCollapsed) return;
     event.preventDefault();
     resizeStart = { pointerId: event.pointerId, y: event.clientY, height: editorHost.offsetHeight };
     resizeEl.setPointerCapture(event.pointerId);
-  };
-  const onResizeKeydown = (event) => {
-    const step = event.shiftKey ? 40 : 10;
-    if (event.key === 'ArrowUp') setEditorHeight(editorHost.offsetHeight - step);
-    else if (event.key === 'ArrowDown') setEditorHeight(editorHost.offsetHeight + step);
-    else if (event.key === 'Home') setEditorHeight(minEditorHeight);
-    else if (event.key === 'End') setEditorHeight(maxEditorHeight());
-    else return;
-    event.preventDefault();
+  });
+  resizeEl.addEventListener('pointermove', event => {
+    if (resizeStart?.pointerId !== event.pointerId) return;
+    preferredHeight = resizeStart.height + event.clientY - resizeStart.y;
+    sizeWorkspace();
+  });
+  resizeEl.addEventListener('lostpointercapture', () => {
+    if (!resizeStart) return;
+    resizeStart = null;
     persistEditorHeight();
-  };
-  resizeEl.addEventListener('pointerdown', onResizePointerDown);
-  resizeEl.addEventListener('pointermove', onResizePointerMove);
-  resizeEl.addEventListener('pointerup', onResizePointerEnd);
-  resizeEl.addEventListener('pointercancel', onResizePointerEnd);
-  resizeEl.addEventListener('keydown', onResizeKeydown);
-
-  // 控制台高度拖拽（拖拽顶边调整 .console-body 高度）
-  const CONSOLE_HEIGHT_KEY = 'hot100_console_height_v1';
-  const consoleBody = $('#console-body');
-  const consoleResizeEl = $('#console-resize');
-  const minConsoleHeight = 160;
-  const maxConsoleHeight = () => Math.min(600, Math.max(minConsoleHeight, Math.round(window.innerHeight * 0.65)));
-  let consoleResizeStart = null;
-
-  function setConsoleHeight(height) {
-    const next = Math.min(Math.max(Math.round(height), minConsoleHeight), maxConsoleHeight());
-    consoleBody.style.height = `${next}px`;
-    consoleBody.style.maxHeight = `${next}px`;
-    consoleResizeEl.setAttribute('aria-valuenow', String(next));
-    consoleResizeEl.setAttribute('aria-valuemax', String(maxConsoleHeight()));
-  }
-
-  function persistConsoleHeight() {
-    try { localStorage.setItem(CONSOLE_HEIGHT_KEY, String(consoleBody.offsetHeight)); } catch { /* ignore */ }
-  }
-
-  try {
-    const savedConsoleH = Number(localStorage.getItem(CONSOLE_HEIGHT_KEY));
-    if (Number.isFinite(savedConsoleH) && savedConsoleH >= minConsoleHeight) setConsoleHeight(savedConsoleH);
-  } catch { /* ignore */ }
-
-  consoleResizeEl.addEventListener('pointerdown', (event) => {
-    if (consolePanel.classList.contains('collapsed')) return;
-    event.preventDefault();
-    consoleResizeStart = { pointerId: event.pointerId, y: event.clientY, height: consoleBody.offsetHeight };
-    consoleResizeEl.setPointerCapture(event.pointerId);
   });
-  consoleResizeEl.addEventListener('pointermove', (event) => {
-    if (!consoleResizeStart || event.pointerId !== consoleResizeStart.pointerId) return;
-    setConsoleHeight(consoleResizeStart.height + (consoleResizeStart.y - event.clientY));
+  resizeEl.addEventListener('dblclick', () => {
+    preferredHeight = null;
+    previousConsoleHeight = 0;
+    try { localStorage.removeItem('hot100_console_height_v1'); } catch {}
+    sizeWorkspace();
+    reportStorage(saveEditorHeight(DEFAULT_EDITOR_HEIGHT), '恢复编辑器高度');
   });
-  const endConsoleResize = (event) => {
-    if (!consoleResizeStart || event.pointerId !== consoleResizeStart.pointerId) return;
-    consoleResizeStart = null;
-    if (consoleResizeEl.hasPointerCapture(event.pointerId)) consoleResizeEl.releasePointerCapture(event.pointerId);
-    persistConsoleHeight();
-  };
-  consoleResizeEl.addEventListener('pointerup', endConsoleResize);
-  consoleResizeEl.addEventListener('pointercancel', endConsoleResize);
-  consoleResizeEl.addEventListener('keydown', (event) => {
+  resizeEl.addEventListener('keydown', event => {
     const step = event.shiftKey ? 40 : 12;
-    if (event.key === 'ArrowUp') setConsoleHeight(consoleBody.offsetHeight + step);
-    else if (event.key === 'ArrowDown') setConsoleHeight(consoleBody.offsetHeight - step);
+    const height = editorHost.offsetHeight;
+    if (event.key === 'ArrowUp') preferredHeight = height - step;
+    else if (event.key === 'ArrowDown') preferredHeight = height + step;
+    else if (event.key === 'Home') preferredHeight = minEditorHeight;
+    else if (event.key === 'End') preferredHeight = 1200;
     else return;
     event.preventDefault();
-    persistConsoleHeight();
+    sizeWorkspace();
+    persistEditorHeight();
   });
 
   if (state.lang === 'python' && !isPythonReady()) {
@@ -1764,6 +1838,8 @@ export function renderProblem(container, problem) {
   function applySplitRatio(ratio) {
     const clamped = Math.min(68, Math.max(30, Number(ratio) || 46));
     pmainEl.style.setProperty('--split-left', `${clamped}%`);
+    splitGutter.setAttribute('aria-valuenow', String(Math.round(clamped)));
+    splitGutter.setAttribute('aria-valuetext', `题目宽度 ${Math.round(clamped)}%`);
     return clamped;
   }
   try {
@@ -1772,7 +1848,7 @@ export function renderProblem(container, problem) {
   } catch {}
 
   const onSplitDown = (event) => {
-    if (mobileMedia.matches) return;
+    if (mobileMedia.matches || event.button !== 0) return;
     event.preventDefault();
     const rect = pmainEl.getBoundingClientRect();
     splitDrag = { pointerId: event.pointerId, left: rect.left, width: rect.width };
@@ -1799,6 +1875,17 @@ export function renderProblem(container, problem) {
     try { localStorage.removeItem(SPLIT_KEY); } catch {}
     editor?.layout?.();
   };
+  splitGutter.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const ratio = Number(splitGutter.getAttribute('aria-valuenow'));
+    const step = event.shiftKey ? 5 : 1;
+    const next = { ArrowLeft: ratio - step, ArrowRight: ratio + step, Home: 30, End: 68 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const pct = applySplitRatio(next);
+    try { localStorage.setItem(SPLIT_KEY, String(pct)); } catch {}
+    editor?.layout?.();
+  });
   splitGutter.addEventListener('pointerdown', onSplitDown);
   splitGutter.addEventListener('pointermove', onSplitMove);
   splitGutter.addEventListener('pointerup', onSplitEnd);
@@ -1816,6 +1903,8 @@ export function renderProblem(container, problem) {
     const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
     const s = String(timerSec % 60).padStart(2, '0');
     timerDisplay.textContent = `${m}:${s}`;
+    timerToggle.setAttribute('aria-pressed', String(Boolean(timerInterval)));
+    timerToggle.setAttribute('aria-label', timerDisplay.textContent + (timerInterval ? ' 暂停计时' : ' 开始计时'));
     timerToggle.classList.toggle('running', Boolean(timerInterval));
     timerReset.hidden = timerSec === 0;
   }
@@ -1842,7 +1931,7 @@ export function renderProblem(container, problem) {
 
   // 快捷键
   const onKeydown = (event) => {
-    if (event.isComposing || event.target.id === 'problem-summary') return;
+    if (event.isComposing || event.target.id === 'problem-summary' || event.target.closest('[role="dialog"], dialog')) return;
     if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
       event.preventDefault();
       event.stopPropagation();
@@ -1859,13 +1948,16 @@ export function renderProblem(container, problem) {
       const dest = event.key === 'ArrowLeft' ? prev : next;
       if (dest) {
         event.preventDefault();
-        location.hash = `#/problem/${dest.id}`;
+        location.hash = problemHref(dest.id);
       }
     }
   };
   document.addEventListener('keydown', onKeydown, true);
 
-  const onPageHide = () => flushDraft();
+  const onPageHide = () => {
+    flushDraft();
+    flushCustomInput();
+  };
   window.addEventListener('pagehide', onPageHide);
 
   createEditor(editorHost, {
@@ -1873,6 +1965,9 @@ export function renderProblem(container, problem) {
     value: initialCode(),
     legacyInput: legacyInput(),
     onChange: (value) => {
+      if (replacingDraft || disposed) return;
+      if (dbgTrace || debugBtn.disabled || !debugPanel.hidden) stopDebug();
+      if (!resultsEl.hidden) updateResultContext(value);
       stageCurrentDraft(value);
       clearTimeout(draftTimer);
       draftTimer = setTimeout(() => reportStorage(flushDrafts(), '保存草稿'), 400);
@@ -1908,12 +2003,9 @@ export function renderProblem(container, problem) {
     disposed = true;
     document.removeEventListener('keydown', onKeydown, true);
     window.removeEventListener('pagehide', onPageHide);
+    compactHeader.removeEventListener('change', placeTags);
     mobileMedia.removeEventListener('change', onMobileMediaChange);
-    resizeEl.removeEventListener('pointerdown', onResizePointerDown);
-    resizeEl.removeEventListener('pointermove', onResizePointerMove);
-    resizeEl.removeEventListener('pointerup', onResizePointerEnd);
-    resizeEl.removeEventListener('pointercancel', onResizePointerEnd);
-    resizeEl.removeEventListener('keydown', onResizeKeydown);
+    workspaceObserver.disconnect();
     splitGutter.removeEventListener('pointerdown', onSplitDown);
     splitGutter.removeEventListener('pointermove', onSplitMove);
     splitGutter.removeEventListener('pointerup', onSplitEnd);

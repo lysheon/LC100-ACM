@@ -135,6 +135,11 @@ async function route() {
 try {
   await initAccounts();
   initCmdK();
+  document.querySelector('.skip-link')?.addEventListener('click', event => {
+    event.preventDefault();
+    const target = app.querySelector('h1, h2') || app;
+    target.focus();
+  });
   window.addEventListener('hashchange', route);
   route();
 } catch (error) {

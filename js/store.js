@@ -1,6 +1,7 @@
 // 唯一的 localStorage 边界：兼容旧接口，并提供版本化学习、草稿与备份 API。
 
 import {
+  MAX_HISTORY,
   applyLearningAttempt,
   applySampleRun,
   clearLearningMistake,
@@ -31,7 +32,7 @@ const NAMESPACE = 'hot100_';
 
 const DEFAULT_LIST_VIEW = 'plan';
 const LIST_VIEWS = ['plan', 'diff', 'flat', 'tags', 'codetop'];
-const DEFAULT_EDITOR_HEIGHT = 400;
+export const DEFAULT_EDITOR_HEIGHT = 400;
 const MIN_EDITOR_HEIGHT = 200;
 const MAX_EDITOR_HEIGHT = 1200;
 
@@ -480,7 +481,7 @@ export function recordProblemReview(problemId, passed, at = Date.now()) {
   if (!problem) return { ok: false, error: new Error('没有该题的学习记录') };
   problem.review = recordReview(problem.review, Boolean(passed), at);
   problem.history.push({ at, type: 'review', outcome: passed ? 'pass' : 'fail' });
-  problem.history = problem.history.slice(-50);
+  problem.history = problem.history.slice(-MAX_HISTORY);
   learning.revision += 1;
   return writeJson(LEARNING_KEY, learning);
 }

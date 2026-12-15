@@ -13,7 +13,7 @@ let switching = false;
 let lastOrder = 0;
 const changeKey = 'lc100-account-change';
 const pendingPrefix = () => 'lc100-pending:' + user.id + ':';
-export const sessionKey = key => user ? key + ':' + user.id : key;
+export const sessionKey = (key, owner = user) => owner ? key + ':' + owner.id : key;
 
 async function api(path, data) {
   const bodyText = data === undefined ? undefined : JSON.stringify(data);
@@ -213,13 +213,23 @@ export async function changeAccount(path, credentials = {}, copyGuest = false, r
     store.bindRecordStorage(null);
     try { data.backup = store.exportAll(); } finally { bindAnonymousStorage(); }
   }
-  try { await api(path, data); }
+  let resultAccount;
+  try { resultAccount = (await api(path, data))?.user; }
   catch (error) {
     if (path !== 'logout' || ![401, 409].includes(error.status)) throw error;
   }
   switching = true;
   try { localStorage.setItem(changeKey, crypto.randomUUID()); } catch { /* 同步接口也会核对当前账号。 */ }
   const next = typeof redirectHash === 'string' && redirectHash.startsWith('#/') ? redirectHash : (path === 'logout' ? '#/' : '');
+  if (!user && resultAccount && next.startsWith('#/problem/')) {
+    // 游客点题后登录，只带入刚选中的题单顺序，不改写账号的筛选偏好。
+    try {
+      const key = 'hot100_list_queue';
+      const list = sessionStorage.getItem(key);
+      if (list) sessionStorage.setItem(sessionKey(key, resultAccount), list);
+      sessionStorage.removeItem(key);
+    } catch { /* 无会话存储时按账号的默认题单打开。 */ }
+  }
   if (next) location.hash = next;
   location.reload();
 }

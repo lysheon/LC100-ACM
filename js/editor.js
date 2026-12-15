@@ -315,6 +315,8 @@ export async function createEditor(container, { language, value, onChange, lazy 
           glyphMargin: true,
           fontSize: 13.5,
           lineHeight: 22,
+          lineNumbersMinChars: 3,
+          wordWrap: mount.clientWidth < 500 ? 'on' : 'off',
           automaticLayout: true,
           scrollBeyondLastLine: false,
           tabSize: 4,
@@ -328,6 +330,9 @@ export async function createEditor(container, { language, value, onChange, lazy 
           suggestSelection: 'first',
           tabCompletion: 'off',
           wordBasedSuggestions: 'currentDocument',
+          // 光标移动时不发起异步引用查找，保留显式选中文本后的同词高亮。
+          occurrencesHighlight: 'off',
+          selectionHighlight: true,
           parameterHints: { enabled: false },
           inlineSuggest: { enabled: false },
           autoIndent: 'full',
@@ -346,6 +351,12 @@ export async function createEditor(container, { language, value, onChange, lazy 
           smoothScrolling: true,
           cursorSmoothCaretAnimation: 'off',
           padding: { top: 10, bottom: 10 },
+        });
+        let wrapped = mount.clientWidth < 500;
+        editor.onDidLayoutChange(({ width }) => {
+          if (!width || wrapped === (width < 500)) return;
+          wrapped = width < 500;
+          editor.updateOptions({ wordWrap: wrapped ? 'on' : 'off' });
         });
         let debugDecs = [];
         let bpDecs = [];
@@ -438,6 +449,7 @@ export async function createEditor(container, { language, value, onChange, lazy 
       else applyFallbackError();
     },
     clearError: () => {
+      if (!currentError) return;
       currentError = null;
       if (backend) backend.monaco.editor.setModelMarkers(backend.model, 'judge', []);
       else applyFallbackError();
