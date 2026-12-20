@@ -470,7 +470,7 @@ function resultExpr(problem, argNames) {
   return { capture: true, body: [`__res = __toJson(__got);`] };
 }
 
-function caseBlock(lines, problem) {
+function caseBlock(lines) {
   // 统一包裹：stdout/cerr 捕获 + 异常 → sentinel 行
   const body = [];
   body.push('{');
@@ -535,7 +535,7 @@ function cppCoreMain(problem) {
       call.push(...after);
       call.push(...res.body.slice(1));
     }
-    cases.push(caseBlock({ pre: [...decls, ...before, 'std::string __res;'], call, post: [] }, problem));
+    cases.push(caseBlock({ pre: [...decls, ...before, 'std::string __res;'], call, post: [] }));
   }
   return 'int main() {\n' + cases.join('\n') + '\nreturn 0;\n}\n';
 }
@@ -574,7 +574,7 @@ function cppDesignMain(problem) {
       }
       call.push('}');
     });
-    cases.push(caseBlock({ pre, call, post: ['__res += "]";'] }, problem));
+    cases.push(caseBlock({ pre, call, post: ['__res += "]";'] }));
   }
   return 'int main() {\n' + cases.join('\n') + '\nreturn 0;\n}\n';
 }

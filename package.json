@@ -17,11 +17,13 @@
     "start": "npm run build && node backend/src/server.js",
     "test:browser": "node tests/browser/practice.mjs",
     "check": "npm run check:manifests && npm run test:practice && npm run test:accounts",
-    "build": "npm run generate && vite build",
-    "dev": "npm run generate && node backend/src/server.js --dev",
+    "build": "npm run prepare && vite build",
+    "dev": "npm run prepare && node backend/src/server.js --dev",
     "lint": "eslint .",
     "format": "prettier --write frontend backend shared judge scripts tests tools .github vite.config.js eslint.config.js package.json",
-    "format:check": "npm run format -- --check"
+    "format:check": "npm run format -- --check",
+    "typecheck": "tsc --project tsconfig.json",
+    "prepare": "npm run typecheck && npm run generate"
   },
   "dependencies": {
     "better-sqlite3": "11.10.0",
