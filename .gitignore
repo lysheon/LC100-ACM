@@ -9,6 +9,9 @@ vendor/
 .toolchains/
 .data/
 /desktop/dist/
+/frontend/dist/
+/shared/generated/
+/problems/generated/
 
 # Logs & test artifacts
 *.log

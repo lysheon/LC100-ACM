@@ -1,4 +1,4 @@
-// 题目轻量索引（由 tools/generate-manifests.mjs 生成，请勿手改）
+// 题目轻量索引（由 scripts/generate-manifests.mjs 生成，请勿手改）
 
 export const problems = [
   {"id":1,"title":"两数之和","slug":"two-sum","difficulty":"easy","tags":["数组","哈希表"]},

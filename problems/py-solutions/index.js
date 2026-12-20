@@ -1,5 +1,5 @@
 // 多解法 Python 题解按分片懒加载，单次加载后内存缓存
-import { codeTopExtraIds } from '../../js/studyplan.js';
+import { codeTopExtraIds } from '../collections/index.js';
 
 const PART_RANGES = [
   { ids: codeTopExtraIds, load: () => import('./codetop.js') },

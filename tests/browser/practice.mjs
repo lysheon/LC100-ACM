@@ -6,10 +6,10 @@ import {once} from 'node:events';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {mkdtemp,rm} from 'node:fs/promises';
-import {codeTopExtraIds} from '../../js/studyplan.js';
+import {codeTopExtraIds} from '../../problems/collections/index.js';
 import {loadProblem} from '../../problems/index.js';
 const dir=await mkdtemp(join(tmpdir(),'lc100-browser-'));
-const service=spawn(process.execPath,['tools/serve.js','0'],{env:{...process.env,LC100_DATA_DIR:dir},stdio:['ignore','pipe','inherit'],windowsHide:true});
+const service=spawn(process.execPath,['backend/src/server.js','0'],{env:{...process.env,LC100_DATA_DIR:dir},stdio:['ignore','pipe','inherit'],windowsHide:true});
 const closed=once(service,'exit');
 let browser;
 try{
