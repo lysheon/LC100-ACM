@@ -64,7 +64,7 @@ int main(void) {
   int n, x, ans = 0;
   scanf("%d", &n);
   while (n-- > 0 && scanf("%d", &x) == 1) ans ^= x;
-  printf("%d\n", ans);
+  printf("%d", ans); // 故意不换行，回归 ACM 末行判定
   return 0;
 }`,
     rust: `use std::io::{self, Read};

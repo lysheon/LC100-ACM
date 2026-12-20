@@ -1169,8 +1169,7 @@ export function renderProblem(container, problem) {
 
   function whitespaceNote(expected, got, passed) {
     if (passed !== false || got === undefined || !whitespaceMismatch(expected, got)) return '';
-    const reason = expected.endsWith('\n') && !got.endsWith('\n') ? '实际输出末尾缺少换行' : '输出的空白字符不同';
-    return `<div class="mode-note">${reason}。⏎ 表示换行，· 表示空格，⇥ 表示制表符。</div>`;
+    return '<div class="mode-note">输出的空白字符不同。末尾一个换行不影响判题。⏎ 表示换行，· 表示空格，⇥ 表示制表符。</div>';
   }
 
   function diffPair(expected, got, showWhitespace = false) {

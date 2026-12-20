@@ -102,7 +102,7 @@ export function compareResult(expected, got, strategy, numericTolerance = 0) {
   return deepEqual(expected, got, numericTolerance);
 }
 
-// ACM 空行属于输出的一部分；只统一换行符并忽略每行行尾水平空白。
+// ACM 统一换行符，忽略行尾水平空白和末尾一个换行，保留行间换行及额外空行。
 // 数值容差默认关闭，只有题目显式配置 numericTolerance 时才启用。
 export function compareAcmOutput(expected, stdout, numericTolerance = null) {
   const norm = (s) =>
@@ -110,7 +110,8 @@ export function compareAcmOutput(expected, stdout, numericTolerance = null) {
       .replace(/\r\n?/g, '\n')
       .split('\n')
       .map((line) => line.replace(/[ \t]+$/g, ''))
-      .join('\n');
+      .join('\n')
+      .replace(/\n$/, '');
   const a = norm(expected);
   const b = norm(stdout);
   if (a === b) return true;

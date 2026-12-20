@@ -7,6 +7,7 @@ import { rankings, updated } from '../js/codetop-data.js';
 import { codeTopRows, groupProblems, problemNavigation } from '../js/problem-list.js';
 import { problemMatcher } from '../js/problem-search.js';
 import { caseInput, problemSample } from '../js/judge.js';
+import { compareAcmOutput } from '../js/compare.js';
 import { MAX_HISTORY, submissionCount, submissionHistory } from '../js/learning.js';
 import { isReviewComplete, isReviewDue, recordReview } from '../js/review.js';
 import { loadSolutionGuide } from '../js/components/solution-guide.js';
@@ -134,6 +135,17 @@ assert.throws(() => applyAction('saveProblemSummary', [1, {}]));
 assert.throws(() => applyAction('saveProblemSummary', [0, 'test']));
 store.importAll(current, { mode: 'replace' });
 
+// 末行可以不换行，但不能合并行或多印空行。
+assert.ok(compareAcmOutput('4\n', '4'));
+assert.ok(compareAcmOutput('4', '4 \t\r\n'));
+assert.ok(compareAcmOutput('1\n2\n', '1\r\n2'));
+assert.ok(compareAcmOutput('1.00\n', '1.001', 0.01));
+assert.ok(!compareAcmOutput('4\n', '4\n\n'));
+assert.ok(!compareAcmOutput('1\n2\n', '1 2'));
+assert.ok(!compareAcmOutput('1\n2\n', '1\n\n2'));
+assert.ok(!compareAcmOutput('4\n', '5'));
+assert.ok(!compareAcmOutput('4\n', ''));
+
 const scripts = [TS_CONSOLE];
 const articles = new Set();
 assert.match(solutionsUpdated, /^\d{4}-\d{2}-\d{2}$/);
@@ -146,7 +158,11 @@ for (const id of officialProblemIds) {
   for (const test of p.tests) {
     assert.deepEqual(JSON.parse(caseInput(p, 'core', test)), p.design ? [test.ops, test.params] : test.args);
   }
-  for (const test of p.acmTests) assert.equal(caseInput(p, 'acm', test), test.input);
+  for (const test of p.acmTests) {
+    assert.equal(caseInput(p, 'acm', test), test.input);
+    const alternate = test.output.endsWith('\n') ? test.output.slice(0, -1) : test.output + '\n';
+    assert.ok(compareAcmOutput(test.output, alternate, p.numericTolerance ?? null), 'ACM 末尾换行影响判题 #' + id);
+  }
   const guide = guides[id];
   assert.ok(guide?.question && guide.reason && guide.example && guide.pitfall, '讲解缺失 #' + id);
   const html = await loadSolutionGuide(p);
