@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "course-schedule",
+  "articles": [
+    {
+      "id": 2992884,
+      "slug": "san-se-biao-ji-fa-pythonjavacgojsrust-by-pll7",
+      "title": "DFS 三色标记法（Python/Java/C++/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 4457
+    },
+    {
+      "id": 250377,
+      "slug": "bao-mu-shi-ti-jie-shou-ba-shou-da-tong-tuo-bu-pai-",
+      "title": "「图解」拓扑排序 | 课程表问题",
+      "author": "笨猪爆破组",
+      "votes": 3165
+    },
+    {
+      "id": 18806,
+      "slug": "course-schedule-tuo-bu-pai-xu-bfsdfsliang-chong-fa",
+      "title": "课程表（拓扑排序：入度表BFS法 / DFS法，清晰图解）",
+      "author": "Krahets",
+      "votes": 1255
+    }
+  ]
+}

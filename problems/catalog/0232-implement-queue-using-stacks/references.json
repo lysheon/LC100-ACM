@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "implement-queue-using-stacks",
+  "articles": [
+    {
+      "id": 656774,
+      "slug": "tu-jie-guan-fang-tui-jian-ti-jie-yong-zh-4hru",
+      "title": "【栈】用栈实现队列",
+      "author": "御三五 🥇",
+      "votes": 229
+    },
+    {
+      "id": 632369,
+      "slug": "yong-zhan-shi-xian-dui-lie-by-leetcode-s-xnb6",
+      "title": "用栈实现队列",
+      "author": "力扣官方题解",
+      "votes": 151
+    },
+    {
+      "id": 635805,
+      "slug": "dong-hua-jiang-jie-ru-he-shi-yong-liang-6g7ub",
+      "title": "动画讲解：如何使用两个栈实现一个队列",
+      "author": "负雪明烛",
+      "votes": 106
+    }
+  ]
+}

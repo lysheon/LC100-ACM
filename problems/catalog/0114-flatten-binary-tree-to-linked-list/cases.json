@@ -1,0 +1,26 @@
+{
+  "core": [
+    {"args":[[1,2,5,3,4,null,6]],"expected":[1,null,2,null,3,null,4,null,5,null,6]},
+    {"args":[[]],"expected":[]},
+    {"args":[[1]],"expected":[1]},
+    {"args":[[1,2,null,3,null,4]],"expected":[1,null,2,null,3,null,4]},
+    {"args":[[-1,-2,null,null,-3]],"expected":[-1,null,-2,null,-3]},
+    {"args":[[3,1,4,null,null,2]],"expected":[3,null,1,null,4,null,2]},
+    {"args":[[1,null,2,null,3]],"expected":[1,null,2,null,3]},
+    {"args":[[2,2,2,2,2]],"expected":[2,null,2,null,2,null,2,null,2]},
+    {"args":[[-100,100,null,-100]],"expected":[-100,null,100,null,-100]},
+    {"args":[[-10,-27,77,-45,-54,87,5,50,null,34,28,56,68,null,16,-68,74,-89,2,-42,10,50,-94,5,35,-13,91,null,-81,22,null,null,null,1,null,-72,27,73,-73,null,null,-56,36,null,null,null,null,-58,-91,12,null,null,null,-76,null,null,null,-17,-6,null,null,null,null,74,3,null,11,null,-44,null,-46,0,null,-100,null,null,null,10,null,-3,-21,null,null,-28,89,null,null,null,null,null,null,null,null,null,null,-48,-42,null,null,null,null,null,-10,-12,-46,-24,null,null,null,-53,null,null,null,null,null,-13,null,null,null,21]],"expected":[-10,null,-27,null,-45,null,50,null,-68,null,-81,null,74,null,22,null,-76,null,-54,null,34,null,-89,null,2,null,1,null,28,null,-42,null,-72,null,-17,null,10,null,-48,null,-24,null,-13,null,21,null,-42,null,-6,null,-3,null,-21,null,27,null,10,null,73,null,-73,null,74,null,3,null,-28,null,-10,null,-53,null,89,null,-12,null,-46,null,77,null,87,null,56,null,50,null,-94,null,-56,null,11,null,36,null,-44,null,68,null,5,null,35,null,5,null,16,null,-13,null,-58,null,-46,null,-91,null,0,null,91,null,12,null,-100]}
+  ],
+  "acm": [
+    {"input":"7\n1 2 5 3 4 null 6\n","output":"1 null 2 null 3 null 4 null 5 null 6\n"},
+    {"input":"0\n\n","output":"\n"},
+    {"input":"1\n1\n","output":"1\n"},
+    {"input":"6\n1 2 null 3 null 4\n","output":"1 null 2 null 3 null 4\n"},
+    {"input":"5\n-1 -2 null null -3\n","output":"-1 null -2 null -3\n"},
+    {"input":"6\n3 1 4 null null 2\n","output":"3 null 1 null 4 null 2\n"},
+    {"input":"5\n1 null 2 null 3\n","output":"1 null 2 null 3\n"},
+    {"input":"5\n2 2 2 2 2\n","output":"2 null 2 null 2 null 2 null 2\n"},
+    {"input":"4\n-100 100 null -100\n","output":"-100 null 100 null -100\n"},
+    {"input":"120\n-10 -27 77 -45 -54 87 5 50 null 34 28 56 68 null 16 -68 74 -89 2 -42 10 50 -94 5 35 -13 91 null -81 22 null null null 1 null -72 27 73 -73 null null -56 36 null null null null -58 -91 12 null null null -76 null null null -17 -6 null null null null 74 3 null 11 null -44 null -46 0 null -100 null null null 10 null -3 -21 null null -28 89 null null null null null null null null null null -48 -42 null null null null null -10 -12 -46 -24 null null null -53 null null null null null -13 null null null 21\n","output":"-10 null -27 null -45 null 50 null -68 null -81 null 74 null 22 null -76 null -54 null 34 null -89 null 2 null 1 null 28 null -42 null -72 null -17 null 10 null -48 null -24 null -13 null 21 null -42 null -6 null -3 null -21 null 27 null 10 null 73 null -73 null 74 null 3 null -28 null -10 null -53 null 89 null -12 null -46 null 77 null 87 null 56 null 50 null -94 null -56 null 11 null 36 null -44 null 68 null 5 null 35 null 5 null 16 null -13 null -58 null -46 null -91 null 0 null 91 null 12 null -100\n"}
+  ]
+}

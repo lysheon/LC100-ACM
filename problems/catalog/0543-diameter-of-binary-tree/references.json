@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "diameter-of-binary-tree",
+  "articles": [
+    {
+      "id": 2227017,
+      "slug": "shi-pin-che-di-zhang-wo-zhi-jing-dpcong-taqma",
+      "title": "【视频】彻底掌握直径 DP，从二叉树到一般树（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 678
+    },
+    {
+      "id": 37205,
+      "slug": "hot-100-9er-cha-shu-de-zhi-jing-python3-di-gui-ye-",
+      "title": "【HOT 100】9.二叉树的直径 Python3 递归也需要看清题意",
+      "author": "sammy",
+      "votes": 509
+    },
+    {
+      "id": 139683,
+      "slug": "er-cha-shu-de-zhi-jing-by-leetcode-solution",
+      "title": "二叉树的直径",
+      "author": "力扣官方题解",
+      "votes": 494
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "binary-search",
+  "articles": [
+    {
+      "id": 2023397,
+      "slug": "er-fen-cha-zhao-zong-shi-xie-bu-dui-yi-g-eplk",
+      "title": "二分查找总是写不对？一个视频讲透！（Python/Java/C++/Go）",
+      "author": "灵茶山艾府",
+      "votes": 1823
+    },
+    {
+      "id": 8337,
+      "slug": "er-fen-cha-zhao-xiang-jie-by-labuladong",
+      "title": "二分查找细节详解，顺便赋诗一首",
+      "author": "labuladong",
+      "votes": 1642
+    },
+    {
+      "id": 980494,
+      "slug": "er-fen-cha-zhao-by-leetcode-solution-f0xw",
+      "title": "二分查找",
+      "author": "力扣官方题解",
+      "votes": 174
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "core": [
+    {"ops":["LRUCache","put","put","get","put","get","put","get","get","get"],"params":[[2],[1,1],[2,2],[1],[3,3],[2],[4,4],[1],[3],[4]],"expected":[null,null,null,1,null,-1,null,-1,3,4]},
+    {"ops":["LRUCache","put","put","get"],"params":[[1],[1,1],[2,2],[1]],"expected":[null,null,null,-1]},
+    {"ops":["LRUCache","put","get","put","get","get"],"params":[[2],[1,5],[1],[1,10],[1],[2]],"expected":[null,null,5,null,10,-1]},
+    {"ops":["LRUCache","get","put","get","put","get","get"],"params":[[2],[1],[1,1],[1],[2,2],[1],[2]],"expected":[null,-1,null,1,null,1,2]},
+    {"ops":["LRUCache","put","get","put","get","put","get","get"],"params":[[1],[2,1],[2],[2,2],[2],[3,3],[2],[3]],"expected":[null,null,1,null,2,null,-1,3]},
+    {"ops":["LRUCache","put","put","get","put","put","get","get","get","get"],"params":[[2],[1,1],[2,2],[1],[3,3],[4,4],[1],[2],[3],[4]],"expected":[null,null,null,1,null,null,-1,-1,3,4]}
+  ],
+  "acm": [
+    {"input":"10\nLRUCache 2\nput 1 1\nput 2 2\nget 1\nput 3 3\nget 2\nput 4 4\nget 1\nget 3\nget 4\n","output":"null\nnull\nnull\n1\nnull\n-1\nnull\n-1\n3\n4\n"},
+    {"input":"4\nLRUCache 1\nput 1 1\nput 2 2\nget 1\n","output":"null\nnull\nnull\n-1\n"},
+    {"input":"6\nLRUCache 2\nput 1 5\nget 1\nput 1 10\nget 1\nget 2\n","output":"null\nnull\n5\nnull\n10\n-1\n"},
+    {"input":"8\nLRUCache 1\nput 2 1\nget 2\nput 2 2\nget 2\nput 3 3\nget 2\nget 3\n","output":"null\nnull\n1\nnull\n2\nnull\n-1\n3\n"},
+    {"input":"10\nLRUCache 2\nput 1 1\nput 2 2\nget 1\nput 3 3\nput 4 4\nget 1\nget 2\nget 3\nget 4\n","output":"null\nnull\nnull\n1\nnull\nnull\n-1\n-1\n3\n4\n"},
+    {"input":"121\nLRUCache 7\nget 8\nget 11\nget 10\nput 10 25774\nput 4 26861\nget 10\nget 11\nput 2 53140\nput 7 49850\nput 2 80233\nget 3\nput 6 36036\nget 2\nput 5 44140\nget 11\nput 9 46328\nget 8\nput 8 35267\nget 2\nget 10\nget 6\nput 6 14104\nput 1 26294\nget 0\nget 12\nget 2\nput 2 68820\nget 12\nput 7 22712\nput 3 35368\nput 0 37789\nput 2 87781\nput 3 14432\nget 2\nput 8 39877\nget 5\nget 0\nput 10 54836\nget 10\nput 7 67590\nget 4\nput 0 50400\nput 2 36580\nget 12\nput 0 29093\nput 7 98073\nput 3 27420\nput 7 89856\nput 5 3973\nput 1 91233\nput 8 20111\nput 2 88714\nput 2 70621\nget 1\nget 5\nput 4 20055\nput 8 53260\nput 2 59360\nget 5\nput 2 27189\nput 10 36682\nput 7 84586\nput 1 94758\nget 5\nget 2\nget 4\nget 12\nget 1\nput 7 27405\nget 7\nput 5 2426\nput 3 89375\nput 0 91582\nget 6\nput 11 19943\nput 7 46545\nput 8 57055\nput 11 26257\nput 9 51054\nput 7 53732\nput 5 51252\nput 10 53839\nput 10 47633\nput 2 54692\nput 3 78452\nput 5 90214\nget 5\nput 7 87293\nget 7\nput 2 7979\nput 9 61734\nget 6\nget 4\nput 7 37133\nput 7 84637\nput 9 84082\nput 12 43674\nput 8 31733\nget 0\nget 10\nput 9 41158\nput 11 9389\nget 4\nput 11 72556\nput 5 55418\nput 12 30315\nget 9\nput 4 65275\nget 5\nget 12\nput 0 27362\nget 3\nget 7\nput 12 67661\nput 9 95380\nput 6 21021\nput 8 41389\nput 0 44760\nput 2 20505\nput 8 50355\n","output":"null\n-1\n-1\n-1\nnull\nnull\n25774\n-1\nnull\nnull\nnull\n-1\nnull\n80233\nnull\n-1\nnull\n-1\nnull\n80233\n25774\n36036\nnull\nnull\n-1\n-1\n80233\nnull\n-1\nnull\nnull\nnull\nnull\nnull\n87781\nnull\n-1\n37789\nnull\n54836\nnull\n-1\nnull\nnull\n-1\nnull\nnull\nnull\nnull\nnull\nnull\nnull\nnull\nnull\n91233\n3973\nnull\nnull\nnull\n3973\nnull\nnull\nnull\nnull\n3973\n27189\n20055\n-1\n94758\nnull\n27405\nnull\nnull\nnull\n-1\nnull\nnull\nnull\nnull\nnull\nnull\nnull\nnull\nnull\nnull\nnull\nnull\n90214\nnull\n87293\nnull\nnull\n-1\n-1\nnull\nnull\nnull\nnull\nnull\n-1\n-1\nnull\nnull\n-1\nnull\nnull\nnull\n41158\nnull\n55418\n30315\nnull\n-1\n-1\nnull\nnull\nnull\nnull\nnull\nnull\nnull\n"}
+  ]
+}

@@ -1,0 +1,6 @@
+[
+  "Trie 的关键是让所有单词共享公共前缀路径，并用末尾标记区分“路径存在”和“完整单词已插入”，因此 search 不能只判断路径能否走通。",
+  "为每个节点维护字符到子节点的映射以及 isEnd 标记，将 insert、search 和 startsWith 都转化为从根节点按字符逐层向下遍历。",
+  "insert 遇到缺失字符就创建子节点并在词尾设置 isEnd；查询时可抽出 searchPrefix：任一字符无子节点则失败，否则返回末尾节点，search 再检查 isEnd，startsWith 只检查节点存在。",
+  "重复插入只会重复设置 isEnd，不会破坏结构；ACM 模式需按 n 行操作依次分发，Trie 和 insert 输出 null，布尔结果尤其在 Python 中要转换为小写 true/false。"
+]

@@ -1,0 +1,23 @@
+{
+  "requirement": "进阶要求：时间复杂度 O(m + n)，空间复杂度 O(1)",
+  "approaches": [
+    {
+      "name": "哈希集合判交点",
+      "time": "O(m + n)",
+      "space": "O(m)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "把链表 A 的所有节点存入集合，再遍历链表 B 找到第一个出现在集合中的节点。直观但需要 `O(m)` 额外空间。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "双指针浪漫相遇（走完接对方表头）",
+      "time": "O(m + n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "指针 `pa` 走完 A 转去 B、`pb` 走完 B 转去 A，两指针总路程同为 `a + b + c`，有交点必在交点相遇，无交点同达 `None`。",
+      "file": "approach-2.py"
+    }
+  ]
+}

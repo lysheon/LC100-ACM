@@ -1,0 +1,23 @@
+{
+  "requirement": "两条非空单链表按高位到低位存放两个非负整数的十进制数字。求和并按同样的顺序返回一条链表。尝试在不反转输入链表的前提下完成。",
+  "approaches": [
+    {
+      "name": "双栈加头插",
+      "time": "O(m+n)",
+      "space": "O(m+n)",
+      "summary": "用栈把输入转换为低位先出，取余后把结果节点接在答案前面。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "等长对齐递归",
+      "time": "O(m+n)",
+      "space": "O(m+n)",
+      "summary": "较短链表左边补零。递归抵达末尾，回溯时构造结果并向上一层传进位。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

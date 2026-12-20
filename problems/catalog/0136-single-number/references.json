@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "single-number",
+  "articles": [
+    {
+      "id": 2481594,
+      "slug": "li-yong-yi-huo-de-xing-zhi-fu-ti-dan-pyt-oizc",
+      "title": "O(n) 一次遍历，附相似题目（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1016
+    },
+    {
+      "id": 242211,
+      "slug": "zhi-chu-xian-yi-ci-de-shu-zi-by-leetcode-solution",
+      "title": "只出现一次的数字",
+      "author": "力扣官方题解",
+      "votes": 829
+    },
+    {
+      "id": 5118,
+      "slug": "xue-suan-fa-jie-guo-xiang-dui-yu-guo-cheng-bu-na-y",
+      "title": "学算法，结果相对于过程不那么重要",
+      "author": "Jerry银银",
+      "votes": 721
+    }
+  ]
+}

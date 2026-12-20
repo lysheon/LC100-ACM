@@ -1,0 +1,26 @@
+{
+  "core": [
+    {"args":["ADOBECODEBANC","ABC"],"expected":"BANC"},
+    {"args":["a","a"],"expected":"a"},
+    {"args":["a","aa"],"expected":""},
+    {"args":["bbaa","aba"],"expected":"baa"},
+    {"args":["ab","b"],"expected":"b"},
+    {"args":["abcdef","cf"],"expected":"cdef"},
+    {"args":["aAbB","AB"],"expected":"AbB"},
+    {"args":["aaabbb","aab"],"expected":"aab"},
+    {"args":["aa","aa"],"expected":"aa"},
+    {"args":["dbdbbdbbaddcbddaccbddaabacadcabddbcacbdbddabbcbdabbbcddbcdcbbdadddccacbbcbdccccbccdaadcaddacdbaaaaccbdadaabbdcdbdcccaaccdbcdacccabccacbddbdacacddcccbddabcdadaacdcaabdadabaacdbcdbbddabbdadbbdcadaaccddabdabbaddbcccaaacccaaacabacdbdcacdbbdcaadddcddbddacdaaacacaddccddbccbbdddabcdcdaadaabaacadaccbcadcdbbbcbbdcadabdaacbbcbadccaacddcdbaadacbbbbbabadcacadacccadadcbdbabcbbcadacadcacbcbddacdbbcbacdabadaddcbccadccbbdccdbadccdbdcbdddcabbdbdacdbddccacbcbccbacdaadbddadcadadcdaccccdcbddbddcadbbdbbdbdadddbbbcabcbbdacdbdaaabcddbadaddbadacaddbddabdadbaccddddabaabbdddbcccdbadacbcbaccabcaadddcdddcccabbdbdccdaabcc","aabbc"],"expected":"aacbb"}
+  ],
+  "acm": [
+    {"input":"ADOBECODEBANC\nABC\n","output":"BANC\n"},
+    {"input":"a\na\n","output":"a\n"},
+    {"input":"a\naa\n","output":"\n"},
+    {"input":"bbaa\naba\n","output":"baa\n"},
+    {"input":"ab\nb\n","output":"b\n"},
+    {"input":"abcdef\ncf\n","output":"cdef\n"},
+    {"input":"aAbB\nAB\n","output":"AbB\n"},
+    {"input":"aaabbb\naab\n","output":"aab\n"},
+    {"input":"aa\naa\n","output":"aa\n"},
+    {"input":"dbdbbdbbaddcbddaccbddaabacadcabddbcacbdbddabbcbdabbbcddbcdcbbdadddccacbbcbdccccbccdaadcaddacdbaaaaccbdadaabbdcdbdcccaaccdbcdacccabccacbddbdacacddcccbddabcdadaacdcaabdadabaacdbcdbbddabbdadbbdcadaaccddabdabbaddbcccaaacccaaacabacdbdcacdbbdcaadddcddbddacdaaacacaddccddbccbbdddabcdcdaadaabaacadaccbcadcdbbbcbbdcadabdaacbbcbadccaacddcdbaadacbbbbbabadcacadacccadadcbdbabcbbcadacadcacbcbddacdbbcbacdabadaddcbccadccbbdccdbadccdbdcbdddcabbdbdacdbddccacbcbccbacdaadbddadcadadcdaccccdcbddbddcadbbdbbdbdadddbbbcabcbbdacdbdaaabcddbadaddbadacaddbddabdadbaccddddabaabbdddbcccdbadacbcbaccabcaadddcdddcccabbdbdccdaabcc\naabbc\n","output":"aacbb\n"}
+  ]
+}

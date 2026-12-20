@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "reverse-nodes-in-k-group",
+  "articles": [
+    {
+      "id": 1992228,
+      "slug": "you-xie-cuo-liao-yi-ge-shi-pin-jiang-tou-plfs",
+      "title": "【视频讲解】从反转链表到 K 个一组反转（Python/Java/C++/C/Go/JS）",
+      "author": "灵茶山艾府",
+      "votes": 1280
+    },
+    {
+      "id": 10416,
+      "slug": "tu-jie-kge-yi-zu-fan-zhuan-lian-biao-by-user7208t",
+      "title": "图解 K 个一组翻转链表",
+      "author": "房建斌学算法",
+      "votes": 1171
+    },
+    {
+      "id": 248591,
+      "slug": "k-ge-yi-zu-fan-zhuan-lian-biao-by-leetcode-solutio",
+      "title": "K 个一组翻转链表",
+      "author": "力扣官方题解",
+      "votes": 408
+    }
+  ]
+}

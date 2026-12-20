@@ -6,9 +6,9 @@
   "scripts": {
     "generate": "node scripts/generate-manifests.mjs",
     "update:codetop": "node scripts/update-codetop.mjs",
-    "update:solutions": "node scripts/update-solution-links.mjs",
+    "update:solutions": "node scripts/update-solution-links.mjs && npm run generate",
     "check:manifests": "node scripts/generate-manifests.mjs --check && node tests/test-manifests.mjs",
-    "validate": "node scripts/validate.mjs",
+    "validate": "npm run generate && node scripts/validate.mjs",
     "test:judge": "node tests/test-local-judge.mjs",
     "test:core": "node tests/test-native-core.mjs",
     "test:practice": "node tests/test-practice.mjs",

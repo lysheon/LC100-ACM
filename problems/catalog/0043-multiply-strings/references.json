@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "multiply-strings",
+  "articles": [
+    {
+      "id": 29100,
+      "slug": "you-hua-ban-shu-shi-da-bai-994-by-breezean",
+      "title": "优化版竖式(打败 99.4%)",
+      "author": "breezean",
+      "votes": 536
+    },
+    {
+      "id": 372098,
+      "slug": "zi-fu-chuan-xiang-cheng-by-leetcode-solution",
+      "title": "字符串相乘",
+      "author": "力扣官方题解",
+      "votes": 291
+    },
+    {
+      "id": 188815,
+      "slug": "gao-pin-mian-shi-xi-lie-zi-fu-chuan-cheng-fa-by-la",
+      "title": "高频面试系列：字符串乘法",
+      "author": "labuladong",
+      "votes": 215
+    }
+  ]
+}

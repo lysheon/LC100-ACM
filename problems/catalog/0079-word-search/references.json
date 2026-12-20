@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "word-search",
+  "articles": [
+    {
+      "id": 2927294,
+      "slug": "liang-ge-you-hua-rang-dai-ma-ji-bai-jie-g3mmm",
+      "title": "极致优化！代码击败接近 100%！（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 935
+    },
+    {
+      "id": 2361646,
+      "slug": "79-dan-ci-sou-suo-hui-su-qing-xi-tu-jie-5yui2",
+      "title": "79. 单词搜索（回溯，清晰图解）",
+      "author": "Krahets",
+      "votes": 535
+    },
+    {
+      "id": 12096,
+      "slug": "zai-er-wei-ping-mian-shang-shi-yong-hui-su-fa-pyth",
+      "title": "回溯算法（Java）",
+      "author": "liweiwei1419",
+      "votes": 517
+    }
+  ]
+}

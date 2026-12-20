@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "longest-common-prefix",
+  "articles": [
+    {
+      "id": 2801713,
+      "slug": "jian-dan-ti-jian-dan-zuo-pythonjavaccgoj-478q",
+      "title": "简单题，简单做（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1103
+    },
+    {
+      "id": 288575,
+      "slug": "zui-chang-gong-gong-qian-zhui-by-leetcode-solution",
+      "title": "最长公共前缀",
+      "author": "力扣官方题解",
+      "votes": 907
+    },
+    {
+      "id": 8348,
+      "slug": "hua-jie-suan-fa-14-zui-chang-gong-gong-qian-zhui-b",
+      "title": "画解算法：14. 最长公共前缀",
+      "author": "画手大鹏",
+      "votes": 568
+    }
+  ]
+}

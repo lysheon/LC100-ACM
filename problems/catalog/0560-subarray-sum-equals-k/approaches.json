@@ -1,0 +1,23 @@
+{
+  "requirement": "最优目标：前缀和 + 哈希表，时间复杂度 O(n)",
+  "approaches": [
+    {
+      "name": "双重循环枚举子数组",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "固定起点 `i` 向右累加子数组和，等于 `k` 则计数加 1。因数组含负数不能用滑动窗口，暴力在大数据下会超时。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "前缀和 + 哈希表一次遍历",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "子数组和等于 `k` 等价于 `prefix[j] - prefix[i] == k`；用字典记录历史前缀和出现次数（初始化 `{0: 1}`），边累加边查 `prefix - k`。",
+      "file": "approach-2.py"
+    }
+  ]
+}

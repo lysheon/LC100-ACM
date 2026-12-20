@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "string-to-integer-atoi",
+  "articles": [
+    {
+      "id": 3825708,
+      "slug": "zhi-shi-yong-32-wei-zheng-shu-de-xie-fa-fjmbn",
+      "title": "只使用 32 位整数的写法（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 813
+    },
+    {
+      "id": 183164,
+      "slug": "zi-fu-chuan-zhuan-huan-zheng-shu-atoi-by-leetcode-",
+      "title": "字符串转换整数 (atoi)",
+      "author": "力扣官方题解",
+      "votes": 718
+    },
+    {
+      "id": 96686,
+      "slug": "jin-liang-bu-shi-yong-ku-han-shu-nai-xin-diao-shi-",
+      "title": "尽量不使用库函数、一次遍历（Java）",
+      "author": "liweiwei1419",
+      "votes": 450
+    }
+  ]
+}

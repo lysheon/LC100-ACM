@@ -1,0 +1,23 @@
+{
+  "requirement": "将单链表按首、尾、次首、次尾的顺序重新连接，直到用完所有节点。只改链接，不能改节点值。原头节点保持不变，判题器读取修改后的链表，无需返回值。",
+  "approaches": [
+    {
+      "name": "分段反转交织",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "先定位中点，反转后半段，再逐个插入前半段的节点间隙。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "保存节点引用",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "数组收集所有节点，用两端的下标交替连接，最后显式断尾。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

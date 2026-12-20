@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "trapping-rain-water",
+  "articles": [
+    {
+      "id": 1974340,
+      "slug": "zuo-liao-nbian-huan-bu-hui-yi-ge-shi-pin-ukwm",
+      "title": "【视频】三种方法：前后缀分解/双指针/单调栈（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 3903
+    },
+    {
+      "id": 9112,
+      "slug": "xiang-xi-tong-su-de-si-lu-fen-xi-duo-jie-fa-by-w-8",
+      "title": "详细通俗的思路分析，多解法",
+      "author": "windliang",
+      "votes": 3763
+    },
+    {
+      "id": 692342,
+      "slug": "jie-yu-shui-by-leetcode-solution-tuvc",
+      "title": "接雨水",
+      "author": "力扣官方题解",
+      "votes": 1357
+    }
+  ]
+}

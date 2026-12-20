@@ -1,0 +1,23 @@
+{
+  "requirement": "从非负整数数组中选取三个不同的下标，用对应的值作为边长。求能组成非退化三角形的下标组合数。下标不同即视为不同选择。",
+  "approaches": [
+    {
+      "name": "排序加双指针",
+      "time": "O(n²)",
+      "space": "O(n) 排序空间",
+      "summary": "固定最长边，利用短边有序性一次确定多个可行组合。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "枚举两边后二分",
+      "time": "O(n² log n)",
+      "space": "O(n) 排序空间",
+      "summary": "固定两条短边，在余下区间中找到第一条不小于两边之和的边。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

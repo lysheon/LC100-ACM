@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "group-anagrams",
+  "articles": [
+    {
+      "id": 2718519,
+      "slug": "ha-xi-biao-fen-zu-jian-ji-xie-fa-pythonj-1ukv",
+      "title": "哈希表分组，简洁写法（Python/Java/C++/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 897
+    },
+    {
+      "id": 520469,
+      "slug": "zi-mu-yi-wei-ci-fen-zu-by-leetcode-solut-gyoc",
+      "title": "字母异位词分组",
+      "author": "力扣官方题解",
+      "votes": 752
+    },
+    {
+      "id": 520515,
+      "slug": "kan-wo-yi-ju-hua-ac-zi-mu-yi-wei-ci-fen-yrnis",
+      "title": "看我一句话 AC 字母异位词分组！",
+      "author": "Sweetiee 🍬",
+      "votes": 226
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "队列 BFS 按层遍历",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": true,
+      "summary": "每轮开始先记录当前队列长度 `len(q)`，只弹出该层的全部节点并将下一层非空子节点入队，是最直观标准的层序遍历。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "递归 DFS 携带深度",
+      "time": "O(n)",
+      "space": "O(h)（递归栈）",
+      "optimal": false,
+      "summary": "前序遍历时传入当前层号 `depth`，按 `depth` 将节点值追加到对应桶 `res[depth]` 中，代码简短。",
+      "file": "approach-2.py"
+    }
+  ]
+}

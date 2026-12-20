@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "maximum-product-subarray",
+  "articles": [
+    {
+      "id": 2968916,
+      "slug": "dong-tai-gui-hua-jian-ji-gao-xiao-python-i778",
+      "title": "动态规划，简洁高效！（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1318
+    },
+    {
+      "id": 7561,
+      "slug": "hua-jie-suan-fa-152-cheng-ji-zui-da-zi-xu-lie-by-g",
+      "title": "画解算法：152. 乘积最大子序列",
+      "author": "画手大鹏",
+      "votes": 1141
+    },
+    {
+      "id": 251440,
+      "slug": "dong-tai-gui-hua-li-jie-wu-hou-xiao-xing-by-liweiw",
+      "title": "动态规划（Java）",
+      "author": "liweiwei1419",
+      "votes": 520
+    }
+  ]
+}

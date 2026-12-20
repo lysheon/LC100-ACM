@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "merge-k-sorted-lists",
+  "articles": [
+    {
+      "id": 2384305,
+      "slug": "liang-chong-fang-fa-zui-xiao-dui-fen-zhi-zbzx",
+      "title": "三种方法：最小堆/分治/迭代（Python/Java/C++/Go/JS）",
+      "author": "灵茶山艾府",
+      "votes": 1050
+    },
+    {
+      "id": 219756,
+      "slug": "he-bing-kge-pai-xu-lian-biao-by-leetcode-solutio-2",
+      "title": "合并K个排序链表",
+      "author": "力扣官方题解",
+      "votes": 790
+    },
+    {
+      "id": 3787,
+      "slug": "leetcode-23-he-bing-kge-pai-xu-lian-biao-by-powcai",
+      "title": "合并 K 个排序链表",
+      "author": "powcai",
+      "votes": 483
+    }
+  ]
+}

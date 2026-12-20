@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：时间复杂度 O(log n)",
+  "approaches": [
+    {
+      "name": "线性扫描",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "从左到右找到第一个 `>= target` 的下标，若都不满足则返回 `len(nums)`，不满足对数时间要求。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "二分查找下界（左闭右开）",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "在 `[0, n)` 上寻找首个 `nums[mid] >= target` 的位置，循环结束时 `lo` 即为目标下标或应插入位置。",
+      "file": "approach-2.py"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：时间复杂度 O(n)",
+  "approaches": [
+    {
+      "name": "大小为 k 的最小堆",
+      "time": "O(n log k)",
+      "space": "O(k)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "维护容量为 `k` 的小顶堆，堆顶始终是当前第 `k` 大元素。适合流式数据与 `k << n` 场景，但渐近时间为 `O(n log k)`。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "随机化三路快速选择（Quickselect）",
+      "time": "O(n)（期望）",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "目标是升序下标 `n - k`。每轮把当前区间原地分成小于、等于、大于基准值的三段。若目标在相等段就返回，否则缩小搜索区间。随机选择基准时，期望时间为 `O(n)`，最坏为 `O(n²)`。",
+      "file": "approach-2.py"
+    }
+  ]
+}

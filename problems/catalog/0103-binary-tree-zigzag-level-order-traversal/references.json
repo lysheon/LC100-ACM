@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "binary-tree-zigzag-level-order-traversal",
+  "articles": [
+    {
+      "id": 2049827,
+      "slug": "bfs-wei-shi-yao-yao-yong-dui-lie-yi-ge-s-xlv3",
+      "title": "【视频】BFS 为什么要用队列？一个视频讲透！（Python/Java/C++/Go）",
+      "author": "灵茶山艾府",
+      "votes": 426
+    },
+    {
+      "id": 530400,
+      "slug": "er-cha-shu-de-ju-chi-xing-ceng-xu-bian-l-qsun",
+      "title": "二叉树的锯齿形层序遍历",
+      "author": "力扣官方题解",
+      "votes": 174
+    },
+    {
+      "id": 530584,
+      "slug": "bfshe-dfsliang-chong-jie-jue-fang-shi-by-184y",
+      "title": "BFS和DFS两种解决方式",
+      "author": "数据结构和算法",
+      "votes": 115
+    }
+  ]
+}

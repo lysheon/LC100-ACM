@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "find-all-anagrams-in-a-string",
+  "articles": [
+    {
+      "id": 2969498,
+      "slug": "liang-chong-fang-fa-ding-chang-hua-chuan-14pd",
+      "title": "两种方法：定长滑窗/不定长滑窗（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 2180
+    },
+    {
+      "id": 9749,
+      "slug": "hua-dong-chuang-kou-tong-yong-si-xiang-jie-jue-zi-",
+      "title": "我写了一首诗，把滑动窗口算法变成了默写题",
+      "author": "labuladong",
+      "votes": 1836
+    },
+    {
+      "id": 1123971,
+      "slug": "zhao-dao-zi-fu-chuan-zhong-suo-you-zi-mu-xzin",
+      "title": "找到字符串中所有字母异位词",
+      "author": "力扣官方题解",
+      "votes": 404
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "层序遍历 BFS 取每层最右节点",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "按层遍历二叉树，每层最后一个出队的节点即为该层从右侧看到的节点。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "右优先 DFS（根 → 右 → 左）",
+      "time": "O(n)",
+      "space": "O(h)（递归栈）",
+      "optimal": true,
+      "summary": "优先访问右子树，首次抵达某一深度 `depth == len(res)` 时，当前节点必为该层最右节点。代码精简，平衡树下空间仅 `O(log n)`。",
+      "file": "approach-2.py"
+    }
+  ]
+}

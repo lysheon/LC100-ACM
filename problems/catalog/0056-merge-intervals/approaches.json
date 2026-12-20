@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "按左端点排序 + 线性合并",
+      "time": "O(n log n)",
+      "space": "O(log n)（排序栈，不计输出）",
+      "optimal": true,
+      "summary": "按区间起点升序排列后依次扫描：若当前区间起点 `<=` 结果末尾区间终点则合并（更新右端点取最大值），否则直接追加新区间。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "扫描线（事件点计数）",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "把每个区间的起点记为 `+1`（优先于同点终点）、终点记为 `-1`，排序后累加活跃区间数：从 0 变正为合并起点，归 0 为合并终点。",
+      "file": "approach-2.py"
+    }
+  ]
+}

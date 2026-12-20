@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "construct-binary-tree-from-preorder-and-inorder-traversal",
+  "articles": [
+    {
+      "id": 2646359,
+      "slug": "tu-jie-cong-on2-dao-onpythonjavacgojsrus-aob8",
+      "title": "【图解】从 O(n^2) 到 O(n)（Python/Java/C++/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1223
+    },
+    {
+      "id": 255811,
+      "slug": "cong-qian-xu-yu-zhong-xu-bian-li-xu-lie-gou-zao-9",
+      "title": "从前序与中序遍历序列构造二叉树",
+      "author": "力扣官方题解",
+      "votes": 869
+    },
+    {
+      "id": 15244,
+      "slug": "xiang-xi-tong-su-de-si-lu-fen-xi-duo-jie-fa-by--22",
+      "title": "详细通俗的思路分析，多解法",
+      "author": "windliang",
+      "votes": 436
+    }
+  ]
+}

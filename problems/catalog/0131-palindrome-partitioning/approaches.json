@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "回溯 + 实时双指针判回文",
+      "time": "O(n · 2ⁿ)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "从下标 `start` 枚举切分终点 `end`，若子串 `s[start:end+1]` 是回文则加入路径并递归。空间最省，但同一子串可能被重复判断。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "DP 预处理回文表 + 回溯",
+      "time": "O(n · 2ⁿ)",
+      "space": "O(n²)",
+      "optimal": true,
+      "summary": "先用 `O(n²)` 动态规划预处理任意区间 `is_pal[i][j]` 是否回文，回溯时 `O(1)` 查表剪枝，避免重复扫描子串。",
+      "file": "approach-2.py"
+    }
+  ]
+}

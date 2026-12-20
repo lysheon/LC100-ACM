@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：时间复杂度 O(log(m + n))",
+  "approaches": [
+    {
+      "name": "双指针归并查找",
+      "time": "O(m + n)",
+      "space": "O(1)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "按归并排序的合并过程用双指针前进到第 `(m + n) // 2` 步即可得到中位数，无需构造完整合并数组，但不满足对数时间要求。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "较短数组上二分划分点",
+      "time": "O(log(min(m, n)))",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "在较短数组上二分切分位置 `i`，使左半部分共有 `(m + n + 1) // 2` 个元素，并满足 `left1 <= right2` 且 `left2 <= right1`。满足严格对数时间要求。",
+      "file": "approach-2.py"
+    }
+  ]
+}

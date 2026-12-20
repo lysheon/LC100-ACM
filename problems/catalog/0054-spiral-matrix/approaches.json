@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "四边界收缩模拟",
+      "time": "O(m · n)",
+      "space": "O(1)（不计输出）",
+      "optimal": true,
+      "summary": "维护上下左右四个边界 `top, bottom, left, right`，按右→下→左→上顺序遍历每条边并立即收缩边界，越界即停，无需额外访问数组。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "方向数组 + 访问矩阵",
+      "time": "O(m · n)",
+      "space": "O(m · n)",
+      "optimal": false,
+      "summary": "按顺时针方向向量前进，遇到越界或已访问格子就右转 90°。适合不规则边界模拟，但需要额外 `visited` 矩阵。",
+      "file": "approach-2.py"
+    }
+  ]
+}

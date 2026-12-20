@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "unique-paths",
+  "articles": [
+    {
+      "id": 3062432,
+      "slug": "liang-chong-fang-fa-dong-tai-gui-hua-zu-o5k32",
+      "title": "两种方法：动态规划 / 组合数学（Python/Java/C++/Go）",
+      "author": "灵茶山艾府",
+      "votes": 923
+    },
+    {
+      "id": 5772,
+      "slug": "dong-tai-gui-hua-by-powcai-2",
+      "title": "动态规划",
+      "author": "powcai",
+      "votes": 629
+    },
+    {
+      "id": 514311,
+      "slug": "bu-tong-lu-jing-by-leetcode-solution-hzjf",
+      "title": "不同路径",
+      "author": "力扣官方题解",
+      "votes": 375
+    }
+  ]
+}

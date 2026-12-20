@@ -1,0 +1,6 @@
+[
+  "删除倒数第 n 个节点等价于找到它的前驱，而哑节点能让删除原头节点也拥有统一的前驱。",
+  "让 fast 和 slow 都从 dummy 出发，fast 先走 n 步，再同步前进以保持固定距离。",
+  "当 fast.next 为空时 slow 正好位于待删节点前一位，执行 slow.next=slow.next.next，最后返回 dummy.next。",
+  "同步循环不能写成 fast 非空，否则 slow 会多走一步；ACM 删除唯一节点后应输出一个空行。"
+]

@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "implement-trie-prefix-tree",
+  "articles": [
+    {
+      "id": 2993894,
+      "slug": "cong-er-cha-shu-dao-er-shi-liu-cha-shu-p-xsj4",
+      "title": "从二叉树到二十六叉树（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 2491
+    },
+    {
+      "id": 98390,
+      "slug": "trie-tree-de-shi-xian-gua-he-chu-xue-zhe-by-huwt",
+      "title": "Trie Tree 的实现 (适合初学者)🌳",
+      "author": "路漫漫我不畏",
+      "votes": 2369
+    },
+    {
+      "id": 717239,
+      "slug": "shi-xian-trie-qian-zhui-shu-by-leetcode-ti500",
+      "title": "实现 Trie (前缀树)",
+      "author": "力扣官方题解",
+      "votes": 382
+    }
+  ]
+}

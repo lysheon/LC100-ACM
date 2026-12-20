@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "暴力枚举两根柱子",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "optimal": false,
+      "summary": "枚举所有左右端点 `(i, j)` 并计算 `min(height[i], height[j]) * (j - i)`，数据量达到 10^5 时会超时。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "相向双指针（贪心收缩短板）",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "summary": "左右指针从两端向中间靠拢，每次只移动较短的一侧：因为宽度必然减小，移动长板不可能得到更大面积，只有移动短板才可能遇到更高的柱子。",
+      "file": "approach-2.py"
+    }
+  ]
+}

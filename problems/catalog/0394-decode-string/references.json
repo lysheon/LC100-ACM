@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "decode-string",
+  "articles": [
+    {
+      "id": 3744428,
+      "slug": "di-gui-yong-zhan-mo-ni-di-gui-pythonjava-kcsv",
+      "title": "递归 / 用栈模拟递归（Python/Java/C++/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1769
+    },
+    {
+      "id": 19447,
+      "slug": "decode-string-fu-zhu-zhan-fa-di-gui-fa-by-jyd",
+      "title": "字符串解码（辅助栈法 / 递归法，清晰图解）",
+      "author": "Krahets",
+      "votes": 1692
+    },
+    {
+      "id": 6274,
+      "slug": "ti-jie-czhan-by-youlookdeliciousc",
+      "title": "题解C++，栈",
+      "author": "YouLookDeliciousC",
+      "votes": 414
+    }
+  ]
+}

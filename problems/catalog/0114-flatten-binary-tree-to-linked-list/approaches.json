@@ -1,0 +1,23 @@
+{
+  "requirement": "进阶要求：使用 O(1) 额外空间原地展开",
+  "approaches": [
+    {
+      "name": "反前序递归（右 → 左 → 根）",
+      "time": "O(n)",
+      "space": "O(h)（递归栈）",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "按「右 → 左 → 根」的逆前序遍历，维护已展开链表的头指针 `prev`，逐个把当前节点的 `right` 指向 `prev` 并将 `left` 置空。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "寻找左子树前驱（Morris 原地展开）",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "对每个存在左子树的节点，找到其左子树最右节点 `pre`，将原右子树接到 `pre.right`，再把左子树整体移到右侧并清空 `left`。严格 `O(1)` 空间。",
+      "file": "approach-2.py"
+    }
+  ]
+}

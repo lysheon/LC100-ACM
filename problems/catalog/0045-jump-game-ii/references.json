@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "jump-game-ii",
+  "articles": [
+    {
+      "id": 2926993,
+      "slug": "tu-jie-yi-zhang-tu-miao-dong-tiao-yue-yo-h2d4",
+      "title": "【图解】一张图秒懂跳跃游戏！（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1384
+    },
+    {
+      "id": 36035,
+      "slug": "45-by-ikaruga",
+      "title": "【跳跃游戏 II】别想那么多，就挨着跳吧 II",
+      "author": "Ikaruga",
+      "votes": 1206
+    },
+    {
+      "id": 230241,
+      "slug": "tiao-yue-you-xi-ii-by-leetcode-solution",
+      "title": "跳跃游戏 II",
+      "author": "力扣官方题解",
+      "votes": 676
+    }
+  ]
+}

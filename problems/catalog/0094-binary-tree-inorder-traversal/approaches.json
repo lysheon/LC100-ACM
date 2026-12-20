@@ -1,0 +1,32 @@
+{
+  "requirement": "进阶要求：掌握迭代法与 Morris 遍历（O(1) 额外空间）",
+  "approaches": [
+    {
+      "name": "递归 DFS",
+      "time": "O(n)",
+      "space": "O(h)（递归栈，最坏 O(n)）",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "按照「左 → 根 → 右」顺序递归收集节点值，代码最简洁。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "显式栈迭代",
+      "time": "O(n)",
+      "space": "O(h)（栈空间，最坏 O(n)）",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "一路向左压栈，触底后弹栈访问并转向右子树，模拟递归过程且避免超深树导致的栈溢出。",
+      "file": "approach-2.py"
+    },
+    {
+      "name": "Morris 遍历（O(1) 额外空间）",
+      "time": "O(n)",
+      "space": "O(1)（不计输出）",
+      "optimal": false,
+      "meetsRequirement": true,
+      "summary": "临时将左子树最右节点（前驱）的 `right` 指向当前节点作为回溯线索，第二次访问时恢复原树结构，实现常数额外空间遍历。",
+      "file": "approach-3.py"
+    }
+  ]
+}

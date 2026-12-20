@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：原地操作，不复制数组（O(1) 空间）",
+  "approaches": [
+    {
+      "name": "快慢指针覆写 + 末尾补零",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": false,
+      "meetsRequirement": true,
+      "summary": "快指针把所有非零元素按顺序覆写到慢指针位置，最后把 `slow` 之后的位置全部填 0。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "一次遍历双指针交换（非零少时写入最少）",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "快指针遇到非零元素时直接与 `nums[slow]` 交换（仅在 `fast != slow` 时交换），一趟完成且零多时操作次数极少。",
+      "file": "approach-2.py"
+    }
+  ]
+}

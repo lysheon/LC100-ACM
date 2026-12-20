@@ -1,0 +1,23 @@
+{
+  "requirement": "实现 serialize 和 deserialize，把二叉树编码为字符串并从字符串还原。核心模式可自定编码格式，判题器用独立实例依次调用两个方法，按节点值与树形比较还原结果。请勿依赖实例缓存。C 使用两个独立函数。题面中的树使用层序数组，null 表示缺失的子节点。ACM 模式为便于核对输出，约定使用带空标记的前序编码。",
+  "approaches": [
+    {
+      "name": "带空标记的前序遍历",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "编码时把空孩子写成 #，解码时用待填位置栈消费每个标记，深树也能处理。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "层序编解码",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "用队列逐层保存每个父节点的两个孩子，还原时按相同顺序取出成对标记。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "requirement": "进阶要求：时间复杂度必须优于 O(n log n)",
+  "approaches": [
+    {
+      "name": "哈希计数 + 容量 k 小顶堆",
+      "time": "O(n log k)",
+      "space": "O(n)",
+      "optimal": false,
+      "meetsRequirement": true,
+      "summary": "先用 `Counter` 统计频次，再用大小为 `k` 的小顶堆筛选前 `k` 大频次，当 `k < n` 时时间复杂度 `O(n log k)` 优于整体排序。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "哈希计数 + 桶排序（严格线性）",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "频次范围必在 `[1, n]` 内，以频次为桶下标存放对应数字，最后从高频桶向低频桶收集前 `k` 个元素，严格 `O(n)` 最优。",
+      "file": "approach-2.py"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+def maximalRectangle(matrix):
+    pass

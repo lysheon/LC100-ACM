@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "search-a-2d-matrix",
+  "articles": [
+    {
+      "id": 2783931,
+      "slug": "liang-chong-fang-fa-er-fen-cha-zhao-pai-39d74",
+      "title": "把二维矩阵拉成一维数组，二分查找（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 612
+    },
+    {
+      "id": 688573,
+      "slug": "gong-shui-san-xie-yi-ti-shuang-jie-er-fe-l0pq",
+      "title": "【宫水三叶】一题双解：「二分」&「抽象 BST」解法",
+      "author": "宫水三叶",
+      "votes": 251
+    },
+    {
+      "id": 688117,
+      "slug": "sou-suo-er-wei-ju-zhen-by-leetcode-solut-vxui",
+      "title": "搜索二维矩阵",
+      "author": "力扣官方题解",
+      "votes": 244
+    }
+  ]
+}

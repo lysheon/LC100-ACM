@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "longest-increasing-subsequence",
+  "articles": [
+    {
+      "id": 2147040,
+      "slug": "jiao-ni-yi-bu-bu-si-kao-dpfu-o1-kong-jia-4zma",
+      "title": "【视频】三种方法：记忆化搜索/递推/二分查找（Python/Java/C++/Go）",
+      "author": "灵茶山艾府",
+      "votes": 1761
+    },
+    {
+      "id": 24173,
+      "slug": "zui-chang-shang-sheng-zi-xu-lie-dong-tai-gui-hua-2",
+      "title": "300. 最长递增子序列（动态规划 + 二分查找，清晰图解）",
+      "author": "Krahets",
+      "votes": 1699
+    },
+    {
+      "id": 7196,
+      "slug": "dong-tai-gui-hua-er-fen-cha-zhao-tan-xin-suan-fa-p",
+      "title": "动态规划 （包含O (N log N) 解法的状态定义以及解释）",
+      "author": "liweiwei1419",
+      "votes": 1440
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "滑动窗口 + 集合逐步收缩",
+      "time": "O(n)",
+      "space": "O(min(n, |Σ|))",
+      "optimal": false,
+      "summary": "右指针不断扩张，若遇到重复字符则左指针逐格右移并从集合中移除字符，直到窗口内无重复。每个字符最多进出窗口各一次。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "滑动窗口 + 哈希表直接跳跃",
+      "time": "O(n)",
+      "space": "O(min(n, |Σ|))",
+      "optimal": true,
+      "summary": "用字典记录每个字符最近一次出现的下标，遇到重复字符时左边界直接跳到 `last[ch] + 1`（且不回退），减少内层循环次数。",
+      "file": "approach-2.py"
+    }
+  ]
+}

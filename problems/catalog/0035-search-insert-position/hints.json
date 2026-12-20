@@ -1,0 +1,6 @@
+[
+  "答案既可能是已有元素的下标，也可能等于数组长度；统一看成第一个大于等于 target 的位置。",
+  "利用升序性质做 lower_bound 二分查找，可在 O(log n) 时间内定位插入点。",
+  "维护左闭右开区间 [lo, hi)：若 nums[mid] < target 就令 lo = mid + 1，否则令 hi = mid，最终返回 lo。",
+  "hi 初始应为 nums.length 才能覆盖插入末尾；ACM 模式按三行读取数组与 target，输出单个下标整数。"
+]

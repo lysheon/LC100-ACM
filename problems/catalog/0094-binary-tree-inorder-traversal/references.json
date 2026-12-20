@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "binary-tree-inorder-traversal",
+  "articles": [
+    {
+      "id": 3844031,
+      "slug": "tu-jie-morris-bian-li-xian-suo-er-cha-sh-cm2s",
+      "title": "【图解】Morris 遍历（线索二叉树），一图秒懂！（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1849
+    },
+    {
+      "id": 25220,
+      "slug": "yan-se-biao-ji-fa-yi-chong-tong-yong-qie-jian-ming",
+      "title": "颜色标记法，一种通用且简明的树遍历方法",
+      "author": "henry",
+      "votes": 1712
+    },
+    {
+      "id": 96765,
+      "slug": "dong-hua-yan-shi-94-er-cha-shu-de-zhong-xu-bian-li",
+      "title": "动画演示+三种实现 94. 二叉树的中序遍历",
+      "author": "王尼玛",
+      "votes": 1188
+    }
+  ]
+}

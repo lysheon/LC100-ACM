@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "name": "中心扩展法",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "optimal": true,
+      "summary": "枚举每个字符（奇数长度）和每对相邻间隙（偶数长度）作为回文中心向两侧扩展，面试中最推荐：空间 `O(1)` 且常数极小。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "区间动态规划",
+      "time": "O(n²)",
+      "space": "O(n²)",
+      "optimal": false,
+      "summary": "设 `dp[i][j]` 表示 `s[i..j]` 是否回文：当 `s[i] == s[j]` 且长度 `<= 3` 或 `dp[i+1][j-1]` 为真时成立。易于迁移到回文计数类问题。",
+      "file": "approach-2.py"
+    },
+    {
+      "name": "Manacher 算法（线性进阶）",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "插入分隔符统一奇偶回文，维护当前最右回文边界及其中心，利用对称性复用已知回文半径，将时间压至严格线性 `O(n)`。",
+      "file": "approach-3.py"
+    }
+  ]
+}

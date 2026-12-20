@@ -1,0 +1,23 @@
+{
+  "requirement": "进阶要求：时间复杂度 O(n log n)，常数级空间复杂度 O(1)",
+  "approaches": [
+    {
+      "name": "自顶向下归并排序（快慢指针找中点）",
+      "time": "O(n log n)",
+      "space": "O(log n)（递归栈）",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "快慢指针将链表一分为二并断开，递归排序左右两半后再合并。代码清晰好写，但递归栈占用 `O(log n)` 空间。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "自底向上迭代归并排序（O(1) 空间）",
+      "time": "O(n log n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "按子链表步长 `step = 1, 2, 4, 8...` 倍增，每轮两两切分并原地归并，完全消除递归栈，严格满足 `O(n log n)` 时间与 `O(1)` 空间。",
+      "file": "approach-2.py"
+    }
+  ]
+}

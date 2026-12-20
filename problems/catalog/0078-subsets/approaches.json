@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "name": "回溯（枚举子集起点）",
+      "time": "O(n · 2ⁿ)",
+      "space": "O(n)（递归栈与路径）",
+      "optimal": true,
+      "summary": "每进入一层就把当前 `path` 收集为合法子集，再从 `start` 向后枚举下一个加入的元素。模板通用，易于推广到含重复元素的子集 II。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "迭代逐个扩充",
+      "time": "O(n · 2ⁿ)",
+      "space": "O(1)（不计输出）",
+      "optimal": false,
+      "summary": "初始 `res = [[]]`，每遍历一个新数字 `x`，把已有子集各复制一份并追加 `x` 拼入结果中。写法极简。",
+      "file": "approach-2.py"
+    },
+    {
+      "name": "二进制位掩码枚举",
+      "time": "O(n · 2ⁿ)",
+      "space": "O(1)（不计输出）",
+      "optimal": false,
+      "summary": "用 `0` 到 `2^n - 1` 的二进制位表示每个元素选或不选，直接映射出全部 `2^n` 个子集。",
+      "file": "approach-3.py"
+    }
+  ]
+}

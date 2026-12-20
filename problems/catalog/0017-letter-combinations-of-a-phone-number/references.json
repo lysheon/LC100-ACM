@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "letter-combinations-of-a-phone-number",
+  "articles": [
+    {
+      "id": 2059416,
+      "slug": "hui-su-bu-hui-xie-tao-lu-zai-ci-pythonja-3orv",
+      "title": "【视频】回溯不会写？套路在此！（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1324
+    },
+    {
+      "id": 44182,
+      "slug": "tong-su-yi-dong-dong-hua-yan-shi-17-dian-hua-hao-m",
+      "title": "通俗易懂+动画演示 17. 电话号码的字母组合",
+      "author": "王尼玛",
+      "votes": 1037
+    },
+    {
+      "id": 388738,
+      "slug": "dian-hua-hao-ma-de-zi-mu-zu-he-by-leetcode-solutio",
+      "title": "电话号码的字母组合",
+      "author": "力扣官方题解",
+      "votes": 580
+    }
+  ]
+}

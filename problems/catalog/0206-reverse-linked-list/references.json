@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "reverse-linked-list",
+  "articles": [
+    {
+      "id": 1992225,
+      "slug": "you-xie-cuo-liao-yi-ge-shi-pin-jiang-tou-o5zy",
+      "title": "两种方法：递归 / 迭代，本质是尾插法和头插法（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 2466
+    },
+    {
+      "id": 36710,
+      "slug": "dong-hua-yan-shi-206-fan-zhuan-lian-biao-by-user74",
+      "title": "动画演示+多种解法 206. 反转链表",
+      "author": "王尼玛",
+      "votes": 2187
+    },
+    {
+      "id": 99711,
+      "slug": "fan-zhuan-lian-biao-shuang-zhi-zhen-di-gui-yao-mo-",
+      "title": "【反转链表】：双指针，递归，妖魔化的双指针",
+      "author": "路漫漫我不畏",
+      "votes": 989
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "递归镜像对比",
+      "time": "O(n)",
+      "space": "O(h)（递归栈）",
+      "optimal": true,
+      "summary": "判断两棵子树 `a, b` 是否互为镜像：节点值相等，且 `a.left` 与 `b.right` 对称、`a.right` 与 `b.left` 对称。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "队列成对 BFS 迭代",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "使用双端队列每次成对弹出 `(a, b)` 校验值相等，再按外侧 `(a.left, b.right)` 与内侧 `(a.right, b.left)` 成对入队。",
+      "file": "approach-2.py"
+    }
+  ]
+}

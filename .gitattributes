@@ -8,4 +8,6 @@
 *.md text eol=lf
 *.json text eol=lf
 problems/catalog/** text eol=lf
+# 起始模板内的空白缩进是编辑器的初始插入位置。
+problems/catalog/**/templates/* whitespace=-blank-at-eol
 *.ico binary

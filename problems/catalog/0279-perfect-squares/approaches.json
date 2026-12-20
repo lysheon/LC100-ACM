@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "name": "完全背包动态规划",
+      "time": "O(n · √n)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "`dp[i]` 表示组成 `i` 的最少完全平方数个数，枚举所有 `j * j <= i` 转移 `dp[i] = min(dp[i], dp[i - j * j] + 1)`。通用模板。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "BFS 最短路径（按层减平方数）",
+      "time": "O(n · √n)（实际层数 ≤ 4，速度很快）",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "从 `n` 出发每步减去一个完全平方数，首次到达 `0` 的层数即最少个数；由四平方和定理保证最多展开 4 层。",
+      "file": "approach-2.py"
+    },
+    {
+      "name": "拉格朗日四平方和定理（数学最优）",
+      "time": "O(√n)",
+      "space": "O(1)",
+      "optimal": true,
+      "summary": "任何正整数最多表示为 4 个平方数之和：先判本身是否为平方数（返回 1），再判是否满足 `4^k(8m+7)`（返回 4），再枚举是否可拆为两平方数之和（返回 2），其余返回 3。",
+      "file": "approach-3.py"
+    }
+  ]
+}

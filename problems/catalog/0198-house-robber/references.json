@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "house-robber",
+  "articles": [
+    {
+      "id": 138131,
+      "slug": "dong-tai-gui-hua-jie-ti-si-bu-zou-xiang-jie-cjavap",
+      "title": "图解动态规划的解题四步骤（C++/Java/Python）",
+      "author": "nettee",
+      "votes": 2488
+    },
+    {
+      "id": 2102725,
+      "slug": "ru-he-xiang-chu-zhuang-tai-ding-yi-he-zh-1wt1",
+      "title": "【视频讲解】动态规划入门：从记忆化搜索到递推（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 2377
+    },
+    {
+      "id": 263856,
+      "slug": "da-jia-jie-she-by-leetcode-solution",
+      "title": "打家劫舍",
+      "author": "力扣官方题解",
+      "votes": 528
+    }
+  ]
+}

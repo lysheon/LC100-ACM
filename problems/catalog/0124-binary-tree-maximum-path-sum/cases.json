@@ -1,0 +1,26 @@
+{
+  "core": [
+    {"args":[[1,2,3]],"expected":6},
+    {"args":[[-10,9,20,null,null,15,7]],"expected":42},
+    {"args":[[-3]],"expected":-3},
+    {"args":[[-2,-1,-3]],"expected":-1},
+    {"args":[[5,4,8,11,null,13,4,7,2,null,null,null,1]],"expected":48},
+    {"args":[[2,-1]],"expected":2},
+    {"args":[[-1000]],"expected":-1000},
+    {"args":[[1,2,null,3,null,4]],"expected":10},
+    {"args":[[-10,-20,-30,-40,null,null,-50]],"expected":-10},
+    {"args":[[448,808,554,364,197,140,807,398,619,-6,null,null,898,-258,-879,939,null,-441,null,-849,-889,null,982,964,915,382,null,null,-938,null,-909,null,625,null,null,null,null,null,null,null,-742,210,-801,null,null,-483,-736,null,null,-303,null,null,null,998,null,252,null,null,-847,null,-709,null,-977,null,null,null,null,5,995,null,null,818,null,246,183,null,null,null,null,-864]],"expected":5531}
+  ],
+  "acm": [
+    {"input":"3\n1 2 3\n","output":"6\n"},
+    {"input":"6\n-10 9 20 null null 15 7\n","output":"42\n"},
+    {"input":"1\n-3\n","output":"-3\n"},
+    {"input":"3\n-2 -1 -3\n","output":"-1\n"},
+    {"input":"12\n5 4 8 11 null 13 4 7 2 null null null 1\n","output":"48\n"},
+    {"input":"2\n2 -1\n","output":"2\n"},
+    {"input":"1\n-1000\n","output":"-1000\n"},
+    {"input":"6\n1 2 null 3 null 4\n","output":"10\n"},
+    {"input":"7\n-10 -20 -30 -40 null null -50\n","output":"-10\n"},
+    {"input":"80\n448 808 554 364 197 140 807 398 619 -6 null null 898 -258 -879 939 null -441 null -849 -889 null 982 964 915 382 null null -938 null -909 null 625 null null null null null null null -742 210 -801 null null -483 -736 null null -303 null null null 998 null 252 null null -847 null -709 null -977 null null null null 5 995 null null 818 null 246 183 null null null null -864\n","output":"5531\n"}
+  ]
+}

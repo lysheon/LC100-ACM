@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "迭代中序遍历（到第 k 个即停）",
+      "time": "O(h + k)",
+      "space": "O(h)",
+      "optimal": true,
+      "summary": "BST 的中序遍历是有序序列；用显式栈中序遍历，每弹出一个节点就将 `k` 减 1，减到 0 立刻返回，无需遍历整棵树。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "递归中序遍历提前终止",
+      "time": "O(h + k)",
+      "space": "O(h)（递归栈）",
+      "optimal": false,
+      "summary": "递归中序计数并在找到第 `k` 个节点后立即短路返回，写法直观。",
+      "file": "approach-2.py"
+    }
+  ]
+}

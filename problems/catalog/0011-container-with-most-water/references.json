@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "container-with-most-water",
+  "articles": [
+    {
+      "id": 1974355,
+      "slug": "by-endlesscheng-f0xz",
+      "title": "【视频讲解】双指针做法（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 3292
+    },
+    {
+      "id": 11491,
+      "slug": "container-with-most-water-shuang-zhi-zhen-fa-yi-do",
+      "title": "11. 盛最多水的容器（双指针，清晰图解）",
+      "author": "Krahets",
+      "votes": 3223
+    },
+    {
+      "id": 94102,
+      "slug": "on-shuang-zhi-zhen-jie-fa-li-jie-zheng-que-xing-tu",
+      "title": "O(n) 双指针解法：理解正确性、图解原理（C++/Java）",
+      "author": "nettee",
+      "votes": 2700
+    }
+  ]
+}

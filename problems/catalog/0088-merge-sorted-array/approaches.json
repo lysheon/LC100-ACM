@@ -1,0 +1,23 @@
+{
+  "requirement": "两个数组的有效部分均已升序排列。nums1 的前 m 项有效，末尾另外留有 n 个零。把 nums2 的 n 项合入 nums1，直接修改 nums1，保持非递减顺序，无需返回值。",
+  "approaches": [
+    {
+      "name": "逆向双指针",
+      "time": "O(m+n)",
+      "space": "O(1)",
+      "summary": "比较两个尾部的值，依次确定最终数组从右往左的每个位置。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "复制后正向合并",
+      "time": "O(m+n)",
+      "space": "O(m)",
+      "summary": "缓存第一个有序段，这样从左往右填入较小的数时不会覆盖原值。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

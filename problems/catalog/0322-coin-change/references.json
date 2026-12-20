@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "coin-change",
+  "articles": [
+    {
+      "id": 2119065,
+      "slug": "jiao-ni-yi-bu-bu-si-kao-dong-tai-gui-hua-21m5",
+      "title": "两种方法：完全背包 / BFS 最短路（Python/Java/C++/Go）",
+      "author": "灵茶山艾府",
+      "votes": 1870
+    },
+    {
+      "id": 6568,
+      "slug": "dong-tai-gui-hua-tao-lu-xiang-jie-by-wei-lai-bu-ke",
+      "title": "动态规划套路详解",
+      "author": "labuladong",
+      "votes": 1752
+    },
+    {
+      "id": 132979,
+      "slug": "322-ling-qian-dui-huan-by-leetcode-solution",
+      "title": "零钱兑换",
+      "author": "力扣官方题解",
+      "votes": 737
+    }
+  ]
+}

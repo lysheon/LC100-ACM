@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "restore-ip-addresses",
+  "articles": [
+    {
+      "id": 3727037,
+      "slug": "liang-chong-fang-fa-san-zhong-xun-huan-h-hxak",
+      "title": "两种方法：三重循环 / 回溯+剪枝（Python/Java/C++/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 684
+    },
+    {
+      "id": 366627,
+      "slug": "shou-hua-tu-jie-huan-yuan-dfs-hui-su-de-xi-jie-by-",
+      "title": "『手画图解』DFS回溯中的细节 | 93. 复原IP地址",
+      "author": "笨猪爆破组",
+      "votes": 576
+    },
+    {
+      "id": 100433,
+      "slug": "hui-su-suan-fa-hua-tu-fen-xi-jian-zhi-tiao-jian-by",
+      "title": "回溯算法（画图分析剪枝条件）",
+      "author": "liweiwei1419",
+      "votes": 465
+    }
+  ]
+}

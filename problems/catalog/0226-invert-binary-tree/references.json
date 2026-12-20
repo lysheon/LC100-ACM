@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "invert-binary-tree",
+  "articles": [
+    {
+      "id": 2713610,
+      "slug": "shi-pin-shen-ru-li-jie-di-gui-pythonjava-zhqh",
+      "title": "两种递归写法（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 712
+    },
+    {
+      "id": 73159,
+      "slug": "dong-hua-yan-shi-liang-chong-shi-xian-226-fan-zhua",
+      "title": "动画演示 两种实现 226. 翻转二叉树",
+      "author": "王尼玛",
+      "votes": 518
+    },
+    {
+      "id": 415507,
+      "slug": "shou-hua-tu-jie-san-chong-xie-fa-di-gui-liang-chon",
+      "title": "「手画图解」剖析Howell大神没写出的面试题 | 翻转二叉树",
+      "author": "笨猪爆破组",
+      "votes": 204
+    }
+  ]
+}

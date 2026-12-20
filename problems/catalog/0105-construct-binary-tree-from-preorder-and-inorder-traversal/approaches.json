@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "分治递归 + 哈希表定位中序根",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": true,
+      "summary": "预先把 `inorder` 值到下标的映射存入字典，前序首元素即当前根，按下标区间 `O(1)` 切分左右子树，避免切片拷贝带来的 `O(n²)` 开销。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "迭代单调栈构造",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "维护尚未确定右子树的祖先栈：若栈顶不等于 `inorder[in_idx]`，当前前序节点必为栈顶左孩子；否则不断弹栈推进 `in_idx`，将当前节点挂到最后弹出节点的右孩子。",
+      "file": "approach-2.py"
+    }
+  ]
+}

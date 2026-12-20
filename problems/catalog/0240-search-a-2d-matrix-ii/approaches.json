@@ -1,0 +1,23 @@
+{
+  "requirement": "最优目标：Z 字形查找，时间复杂度 O(m + n)、空间复杂度 O(1)",
+  "approaches": [
+    {
+      "name": "逐行二分查找",
+      "time": "O(m log n)",
+      "space": "O(1)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "利用每行有序的性质，对可能包含目标值的行执行二分查找。当列数远大于行数时表现也很好。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "右上角 Z 字形排除（类二叉搜索树）",
+      "time": "O(m + n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "从右上角 `(0, n - 1)` 出发：比 `target` 大则整列可排除（左移），比 `target` 小则整行可排除（下移），最多走 `m + n` 步。",
+      "file": "approach-2.py"
+    }
+  ]
+}

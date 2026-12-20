@@ -1,0 +1,26 @@
+{
+  "core": [
+    {"args":[[2,2,3,4]],"expected":3},
+    {"args":[[4,2,3,4]],"expected":4},
+    {"args":[[1]],"expected":0},
+    {"args":[[1,2]],"expected":0},
+    {"args":[[1,2,3]],"expected":0},
+    {"args":[[0,1,1,1]],"expected":1},
+    {"args":[[0,0,0]],"expected":0},
+    {"args":[[2,2,2,2,2]],"expected":10},
+    {"args":[[1,3,4,5,8,10]],"expected":5},
+    {"args":[[1000,1000,1000]],"expected":1}
+  ],
+  "acm": [
+    {"input":"4\n2 2 3 4\n","output":"3\n"},
+    {"input":"4\n4 2 3 4\n","output":"4\n"},
+    {"input":"1\n1\n","output":"0\n"},
+    {"input":"2\n1 2\n","output":"0\n"},
+    {"input":"3\n1 2 3\n","output":"0\n"},
+    {"input":"4\n0 1 1 1\n","output":"1\n"},
+    {"input":"3\n0 0 0\n","output":"0\n"},
+    {"input":"5\n2 2 2 2 2\n","output":"10\n"},
+    {"input":"6\n1 3 4 5 8 10\n","output":"5\n"},
+    {"input":"3\n1000 1000 1000\n","output":"1\n"}
+  ]
+}

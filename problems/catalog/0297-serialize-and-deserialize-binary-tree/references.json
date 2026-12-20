@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "serialize-and-deserialize-binary-tree",
+  "articles": [
+    {
+      "id": 290289,
+      "slug": "shou-hui-tu-jie-gei-chu-dfshe-bfsliang-chong-jie-f",
+      "title": "『手画图解』剖析DFS、BFS解法 | 二叉树的序列化与反序列化",
+      "author": "笨猪爆破组",
+      "votes": 593
+    },
+    {
+      "id": 606716,
+      "slug": "297-er-cha-shu-de-xu-lie-hua-yu-fan-xu-l-647c",
+      "title": "297. 二叉树的序列化与反序列化，BFS和DFS双解法",
+      "author": "郁郁雨",
+      "votes": 177
+    },
+    {
+      "id": 290065,
+      "slug": "er-cha-shu-de-xu-lie-hua-yu-fan-xu-lie-hua-by-le-2",
+      "title": "二叉树的序列化与反序列化",
+      "author": "力扣官方题解",
+      "votes": 160
+    }
+  ]
+}

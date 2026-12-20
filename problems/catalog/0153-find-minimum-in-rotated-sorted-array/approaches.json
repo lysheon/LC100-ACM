@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：时间复杂度 O(log n)",
+  "approaches": [
+    {
+      "name": "线性扫描找最小值",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "直接遍历数组或调用 `min(nums)`，不利用旋转有序性质，不满足 `O(log n)` 要求。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "二分查找（与右端点比较）",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "将 `nums[mid]` 与当前右端点 `nums[hi]` 比较：若 `nums[mid] > nums[hi]` 说明最小值必在右半区 `(mid, hi]`；否则最小值在 `[lo, mid]`。",
+      "file": "approach-2.py"
+    }
+  ]
+}

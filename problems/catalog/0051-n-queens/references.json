@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "n-queens",
+  "articles": [
+    {
+      "id": 2079586,
+      "slug": "hui-su-tao-lu-miao-sha-nhuang-hou-shi-pi-mljv",
+      "title": "【视频讲解】排列型回溯，简洁高效！（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 622
+    },
+    {
+      "id": 398929,
+      "slug": "nhuang-hou-by-leetcode-solution",
+      "title": "N皇后",
+      "author": "力扣官方题解",
+      "votes": 433
+    },
+    {
+      "id": 21986,
+      "slug": "gen-ju-di-46-ti-quan-pai-lie-de-hui-su-suan-fa-si",
+      "title": "回溯算法（Java）",
+      "author": "liweiwei1419",
+      "votes": 332
+    }
+  ]
+}

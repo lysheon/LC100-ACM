@@ -1,0 +1,23 @@
+{
+  "requirement": "只在数字串 s 中插入三个点，列出所有可能的 IPv4 地址。四段各由 1 到 3 位数字组成，数值在 0 到 255 之间。除单独的 0 外不允许前导零。核心模式下返回顺序任意。",
+  "approaches": [
+    {
+      "name": "回溯剪枝",
+      "time": "O(3⁴)",
+      "space": "O(4)",
+      "summary": "每次确定一段，利用剩余长度上下界提前排除无解分支，辅助空间不含结果。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "枚举三个分隔点",
+      "time": "O(3³)",
+      "space": "O(1)",
+      "summary": "枚举前三段长度，最后一段自然确定，统一验证每段。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

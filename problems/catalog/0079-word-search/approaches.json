@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "网格 DFS + 原地回溯标记",
+      "time": "O(m · n · 3ᴸ)（L 为单词长度）",
+      "space": "O(L)（递归栈）",
+      "optimal": false,
+      "summary": "从每个与 `word[0]` 匹配的格子出发向四邻域深搜，进入时临时将当前格改写为哨兵字符防止重复访问，回溯时还原。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "频次预检 + 稀疏端反转剪枝 DFS",
+      "time": "O(m · n · 3ᴸ)（大幅剪枝）",
+      "space": "O(L)",
+      "optimal": true,
+      "summary": "先检查网格字符频次是否覆盖 `word`；若首字符在网格中出现次数多于尾字符，则反转 `word` 从更稀少的一端开始搜索，极端用例可提速数十倍。",
+      "file": "approach-2.py"
+    }
+  ]
+}

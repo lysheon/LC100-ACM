@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "longest-consecutive-sequence",
+  "articles": [
+    {
+      "id": 3005726,
+      "slug": "ha-xi-biao-on-zuo-fa-pythonjavacgojsrust-whop",
+      "title": "两个关键优化，O(n) 时间复杂度（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1414
+    },
+    {
+      "id": 276931,
+      "slug": "zui-chang-lian-xu-xu-lie-by-leetcode-solution",
+      "title": "最长连续序列",
+      "author": "力扣官方题解",
+      "votes": 1036
+    },
+    {
+      "id": 1176496,
+      "slug": "xiao-bai-lang-ha-xi-ji-he-ha-xi-biao-don-j5a2",
+      "title": "【超小白】哈希集合/哈希表/动态规划/并查集四种方法，绝对够兄弟们喝一壶的！",
+      "author": "超小白",
+      "votes": 442
+    }
+  ]
+}

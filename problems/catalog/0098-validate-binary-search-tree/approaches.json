@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "递归传递上下界（前序约束）",
+      "time": "O(n)",
+      "space": "O(h)（递归栈）",
+      "optimal": true,
+      "summary": "为每个节点维护开区间 `(low, high)`：左子树收紧上界为 `node.val`，右子树收紧下界为 `node.val`，保证整棵子树满足严格不等关系。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "中序遍历严格递增检验",
+      "time": "O(n)",
+      "space": "O(h)（栈空间）",
+      "optimal": false,
+      "summary": "合法二叉搜索树的中序遍历必严格递增；迭代中序遍历时只需记录上一个访问值 `prev`，一旦 `cur.val <= prev` 立即返回 `False`。",
+      "file": "approach-2.py"
+    }
+  ]
+}

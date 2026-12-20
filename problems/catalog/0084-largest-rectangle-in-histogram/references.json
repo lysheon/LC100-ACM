@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "largest-rectangle-in-histogram",
+  "articles": [
+    {
+      "id": 2695467,
+      "slug": "dan-diao-zhan-fu-ti-dan-pythonjavacgojsr-89s7",
+      "title": "一步步优化：从三次遍历到一次遍历（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1897
+    },
+    {
+      "id": 142012,
+      "slug": "bao-li-jie-fa-zhan-by-liweiwei1419",
+      "title": "暴力解法、栈（单调栈、哨兵技巧）",
+      "author": "liweiwei1419",
+      "votes": 1718
+    },
+    {
+      "id": 108083,
+      "slug": "84-by-ikaruga",
+      "title": "【柱状图中最大的矩形】单调栈入门，使用单调栈快速寻找边界",
+      "author": "Ikaruga",
+      "votes": 849
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "spiral-matrix",
+  "articles": [
+    {
+      "id": 2966229,
+      "slug": "liang-chong-fang-fa-jian-ji-gao-xiao-pyt-4wzk",
+      "title": "两种方法，简洁高效（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 2116
+    },
+    {
+      "id": 7155,
+      "slug": "cxiang-xi-ti-jie-by-youlookdeliciousc-3",
+      "title": "C++ 详细题解",
+      "author": "YouLookDeliciousC",
+      "votes": 1842
+    },
+    {
+      "id": 2362055,
+      "slug": "54-luo-xuan-ju-zhen-mo-ni-qing-xi-tu-jie-juvi",
+      "title": "54. 螺旋矩阵（模拟，清晰图解）",
+      "author": "Krahets",
+      "votes": 686
+    }
+  ]
+}

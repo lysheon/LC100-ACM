@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "remove-nth-node-from-end-of-list",
+  "articles": [
+    {
+      "id": 2004057,
+      "slug": "ru-he-shan-chu-jie-dian-liu-fen-zhong-ga-xpfs",
+      "title": "【视频讲解】前后指针，简洁写法（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 999
+    },
+    {
+      "id": 450350,
+      "slug": "shan-chu-lian-biao-de-dao-shu-di-nge-jie-dian-b-61",
+      "title": "删除链表的倒数第N个节点",
+      "author": "力扣官方题解",
+      "votes": 843
+    },
+    {
+      "id": 7083,
+      "slug": "dong-hua-tu-jie-leetcode-di-19-hao-wen-ti-shan-chu",
+      "title": "动画图解 LeetCode 第 19 号问题：删除链表的倒数第 N 个节点",
+      "author": "程序员吴师兄",
+      "votes": 422
+    }
+  ]
+}

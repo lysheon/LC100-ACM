@@ -1,0 +1,23 @@
+{
+  "requirement": "进阶要求：时间复杂度优于 O(n²)",
+  "approaches": [
+    {
+      "name": "暴力枚举",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "双层循环枚举所有下标对 `(i, j)`，检查两数之和是否等于 `target`。思路直观、无需额外空间，但数据规模大时较慢。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "哈希表一次遍历",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "遍历时用字典记录已访问元素的下标，先查补数 `target - x` 再写入当前元素，将查找降至均摊 `O(1)`，避免同一元素被使用两次。",
+      "file": "approach-2.py"
+    }
+  ]
+}

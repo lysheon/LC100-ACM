@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "一次遍历维护历史最低价",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "summary": "遍历每天价格时维护截至当天的最低买入价 `min_price`，同步更新当日卖出可得的最大利润 `p - min_price`。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "状态机动态规划（持股/不持股）",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": false,
+      "summary": "用 `hold` 和 `cash` 表示第 `i` 天持股与不持股的最大收益，可无缝扩展到含冷冻期、手续费或多次交易的股票系列题。",
+      "file": "approach-2.py"
+    }
+  ]
+}

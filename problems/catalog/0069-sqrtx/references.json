@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "sqrtx",
+  "articles": [
+    {
+      "id": 2942682,
+      "slug": "kai-qu-jian-er-fen-jian-ji-xie-fa-python-v4fb",
+      "title": "开区间二分，不用 long 类型（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 950
+    },
+    {
+      "id": 7866,
+      "slug": "er-fen-cha-zhao-niu-dun-fa-python-dai-ma-by-liweiw",
+      "title": "二分查找，解释了需要考虑到细节问题（Java、Python3）",
+      "author": "liweiwei1419",
+      "votes": 698
+    },
+    {
+      "id": 238553,
+      "slug": "x-de-ping-fang-gen-by-leetcode-solution",
+      "title": "x 的平方根",
+      "author": "力扣官方题解",
+      "votes": 683
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "0-1 背包一维动态规划",
+      "time": "O(n · target)",
+      "space": "O(target)",
+      "optimal": false,
+      "summary": "总和为奇数直接返回 `False`；否则转化为容量 `target = total // 2` 的 0-1 背包可行性问题，内层必须倒序遍历避免重复选用同一元素。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "位运算 Bitset 状态压缩（Python 极速）",
+      "time": "O(n · target / w)",
+      "space": "O(target / w)",
+      "optimal": true,
+      "summary": "利用 Python 任意精度整数充当位集：`bits` 的第 `k` 位为 1 表示能凑出和 `k`，每读入一个数 `x` 只需一次 `bits |= bits << x`，实测比布尔数组快一个量级。",
+      "file": "approach-2.py"
+    }
+  ]
+}

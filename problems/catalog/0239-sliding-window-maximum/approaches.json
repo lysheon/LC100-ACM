@@ -1,0 +1,23 @@
+{
+  "requirement": "最优目标：单调队列实现时间复杂度 O(n)",
+  "approaches": [
+    {
+      "name": "最大堆 + 延迟删除",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "用大顶堆（存 `(-val, idx)`）维护窗口元素，读取最大值前先弹出所有已滑出窗口左边界的过期堆顶。实现直观，但时间带对数因子。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "单调递减双端队列",
+      "time": "O(n)",
+      "space": "O(k)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "双端队列保存下标且对应值严格递减：新元素入队前弹出队尾所有更小元素，队首越界即出队，队首始终是当前窗口最大值，每个元素最多进出队各一次。",
+      "file": "approach-2.py"
+    }
+  ]
+}

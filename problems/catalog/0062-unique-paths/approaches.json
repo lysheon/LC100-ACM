@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "一维滚动数组动态规划",
+      "time": "O(m · n)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "每格路径数等于上方与左方之和，压缩为一维数组 `dp[j] += dp[j - 1]`，通用性强，易适配障碍物变体。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "组合数学公式 C(m+n-2, m-1)",
+      "time": "O(min(m, n))",
+      "space": "O(1)",
+      "optimal": true,
+      "summary": "共需走 `m + n - 2` 步，其中向下 `m - 1` 步、向右 `n - 1` 步，直接计算组合数即可达到线性时间与常数空间。",
+      "file": "approach-2.py"
+    }
+  ]
+}

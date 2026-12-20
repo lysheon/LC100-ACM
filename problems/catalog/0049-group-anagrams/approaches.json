@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "排序字符串作为哈希键",
+      "time": "O(n · k log k)",
+      "space": "O(n · k)",
+      "optimal": true,
+      "summary": "互为字母异位词的字符串排序后完全相同，用 `\"\".join(sorted(s))` 作为字典键分组。Python 内置 Timsort 在短字符串上极快，是工程首选。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "26 字母频次元组作为哈希键",
+      "time": "O(n · (k + 26))",
+      "space": "O(n · (k + 26))",
+      "optimal": false,
+      "summary": "统计每个字符串中 26 个小写字母的出现次数，以长度为 26 的元组为键分组，当单个字符串很长（`k` 大）时渐近时间更优。",
+      "file": "approach-2.py"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "requirement": "返回字符串数组中所有字符串共有的最长前缀。若第一个字符就不能统一，或存在空串，则返回空字符串。",
+  "approaches": [
+    {
+      "name": "按列检查",
+      "time": "O(S)",
+      "space": "O(1)",
+      "summary": "逐列验证，首次出现不同或越过串尾就停止。S 为总字符数，不计返回值。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "比较字典序两端",
+      "time": "O(S)",
+      "space": "O(1)",
+      "summary": "找字典序最小和最大的两串。夹在中间的串必然也以两端共有的前缀开头。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

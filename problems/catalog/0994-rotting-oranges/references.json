@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "rotting-oranges",
+  "articles": [
+    {
+      "id": 2773461,
+      "slug": "duo-yuan-bfsfu-ti-dan-pythonjavacgojsrus-yfmh",
+      "title": "多源 BFS，附变形题（Python/Java/C++/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1036
+    },
+    {
+      "id": 129831,
+      "slug": "li-qing-si-lu-wei-shi-yao-yong-bfsyi-ji-ru-he-xie-",
+      "title": "理清思路：为什么用 BFS，以及如何写 BFS 代码（Java/Python）",
+      "author": "nettee",
+      "votes": 890
+    },
+    {
+      "id": 129542,
+      "slug": "yan-du-you-xian-sou-suo-python3-c-by-z1m",
+      "title": "广度优先搜索（Python 3、C++）",
+      "author": "腐烂的橘子",
+      "votes": 355
+    }
+  ]
+}

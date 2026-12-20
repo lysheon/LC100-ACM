@@ -1,6 +1,8 @@
 // 发布时更新题解索引。只读取公开文章元数据，不抓取正文，也不在做题时请求力扣。
-import { writeFile, rename, rm } from 'node:fs/promises';
+import { writeFile, readFile, rename, rm } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
+import { join } from 'node:path';
+import { catalog, directoryName } from './catalog/read.mjs';
 import { problems } from '../problems/index.js';
 import { rankedProblemIds } from '../problems/collections/index.js';
 
@@ -61,19 +63,26 @@ for (const { id, slug } of problems) {
 }
 if (Object.keys(links).length !== rankedProblemIds.size) throw new Error('未覆盖全部内置题目');
 const updated = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date());
-const dest = new URL('../problems/rankings/solution-links.js', import.meta.url);
-const temp = new URL(dest.href + '.' + process.pid + '.tmp');
-const source = [
-  '// 力扣中文站「点赞最多」前三，由 npm run update:solutions 生成。',
-  'export const updated = ' + JSON.stringify(updated) + ';',
-  'export const links = {',
-  ...Object.entries(links).map(([id, entry]) => `  ${id}: ${JSON.stringify(entry)},`),
-  '};', '',
-].join('\n');
+// 全部排名通过校验后才落盘。先完成暂存，替换中途出错则还原本次已写的文件。
+const plans=[];
+const committed=[];
 try {
-  await writeFile(temp, source, { flag: 'wx' });
-  await rename(temp, dest);
+  for(const p of problems.filter(p=>rankedProblemIds.has(p.id))){
+    const dest=join(catalog,directoryName(p),'references.json');
+    const temp=dest+'.'+process.pid+'.tmp';
+    const previous=await readFile(dest);
+    const source=JSON.stringify({updated,...links[p.id]},null,2)+'\n';
+    plans.push({dest,temp,previous});
+    await writeFile(temp,source,{flag:'wx'});
+  }
+  for(const item of plans){
+    await rename(item.temp,item.dest);
+    committed.push(item);
+  }
+} catch(error) {
+  for (const {dest,previous} of committed) await writeFile(dest,previous);
+  throw error;
 } finally {
-  await rm(temp, { force: true });
+  for(const {temp} of plans)await rm(temp,{force:true});
 }
-console.log(`已更新 ${seen.size} 条高赞题解链接（${updated}）`);
+console.log('已更新 '+seen.size+' 条高赞题解链接，日期 '+updated);

@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "回溯 + 合法性剪枝",
+      "time": "O(4ⁿ / √n)（卡特兰数）",
+      "space": "O(n)（递归栈）",
+      "optimal": true,
+      "summary": "维护已放左括号数 `left` 与右括号数 `right`：`left < n` 可放 `(`，`right < left` 才可放 `)`，保证生成的每条路径都合法。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "动态规划（按最外层括号拆分）",
+      "time": "O(4ⁿ / √n)",
+      "space": "O(4ⁿ / √n)",
+      "optimal": false,
+      "summary": "任意 `i` 对合法括号都可唯一表示为 `\"(\" + p + \")\" + q`，其中 `p` 含 `j` 对、`q` 含 `i - 1 - j` 对，自底向上递推即可。",
+      "file": "approach-2.py"
+    }
+  ]
+}

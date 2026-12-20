@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "完全背包动态规划（限长剪枝）",
+      "time": "O(n · L)（L 为字典最大词长）",
+      "space": "O(n + M)（M 为字典总字符数）",
+      "optimal": true,
+      "summary": "`dp[i]` 表示前缀 `s[:i]` 能否被拆分；枚举最后一段词长 `1..max_len`，若 `dp[i - l]` 为真且 `s[i - l:i]` 在字典集合中即置真。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "记忆化递归 DFS",
+      "time": "O(n · L)",
+      "space": "O(n + M)",
+      "optimal": false,
+      "summary": "自顶向下记忆化搜索 `dfs(i)` 表示后缀 `s[i:]` 能否拆分，利用 `@lru_cache` 避免重复状态计算，直觉贴近暴力拆词。",
+      "file": "approach-2.py"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "3sum",
+  "articles": [
+    {
+      "id": 1968332,
+      "slug": "shuang-zhi-zhen-xiang-bu-ming-bai-yi-ge-pno55",
+      "title": "【视频】极致优化！一个视频讲透双指针！（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 3169
+    },
+    {
+      "id": 39722,
+      "slug": "pai-xu-shuang-zhi-zhen-zhu-xing-jie-shi-python3-by",
+      "title": "排序 + 双指针，逐行解释",
+      "author": "吴彦祖",
+      "votes": 2789
+    },
+    {
+      "id": 12307,
+      "slug": "hua-jie-suan-fa-15-san-shu-zhi-he-by-guanpengchn",
+      "title": "画解算法：15. 三数之和",
+      "author": "画手大鹏",
+      "votes": 2025
+    }
+  ]
+}

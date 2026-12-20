@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "二维动态规划",
+      "time": "O(m · n)",
+      "space": "O(m · n)",
+      "optimal": false,
+      "summary": "`dp[i][j] = grid[i][j] + min(dp[i-1][j], dp[i][j-1])`，边界第一行与第一列只能单向累加。不修改原矩阵，状态直观。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "一维滚动数组动态规划",
+      "time": "O(m · n)",
+      "space": "O(n)",
+      "optimal": true,
+      "summary": "按行更新一维数组 `dp[j]`，新值只依赖上一行同列 `dp[j]` 和同行左格 `dp[j - 1]`，不破坏原数组且空间压缩至 `O(n)`。",
+      "file": "approach-2.py"
+    }
+  ]
+}

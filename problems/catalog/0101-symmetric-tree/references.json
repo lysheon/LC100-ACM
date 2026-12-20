@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "symmetric-tree",
+  "articles": [
+    {
+      "id": 2015063,
+      "slug": "ru-he-ling-huo-yun-yong-di-gui-lai-kan-s-6dq5",
+      "title": "【视频】如何灵活运用递归？附思考题（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1079
+    },
+    {
+      "id": 46560,
+      "slug": "dong-hua-yan-shi-101-dui-cheng-er-cha-shu-by-user7",
+      "title": "动画演示+多种实现 101. 对称二叉树",
+      "author": "王尼玛",
+      "votes": 797
+    },
+    {
+      "id": 268109,
+      "slug": "dui-cheng-er-cha-shu-by-leetcode-solution",
+      "title": "对称二叉树",
+      "author": "力扣官方题解",
+      "votes": 541
+    }
+  ]
+}

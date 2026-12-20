@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "next-permutation",
+  "articles": [
+    {
+      "id": 3621022,
+      "slug": "jiao-ni-cong-ling-kai-shi-si-kao-zhe-ti-9qfrq",
+      "title": "带你发明下一个排列算法（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 4030
+    },
+    {
+      "id": 80560,
+      "slug": "xia-yi-ge-pai-lie-suan-fa-xiang-jie-si-lu-tui-dao-",
+      "title": "下一个排列算法详解：思路+推导+步骤，看不懂算我输！",
+      "author": "Imageslr",
+      "votes": 3710
+    },
+    {
+      "id": 479151,
+      "slug": "xia-yi-ge-pai-lie-by-leetcode-solution",
+      "title": "下一个排列",
+      "author": "力扣官方题解",
+      "votes": 771
+    }
+  ]
+}

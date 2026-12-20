@@ -11,8 +11,7 @@ import { compareAcmOutput } from '../judge/comparators/index.js';
 import { MAX_HISTORY, submissionCount, submissionHistory } from '../shared/records/learning.js';
 import { isReviewComplete, isReviewDue, recordReview } from '../shared/records/review.js';
 import { loadSolutionGuide } from '../frontend/src/components/solution-guide.js';
-import { guides } from '../problems/rankings/solution-guides.js';
-import { links, updated as solutionsUpdated } from '../problems/rankings/solution-links.js';
+import { loadEditorial } from '../problems/index.js';
 import { escapeHtml } from '../frontend/src/utils/markdown.js';
 import { applyAction } from '../shared/records/account-actions.js';
 import { starterCode, editorDraft, NODE_DRAFT } from '../judge/engine/templates.js';
@@ -152,8 +151,7 @@ assert.ok(!compareAcmOutput('4\n', ''));
 
 const scripts = [TS_CONSOLE];
 const articles = new Set();
-assert.match(solutionsUpdated, /^\d{4}-\d{2}-\d{2}$/);
-assert.deepEqual(new Set(Object.keys(links).map(Number)), rankedProblemIds);
+let hasOfficialSolution = false;
 for (const id of rankedProblemIds) {
   const p = await loadProblem(id);
   const example = problemSample(p, 'acm');
@@ -167,10 +165,12 @@ for (const id of rankedProblemIds) {
     const alternate = test.output.endsWith('\n') ? test.output.slice(0, -1) : test.output + '\n';
     assert.ok(compareAcmOutput(test.output, alternate, p.numericTolerance ?? null), 'ACM 末尾换行影响判题 #' + id);
   }
-  const guide = guides[id];
+  const {guide,references:ranking,pySolutions}=await loadEditorial(id);
+  const solutionsUpdated=ranking.updated;
+  assert.match(solutionsUpdated, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(pySolutions.approaches.length>=2 && pySolutions.approaches.every(a=>a.code && a.name && a.time && a.space));
   assert.ok(guide?.question && guide.reason && guide.example && guide.pitfall, '讲解缺失 #' + id);
   const html = await loadSolutionGuide(p);
-  const ranking = links[id];
   assert.equal(ranking.slug, p.slug);
   assert.equal(ranking.articles.length, 3);
   assert.equal(html.match(/target="_blank" rel="noopener noreferrer"/g)?.length, 3);
@@ -180,6 +180,7 @@ for (const id of rankedProblemIds) {
   for (const a of ranking.articles) {
     assert.ok(Number.isSafeInteger(a.id) && a.id > 0 && !articles.has(a.id));
     articles.add(a.id);
+    if (a.author === '力扣官方题解') hasOfficialSolution = true;
     assert.match(a.slug, /^[a-z0-9_-]+$/i);
     assert.ok(Number.isSafeInteger(a.votes) && a.votes >= 0 && a.votes <= votes);
     votes = a.votes;
@@ -212,7 +213,7 @@ for (const id of rankedProblemIds) {
   scripts.push(`function core${id}() {\n${core}\nreturn ${p.codec ? 'Codec' : p.className || p.functionName};\n}`, acm);
 }
 assert.equal(articles.size, rankedProblemIds.size * 3);
-assert.ok(Object.values(links).some(row => row.articles.some(a => a.author === '力扣官方题解')));
+assert.ok(hasOfficialSolution);
 assert.deepEqual(store.getMistakes(), {});
 assert.deepEqual(store.getProgress(), {});
 assert.ok(store.setAssistState(1, { assisted: true, revealed: true, hintLevel: 1 }).ok);

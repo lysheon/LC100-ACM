@@ -1,0 +1,18 @@
+{
+  "core": [
+    {"ops":["MedianFinder","addNum","addNum","findMedian","addNum","findMedian"],"params":[[],[1],[2],[],[3],[]],"expected":[null,null,null,1.5,null,2]},
+    {"ops":["MedianFinder","addNum","addNum","findMedian","addNum","findMedian","addNum","findMedian"],"params":[[],[-1],[-2],[],[-3],[],[0],[]],"expected":[null,null,null,-1.5,null,-2,null,-1.5]},
+    {"ops":["MedianFinder","addNum","findMedian","addNum","findMedian","addNum","findMedian"],"params":[[],[5],[],[4],[],[3],[]],"expected":[null,null,5,null,4.5,null,4]},
+    {"ops":["MedianFinder","addNum","addNum","findMedian","addNum","findMedian","addNum","addNum","findMedian"],"params":[[],[2],[2],[],[2],[],[1],[3],[]],"expected":[null,null,null,2,null,2,null,null,2]},
+    {"ops":["MedianFinder","addNum","findMedian","addNum","findMedian"],"params":[[],[100000],[],[-100000],[]],"expected":[null,null,100000,null,0]},
+    {"ops":["MedianFinder","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian"],"params":[[],[-9],[],[-31],[],[0],[],[33],[],[-44],[],[-41],[],[18],[],[-38],[],[-4],[],[24],[],[-43],[],[14],[],[-23],[],[-46],[],[-39],[],[5],[],[3],[],[-42],[],[-20],[],[-39],[]],"expected":[null,null,-9,null,-20,null,-9,null,-4.5,null,-9,null,-20,null,-9,null,-20,null,-9,null,-6.5,null,-9,null,-6.5,null,-9,null,-16,null,-23,null,-16,null,-9,null,-16,null,-20,null,-21.5]}
+  ],
+  "acm": [
+    {"input":"6\nMedianFinder\naddNum 1\naddNum 2\nfindMedian\naddNum 3\nfindMedian\n","output":"null\nnull\nnull\n1.5\nnull\n2\n"},
+    {"input":"8\nMedianFinder\naddNum -1\naddNum -2\nfindMedian\naddNum -3\nfindMedian\naddNum 0\nfindMedian\n","output":"null\nnull\nnull\n-1.5\nnull\n-2\nnull\n-1.5\n"},
+    {"input":"7\nMedianFinder\naddNum 5\nfindMedian\naddNum 4\nfindMedian\naddNum 3\nfindMedian\n","output":"null\nnull\n5\nnull\n4.5\nnull\n4\n"},
+    {"input":"9\nMedianFinder\naddNum 2\naddNum 2\nfindMedian\naddNum 2\nfindMedian\naddNum 1\naddNum 3\nfindMedian\n","output":"null\nnull\nnull\n2\nnull\n2\nnull\nnull\n2\n"},
+    {"input":"5\nMedianFinder\naddNum 100000\nfindMedian\naddNum -100000\nfindMedian\n","output":"null\nnull\n100000\nnull\n0\n"},
+    {"input":"41\nMedianFinder\naddNum -9\nfindMedian\naddNum -31\nfindMedian\naddNum 0\nfindMedian\naddNum 33\nfindMedian\naddNum -44\nfindMedian\naddNum -41\nfindMedian\naddNum 18\nfindMedian\naddNum -38\nfindMedian\naddNum -4\nfindMedian\naddNum 24\nfindMedian\naddNum -43\nfindMedian\naddNum 14\nfindMedian\naddNum -23\nfindMedian\naddNum -46\nfindMedian\naddNum -39\nfindMedian\naddNum 5\nfindMedian\naddNum 3\nfindMedian\naddNum -42\nfindMedian\naddNum -20\nfindMedian\naddNum -39\nfindMedian\n","output":"null\nnull\n-9\nnull\n-20\nnull\n-9\nnull\n-4.5\nnull\n-9\nnull\n-20\nnull\n-9\nnull\n-20\nnull\n-9\nnull\n-6.5\nnull\n-9\nnull\n-6.5\nnull\n-9\nnull\n-16\nnull\n-23\nnull\n-16\nnull\n-9\nnull\n-16\nnull\n-20\nnull\n-21.5\n"}
+  ]
+}

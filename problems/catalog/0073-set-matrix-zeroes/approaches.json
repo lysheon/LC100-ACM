@@ -1,0 +1,23 @@
+{
+  "requirement": "进阶要求：原地修改，只使用常数级额外空间 O(1)",
+  "approaches": [
+    {
+      "name": "行列标记集合",
+      "time": "O(m · n)",
+      "space": "O(m + n)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "第一遍记录所有含 0 的行号与列号，第二遍将对应行或列统一置零。写法简单，但需要 `O(m + n)` 额外空间。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "首行首列作标记（常数空间）",
+      "time": "O(m · n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "先用两个布尔变量记录第一行与第一列原本是否含 0，再用矩阵首行与首列充当标记数组，最后根据布尔变量处理首行首列。",
+      "file": "approach-2.py"
+    }
+  ]
+}

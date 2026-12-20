@@ -1,0 +1,26 @@
+{
+  "core": [
+    {"args":[[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]],"ABCCED"],"expected":true},
+    {"args":[[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]],"SEE"],"expected":true},
+    {"args":[[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]],"ABCB"],"expected":false},
+    {"args":[[["a"]],"a"],"expected":true},
+    {"args":[[["a","b"],["c","d"]],"abcd"],"expected":false},
+    {"args":[[["A","A","A"],["A","A","A"],["A","A","A"]],"AAAAAAAAAAA"],"expected":false},
+    {"args":[[["a"]],"b"],"expected":false},
+    {"args":[[["a","b","c"],["d","e","f"]],"abcfed"],"expected":true},
+    {"args":[[["C","F","A","A","C","E"],["D","G","A","D","H","D"],["F","A","F","C","F","H"],["F","G","B","C","B","E"],["A","E","E","D","G","F"],["A","F","E","G","A","H"]],"AFCDGAFBGAFF"],"expected":true},
+    {"args":[[["C","F","A","A","C","E"],["D","G","A","D","H","D"],["F","A","F","C","F","H"],["F","G","B","C","B","E"],["A","E","E","D","G","F"],["A","F","E","G","A","H"]],"FFAGEFHBHC"],"expected":false}
+  ],
+  "acm": [
+    {"input":"3 4\nABCE\nSFCS\nADEE\nABCCED\n","output":"true\n"},
+    {"input":"3 4\nABCE\nSFCS\nADEE\nSEE\n","output":"true\n"},
+    {"input":"3 4\nABCE\nSFCS\nADEE\nABCB\n","output":"false\n"},
+    {"input":"1 1\na\na\n","output":"true\n"},
+    {"input":"2 2\nab\ncd\nabcd\n","output":"false\n"},
+    {"input":"3 3\nAAA\nAAA\nAAA\nAAAAAAAAAAA\n","output":"false\n"},
+    {"input":"1 1\na\nb\n","output":"false\n"},
+    {"input":"2 3\nabc\ndef\nabcfed\n","output":"true\n"},
+    {"input":"6 6\nCFAACE\nDGADHD\nFAFCFH\nFGBCBE\nAEEDGF\nAFEGAH\nAFCDGAFBGAFF\n","output":"true\n"},
+    {"input":"6 6\nCFAACE\nDGADHD\nFAFCFH\nFGBCBE\nAEEDGF\nAFEGAH\nFFAGEFHBHC\n","output":"false\n"}
+  ]
+}

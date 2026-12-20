@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "贪心（记录最远末位置 + 实时截断）",
+      "time": "O(n)",
+      "space": "O(|Σ|) = O(1)",
+      "optimal": true,
+      "summary": "先记录每个字母最后一次出现的下标 `last[ch]`；再扫描字符串维护当前片段必须延伸到的最右边界 `end`，当 `i == end` 时即可切出一段。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "区间合并视角",
+      "time": "O(n)",
+      "space": "O(|Σ|) = O(1)",
+      "optimal": false,
+      "summary": "将每个出现过的字符映射为区间 `[首次出现, 末次出现]`，因按首次出现顺序自然有序，直接线性合并重叠区间即得每段长度。",
+      "file": "approach-2.py"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：不修改原数组，且只使用常量级 O(1) 额外空间",
+  "approaches": [
+    {
+      "name": "值域二分查找（抽屉原理）",
+      "time": "O(n log n)",
+      "space": "O(1)",
+      "optimal": false,
+      "meetsRequirement": true,
+      "summary": "在值域 `[1, n]` 上二分中点 `mid`，统计 `<= mid` 的元素个数：若超过 `mid` 说明重复数必在左半值域 `[lo, mid]`。不改数组且 `O(1)` 空间。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "Floyd 判圈法（数组视作静态链表）",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "将 `i -> nums[i]` 视作链表指针，因存在重复值必形成入度为 2 的环入口。用快慢指针先相遇、再同步寻入口，达到时间 `O(n)` 且空间 `O(1)` 最优。",
+      "file": "approach-2.py"
+    }
+  ]
+}

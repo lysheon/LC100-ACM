@@ -1,0 +1,23 @@
+{
+  "requirement": "从根开始逐层返回二叉树的节点值。第一层从左到右，第二层从右到左，此后每层交换一次方向。输入以层序表示，null 表示空位置。",
+  "approaches": [
+    {
+      "name": "层序遍历后反转",
+      "time": "O(n)",
+      "space": "O(w)",
+      "summary": "每轮取出固定数量的节点，奇数层整体反转。w 为最宽一层的节点数。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "按深度分桶",
+      "time": "O(n)",
+      "space": "O(h)",
+      "summary": "显式栈先压右孩子再压左孩子，将值写入对应深度，最后翻转奇数层。h 为树高。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

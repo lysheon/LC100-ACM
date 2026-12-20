@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "valid-parentheses",
+  "articles": [
+    {
+      "id": 2809539,
+      "slug": "gua-hao-xiao-xiao-le-san-chong-li-yong-z-2xb3",
+      "title": "括号消消乐：三种利用栈的写法，附题单！（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1246
+    },
+    {
+      "id": 9185,
+      "slug": "valid-parentheses-fu-zhu-zhan-fa-by-jin407891080",
+      "title": "有效的括号（辅助栈法，极简+图解）",
+      "author": "Krahets",
+      "votes": 944
+    },
+    {
+      "id": 373578,
+      "slug": "you-xiao-de-gua-hao-by-leetcode-solution",
+      "title": "有效的括号",
+      "author": "力扣官方题解",
+      "votes": 840
+    }
+  ]
+}

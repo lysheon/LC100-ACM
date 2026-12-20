@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "递归 DFS 翻转",
+      "time": "O(n)",
+      "space": "O(h)（递归栈）",
+      "optimal": true,
+      "summary": "交换当前节点的左右孩子引用，并递归翻转左右子树，写法最简洁。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "队列 BFS 迭代翻转",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "用队列逐个弹出节点并交换其左右子节点，适合深度极大的树以避免递归栈溢出。",
+      "file": "approach-2.py"
+    }
+  ]
+}

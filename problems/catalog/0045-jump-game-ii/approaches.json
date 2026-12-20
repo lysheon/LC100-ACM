@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "动态规划",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "`dp[i]` 表示到达下标 `i` 的最少跳跃次数，遍历所有能一步跳到 `i` 的前驱 `j` 取最小值。思路清晰但在 `n = 10^4` 时较慢。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "贪心（按层维护最远边界）",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "summary": "把每一次跳跃能覆盖的区间视为 BFS 的一层：在当前层边界 `end` 内扫描并更新下一层最远可达位置 `farthest`，到达 `end` 时步数加 1。",
+      "file": "approach-2.py"
+    }
+  ]
+}

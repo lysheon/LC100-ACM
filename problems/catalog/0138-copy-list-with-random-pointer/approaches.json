@@ -1,0 +1,23 @@
+{
+  "requirement": "进阶要求：O(1) 额外空间（原地交错复制再拆分）",
+  "approaches": [
+    {
+      "name": "哈希表两遍映射拷贝",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "第一遍建立「原节点 → 新节点」字典，第二遍通过字典分别接好 `next` 与 `random` 指针。逻辑清晰、不改动原链表。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "原地交错插入 + 拆分（O(1) 空间）",
+      "time": "O(n)",
+      "space": "O(1)（不计返回链表）",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "三步走：① 在每个原节点后紧跟插入其拷贝节点；② `copy.random = orig.random.next`；③ 按奇偶位置拆分还原原链表并抽出拷贝链表。",
+      "file": "approach-2.py"
+    }
+  ]
+}

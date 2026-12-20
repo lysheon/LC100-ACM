@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "best-time-to-buy-and-sell-stock",
+  "articles": [
+    {
+      "id": 2464650,
+      "slug": "mei-ju-mai-chu-jie-ge-wei-hu-mai-ru-de-z-02ud",
+      "title": "简洁写法：枚举卖出价格，维护买入的最小值（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 823
+    },
+    {
+      "id": 136684,
+      "slug": "121-mai-mai-gu-piao-de-zui-jia-shi-ji-by-leetcode-",
+      "title": "买卖股票的最佳时机",
+      "author": "力扣官方题解",
+      "votes": 721
+    },
+    {
+      "id": 38477,
+      "slug": "bao-li-mei-ju-dong-tai-gui-hua-chai-fen-si-xiang-b",
+      "title": "暴力解法、动态规划（Java）",
+      "author": "liweiwei1419",
+      "votes": 677
+    }
+  ]
+}

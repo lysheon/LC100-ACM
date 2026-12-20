@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "longest-substring-without-repeating-characters",
+  "articles": [
+    {
+      "id": 1959540,
+      "slug": "xia-biao-zong-suan-cuo-qing-kan-zhe-by-e-iaks",
+      "title": "【视频】一个视频讲透滑动窗口！附题单！（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 4339
+    },
+    {
+      "id": 3982,
+      "slug": "hua-dong-chuang-kou-by-powcai",
+      "title": "滑动窗口",
+      "author": "powcai",
+      "votes": 4273
+    },
+    {
+      "id": 227999,
+      "slug": "wu-zhong-fu-zi-fu-de-zui-chang-zi-chuan-by-leetc-2",
+      "title": "无重复字符的最长子串",
+      "author": "力扣官方题解",
+      "votes": 2081
+    }
+  ]
+}

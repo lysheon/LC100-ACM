@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "后序 DFS 同步更新直径",
+      "time": "O(n)",
+      "space": "O(h)（递归栈）",
+      "optimal": true,
+      "summary": "任意路径必有唯一最高节点：在自底向上计算子树高度的同时，用 `left_h + right_h` 更新全局最大直径（边数）。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "迭代后序遍历计算高度",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "通过显式栈获得后序序列，自底向上用字典记录每个节点高度并更新直径，避免极端深度树栈溢出。",
+      "file": "approach-2.py"
+    }
+  ]
+}

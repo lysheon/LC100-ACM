@@ -1,0 +1,23 @@
+{
+  "requirement": "进阶要求：时间复杂度 O(m + n)",
+  "approaches": [
+    {
+      "name": "滑动窗口 + Counter 计数覆盖",
+      "time": "O(m + n)",
+      "space": "O(|Σ|)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "维护 `need` 频次表与还需匹配的字符种类数 `missing`：右指针扩张直到 `missing == 0`，随后左指针尽可能收缩并更新最短窗口。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "过滤无关字符后的滑动窗口",
+      "time": "O(m + n)",
+      "space": "O(m + |Σ|)",
+      "optimal": false,
+      "meetsRequirement": true,
+      "summary": "当 `s` 中大量字符不在 `t` 中时，先提取出 `[(idx, ch)]` 有效序列再跑滑动窗口，可显著降低稀疏匹配场景的迭代次数。",
+      "file": "approach-2.py"
+    }
+  ]
+}

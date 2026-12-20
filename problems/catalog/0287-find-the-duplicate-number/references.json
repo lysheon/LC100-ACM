@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "find-the-duplicate-number",
+  "articles": [
+    {
+      "id": 3797843,
+      "slug": "yong-ji-huan-shu-li-jie-zuo-fa-tong-142-tkoc2",
+      "title": "用基环树理解，做法同 142. 环形链表 II（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1692
+    },
+    {
+      "id": 58841,
+      "slug": "287xun-zhao-zhong-fu-shu-by-kirsche",
+      "title": "287.寻找重复数",
+      "author": "Kirsche",
+      "votes": 1577
+    },
+    {
+      "id": 7038,
+      "slug": "er-fen-fa-si-lu-ji-dai-ma-python-by-liweiwei1419",
+      "title": "使用「二分查找」搜索一个有范围的整数（结合「抽屉原理」）",
+      "author": "liweiwei1419",
+      "votes": 1093
+    }
+  ]
+}

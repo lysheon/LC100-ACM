@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "search-a-2d-matrix-ii",
+  "articles": [
+    {
+      "id": 2783938,
+      "slug": "tu-jie-pai-chu-fa-yi-tu-miao-dong-python-kytg",
+      "title": "【图解】排除法，一图秒懂！（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1217
+    },
+    {
+      "id": 2361487,
+      "slug": "240-sou-suo-er-wei-ju-zhen-iitan-xin-qin-7mtf",
+      "title": "240. 搜索二维矩阵 II（贪心，清晰图解）",
+      "author": "Krahets",
+      "votes": 962
+    },
+    {
+      "id": 118335,
+      "slug": "xiang-xi-tong-su-de-si-lu-fen-xi-duo-jie-fa-by-5-4",
+      "title": "详细通俗的思路分析，多解法",
+      "author": "windliang",
+      "votes": 308
+    }
+  ]
+}

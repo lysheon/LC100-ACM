@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "辅助栈迭代解码",
+      "time": "O(输出长度)",
+      "space": "O(输出长度)",
+      "optimal": true,
+      "summary": "遇 `[` 将当前 `(已拼字符串, 重复次数)` 入栈并重置；遇 `]` 弹栈并按 `prev + cur * k` 拼接。处理任意层嵌套均安全无爆栈风险。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "递归下降解析",
+      "time": "O(输出长度)",
+      "space": "O(输出长度 + 嵌套深度)",
+      "optimal": false,
+      "summary": "用全局游标 `idx` 顺序扫描，每遇到 `[` 递归解码括号内子串，遇到 `]` 返回当前层结果，结构贴合语法树。",
+      "file": "approach-2.py"
+    }
+  ]
+}

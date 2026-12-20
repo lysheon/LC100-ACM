@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "intersection-of-two-linked-lists",
+  "articles": [
+    {
+      "id": 2958778,
+      "slug": "tu-jie-yi-zhang-tu-miao-dong-xiang-jiao-m6tg1",
+      "title": "【图解】一张图秒懂相交链表！（Python/Java/C++/C/Go/JS）",
+      "author": "灵茶山艾府",
+      "votes": 2641
+    },
+    {
+      "id": 12624,
+      "slug": "intersection-of-two-linked-lists-shuang-zhi-zhen-l",
+      "title": "160. 相交链表（双指针，清晰图解）",
+      "author": "Krahets",
+      "votes": 1824
+    },
+    {
+      "id": 10774,
+      "slug": "tu-jie-xiang-jiao-lian-biao-by-user7208t",
+      "title": "图解相交链表",
+      "author": "房建斌学算法",
+      "votes": 1108
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "search-in-rotated-sorted-array",
+  "articles": [
+    {
+      "id": 1987503,
+      "slug": "by-endlesscheng-auuh",
+      "title": "两种方法：两次二分 / 一次二分（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1061
+    },
+    {
+      "id": 220083,
+      "slug": "sou-suo-xuan-zhuan-pai-xu-shu-zu-by-leetcode-solut",
+      "title": "搜索旋转排序数组",
+      "author": "力扣官方题解",
+      "votes": 900
+    },
+    {
+      "id": 5906,
+      "slug": "ji-jian-solution-by-lukelee",
+      "title": "极简 Solution",
+      "author": "人工制能",
+      "votes": 660
+    }
+  ]
+}

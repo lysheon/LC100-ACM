@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "多源 BFS 按层扩散",
+      "time": "O(m · n)",
+      "space": "O(m · n)",
+      "optimal": true,
+      "summary": "把所有初始腐烂橘子同时入队作为第 0 层，同步统计新鲜橘子数 `fresh`；每推进一层耗时加 1，最后若 `fresh == 0` 返回耗时，否则返回 `-1`。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "原位轮次标记模拟（不使用队列）",
+      "time": "O((m · n)²)",
+      "space": "O(1)",
+      "optimal": false,
+      "summary": "用时间戳 `2, 3, 4...` 原地标记每分钟新腐烂的橘子，直到某一轮不再产生新腐烂。空间 `O(1)`，适合小网格对比理解。",
+      "file": "approach-2.py"
+    }
+  ]
+}

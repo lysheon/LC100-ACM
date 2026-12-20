@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "product-of-array-except-self",
+  "articles": [
+    {
+      "id": 2783788,
+      "slug": "qian-hou-zhui-fen-jie-fu-ti-dan-pythonja-86r1",
+      "title": "前后缀分解，附题单！（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 948
+    },
+    {
+      "id": 272369,
+      "slug": "chu-zi-shen-yi-wai-shu-zu-de-cheng-ji-by-leetcode-",
+      "title": "除自身以外数组的乘积",
+      "author": "力扣官方题解",
+      "votes": 693
+    },
+    {
+      "id": 11472,
+      "slug": "product-of-array-except-self-shang-san-jiao-xia-sa",
+      "title": "238. 除自身以外数组的乘积（清晰图解）",
+      "author": "Krahets",
+      "votes": 551
+    }
+  ]
+}

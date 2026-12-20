@@ -1,0 +1,23 @@
+{
+  "requirement": "把单链表中位置 left 到 right 的节点顺序反转，区间两端都包括在内。位置从 1 开始，返回新的头节点。请通过修改指针完成。",
+  "approaches": [
+    {
+      "name": "局部头插",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "找到区间前驱，逐个把后继节点插到区间最前面。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "逐条反转再接回",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "逐条反向连接区间内部的边，最后把原首节点接到后缀，再接好前驱。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

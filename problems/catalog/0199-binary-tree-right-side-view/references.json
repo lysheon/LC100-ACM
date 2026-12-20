@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "binary-tree-right-side-view",
+  "articles": [
+    {
+      "id": 2015061,
+      "slug": "ru-he-ling-huo-yun-yong-di-gui-lai-kan-s-r1nc",
+      "title": "两种方法：BFS / DFS（Python/Java/C++/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 980
+    },
+    {
+      "id": 214871,
+      "slug": "jian-dan-bfsdfs-bi-xu-miao-dong-by-sweetiee",
+      "title": "简单BFS/DFS, 🤷‍♀️必须秒懂！",
+      "author": "Sweetiee 🍬",
+      "votes": 753
+    },
+    {
+      "id": 213494,
+      "slug": "er-cha-shu-de-you-shi-tu-by-leetcode-solution",
+      "title": "二叉树的右视图",
+      "author": "力扣官方题解",
+      "votes": 250
+    }
+  ]
+}

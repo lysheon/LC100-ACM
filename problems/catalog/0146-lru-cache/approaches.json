@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：get 和 put 平均时间复杂度均为 O(1)",
+  "approaches": [
+    {
+      "name": "Python OrderedDict（工程最简）",
+      "time": "O(1)",
+      "space": "O(capacity)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "利用标准库 `OrderedDict` 底层自带哈希表+双向链表：`move_to_end` 更新热点，`popitem(last=False)` 淘汰最久未使用键。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "手写哈希表 + 双向链表（面试标准手撕）",
+      "time": "O(1)",
+      "space": "O(capacity)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "面试常要求不依赖 `OrderedDict` 手撕：哈希表 `O(1)` 定位节点，带哑头尾的双向链表 `O(1)` 完成删除与头插，逻辑清晰无边界特判。",
+      "file": "approach-2.py"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "binary-tree-maximum-path-sum",
+  "articles": [
+    {
+      "id": 2227021,
+      "slug": "shi-pin-che-di-zhang-wo-zhi-jing-dpcong-n9s91",
+      "title": "【视频】彻底掌握直径 DP！从二叉树到一般树！（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1147
+    },
+    {
+      "id": 297276,
+      "slug": "shou-hui-tu-jie-hen-you-ya-de-yi-dao-dfsti-by-hyj8",
+      "title": "「手画图解」别纠结递归的细节 | 124.二叉树中的最大路径和",
+      "author": "笨猪爆破组",
+      "votes": 1042
+    },
+    {
+      "id": 297005,
+      "slug": "er-cha-shu-zhong-de-zui-da-lu-jing-he-by-leetcode-",
+      "title": "二叉树中的最大路径和",
+      "author": "力扣官方题解",
+      "votes": 504
+    }
+  ]
+}

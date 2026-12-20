@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "find-first-and-last-position-of-element-in-sorted-array",
+  "articles": [
+    {
+      "id": 1980196,
+      "slug": "er-fen-cha-zhao-zong-shi-xie-bu-dui-yi-g-t9l9",
+      "title": "【视频讲解】二分查找总是写不对？三种写法，一个视频讲透！（Python/Java/C++/C/Go/JS）",
+      "author": "灵茶山艾府",
+      "votes": 1299
+    },
+    {
+      "id": 955576,
+      "slug": "tu-jie-er-fen-zui-qing-xi-yi-dong-de-jia-ddvc",
+      "title": "图解二分 | 最清晰易懂的讲解 | 一次性帮你解决二分边界问题【c++/java版本】",
+      "author": "林小鹿",
+      "votes": 646
+    },
+    {
+      "id": 504484,
+      "slug": "zai-pai-xu-shu-zu-zhong-cha-zhao-yuan-su-de-di-3-4",
+      "title": "在排序数组中查找元素的第一个和最后一个位置",
+      "author": "力扣官方题解",
+      "votes": 536
+    }
+  ]
+}

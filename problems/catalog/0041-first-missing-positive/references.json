@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "first-missing-positive",
+  "articles": [
+    {
+      "id": 3655377,
+      "slug": "huan-zuo-wei-tong-guo-li-zi-li-jie-suan-qa94e",
+      "title": "O(n) 换座位，通过例子理解算法思想（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1632
+    },
+    {
+      "id": 7703,
+      "slug": "tong-pai-xu-python-dai-ma-by-liweiwei1419",
+      "title": "原地哈希（哈希函数为：f(nums[i]) = nums[i] - 1）",
+      "author": "liweiwei1419",
+      "votes": 1237
+    },
+    {
+      "id": 304743,
+      "slug": "que-shi-de-di-yi-ge-zheng-shu-by-leetcode-solution",
+      "title": "缺失的第一个正数",
+      "author": "力扣官方题解",
+      "votes": 735
+    }
+  ]
+}

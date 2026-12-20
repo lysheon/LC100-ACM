@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "minimum-window-substring",
+  "articles": [
+    {
+      "id": 2713911,
+      "slug": "liang-chong-fang-fa-cong-o52mn-dao-omnfu-3ezz",
+      "title": "两种方法：从 O(52m+n) 到 O(m+n)，附题单（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1552
+    },
+    {
+      "id": 258513,
+      "slug": "tong-su-qie-xiang-xi-de-miao-shu-hua-dong-chuang-k",
+      "title": "简简单单，非常容易理解的滑动窗口思想",
+      "author": "Mcdull",
+      "votes": 1180
+    },
+    {
+      "id": 257359,
+      "slug": "zui-xiao-fu-gai-zi-chuan-by-leetcode-solution",
+      "title": "最小覆盖子串",
+      "author": "力扣官方题解",
+      "votes": 518
+    }
+  ]
+}

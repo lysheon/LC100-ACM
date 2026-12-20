@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：时间复杂度 O(log(m · n))",
+  "approaches": [
+    {
+      "name": "右上角 Z 字形排除",
+      "time": "O(m + n)",
+      "space": "O(1)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "从右上角出发，大于目标左移、小于目标下移，单趟线性排除行列，但未达到对数复杂度要求。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "一次全局二分查找（坐标映射）",
+      "time": "O(log(m · n))",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "矩阵按行展开整体严格有序，在 `[0, m * n - 1]` 上做一次二分，用 `divmod(mid, n)` 映射回二维坐标即可。",
+      "file": "approach-2.py"
+    }
+  ]
+}

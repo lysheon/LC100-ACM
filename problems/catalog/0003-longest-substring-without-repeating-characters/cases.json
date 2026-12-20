@@ -1,0 +1,26 @@
+{
+  "core": [
+    {"args":["abcabcbb"],"expected":3},
+    {"args":["bbbbb"],"expected":1},
+    {"args":["pwwkew"],"expected":3},
+    {"args":[""],"expected":0},
+    {"args":["au"],"expected":2},
+    {"args":["dvdf"],"expected":3},
+    {"args":["a"],"expected":1},
+    {"args":["abcdef"],"expected":6},
+    {"args":["abba"],"expected":2},
+    {"args":["aajgfeecfhcbhfbdcfcjcibbbcfhajfggjgjiabdeaahdeejhgddbbjdbgdagjfigjbfgijifjjfiafdhfhjfieghfdcaajigagfhjcjgigibjffbdciihgjghjecfhibfefbceebababijabeehddhhifhefcfhaciihedjcdeiejfedfcifjieegjfgbgdgidcaghjdcahjhijcjcfdhhghgfciebheffijbbcfdjifjcejghdjjiabhbajcfchhaejaadhgcebeefbhdgiabhicigdabjgcfafehbhbcciaajjefhbfafhiafdajcbcdhiihhighgdegdcefgehchfedibffggaejhfgdjahececijfjbebahhcaegdfjcfgdbgbfegihfhfhggfghhiiggbcjcjahficbdhgdbdjabchahajfjgdhcdghfhdgcadchbdadjifhiabceebedaagedaehifhjjdiihjghddhdhaffcegjcafeaaebghhhhfjjfjjdjhedcejhdhhghgiahjbehhfejjbgcfefeggiabiaidgdicbegbjagfbijgabfcdebbegjggedadfgiacaehjahjeiieacibdhgefhggcbjidegiaaciijheddaebbdfcgjjajihiehjidbeaahacecjhdjdcffjiaijhaecfabibbfieijdaaejiefhhdagbbefacjfhigeiehdaibbcciafdfbaahccgfcedbjdhegiidhfgjhgdaiiicffcdejjfhdfabgdfhbhajfdfhdgebdebbfhdahjbfbhbidjefdegfibbdbadafjgjagcihabjhhhejgefhgbjijcgjeeeegdfjbfadffjhhgehiebcifhjedegaegbcfaffbbghcehadcgiffbfidjfcfijjhbdhhcaicbfbidfighceiiddgafjdfchcbbdgffchiecdfhbfjffjgihbajgcjbjjjbaehf"],"expected":9}
+  ],
+  "acm": [
+    {"input":"abcabcbb\n","output":"3\n"},
+    {"input":"bbbbb\n","output":"1\n"},
+    {"input":"pwwkew\n","output":"3\n"},
+    {"input":"\n","output":"0\n"},
+    {"input":"au\n","output":"2\n"},
+    {"input":"dvdf\n","output":"3\n"},
+    {"input":"a\n","output":"1\n"},
+    {"input":"abcdef\n","output":"6\n"},
+    {"input":"abba\n","output":"2\n"},
+    {"input":"aajgfeecfhcbhfbdcfcjcibbbcfhajfggjgjiabdeaahdeejhgddbbjdbgdagjfigjbfgijifjjfiafdhfhjfieghfdcaajigagfhjcjgigibjffbdciihgjghjecfhibfefbceebababijabeehddhhifhefcfhaciihedjcdeiejfedfcifjieegjfgbgdgidcaghjdcahjhijcjcfdhhghgfciebheffijbbcfdjifjcejghdjjiabhbajcfchhaejaadhgcebeefbhdgiabhicigdabjgcfafehbhbcciaajjefhbfafhiafdajcbcdhiihhighgdegdcefgehchfedibffggaejhfgdjahececijfjbebahhcaegdfjcfgdbgbfegihfhfhggfghhiiggbcjcjahficbdhgdbdjabchahajfjgdhcdghfhdgcadchbdadjifhiabceebedaagedaehifhjjdiihjghddhdhaffcegjcafeaaebghhhhfjjfjjdjhedcejhdhhghgiahjbehhfejjbgcfefeggiabiaidgdicbegbjagfbijgabfcdebbegjggedadfgiacaehjahjeiieacibdhgefhggcbjidegiaaciijheddaebbdfcgjjajihiehjidbeaahacecjhdjdcffjiaijhaecfabibbfieijdaaejiefhhdagbbefacjfhigeiehdaibbcciafdfbaahccgfcedbjdhegiidhfgjhgdaiiicffcdejjfhdfabgdfhbhajfdfhdgebdebbfhdahjbfbhbidjefdegfibbdbadafjgjagcihabjhhhejgefhgbjijcgjeeeegdfjbfadffjhhgehiebcifhjedegaegbcfaffbbghcehadcgiffbfidjfcfijjhbdhhcaicbfbidfighceiiddgafjdfchcbbdgffchiecdfhbfjffjgihbajgcjbjjjbaehf\n","output":"9\n"}
+  ]
+}

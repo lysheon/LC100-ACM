@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "validate-binary-search-tree",
+  "articles": [
+    {
+      "id": 2020306,
+      "slug": "qian-xu-zhong-xu-hou-xu-san-chong-fang-f-yxvh",
+      "title": "【视频】前序中序后序，三种方法，一个视频讲透！（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1113
+    },
+    {
+      "id": 232885,
+      "slug": "zhong-xu-bian-li-qing-song-na-xia-bi-xu-miao-dong-",
+      "title": "中序遍历轻松拿下，🤷‍♀️必须秒懂！",
+      "author": "Sweetiee 🍬",
+      "votes": 838
+    },
+    {
+      "id": 230256,
+      "slug": "yan-zheng-er-cha-sou-suo-shu-by-leetcode-solution",
+      "title": "验证二叉搜索树",
+      "author": "力扣官方题解",
+      "votes": 744
+    }
+  ]
+}

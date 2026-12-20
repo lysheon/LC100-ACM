@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "栈 + 映射表匹配",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": true,
+      "summary": "遇到左括号入栈，遇到右括号检查栈顶是否为对应左括号；奇数长度可提前剪枝，最后栈空则合法。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "栈中直接压入期望右括号",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "遇到左括号时直接把对应的右括号压栈，遇到右括号只需判断是否与栈顶相等，省去反向查表分支。",
+      "file": "approach-2.py"
+    }
+  ]
+}

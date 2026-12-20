@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "maximum-subarray",
+  "articles": [
+    {
+      "id": 2533977,
+      "slug": "qian-zhui-he-zuo-fa-ben-zhi-shi-mai-mai-abu71",
+      "title": "两种方法：前缀和+贪心 / 动态规划，附变形题（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 5057
+    },
+    {
+      "id": 9058,
+      "slug": "dong-tai-gui-hua-fen-zhi-fa-python-dai-ma-java-dai",
+      "title": "经典动态规划问题（理解「无后效性」）",
+      "author": "liweiwei1419",
+      "votes": 4370
+    },
+    {
+      "id": 228009,
+      "slug": "zui-da-zi-xu-he-by-leetcode-solution",
+      "title": "最大子序和",
+      "author": "力扣官方题解",
+      "votes": 1431
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "number-of-islands",
+  "articles": [
+    {
+      "id": 2965773,
+      "slug": "ba-fang-wen-guo-de-ge-zi-cha-shang-qi-zi-9gs0",
+      "title": "把访问过的格子插上旗子🚩（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 9207
+    },
+    {
+      "id": 211211,
+      "slug": "dao-yu-lei-wen-ti-de-tong-yong-jie-fa-dfs-bian-li-",
+      "title": "岛屿类问题的通用解法、DFS 遍历框架",
+      "author": "nettee",
+      "votes": 7990
+    },
+    {
+      "id": 13103,
+      "slug": "dao-yu-shu-liang-by-leetcode",
+      "title": "岛屿数量",
+      "author": "LeetCode",
+      "votes": 712
+    }
+  ]
+}

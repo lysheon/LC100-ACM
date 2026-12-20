@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "generate-parentheses",
+  "articles": [
+    {
+      "id": 2071015,
+      "slug": "hui-su-bu-hui-xie-tao-lu-zai-ci-pythonja-wcdw",
+      "title": "两种基本回溯思想：选或不选 / 枚举选哪个（Python/Java/C++/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 2144
+    },
+    {
+      "id": 35947,
+      "slug": "hui-su-suan-fa-by-liweiwei1419",
+      "title": "回溯算法（深度优先遍历）+ 广度优先遍历（Java）",
+      "author": "liweiwei1419",
+      "votes": 1926
+    },
+    {
+      "id": 9251,
+      "slug": "zui-jian-dan-yi-dong-de-dong-tai-gui-hua-bu-lun-da",
+      "title": "【最简单易懂的】动态规划",
+      "author": "Yuyu",
+      "votes": 1057
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "swap-nodes-in-pairs",
+  "articles": [
+    {
+      "id": 2374872,
+      "slug": "tu-jie-die-dai-di-gui-yi-zhang-tu-miao-d-51ap",
+      "title": "【图解】迭代/递归，一张图秒懂！（Python/Java/C++/C/Go/JS）",
+      "author": "灵茶山艾府",
+      "votes": 926
+    },
+    {
+      "id": 7058,
+      "slug": "hua-jie-suan-fa-24-liang-liang-jiao-huan-lian-biao",
+      "title": "画解算法：24. 两两交换链表中的节点",
+      "author": "画手大鹏",
+      "votes": 560
+    },
+    {
+      "id": 444474,
+      "slug": "liang-liang-jiao-huan-lian-biao-zhong-de-jie-di-91",
+      "title": "两两交换链表中的节点",
+      "author": "力扣官方题解",
+      "votes": 517
+    }
+  ]
+}

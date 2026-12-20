@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "perfect-squares",
+  "articles": [
+    {
+      "id": 2830762,
+      "slug": "dong-tai-gui-hua-cong-ji-yi-hua-sou-suo-3kz1g",
+      "title": "两种方法：完全背包 / BFS 最短路（Python/Java/C++/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 668
+    },
+    {
+      "id": 17639,
+      "slug": "hua-jie-suan-fa-279-wan-quan-ping-fang-shu-by-guan",
+      "title": "画解算法：279. 完全平方数",
+      "author": "画手大鹏",
+      "votes": 506
+    },
+    {
+      "id": 822940,
+      "slug": "wan-quan-ping-fang-shu-by-leetcode-solut-t99c",
+      "title": "完全平方数",
+      "author": "力扣官方题解",
+      "votes": 351
+    }
+  ]
+}

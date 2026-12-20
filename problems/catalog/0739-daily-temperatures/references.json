@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "daily-temperatures",
+  "articles": [
+    {
+      "id": 2470179,
+      "slug": "shi-pin-jiang-qing-chu-wei-shi-yao-yao-y-k0ks",
+      "title": "【视频】讲清楚为什么要用单调栈！两种写法：从右到左 / 从左到右",
+      "author": "灵茶山艾府",
+      "votes": 1676
+    },
+    {
+      "id": 71433,
+      "slug": "leetcode-tu-jie-739mei-ri-wen-du-by-misterbooo",
+      "title": "LeetCode 图解 | 739.每日温度",
+      "author": "程序员吴师兄",
+      "votes": 1564
+    },
+    {
+      "id": 2811416,
+      "slug": "dai-ni-xue-hui-dan-diao-zhan-ji-chu-zhi-eqpen",
+      "title": "PPT 动画带你轻松学会单调栈基础知识 (C++ / Python / Java / Kotlin)",
+      "author": "Shawxing精讲算法",
+      "votes": 468
+    }
+  ]
+}

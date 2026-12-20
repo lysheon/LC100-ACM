@@ -1,0 +1,6 @@
+[
+  "关键观察：有环时沿 next 指针前进会重复到达同一节点；无环时最终必然到达 null，判断时必须比较节点对象而不是节点值。",
+  "使用 Floyd 快慢指针：slow 每轮走一步、fast 每轮走两步；若存在环，二者凭借环内相对速度差必然相遇，且只需 O(1) 额外空间。",
+  "令 slow = fast = head；当 fast !== null 且 fast.next !== null 时同步更新 slow = slow.next、fast = fast.next.next，若 slow === fast 则返回 true，循环结束后返回 false。",
+  "空链表和单节点无环会直接退出循环；ACM 模式需按 n、节点值和 pos 构造链表，仅当 pos 为有效非负下标时将尾节点 next 接到 nodes[pos]，最后输出小写 true 或 false。"
+]

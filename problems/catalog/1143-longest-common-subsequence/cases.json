@@ -1,0 +1,26 @@
+{
+  "core": [
+    {"args":["abcde","ace"],"expected":3},
+    {"args":["abc","abc"],"expected":3},
+    {"args":["abc","def"],"expected":0},
+    {"args":["ezupkr","ubmrapg"],"expected":2},
+    {"args":["a","a"],"expected":1},
+    {"args":["aggtab","gxtxayb"],"expected":4},
+    {"args":["aaaa","bbbb"],"expected":0},
+    {"args":["abcde","edcba"],"expected":1},
+    {"args":["abc","axbycz"],"expected":3},
+    {"args":["deadbeecbceeccbaedbdbbeabedbbbaeaabeaebaedabeadbaadaaedaacecebbdebbeacbecdaaeeab","dcacbbadabbdddbbeeacbadbebcaeacaedcaeecbeddebbecdeddbbddcbdcaadebacdebadbabbdcbcadabbdbeaeebceeacaddaddcdbbdbacbadbcecab"],"expected":56}
+  ],
+  "acm": [
+    {"input":"abcde\nace\n","output":"3\n"},
+    {"input":"abc\nabc\n","output":"3\n"},
+    {"input":"abc\ndef\n","output":"0\n"},
+    {"input":"ezupkr\nubmrapg\n","output":"2\n"},
+    {"input":"a\na\n","output":"1\n"},
+    {"input":"aggtab\ngxtxayb\n","output":"4\n"},
+    {"input":"aaaa\nbbbb\n","output":"0\n"},
+    {"input":"abcde\nedcba\n","output":"1\n"},
+    {"input":"abc\naxbycz\n","output":"3\n"},
+    {"input":"deadbeecbceeccbaedbdbbeabedbbbaeaabeaebaedabeadbaadaaedaacecebbdebbeacbecdaaeeab\ndcacbbadabbdddbbeeacbadbebcaeacaedcaeecbeddebbecdeddbbddcbdcaadebacdebadbabbdcbcadabbdbeaeebceeacaddaddcdbbdbacbadbcecab\n","output":"56\n"}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "majority-element",
+  "articles": [
+    {
+      "id": 3744717,
+      "slug": "on-mo-er-tou-piao-fa-yan-jin-zheng-ming-ww1zv",
+      "title": "O(n) 武林大会打擂台，严谨证明（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1335
+    },
+    {
+      "id": 146074,
+      "slug": "duo-shu-yuan-su-by-leetcode-solution",
+      "title": "多数元素",
+      "author": "力扣官方题解",
+      "votes": 1191
+    },
+    {
+      "id": 2362000,
+      "slug": "169-duo-shu-yuan-su-mo-er-tou-piao-qing-ledrh",
+      "title": "169. 多数元素（摩尔投票，清晰图解）",
+      "author": "Krahets",
+      "votes": 685
+    }
+  ]
+}

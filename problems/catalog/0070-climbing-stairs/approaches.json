@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "动态规划（滚动变量）",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "summary": "状态转移 `f(n) = f(n - 1) + f(n - 2)`，只保留前两项滚动推进，面试最实用、代码最简洁。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "矩阵快速幂（对数进阶）",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "optimal": false,
+      "summary": "将斐波那契递推写成 2×2 矩阵乘法，利用二分快速幂在 `O(log n)` 时间内算出结果，适合 `n` 极大的场景。",
+      "file": "approach-2.py"
+    }
+  ]
+}

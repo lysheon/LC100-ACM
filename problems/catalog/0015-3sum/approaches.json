@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "排序 + 哈希表（固定两数查第三数）",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "排序后固定 `nums[i]`，在内层用集合做两数之和查找并借助集合去重。思路直接，但需要额外哈希空间与去重开销。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "排序 + 相向双指针（原地去重）",
+      "time": "O(n²)",
+      "space": "O(log n)（排序栈）",
+      "optimal": true,
+      "summary": "排序后枚举第一个数 `nums[i]`，对右侧区间用双指针寻找和为 `-nums[i]` 的组合；利用有序性跳过相邻重复值并剪枝（`nums[i] > 0` 提前结束）。",
+      "file": "approach-2.py"
+    }
+  ]
+}

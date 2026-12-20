@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：时间复杂度 O(n)",
+  "approaches": [
+    {
+      "name": "排序后线性扫描",
+      "time": "O(n log n)",
+      "space": "O(1) 或 O(n)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "排序去重后统计最长连续递增段，思路直观但排序导致时间复杂度为 `O(n log n)`，不满足线性要求。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "哈希集合（仅从连续序列起点扩张）",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "将所有元素存入集合，只对满足 `x - 1 not in num_set` 的序列起点不断向右查 `x + 1, x + 2...`。每个元素最多被访问两次，总时间严格 `O(n)`。",
+      "file": "approach-2.py"
+    }
+  ]
+}

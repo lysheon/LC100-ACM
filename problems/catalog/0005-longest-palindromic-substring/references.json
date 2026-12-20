@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "longest-palindromic-substring",
+  "articles": [
+    {
+      "id": 2958179,
+      "slug": "mo-ban-on-manacher-suan-fa-pythonjavacgo-t6cx",
+      "title": "两种方法：中心扩展法 / Manacher 算法（Python/Java/C++/Go）",
+      "author": "灵茶山艾府",
+      "votes": 3843
+    },
+    {
+      "id": 7792,
+      "slug": "zhong-xin-kuo-san-dong-tai-gui-hua-by-liweiwei1419",
+      "title": "动态规划、中心扩散、Manacher 算法",
+      "author": "liweiwei1419",
+      "votes": 3302
+    },
+    {
+      "id": 255195,
+      "slug": "zui-chang-hui-wen-zi-chuan-by-leetcode-solution",
+      "title": "最长回文子串",
+      "author": "力扣官方题解",
+      "votes": 2705
+    }
+  ]
+}

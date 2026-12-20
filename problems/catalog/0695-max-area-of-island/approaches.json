@@ -1,0 +1,23 @@
+{
+  "requirement": "网格中的整数 1 表示陆地，0 表示水。上下左右相邻的陆地属于同一个岛屿。返回最大岛屿包含的格子数量。没有陆地时返回 0。",
+  "approaches": [
+    {
+      "name": "迭代深搜",
+      "time": "O(mn)",
+      "space": "O(mn)",
+      "summary": "每遇到一块新陆地，使用栈遍历其整个连通分量，取最大计数。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "队列广搜",
+      "time": "O(mn)",
+      "space": "O(mn)",
+      "summary": "以新陆地为起点按距离扩展，用已访问集合保留原网格。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

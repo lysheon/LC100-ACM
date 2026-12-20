@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "递归 DFS（自底向上）",
+      "time": "O(n)",
+      "space": "O(h)（递归栈）",
+      "optimal": true,
+      "summary": "树的最大深度等于 `1 + max(左子树深度, 右子树深度)`，空节点深度为 0。写法极简。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "队列 BFS 逐层计数",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "每完成一层出队就将深度 `depth` 加 1，避免极端链状树引发递归深度限制。",
+      "file": "approach-2.py"
+    }
+  ]
+}

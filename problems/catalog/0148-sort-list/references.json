@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "sort-list",
+  "articles": [
+    {
+      "id": 2993518,
+      "slug": "liang-chong-fang-fa-fen-zhi-die-dai-mo-k-caei",
+      "title": "两种方法：分治/迭代，模块化设计，代码可读性高（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1796
+    },
+    {
+      "id": 13728,
+      "slug": "sort-list-gui-bing-pai-xu-lian-biao-by-jyd",
+      "title": "Sort List （归并排序链表）",
+      "author": "Krahets",
+      "votes": 1589
+    },
+    {
+      "id": 492301,
+      "slug": "pai-xu-lian-biao-by-leetcode-solution",
+      "title": "排序链表",
+      "author": "力扣官方题解",
+      "votes": 562
+    }
+  ]
+}

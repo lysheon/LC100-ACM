@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：时间复杂度 O(log n)",
+  "approaches": [
+    {
+      "name": "线性扫描记录首尾",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "一次遍历记录目标第一次与最后一次出现的下标，简单直观但不满足 `O(log n)` 要求。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "两次二分查找（下界 + 上界）",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "封装统一的 `lower_bound(x)` 返回首个 `>= x` 的下标：`left = lower_bound(target)`，右边界即 `lower_bound(target + 1) - 1`，代码复用高且不易出错。",
+      "file": "approach-2.py"
+    }
+  ]
+}

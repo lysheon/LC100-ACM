@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：O(n) 时间且不使用除法；进阶：O(1) 额外空间（输出数组不计）",
+  "approaches": [
+    {
+      "name": "左右前缀积数组",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "分别预处理左侧乘积 `L[i]` 与右侧乘积 `R[i]`，位置 `i` 的答案即 `L[i] * R[i]`。思路清晰，但需要两个额外数组。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "输出数组复用 + 动态后缀积（O(1) 额外空间）",
+      "time": "O(n)",
+      "space": "O(1)（不计输出数组）",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "第一遍直接用 `ans[i]` 存左侧乘积；第二遍倒序用单个变量 `suffix` 动态累乘右侧乘积并乘入 `ans[i]`，满足全部进阶要求。",
+      "file": "approach-2.py"
+    }
+  ]
+}

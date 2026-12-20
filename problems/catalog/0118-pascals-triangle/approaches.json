@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "逐行动态规划递推",
+      "time": "O(numRows²)",
+      "space": "O(1)（不计输出）",
+      "optimal": true,
+      "summary": "每行首尾均为 1，中间元素 `row[j] = prev[j - 1] + prev[j]`，按行依次生成。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "错位相加（Pythonic 写法）",
+      "time": "O(numRows²)",
+      "space": "O(numRows)（临时列表）",
+      "optimal": false,
+      "summary": "下一行等价于 `[0] + prev` 与 `prev + [0]` 逐位相加，利用 `zip` 一行生成新行。",
+      "file": "approach-2.py"
+    }
+  ]
+}

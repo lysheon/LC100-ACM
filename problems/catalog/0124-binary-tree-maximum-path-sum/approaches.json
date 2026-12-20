@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "后序递归（最大单边贡献 + 全局拐点更新）",
+      "time": "O(n)",
+      "space": "O(h)（递归栈）",
+      "optimal": true,
+      "summary": "递归返回节点向上提供的最大单边贡献（负贡献与 0 取最大直接舍弃），同时用 `left + node.val + right` 更新以当前节点为最高拐点的全局最大路径和。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "迭代后序遍历（防爆栈）",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "先按根→左→右收集拓扑逆序，再自底向上用字典计算每个节点的单边贡献并更新全局答案，完全避免递归深度限制。",
+      "file": "approach-2.py"
+    }
+  ]
+}

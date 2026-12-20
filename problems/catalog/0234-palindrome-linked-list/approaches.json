@@ -1,0 +1,23 @@
+{
+  "requirement": "进阶要求：时间复杂度 O(n)，空间复杂度 O(1)",
+  "approaches": [
+    {
+      "name": "转数组 + 双指针比对",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "先收集所有节点值到列表，再判断 `vals == vals[::-1]`。不改动原链表，但占用 `O(n)` 空间。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "快慢指针找中点 + 反转后半段（O(1) 空间）",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "快慢指针找到中点，原地反转后半段链表并与前半段逐位比较，比较结束后再将后半段反转还原以保持输入结构完好。",
+      "file": "approach-2.py"
+    }
+  ]
+}

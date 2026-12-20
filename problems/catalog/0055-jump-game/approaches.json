@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "贪心维护最远可达下标",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "summary": "顺序遍历数组并更新最远可达位置 `farthest`；若当前下标 `i > farthest` 说明断层不可达，若 `farthest >= n - 1` 可提前返回 `True`。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "倒序贪心收缩目标点",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": false,
+      "summary": "从终点 `target = n - 1` 倒推，只要 `i + nums[i] >= target` 就把目标点左移到 `i`，最终判断 `target == 0`。",
+      "file": "approach-2.py"
+    }
+  ]
+}

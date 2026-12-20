@@ -1,7 +1,8 @@
+import { loadEditorial } from '../../../problems/index.js';
 import { escapeHtml, md, renderInline } from '../utils/markdown.js';
 
-function topSolutions(problem, { links, updated }) {
-  const ranking = links[problem.id];
+function topSolutions(problem, ranking) {
+  const {updated}=ranking;
   if (!ranking || ranking.slug !== problem.slug) return '';
   return `
     <section class="sol-card top-solutions" aria-label="力扣高赞题解 TOP 3">
@@ -28,11 +29,10 @@ function topSolutions(problem, { links, updated }) {
 
 // 只有主动展开题解时才取讲解数据。加载失败仍能查看原有解法和代码。
 export async function loadSolutionGuide(problem) {
-  const [ranking, local] = await Promise.all([
-    import('../../../problems/rankings/solution-links.js').then(data => topSolutions(problem, data)).catch(() => ''),
-    import('../../../problems/rankings/solution-guides.js').catch(() => null),
-  ]);
-  const guide = local?.guides[problem.id];
+  const data = await loadEditorial(problem.id).catch(() => null);
+  if (!data) return '';
+  const ranking = topSolutions(problem, data.references);
+  const {guide} = data;
   if (!guide) return ranking;
   return ranking + `
     <section class="sol-card solution-guide">

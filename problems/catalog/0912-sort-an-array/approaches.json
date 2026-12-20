@@ -1,0 +1,23 @@
+{
+  "requirement": "将整数数组 nums 按非递减顺序排列并返回。请手写排序，目标时间复杂度为 O(n log n)。CodeTop 的「手撕快速排序」在这里练习，也可以尝试归并排序。",
+  "approaches": [
+    {
+      "name": "随机三路快排",
+      "time": "期望 O(n log n)",
+      "space": "O(log n)",
+      "summary": "把相等元素一次归位，只递归较短的一边，另一边在循环里继续处理。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "归并排序",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "把两半各自排好，再从两段的开头逐次取较小值，最坏时间也有保证。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

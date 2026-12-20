@@ -1,0 +1,23 @@
+{
+  "requirement": "给定两个表示非负整数的十进制字符串，返回乘积的十进制字符串。不能使用大整数库或直接把一整串转为整数。",
+  "approaches": [
+    {
+      "name": "先累加再进位",
+      "time": "O(mn)",
+      "space": "O(m+n)",
+      "summary": "为每一位分配槽位，累加所有数位乘积后统一进位。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "边乘边进位",
+      "time": "O(mn)",
+      "space": "O(m+n)",
+      "summary": "从两个末位开始，把当前格的十位立即累加到左邻格。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

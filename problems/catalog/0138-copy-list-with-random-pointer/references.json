@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "copy-list-with-random-pointer",
+  "articles": [
+    {
+      "id": 2993775,
+      "slug": "bu-yong-ha-xi-biao-de-zuo-fa-pythonjavac-nzdo",
+      "title": "不用哈希表，简洁写法（Python/Java/C++/C/Go/JS）",
+      "author": "灵茶山艾府",
+      "votes": 1188
+    },
+    {
+      "id": 295083,
+      "slug": "liang-chong-shi-xian-tu-jie-138-fu-zhi-dai-sui-ji-",
+      "title": "两种实现+图解 138. 复制带随机指针的链表",
+      "author": "王尼玛",
+      "votes": 839
+    },
+    {
+      "id": 2361362,
+      "slug": "138-fu-zhi-dai-sui-ji-zhi-zhen-de-lian-b-6jeo",
+      "title": "138. 复制带随机指针的链表（清晰图解）",
+      "author": "Krahets",
+      "votes": 723
+    }
+  ]
+}

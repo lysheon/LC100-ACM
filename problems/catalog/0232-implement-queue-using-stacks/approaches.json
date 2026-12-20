@@ -1,0 +1,23 @@
+{
+  "requirement": "只用两个栈实现先进先出队列 MyQueue。push(x) 将 x 放到队尾，peek() 查看队首，pop() 取出并返回队首，empty() 返回队列是否为空。只能使用栈顶读写、判空和取大小等栈操作。核心模式用操作名和参数两组数组表示调用过程，构造和插入对应 null。",
+  "approaches": [
+    {
+      "name": "延迟搬运",
+      "time": "均摊 O(1)",
+      "space": "O(n)",
+      "summary": "入队只压入写入栈，读队首时若取出栈为空，才一次性搬运。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "入队时整理",
+      "time": "入队 O(n)，其余 O(1)",
+      "space": "O(n)",
+      "summary": "先把旧元素搬走，将新元素放到栈底后移回旧元素，让队首始终在栈顶。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

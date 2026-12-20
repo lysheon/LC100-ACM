@@ -1,0 +1,24 @@
+{
+  "core": [
+    {"args":["aab"],"expected":[["a","a","b"],["aa","b"]]},
+    {"args":["a"],"expected":[["a"]]},
+    {"args":["ab"],"expected":[["a","b"]]},
+    {"args":["racecar"],"expected":[["r","a","c","e","c","a","r"],["r","a","cec","a","r"],["r","aceca","r"],["racecar"]]},
+    {"args":["cdd"],"expected":[["c","d","d"],["c","dd"]]},
+    {"args":["aaaa"],"expected":[["aaaa"],["a","aaa"],["aa","aa"],["a","a","aa"],["aaa","a"],["a","aa","a"],["aa","a","a"],["a","a","a","a"]]},
+    {"args":["abcd"],"expected":[["a","b","c","d"]]},
+    {"args":["noon"],"expected":[["noon"],["n","oo","n"],["n","o","o","n"]]},
+    {"args":["cacccbbacbc"],"expected":[["c","a","ccc","bb","a","cbc"],["cac","cc","bb","a","cbc"],["c","a","c","cc","bb","a","cbc"],["c","a","cc","c","bb","a","cbc"],["cac","c","c","bb","a","cbc"],["c","a","c","c","c","bb","a","cbc"],["c","a","ccc","b","b","a","cbc"],["cac","cc","b","b","a","cbc"],["c","a","c","cc","b","b","a","cbc"],["c","a","cc","c","b","b","a","cbc"],["cac","c","c","b","b","a","cbc"],["c","a","c","c","c","b","b","a","cbc"],["c","a","ccc","bb","a","c","b","c"],["cac","cc","bb","a","c","b","c"],["c","a","c","cc","bb","a","c","b","c"],["c","a","cc","c","bb","a","c","b","c"],["cac","c","c","bb","a","c","b","c"],["c","a","c","c","c","bb","a","c","b","c"],["c","a","ccc","b","b","a","c","b","c"],["cac","cc","b","b","a","c","b","c"],["c","a","c","cc","b","b","a","c","b","c"],["c","a","cc","c","b","b","a","c","b","c"],["cac","c","c","b","b","a","c","b","c"],["c","a","c","c","c","b","b","a","c","b","c"]]}
+  ],
+  "acm": [
+    {"input":"aab\n","output":"a a b\naa b\n"},
+    {"input":"a\n","output":"a\n"},
+    {"input":"ab\n","output":"a b\n"},
+    {"input":"racecar\n","output":"r a c e c a r\nr a cec a r\nr aceca r\nracecar\n"},
+    {"input":"cdd\n","output":"c d d\nc dd\n"},
+    {"input":"aaaa\n","output":"a a a a\na a aa\na aa a\na aaa\naa a a\naa aa\naaa a\naaaa\n"},
+    {"input":"abcd\n","output":"a b c d\n"},
+    {"input":"noon\n","output":"n o o n\nn oo n\nnoon\n"},
+    {"input":"cacccbbacbc\n","output":"c a c c c b b a c b c\nc a c c c b b a cbc\nc a c c c bb a c b c\nc a c c c bb a cbc\nc a c cc b b a c b c\nc a c cc b b a cbc\nc a c cc bb a c b c\nc a c cc bb a cbc\nc a cc c b b a c b c\nc a cc c b b a cbc\nc a cc c bb a c b c\nc a cc c bb a cbc\nc a ccc b b a c b c\nc a ccc b b a cbc\nc a ccc bb a c b c\nc a ccc bb a cbc\ncac c c b b a c b c\ncac c c b b a cbc\ncac c c bb a c b c\ncac c c bb a cbc\ncac cc b b a c b c\ncac cc b b a cbc\ncac cc bb a c b c\ncac cc bb a cbc\n"}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "requirement": "给定严格递增的整数数组 nums 和目标值 target，返回目标所在的下标（从 0 开始），未找到则返回 −1。要求时间复杂度为 O(log n)。",
+  "approaches": [
+    {
+      "name": "闭区间二分",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "summary": "在候选区间中点比较，命中就返回，否则排除中点及无解一侧。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "寻找左边界",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "summary": "用半开区间定位第一个不小于目标的下标，再检查相等性。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

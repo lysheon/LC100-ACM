@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "迭代 + 哑节点原地交换",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "summary": "维护前驱指针 `prev`，每次检查后续是否存在两个节点 `a, b`，按三步改写指针完成两两交换并推进 `prev = a`。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "递归两两交换",
+      "time": "O(n)",
+      "space": "O(n)（递归栈）",
+      "optimal": false,
+      "summary": "交换当前一对节点 `(head, new_head)`，让 `head.next` 指向剩余链表的递归结果，逻辑清晰但消耗线性栈空间。",
+      "file": "approach-2.py"
+    }
+  ]
+}

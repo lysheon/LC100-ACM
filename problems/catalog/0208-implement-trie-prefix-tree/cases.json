@@ -1,0 +1,18 @@
+{
+  "core": [
+    {"ops":["Trie","insert","search","search","startsWith","insert","search"],"params":[[],["apple"],["apple"],["app"],["app"],["app"],["app"]],"expected":[null,null,true,false,true,null,true]},
+    {"ops":["Trie","insert","startsWith","search","startsWith","search"],"params":[[],["hello"],["hell"],["hell"],["helloa"],["hello"]],"expected":[null,null,true,false,false,true]},
+    {"ops":["Trie","search","startsWith","insert","search","startsWith","startsWith"],"params":[[],["a"],["a"],["a"],["a"],["a"],["ab"]],"expected":[null,false,false,null,true,true,false]},
+    {"ops":["Trie","insert","insert","search","search","startsWith","insert","search","search"],"params":[[],["abc"],["abd"],["abc"],["abe"],["ab"],["ab"],["ab"],["abcd"]],"expected":[null,null,null,true,false,true,null,true,false]},
+    {"ops":["Trie","insert","insert","search","startsWith","search"],"params":[[],["code"],["code"],["code"],["cod"],["coding"]],"expected":[null,null,null,true,true,false]},
+    {"ops":["Trie","startsWith","insert","insert","search","search","startsWith","startsWith","insert","search"],"params":[[],["x"],["app"],["apple"],["app"],["appl"],["app"],["apple"],["apple"],["apple"]],"expected":[null,false,null,null,true,false,true,true,null,true]}
+  ],
+  "acm": [
+    {"input":"7\nTrie\ninsert apple\nsearch apple\nsearch app\nstartsWith app\ninsert app\nsearch app\n","output":"null\nnull\ntrue\nfalse\ntrue\nnull\ntrue\n"},
+    {"input":"6\nTrie\ninsert hello\nstartsWith hell\nsearch hell\nstartsWith helloa\nsearch hello\n","output":"null\nnull\ntrue\nfalse\nfalse\ntrue\n"},
+    {"input":"7\nTrie\nsearch a\nstartsWith a\ninsert a\nsearch a\nstartsWith a\nstartsWith ab\n","output":"null\nfalse\nfalse\nnull\ntrue\ntrue\nfalse\n"},
+    {"input":"9\nTrie\ninsert abc\ninsert abd\nsearch abc\nsearch abe\nstartsWith ab\ninsert ab\nsearch ab\nsearch abcd\n","output":"null\nnull\nnull\ntrue\nfalse\ntrue\nnull\ntrue\nfalse\n"},
+    {"input":"6\nTrie\ninsert code\ninsert code\nsearch code\nstartsWith cod\nsearch coding\n","output":"null\nnull\nnull\ntrue\ntrue\nfalse\n"},
+    {"input":"10\nTrie\nstartsWith x\ninsert app\ninsert apple\nsearch app\nsearch appl\nstartsWith app\nstartsWith apple\ninsert apple\nsearch apple\n","output":"null\nfalse\nnull\nnull\ntrue\nfalse\ntrue\ntrue\nnull\ntrue\n"}
+  ]
+}

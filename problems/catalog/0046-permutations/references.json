@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "permutations",
+  "articles": [
+    {
+      "id": 2079585,
+      "slug": "hui-su-bu-hui-xie-tao-lu-zai-ci-jing-que-6hrh",
+      "title": "【视频】回溯不会写？套路在此！精确计算搜索树的节点个数！（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 6118
+    },
+    {
+      "id": 9914,
+      "slug": "hui-su-suan-fa-python-dai-ma-java-dai-ma-by-liweiw",
+      "title": "回溯算法入门级详解 + 练习（持续更新）",
+      "author": "liweiwei1419",
+      "votes": 5318
+    },
+    {
+      "id": 218275,
+      "slug": "quan-pai-lie-by-leetcode-solution-2",
+      "title": "全排列",
+      "author": "力扣官方题解",
+      "votes": 880
+    }
+  ]
+}

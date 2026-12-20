@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "min-stack",
+  "articles": [
+    {
+      "id": 2974438,
+      "slug": "ben-zhi-shi-wei-hu-qian-zhui-zui-xiao-zh-x0g8",
+      "title": "两种方法：保存前缀最小值 / 保存差值，不用辅助栈（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 994
+    },
+    {
+      "id": 242861,
+      "slug": "zui-yi-dong-yi-ge-zhan-tong-shi-bao-cun-dang-qian-",
+      "title": "一个栈同时保存当前值和栈内最小值",
+      "author": "负雪明烛",
+      "votes": 707
+    },
+    {
+      "id": 42521,
+      "slug": "xiang-xi-tong-su-de-si-lu-fen-xi-duo-jie-fa-by-38",
+      "title": "详细通俗的思路分析，多解法",
+      "author": "windliang",
+      "votes": 664
+    }
+  ]
+}

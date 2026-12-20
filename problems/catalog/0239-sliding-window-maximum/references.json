@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "sliding-window-maximum",
+  "articles": [
+    {
+      "id": 2499715,
+      "slug": "shi-pin-yi-ge-shi-pin-miao-dong-dan-diao-ezj6",
+      "title": "降本增笑，秒懂单调队列！附题单！（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1041
+    },
+    {
+      "id": 543426,
+      "slug": "hua-dong-chuang-kou-zui-da-zhi-by-leetco-ki6m",
+      "title": "滑动窗口最大值",
+      "author": "力扣官方题解",
+      "votes": 867
+    },
+    {
+      "id": 2361228,
+      "slug": "239-hua-dong-chuang-kou-zui-da-zhi-dan-d-u6h0",
+      "title": "239. 滑动窗口最大值（单调队列，清晰图解）",
+      "author": "Krahets",
+      "votes": 564
+    }
+  ]
+}

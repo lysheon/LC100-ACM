@@ -1,0 +1,23 @@
+{
+  "requirement": "最优目标：单调栈一次遍历，时间复杂度 O(n)",
+  "approaches": [
+    {
+      "name": "单调递减栈（存待匹配下标）",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "栈中存放尚未遇到更高温度的日期下标（对应温度单调不增）；遇到更高温度时循环弹栈并结算天数差 `i - idx`。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "倒序利用已算结果跳跃（O(1) 额外空间）",
+      "time": "O(n)",
+      "space": "O(1)（不计输出）",
+      "optimal": false,
+      "meetsRequirement": true,
+      "summary": "从右向左遍历，若右侧 `j` 温度不够高则直接借助 `ans[j]` 跳到下一个更高温度处，省去显式栈空间。",
+      "file": "approach-2.py"
+    }
+  ]
+}

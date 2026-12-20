@@ -1,0 +1,26 @@
+{
+  "core": [
+    {"args":["1.2","1.10"],"expected":-1},
+    {"args":["1.01","1.001"],"expected":0},
+    {"args":["1.0.0","1"],"expected":0},
+    {"args":["2","1.99"],"expected":1},
+    {"args":["0","0.0.1"],"expected":-1},
+    {"args":["1.11.0","1.2.9"],"expected":1},
+    {"args":["0.00.1","0.0.1"],"expected":0},
+    {"args":["1","1"],"expected":0},
+    {"args":["1.0.1","1"],"expected":1},
+    {"args":["1.2147483647","1.21"],"expected":1}
+  ],
+  "acm": [
+    {"input":"1.2\n1.10\n","output":"-1\n"},
+    {"input":"1.01\n1.001\n","output":"0\n"},
+    {"input":"1.0.0\n1\n","output":"0\n"},
+    {"input":"2\n1.99\n","output":"1\n"},
+    {"input":"0\n0.0.1\n","output":"-1\n"},
+    {"input":"1.11.0\n1.2.9\n","output":"1\n"},
+    {"input":"0.00.1\n0.0.1\n","output":"0\n"},
+    {"input":"1\n1\n","output":"0\n"},
+    {"input":"1.0.1\n1\n","output":"1\n"},
+    {"input":"1.2147483647\n1.21\n","output":"1\n"}
+  ]
+}

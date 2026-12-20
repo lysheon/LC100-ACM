@@ -1,0 +1,6 @@
+[
+  "普通二分只能找到某个 target；要得到完整区间，应分别定位第一个不小于 target 和第一个大于 target 的位置。",
+  "执行两次左闭右开的边界二分：lower_bound(target) 给左端，upper_bound(target)-1 给右端。",
+  "第一轮 nums[mid]<target 时移动 lo，否则移动 hi；验证左端确实等于 target 后，第二轮改为 nums[mid]<=target 时移动 lo。",
+  "空数组或左边界越界要先返回 -1 -1；ACM 的 n=0 时数组行为空，必须按 n 判断后再解析。"
+]

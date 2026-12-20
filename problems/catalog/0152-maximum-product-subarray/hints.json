@@ -1,0 +1,6 @@
+[
+  "负数会让乘积的大小关系反转：此前最小（最负）的乘积乘以负数后可能成为最大值，因此只记录最大乘积会遗漏答案。",
+  "使用动态规划同时维护以当前位置结尾的最大乘积 maxEnd 和最小乘积 minEnd，并用全局 ans 记录所有 maxEnd 的最大值。",
+  "初始化 ans、maxEnd、minEnd 为 nums[0]；依次处理 x，若 x < 0 先交换 maxEnd 与 minEnd，再更新 maxEnd = max(x, maxEnd * x)、minEnd = min(x, minEnd * x)，最后更新 ans。",
+  "数组非空，初值必须取首元素以正确处理单个负数；遇到 0 时状态会自然重置为 0。ACM 模式先读取 n 和第二行的 n 个整数，最后只输出 ans。"
+]

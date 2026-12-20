@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "flatten-binary-tree-to-linked-list",
+  "articles": [
+    {
+      "id": 2992172,
+      "slug": "liang-chong-fang-fa-tou-cha-fa-fen-zhi-p-h9bg",
+      "title": "两种方法：头插法/分治（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1673
+    },
+    {
+      "id": 17274,
+      "slug": "xiang-xi-tong-su-de-si-lu-fen-xi-duo-jie-fa-by--26",
+      "title": "详细通俗的思路分析，多解法",
+      "author": "windliang",
+      "votes": 1400
+    },
+    {
+      "id": 218689,
+      "slug": "114-er-cha-shu-zhan-kai-wei-lian-biao-by-ming-zhi-",
+      "title": "114. 二叉树展开为链表",
+      "author": "明知山有虎？",
+      "votes": 505
+    }
+  ]
+}

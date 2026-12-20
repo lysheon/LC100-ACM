@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "lowest-common-ancestor-of-a-binary-tree",
+  "articles": [
+    {
+      "id": 2023872,
+      "slug": "fen-lei-tao-lun-luan-ru-ma-yi-ge-shi-pin-2r95",
+      "title": "【视频讲解】简洁写法（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 2964
+    },
+    {
+      "id": 240096,
+      "slug": "236-er-cha-shu-de-zui-jin-gong-gong-zu-xian-hou-xu",
+      "title": "236. 二叉树的最近公共祖先（DFS ，清晰图解）",
+      "author": "Krahets",
+      "votes": 2933
+    },
+    {
+      "id": 93282,
+      "slug": "c-jing-dian-di-gui-si-lu-fei-chang-hao-li-jie-shi-",
+      "title": "【C++ 经典递归】思路非常好理解  时间复杂度 O(n), 空间复杂度 O(n)",
+      "author": "Moment",
+      "votes": 721
+    }
+  ]
+}

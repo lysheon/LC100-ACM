@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "partition-equal-subset-sum",
+  "articles": [
+    {
+      "id": 2785266,
+      "slug": "0-1-bei-bao-cong-ji-yi-hua-sou-suo-dao-d-ev76",
+      "title": "三种写法：记忆化搜索 / 递推 / bitset 优化（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1736
+    },
+    {
+      "id": 13059,
+      "slug": "0-1-bei-bao-wen-ti-xiang-jie-zhen-dui-ben-ti-de-yo",
+      "title": "动态规划（转换为 0-1 背包问题，Java，最后有类似问题列表）",
+      "author": "liweiwei1419",
+      "votes": 1533
+    },
+    {
+      "id": 442320,
+      "slug": "fen-ge-deng-he-zi-ji-by-leetcode-solution",
+      "title": "分割等和子集",
+      "author": "力扣官方题解",
+      "votes": 586
+    }
+  ]
+}

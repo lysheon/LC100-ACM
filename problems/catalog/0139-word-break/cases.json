@@ -1,0 +1,26 @@
+{
+  "core": [
+    {"args":["leetcode",["leet","code"]],"expected":true},
+    {"args":["applepenapple",["apple","pen"]],"expected":true},
+    {"args":["catsandog",["cats","dog","sand","and","cat"]],"expected":false},
+    {"args":["aaaaaaa",["aaaa","aaa"]],"expected":true},
+    {"args":["a",["a"]],"expected":true},
+    {"args":["ab",["a"]],"expected":false},
+    {"args":["cars",["car","ca","rs"]],"expected":true},
+    {"args":["bb",["a","aa","aaa"]],"expected":false},
+    {"args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",["a","aa","aaa","aaaa","aaaaa","aaaaaa","aaaaaaa","aaaaaaaa"]],"expected":false},
+    {"args":["bcdhdedefhdeabfghabcddeabhdedecdfgcdbcdbcddeabccdabdeabcdeabcdefgcddeababcfgbcddebcddeffgdeffghdedefabcdeabcdabcbcdfgfgdeffgbcdabccdhdeabababc",["ab","abc","bcd","cd","de","def","fg","h"]],"expected":true}
+  ],
+  "acm": [
+    {"input":"leetcode\n2\nleet code\n","output":"true\n"},
+    {"input":"applepenapple\n2\napple pen\n","output":"true\n"},
+    {"input":"catsandog\n5\ncats dog sand and cat\n","output":"false\n"},
+    {"input":"aaaaaaa\n2\naaaa aaa\n","output":"true\n"},
+    {"input":"a\n1\na\n","output":"true\n"},
+    {"input":"ab\n1\na\n","output":"false\n"},
+    {"input":"cars\n3\ncar ca rs\n","output":"true\n"},
+    {"input":"bb\n3\na aa aaa\n","output":"false\n"},
+    {"input":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab\n8\na aa aaa aaaa aaaaa aaaaaa aaaaaaa aaaaaaaa\n","output":"false\n"},
+    {"input":"bcdhdedefhdeabfghabcddeabhdedecdfgcdbcdbcddeabccdabdeabcdeabcdefgcddeababcfgbcddebcddeffgdeffghdedefabcdeabcdabcbcdfgfgdeffgbcdabccdhdeabababc\n8\nab abc bcd cd de def fg h\n","output":"true\n"}
+  ]
+}

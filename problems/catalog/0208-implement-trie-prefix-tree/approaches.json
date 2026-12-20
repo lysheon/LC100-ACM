@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "字典子节点 Trie（推荐）",
+      "time": "O(L)（每次操作，L 为词长）",
+      "space": "O(总字符数)",
+      "optimal": true,
+      "summary": "每个节点用字典 `children` 按需存储字符分支，稀疏字符集下极省内存，且易于支持任意 Unicode 字符。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "定长 26 槽数组 Trie",
+      "time": "O(L)",
+      "space": "O(26 · 节点数)",
+      "optimal": false,
+      "summary": "针对纯小写英文字母使用长度为 26 的列表直接按 `ord(ch) - 97` 寻址，无哈希冲突，稠密前缀下访问速度稳定。",
+      "file": "approach-2.py"
+    }
+  ]
+}

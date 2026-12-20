@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "回溯 + 集合标记列与对角线",
+      "time": "O(n!)",
+      "space": "O(n)",
+      "optimal": true,
+      "summary": "按行放置皇后，用三个集合 `cols`、`diag1 (r - c)`、`diag2 (r + c)` 在 `O(1)` 时间内判断冲突，清晰高效。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "位运算加速回溯",
+      "time": "O(n!)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "用三个整数位掩码表示已被占用的列与两条斜线，用 `avail & -avail` 每次直接取出最低位的合法列，常数时间更小。",
+      "file": "approach-2.py"
+    }
+  ]
+}

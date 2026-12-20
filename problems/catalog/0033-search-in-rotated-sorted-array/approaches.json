@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：时间复杂度 O(log n)",
+  "approaches": [
+    {
+      "name": "线性扫描",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "直接遍历数组查找目标值，不利用旋转有序性质，不满足 `O(log n)` 要求。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "一次二分查找（判断有序半区）",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "每次取中点 `mid`，`[lo..mid]` 与 `[mid..hi]` 必有一侧完全有序；判断 `target` 是否落在有序区间内即可决定舍弃哪一半。",
+      "file": "approach-2.py"
+    }
+  ]
+}

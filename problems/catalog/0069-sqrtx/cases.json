@@ -1,0 +1,32 @@
+{
+  "core": [
+    {"args":[8],"expected":2},
+    {"args":[4],"expected":2},
+    {"args":[0],"expected":0},
+    {"args":[1],"expected":1},
+    {"args":[2],"expected":1},
+    {"args":[3],"expected":1},
+    {"args":[9],"expected":3},
+    {"args":[15],"expected":3},
+    {"args":[16],"expected":4},
+    {"args":[17],"expected":4},
+    {"args":[2147395599],"expected":46339},
+    {"args":[2147395600],"expected":46340},
+    {"args":[2147483647],"expected":46340}
+  ],
+  "acm": [
+    {"input":"8\n","output":"2\n"},
+    {"input":"4\n","output":"2\n"},
+    {"input":"0\n","output":"0\n"},
+    {"input":"1\n","output":"1\n"},
+    {"input":"2\n","output":"1\n"},
+    {"input":"3\n","output":"1\n"},
+    {"input":"9\n","output":"3\n"},
+    {"input":"15\n","output":"3\n"},
+    {"input":"16\n","output":"4\n"},
+    {"input":"17\n","output":"4\n"},
+    {"input":"2147395599\n","output":"46339\n"},
+    {"input":"2147395600\n","output":"46340\n"},
+    {"input":"2147483647\n","output":"46340\n"}
+  ]
+}

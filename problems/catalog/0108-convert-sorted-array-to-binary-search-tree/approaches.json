@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "分治递归（取中点作根）",
+      "time": "O(n)",
+      "space": "O(log n)（递归栈，不计输出）",
+      "optimal": true,
+      "summary": "有序数组的中点 `mid` 作为根节点可保证左右子树节点数相差不超过 1，递归构建左右半区间即可得到高度平衡 BST。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "显式栈迭代构建",
+      "time": "O(n)",
+      "space": "O(log n)",
+      "optimal": false,
+      "summary": "用栈保存 `(父节点, 是否左孩, l, r)`，按区间中点迭代创建节点并挂接，避免递归调用栈。",
+      "file": "approach-2.py"
+    }
+  ]
+}

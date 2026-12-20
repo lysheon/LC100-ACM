@@ -1,0 +1,22 @@
+{
+  "core": [
+    {"ops":["MyQueue","push","push","peek","pop","empty"],"params":[[],[1],[2],[],[],[]],"expected":[null,null,null,1,1,false]},
+    {"ops":["MyQueue","empty","push","pop","empty"],"params":[[],[],[5],[],[]],"expected":[null,true,null,5,true]},
+    {"ops":["MyQueue","push","push","push","peek","peek","push","pop","push","pop","pop","pop","peek","empty","pop","empty"],"params":[[],[1],[2],[3],[],[],[4],[],[5],[],[],[],[],[],[],[]],"expected":[null,null,null,null,1,1,null,1,null,2,3,4,5,false,5,true]},
+    {"ops":["MyQueue","push","push","pop","peek","pop","empty"],"params":[[],[9],[9],[],[],[],[]],"expected":[null,null,null,9,9,9,true]},
+    {"ops":["MyQueue","push","empty","push","pop","push","peek","pop","pop"],"params":[[],[3],[],[1],[],[4],[],[],[]],"expected":[null,null,false,null,3,null,1,1,4]},
+    {"ops":["MyQueue","push","push","push","push","push","push","push","push","push","pop","pop","pop","pop","pop","pop","pop","pop","pop","empty"],"params":[[],[1],[2],[3],[4],[5],[6],[7],[8],[9],[],[],[],[],[],[],[],[],[],[]],"expected":[null,null,null,null,null,null,null,null,null,null,1,2,3,4,5,6,7,8,9,true]},
+    {"ops":["MyQueue","push","push"],"params":[[],[2],[1]],"expected":[null,null,null]},
+    {"ops":["MyQueue","empty","empty"],"params":[[],[],[]],"expected":[null,true,true]}
+  ],
+  "acm": [
+    {"input":"5\npush 1\npush 2\npeek\npop\nempty\n","output":"1\n1\nfalse\n"},
+    {"input":"4\nempty\npush 5\npop\nempty\n","output":"true\n5\ntrue\n"},
+    {"input":"15\npush 1\npush 2\npush 3\npeek\npeek\npush 4\npop\npush 5\npop\npop\npop\npeek\nempty\npop\nempty\n","output":"1\n1\n1\n2\n3\n4\n5\nfalse\n5\ntrue\n"},
+    {"input":"6\npush 9\npush 9\npop\npeek\npop\nempty\n","output":"9\n9\n9\ntrue\n"},
+    {"input":"8\npush 3\nempty\npush 1\npop\npush 4\npeek\npop\npop\n","output":"false\n3\n1\n1\n4\n"},
+    {"input":"19\npush 1\npush 2\npush 3\npush 4\npush 5\npush 6\npush 7\npush 8\npush 9\npop\npop\npop\npop\npop\npop\npop\npop\npop\nempty\n","output":"1\n2\n3\n4\n5\n6\n7\n8\n9\ntrue\n"},
+    {"input":"2\npush 2\npush 1\n","output":"\n"},
+    {"input":"2\nempty\nempty\n","output":"true\ntrue\n"}
+  ]
+}

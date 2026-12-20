@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "jump-game",
+  "articles": [
+    {
+      "id": 2798996,
+      "slug": "liang-chong-li-jie-fang-shi-wei-hu-zui-y-q67s",
+      "title": "两种理解方式：维护最右可达位置/合并区间（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 2397
+    },
+    {
+      "id": 24322,
+      "slug": "55-by-ikaruga",
+      "title": "【跳跃游戏】别想那么多，就挨着跳吧",
+      "author": "Ikaruga",
+      "votes": 2181
+    },
+    {
+      "id": 203549,
+      "slug": "tiao-yue-you-xi-by-leetcode-solution",
+      "title": "跳跃游戏",
+      "author": "力扣官方题解",
+      "votes": 572
+    }
+  ]
+}

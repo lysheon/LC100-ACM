@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "balanced-binary-tree",
+  "articles": [
+    {
+      "id": 2015068,
+      "slug": "ru-he-ling-huo-yun-yong-di-gui-lai-kan-s-c3wj",
+      "title": "【视频】如何灵活运用递归？（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 698
+    },
+    {
+      "id": 8737,
+      "slug": "balanced-binary-tree-di-gui-fang-fa-by-jin40789108",
+      "title": "110. 平衡二叉树（先序或后序遍历，清晰图解）",
+      "author": "Krahets",
+      "votes": 540
+    },
+    {
+      "id": 377216,
+      "slug": "ping-heng-er-cha-shu-by-leetcode-solution",
+      "title": "平衡二叉树",
+      "author": "力扣官方题解",
+      "votes": 318
+    }
+  ]
+}

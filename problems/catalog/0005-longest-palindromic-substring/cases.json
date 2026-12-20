@@ -1,0 +1,26 @@
+{
+  "core": [
+    {"args":["babad"],"expected":["bab","aba"]},
+    {"args":["cbbd"],"expected":["bb"]},
+    {"args":["a"],"expected":["a"]},
+    {"args":["ac"],"expected":["a","c"]},
+    {"args":["aaaa"],"expected":["aaaa"]},
+    {"args":[""],"expected":[""]},
+    {"args":["ab"],"expected":["a","b"]},
+    {"args":["abccba"],"expected":["abccba"]},
+    {"args":["abcba"],"expected":["abcba"]},
+    {"args":["edddcdbacdddcacceaaceebeabbcbdadddbabbdccdaccebceaeaaceeebdaccbbbdbdbdebadaccebbeaeaddbadcdccabceaaededdbcabdccaeaddbbdbddcaabbcabcbcbadeabdbbebcbeacbaecacbcebbedcdceaabddccecbeebeaaaaddeeabddebaddcec"],"expected":["abcbcba","acdddca"]}
+  ],
+  "acm": [
+    {"input":"cbbd\n","output":"bb\n"},
+    {"input":"aaaa\n","output":"aaaa\n"},
+    {"input":"a\n","output":"a\n"},
+    {"input":"aacabdkacaa\n","output":"aca\n"},
+    {"input":"\n","output":"\n"},
+    {"input":"abcdedcba\n","output":"abcdedcba\n"},
+    {"input":"abccba\n","output":"abccba\n"},
+    {"input":"abcba\n","output":"abcba\n"},
+    {"input":"bananas\n","output":"anana\n"},
+    {"input":"dbcbbdcbcacbdbabcabccbacbadddabcddaabddddaddcdaaabcddacdcbdbdadadaaaccdaaddadcabbcadcdabcbbaadcddabdaaddadacdbaadcdacadb\n","output":"abcabccbacba\n"}
+  ]
+}

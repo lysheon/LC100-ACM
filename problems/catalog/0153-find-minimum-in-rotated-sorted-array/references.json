@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "find-minimum-in-rotated-sorted-array",
+  "articles": [
+    {
+      "id": 1987499,
+      "slug": "by-endlesscheng-owgd",
+      "title": "和最后一个数比大小，简洁二分（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1417
+    },
+    {
+      "id": 126635,
+      "slug": "er-fen-cha-zhao-wei-shi-yao-zuo-you-bu-dui-cheng-z",
+      "title": "二分查找：为什么左右不对称？只比较mid与right的原因（C++, Java, Python3）",
+      "author": "armeria",
+      "votes": 1284
+    },
+    {
+      "id": 698479,
+      "slug": "xun-zhao-xuan-zhuan-pai-xu-shu-zu-zhong-5irwp",
+      "title": "寻找旋转排序数组中的最小值",
+      "author": "力扣官方题解",
+      "votes": 334
+    }
+  ]
+}

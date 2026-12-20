@@ -1,0 +1,23 @@
+{
+  "requirement": "最优目标：addNum O(log n)，findMedian O(1)",
+  "approaches": [
+    {
+      "name": "有序列表二分插入（insort）",
+      "time": "addNum O(n) / findMedian O(1)",
+      "space": "O(n)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "用 `bisect.insort` 维持列表有序，`findMedian` 直接取中位数。写法最简单，但数组插入移动耗时 `O(n)`。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "对顶双堆（大顶堆 + 小顶堆）",
+      "time": "addNum O(log n) / findMedian O(1)",
+      "space": "O(n)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "`small` 用存相反数模拟大顶堆保存较小一半，`large` 用小顶堆保存较大一半，始终保持两堆大小相等或 `large` 多 1 个，中位数 `O(1)` 可得。",
+      "file": "approach-2.py"
+    }
+  ]
+}

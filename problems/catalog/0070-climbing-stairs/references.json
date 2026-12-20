@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "climbing-stairs",
+  "articles": [
+    {
+      "id": 2560716,
+      "slug": "jiao-ni-yi-bu-bu-si-kao-dong-tai-gui-hua-7zm1",
+      "title": "教你一步步思考动态规划：从记忆化搜索到递推到矩阵快速幂（Python/Java/C++/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1143
+    },
+    {
+      "id": 286022,
+      "slug": "pa-lou-ti-by-leetcode-solution",
+      "title": "爬楼梯",
+      "author": "力扣官方题解",
+      "votes": 958
+    },
+    {
+      "id": 9983,
+      "slug": "hua-jie-suan-fa-70-pa-lou-ti-by-guanpengchn",
+      "title": "画解算法：70. 爬楼梯",
+      "author": "画手大鹏",
+      "votes": 323
+    }
+  ]
+}

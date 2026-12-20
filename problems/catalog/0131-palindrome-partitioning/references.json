@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "palindrome-partitioning",
+  "articles": [
+    {
+      "id": 2059414,
+      "slug": "hui-su-bu-hui-xie-tao-lu-zai-ci-pythonja-fues",
+      "title": "【视频】回溯不会写？套路在此！（Python/Java/C++/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 748
+    },
+    {
+      "id": 54233,
+      "slug": "hui-su-you-hua-jia-liao-dong-tai-gui-hua-by-liweiw",
+      "title": "回溯算法、优化（使用动态规划预处理数组）",
+      "author": "liweiwei1419",
+      "votes": 518
+    },
+    {
+      "id": 639633,
+      "slug": "fen-ge-hui-wen-chuan-by-leetcode-solutio-6jkv",
+      "title": "分割回文串",
+      "author": "力扣官方题解",
+      "votes": 313
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "partition-labels",
+  "articles": [
+    {
+      "id": 2806706,
+      "slug": "ben-zhi-shi-he-bing-qu-jian-jian-ji-xie-ygsn8",
+      "title": "本质是合并区间，简洁写法（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 658
+    },
+    {
+      "id": 455898,
+      "slug": "python-jiu-zhe-quan-guo-zui-cai-you-hua-dai-ma-by-",
+      "title": "Python 就这？！ 【全国最菜优化代码】",
+      "author": "Flying_Du",
+      "votes": 492
+    },
+    {
+      "id": 455703,
+      "slug": "hua-fen-zi-mu-qu-jian-by-leetcode-solution",
+      "title": "划分字母区间",
+      "author": "力扣官方题解",
+      "votes": 337
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "longest-valid-parentheses",
+  "articles": [
+    {
+      "id": 3843096,
+      "slug": "on-chai-zha-dan-tong-guo-li-zi-fa-ming-s-lb5s",
+      "title": "栈 + 配对标记 + O(1) 空间优化（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1414
+    },
+    {
+      "id": 314683,
+      "slug": "zui-chang-you-xiao-gua-hao-by-leetcode-solution",
+      "title": "最长有效括号",
+      "author": "力扣官方题解",
+      "votes": 1250
+    },
+    {
+      "id": 206995,
+      "slug": "dong-tai-gui-hua-si-lu-xiang-jie-c-by-zhanganan042",
+      "title": "动态规划思路详解（C++）——32.最长有效括号",
+      "author": "zhanganan0425",
+      "votes": 799
+    }
+  ]
+}

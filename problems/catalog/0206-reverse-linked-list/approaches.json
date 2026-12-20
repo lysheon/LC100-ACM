@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "三指针原地迭代反转",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "summary": "维护 `prev` 和 `cur`，每步暂存 `nxt = cur.next`，将 `cur.next` 指回 `prev` 再双双前移，常数空间最优。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "递归反转",
+      "time": "O(n)",
+      "space": "O(n)（递归栈）",
+      "optimal": false,
+      "summary": "假设 `head.next` 之后已反转完成，只需令 `head.next.next = head` 并断开 `head.next = None`。",
+      "file": "approach-2.py"
+    }
+  ]
+}

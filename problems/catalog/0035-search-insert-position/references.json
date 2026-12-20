@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "search-insert-position",
+  "articles": [
+    {
+      "id": 2023391,
+      "slug": "er-fen-cha-zhao-zong-shi-xie-bu-dui-yi-g-nq23",
+      "title": "二分查找总是写不对？一个视频讲透！（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 3666
+    },
+    {
+      "id": 10969,
+      "slug": "te-bie-hao-yong-de-er-fen-cha-fa-fa-mo-ban-python",
+      "title": "（干货满满）尽可能讲到大家对于二分查找可能遇到的问题，结尾有题单（Java）",
+      "author": "liweiwei1419",
+      "votes": 3311
+    },
+    {
+      "id": 8017,
+      "slug": "hua-jie-suan-fa-35-sou-suo-cha-ru-wei-zhi-by-guanp",
+      "title": "画解算法：35. 搜索插入位置",
+      "author": "画手大鹏",
+      "votes": 375
+    }
+  ]
+}

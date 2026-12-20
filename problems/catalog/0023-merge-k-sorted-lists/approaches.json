@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "最小堆（优先队列）多路归并",
+      "time": "O(N log k)",
+      "space": "O(k)",
+      "optimal": true,
+      "summary": "将 `k` 条链表的头节点放入小顶堆（附带唯一序号避免节点直接比较），每次弹出最小值并将其 `next` 入堆。适合流式/多路归并场景。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "分治两两归并",
+      "time": "O(N log k)",
+      "space": "O(log k)（递归栈）",
+      "optimal": true,
+      "summary": "像归并排序一样将 `k` 条链表两两合并，共合并 `log k` 轮，无需额外堆结构，常数开销通常比优先队列更小。",
+      "file": "approach-2.py"
+    }
+  ]
+}

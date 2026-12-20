@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "rotate-image",
+  "articles": [
+    {
+      "id": 3655166,
+      "slug": "shu-xue-ben-zhi-liang-ci-fan-zhuan-deng-aon4a",
+      "title": "数学本质：两次翻转等于一次旋转（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1345
+    },
+    {
+      "id": 526980,
+      "slug": "xuan-zhuan-tu-xiang-by-leetcode-solution-vu3m",
+      "title": "旋转图像",
+      "author": "力扣官方题解",
+      "votes": 989
+    },
+    {
+      "id": 1228078,
+      "slug": "48-xuan-zhuan-tu-xiang-fu-zhu-ju-zhen-yu-jobi",
+      "title": "48. 旋转图像（辅助矩阵 / 原地修改，清晰图解）",
+      "author": "Krahets",
+      "votes": 620
+    }
+  ]
+}

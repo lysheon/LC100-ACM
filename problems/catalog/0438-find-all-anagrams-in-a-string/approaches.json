@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "定长滑动窗口 + 26 字母数组比较",
+      "time": "O(n · 26) = O(n)",
+      "space": "O(26) = O(1)",
+      "optimal": false,
+      "summary": "维护长度为 `len(p)` 的窗口频次数组，每滑动一步增减两端字符计数并与目标频次数组直接比较。代码清晰不易出错。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "滑动窗口 + 差异计数 differ（O(1) 判定）",
+      "time": "O(n + |Σ|)",
+      "space": "O(|Σ|)",
+      "optimal": true,
+      "summary": "用单数组 `diff` 记录窗口与 `p` 的频次差，并用变量 `differ` 统计非零槽位数；每步只维护出入两个字符，无需每次比较 26 长度数组。",
+      "file": "approach-2.py"
+    }
+  ]
+}

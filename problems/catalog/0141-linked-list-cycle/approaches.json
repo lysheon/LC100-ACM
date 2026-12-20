@@ -1,0 +1,23 @@
+{
+  "requirement": "进阶要求：使用 O(1) 常量内存解决",
+  "approaches": [
+    {
+      "name": "哈希集合判重",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "边遍历边将节点引用存入集合，若再次遇到已存节点则有环。思路最直接但消耗 `O(n)` 空间。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "Floyd 快慢双指针（龟兔赛跑）",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "慢指针每次走 1 步、快指针每次走 2 步：无环时快指针先抵达 `None`；有环时二者必在环内相遇，空间严格 `O(1)`。",
+      "file": "approach-2.py"
+    }
+  ]
+}

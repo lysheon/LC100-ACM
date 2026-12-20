@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：线性时间复杂度 O(n)，且不使用额外空间 O(1)",
+  "approaches": [
+    {
+      "name": "哈希表计数",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "统计每个数字出现次数，返回频次为 1 的元素。直观但使用了 `O(n)` 额外空间。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "全部元素按位异或",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "利用异或性质 `a ^ a = 0`、`a ^ 0 = a` 及交换结合律，所有成对数字两两抵消，最终异或和即为唯一落单的数字。",
+      "file": "approach-2.py"
+    }
+  ]
+}

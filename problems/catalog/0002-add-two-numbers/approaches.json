@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "迭代模拟竖式加法",
+      "time": "O(max(m, n))",
+      "space": "O(1)（不计返回链表）",
+      "optimal": true,
+      "summary": "用哑节点统一头节点处理，同步遍历两条链表并维护进位 `carry`，直到两条链表均走完且进位为 0。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "递归逐位相加",
+      "time": "O(max(m, n))",
+      "space": "O(max(m, n))（递归栈）",
+      "optimal": false,
+      "summary": "将当前节点与进位作为递归参数，每次构建当前位节点并递归生成 `next`。代码简洁，但需要额外的递归栈空间。",
+      "file": "approach-2.py"
+    }
+  ]
+}

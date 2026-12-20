@@ -1,0 +1,23 @@
+{
+  "requirement": "给定非负整数 x，求它的平方根向下取整的结果。请自行实现，不使用开方、幂函数或分数次幂。",
+  "approaches": [
+    {
+      "name": "二分最后可行值",
+      "time": "O(log x)",
+      "space": "O(1)",
+      "summary": "寻找平方不超过 x 的最大整数，中点从 1 起取。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "整数牛顿迭代",
+      "time": "O(log x) 上界",
+      "space": "O(1)",
+      "summary": "从 x 出发，反复取当前估计与商的平均值，直到不再大于平方根。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

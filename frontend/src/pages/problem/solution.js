@@ -1,7 +1,7 @@
 import { loadSolutionGuide } from '../../components/solution-guide.js';
 import { renderTabbedCodeBlock } from '../../components/codeblock.js';
 import { md } from '../../utils/markdown.js';
-import { loadPySolutions } from '../../../../problems/py-solutions/index.js';
+import { loadPySolutions } from '../../../../problems/index.js';
 import { TARGET_SVG } from './icons.js';
 import { escapeHtml } from './format.js';
 

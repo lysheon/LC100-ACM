@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：时间复杂度 O(n)，且只使用常数级额外空间 O(1)",
+  "approaches": [
+    {
+      "name": "哈希集合查找",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "将所有正数放入集合，从 `1` 到 `n + 1` 依次检查首个未出现的正整数。时间线性，但使用了 `O(n)` 额外空间。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "原地哈希（置换归位）",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "答案必在 `[1, n + 1]` 之间。把每个满足 `1 <= x <= n` 的数交换到下标 `x - 1` 处，再扫描找出首个 `nums[i] != i + 1` 的位置。每个元素最多归位一次。",
+      "file": "approach-2.py"
+    }
+  ]
+}

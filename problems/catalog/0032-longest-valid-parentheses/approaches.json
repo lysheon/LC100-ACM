@@ -1,0 +1,28 @@
+{
+  "approaches": [
+    {
+      "name": "下标栈（哨兵法）",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "栈底放哨兵 `-1` 表示最近未匹配右括号位置；遇 `(` 压下标，遇 `)` 弹栈，若栈空则压当前下标作新边界，否则更新 `i - stack[-1]`。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "动态规划",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "summary": "`dp[i]` 表示以 `s[i]` 结尾的最长有效括号长度：仅当 `s[i] == \")\"` 时，分 `s[i-1] == \"(\"` 与 `s[i-1] == \")\"` 两种情况向前接续。",
+      "file": "approach-2.py"
+    },
+    {
+      "name": "左右双向计数扫描",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "summary": "从左到右统计左右括号数，`right > left` 时清零，`left == right` 时更新答案；再从右到左对称扫一遍补全左括号偏多的情况，空间降至 `O(1)`。",
+      "file": "approach-3.py"
+    }
+  ]
+}

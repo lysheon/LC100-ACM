@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "回溯 + used 标记数组",
+      "time": "O(n · n!)",
+      "space": "O(n)",
+      "optimal": true,
+      "summary": "用布尔数组 `used` 记录已选元素，每层枚举所有未使用元素加入 `path` 并递归，回溯时撤销标记。逻辑最清晰，易于扩展到含重复元素的全排列。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "原地交换回溯",
+      "time": "O(n · n!)",
+      "space": "O(n)（仅递归栈）",
+      "optimal": false,
+      "summary": "用下标 `first` 划分已固定前缀与待选后缀，依次将后缀元素交换到 `first` 位置并递归，省去 `used` 数组与 `path` 列表。",
+      "file": "approach-2.py"
+    }
+  ]
+}

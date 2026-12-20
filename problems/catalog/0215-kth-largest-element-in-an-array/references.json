@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "kth-largest-element-in-an-array",
+  "articles": [
+    {
+      "id": 3799769,
+      "slug": "on-kuai-su-xuan-ze-suan-fa-pythonjavaccg-lh7c",
+      "title": "O(n) 快速选择算法，附常见问题解答（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1346
+    },
+    {
+      "id": 19607,
+      "slug": "partitionfen-er-zhi-zhi-you-xian-dui-lie-java-dai",
+      "title": "快速选择 + 优先队列（Java）",
+      "author": "liweiwei1419",
+      "votes": 1048
+    },
+    {
+      "id": 2361969,
+      "slug": "215-shu-zu-zhong-de-di-k-ge-zui-da-yuan-d786p",
+      "title": "215. 数组中的第 K 个最大元素（分治，清晰图解）",
+      "author": "Krahets",
+      "votes": 817
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+[
+  "每组翻转前必须确认剩余节点至少有 k 个；不足一组的尾段必须保持原有连接和顺序。",
+  "先探测当前组的右开边界 tail，再用三指针反转区间 [head,tail)，并递归处理后续分组。",
+  "tail 连走 k 步若提前为空就返回 head；否则循环保存 next、反向 cur.next，结束后令原 head.next 接 reverseKGroup(tail,k)。",
+  "只能改 next 不能交换节点值，递归连接点是 tail 而非 tail.next；ACM 按 n、节点行、k 三部分读取并空格输出。"
+]

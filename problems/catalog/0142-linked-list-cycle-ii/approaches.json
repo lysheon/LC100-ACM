@@ -1,0 +1,23 @@
+{
+  "requirement": "进阶要求：使用 O(1) 空间解决此题",
+  "approaches": [
+    {
+      "name": "哈希集合记录访问节点",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "遍历链表并把节点存入集合，第一个重复出现的节点即为入环口。实现简单但需要 `O(n)` 空间。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "Floyd 快慢指针 + 数学推导找入口",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "快慢指针首次相遇后，将一指针重置回 `head`，两指针同速每次走 1 步，再次相遇处必为环入口（由 `a = c + (k-1)(b+c)` 保证）。",
+      "file": "approach-2.py"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "merge-intervals",
+  "articles": [
+    {
+      "id": 2798138,
+      "slug": "jian-dan-zuo-fa-yi-ji-wei-shi-yao-yao-zh-f2b3",
+      "title": "三种方法：排序 / 差分数组 / 扫描线（Python/Java/C++/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 992
+    },
+    {
+      "id": 204805,
+      "slug": "chi-jing-ran-yi-yan-miao-dong-by-sweetiee",
+      "title": "吃🐳！🤷‍♀️竟然一眼秒懂合并区间！",
+      "author": "Sweetiee 🍬",
+      "votes": 734
+    },
+    {
+      "id": 203562,
+      "slug": "he-bing-qu-jian-by-leetcode-solution",
+      "title": "合并区间",
+      "author": "力扣官方题解",
+      "votes": 682
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "requirement": "最优目标：时间复杂度 O(n)，空间复杂度 O(1) 双指针",
+  "approaches": [
+    {
+      "name": "前后缀最大值（动态规划）",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "预处理每个位置左侧最高柱 `left_max[i]` 与右侧最高柱 `right_max[i]`，位置 `i` 的接水量为 `min(left_max[i], right_max[i]) - height[i]`。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "单调递减栈（按行结算）",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "维护柱高单调递减的下标栈；遇到更高柱子时弹出凹槽底部 `mid`，与新栈顶及当前柱子围成一个横向水层累加面积。",
+      "file": "approach-2.py"
+    },
+    {
+      "name": "相向双指针（常数空间最优）",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "维护 `left_max` 与 `right_max`：当 `left_max < right_max` 时，左指针处的水位由较小的 `left_max` 唯一决定，直接结算并右移；反之结算右指针。",
+      "file": "approach-3.py"
+    }
+  ]
+}

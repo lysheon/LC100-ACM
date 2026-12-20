@@ -1,0 +1,24 @@
+{
+  "core": [
+    {"args":[[3,1,4,null,2],1],"expected":1},
+    {"args":[[5,3,6,2,4,null,null,1],3],"expected":3},
+    {"args":[[1],1],"expected":1},
+    {"args":[[4,2,6,1,3,5,7],7],"expected":7},
+    {"args":[[10,5,15,3,7,null,18,1,null,6,8],5],"expected":7},
+    {"args":[[5,4,null,3,null,2,null,1],1],"expected":1},
+    {"args":[[1,null,2,null,3,null,4],3],"expected":3},
+    {"args":[[2,0,3,null,1],2],"expected":1},
+    {"args":[[7464,345,7596,189,1070,7588,8124,39,296,530,1723,null,null,8118,8569,null,null,null,null,438,901,1206,5833,8061,null,8135,9877,null,null,717,null,1106,1383,3365,6167,7689,null,null,8364,8971,9989,null,768,null,null,1329,1491,1963,5564,5885,7314,null,null,null,8539,8747,9149,9924,null,null,null,null,null,null,null,1741,2874,3655,5806,null,6125,6860,null,null,null,8589,8868,null,9585,null,null,null,1872,2592,3213,3417,4782,5767,null,null,null,6452,7053,null,null,null,null,9344,9751,null,null,2206,2835,3100,3264,null,3639,4207,5015,5756,null,6395,6518,null,null,null,null,null,9763,null,2401,2706,null,2983,3157,3227,null,3471,null,4097,4222,4799,5114,null,null,6280,null,null,6568,null,null,2375,null,2630,2810,2961,2990,3121,null,null,null,null,null,3855,4206,null,4781,null,null,null,5457,null,null,null,null,null,null,null,null,null,null,null,2964,null,null,null,null,3751,4091,null,null,4701,null,null,null,null,null,null,3842,3896,null,4367,null,null,null,null,null,4281],26],"expected":2810}
+  ],
+  "acm": [
+    {"input":"5\n3 1 4 null 2\n1\n","output":"1\n"},
+    {"input":"8\n5 3 6 2 4 null null 1\n3\n","output":"3\n"},
+    {"input":"1\n1\n1\n","output":"1\n"},
+    {"input":"7\n4 2 6 1 3 5 7\n7\n","output":"7\n"},
+    {"input":"11\n10 5 15 3 7 null 18 1 null 6 8\n5\n","output":"7\n"},
+    {"input":"8\n5 4 null 3 null 2 null 1\n1\n","output":"1\n"},
+    {"input":"7\n1 null 2 null 3 null 4\n3\n","output":"3\n"},
+    {"input":"5\n2 0 3 null 1\n2\n","output":"1\n"},
+    {"input":"198\n7464 345 7596 189 1070 7588 8124 39 296 530 1723 null null 8118 8569 null null null null 438 901 1206 5833 8061 null 8135 9877 null null 717 null 1106 1383 3365 6167 7689 null null 8364 8971 9989 null 768 null null 1329 1491 1963 5564 5885 7314 null null null 8539 8747 9149 9924 null null null null null null null 1741 2874 3655 5806 null 6125 6860 null null null 8589 8868 null 9585 null null null 1872 2592 3213 3417 4782 5767 null null null 6452 7053 null null null null 9344 9751 null null 2206 2835 3100 3264 null 3639 4207 5015 5756 null 6395 6518 null null null null null 9763 null 2401 2706 null 2983 3157 3227 null 3471 null 4097 4222 4799 5114 null null 6280 null null 6568 null null 2375 null 2630 2810 2961 2990 3121 null null null null null 3855 4206 null 4781 null null null 5457 null null null null null null null null null null null 2964 null null null null 3751 4091 null null 4701 null null null null null null 3842 3896 null 4367 null null null null null 4281\n26\n","output":"2810\n"}
+  ]
+}

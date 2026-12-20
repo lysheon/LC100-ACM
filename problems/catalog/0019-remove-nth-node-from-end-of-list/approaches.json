@@ -1,0 +1,23 @@
+{
+  "requirement": "进阶要求：一趟扫描完成，空间复杂度 O(1)",
+  "approaches": [
+    {
+      "name": "两次遍历（先求长度）",
+      "time": "O(L)",
+      "space": "O(1)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "先遍历统计链表总长度 `L`，再从哑节点出发走 `L - n` 步定位到目标前驱节点并删除。思路简单，但需要两趟扫描。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "快慢双指针一趟扫描",
+      "time": "O(L)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "引入哑节点，快指针先走 `n` 步，随后快慢指针同步前进；当快指针到达尾节点时，慢指针恰好停在待删节点的前驱位置。",
+      "file": "approach-2.py"
+    }
+  ]
+}

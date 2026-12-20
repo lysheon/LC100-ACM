@@ -1,0 +1,24 @@
+{
+  "core": [
+    {"args":[["flower","flow","flight"]],"expected":"fl"},
+    {"args":[["dog","racecar","car"]],"expected":""},
+    {"args":[["a"]],"expected":"a"},
+    {"args":[[""]],"expected":""},
+    {"args":[["a",""]],"expected":""},
+    {"args":[["ab","ab","ab"]],"expected":"ab"},
+    {"args":[["ab","abc","abcd"]],"expected":"ab"},
+    {"args":[["abcd","abc","ab"]],"expected":"ab"},
+    {"args":[["apple","apply","apt"]],"expected":"ap"}
+  ],
+  "acm": [
+    {"input":"3\nflower\nflow\nflight\n","output":"fl\n"},
+    {"input":"3\ndog\nracecar\ncar\n","output":"\n"},
+    {"input":"1\na\n","output":"a\n"},
+    {"input":"1\n\n","output":"\n"},
+    {"input":"2\na\n\n","output":"\n"},
+    {"input":"3\nab\nab\nab\n","output":"ab\n"},
+    {"input":"3\nab\nabc\nabcd\n","output":"ab\n"},
+    {"input":"3\nabcd\nabc\nab\n","output":"ab\n"},
+    {"input":"3\napple\napply\napt\n","output":"ap\n"}
+  ]
+}

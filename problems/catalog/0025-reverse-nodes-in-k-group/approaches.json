@@ -1,0 +1,23 @@
+{
+  "requirement": "进阶要求：空间复杂度 O(1) 原地翻转",
+  "approaches": [
+    {
+      "name": "迭代原地分组翻转",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "借助哑节点逐组检查剩余长度是否满 `k`，满 `k` 则原地翻转组内指针并接回前后边界，不满足时原样保留，严格 `O(1)` 额外空间。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "递归分组翻转",
+      "time": "O(n)",
+      "space": "O(n / k)（递归栈）",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "先探测当前组是否有 `k` 个节点，若不足直接返回 `head`；否则翻转前 `k` 个节点并将原头节点连接到下一组的递归结果。",
+      "file": "approach-2.py"
+    }
+  ]
+}

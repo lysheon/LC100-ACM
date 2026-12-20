@@ -1,0 +1,23 @@
+{
+  "requirement": "从字符串开头跳过普通空格，再接受至多一个正号或负号，接着依次读取连续数字，遇到其他字符立即停止。没有读到数字则返回 0。结果限制在 [−2147483648, 2147483647]，越界取最近的端点。",
+  "approaches": [
+    {
+      "name": "分阶段扫描",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "依次跳过空格、记录符号、读入数字，每次乘十前检查边界。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "匹配合法前缀",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "只匹配开头的可选符号与数字，在确定存在连续数字后转换并截断。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

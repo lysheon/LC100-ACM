@@ -1,0 +1,23 @@
+{
+  "requirement": "进阶要求：时间复杂度优化至 O(n log n)",
+  "approaches": [
+    {
+      "name": "动态规划",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "`dp[i]` 表示以 `nums[i]` 结尾的最长递增子序列长度，枚举所有 `j < i` 且 `nums[j] < nums[i]` 转移。思路直观，但不满足进阶要求。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "贪心 + 二分查找（维护最小尾值数组）",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "维护递增数组 `tails`，其中 `tails[k]` 是长度为 `k + 1` 的递增子序列的最小末尾值；对每个 `x` 用 `bisect_left` 替换首个 `>= x` 的位置或追加到末尾。",
+      "file": "approach-2.py"
+    }
+  ]
+}

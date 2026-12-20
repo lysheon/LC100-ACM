@@ -5,8 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadProblem } from '../problems/index.js';
-import { loadPySolutions } from '../problems/py-solutions/index.js';
+import { loadProblem, loadPySolutions } from '../problems/index.js';
 import { rankedProblemIds } from '../problems/collections/index.js';
 
 const cli = fileURLToPath(new URL('../backend/src/server.js', import.meta.url));

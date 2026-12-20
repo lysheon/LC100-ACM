@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "subarray-sum-equals-k",
+  "articles": [
+    {
+      "id": 2781031,
+      "slug": "qian-zhui-he-ha-xi-biao-cong-liang-ci-bi-4mwr",
+      "title": "前缀和+哈希表：从两次遍历到一次遍历，附变形题（Python/Java/C++/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1378
+    },
+    {
+      "id": 238572,
+      "slug": "he-wei-kde-zi-shu-zu-by-leetcode-solution",
+      "title": "和为K的子数组",
+      "author": "力扣官方题解",
+      "votes": 839
+    },
+    {
+      "id": 247991,
+      "slug": "dai-ni-da-tong-qian-zhui-he-cong-zui-ben-fang-fa-y",
+      "title": "前缀和的运用，一步步优化 | 560. 和为K的子数组",
+      "author": "笨猪爆破组",
+      "votes": 659
+    }
+  ]
+}

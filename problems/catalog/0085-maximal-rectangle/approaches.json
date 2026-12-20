@@ -1,0 +1,23 @@
+{
+  "requirement": "一个矩形字符矩阵只含字符 0 和 1。求其中全部由字符 1 构成的最大矩形面积。矩形边平行于行和列，行列均需连续。",
+  "approaches": [
+    {
+      "name": "逐行柱状图",
+      "time": "O(mn)",
+      "space": "O(n)",
+      "summary": "维护连续高度，再用递增栈求每一行作为底边时的最大面积。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "动态维护左右边界",
+      "time": "O(mn)",
+      "space": "O(n)",
+      "summary": "每行从左、右各扫描一次，把当前可行区间和上一行的区间相交。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "requirement": "判断二叉树是否高度平衡。树中每个节点的左右子树高度差的绝对值都必须不超过 1。空树也是平衡树。输入采用层序表示，null 表示空位置。",
+  "approaches": [
+    {
+      "name": "迭代后序遍历",
+      "time": "O(n)",
+      "space": "O(h)",
+      "summary": "重访节点时弹出两侧高度，检查差值并把自己的高度压栈。h 是树高。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "倒序计算树高",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "先记录父节点在前的遍历序列，逆序访问时用字典查询每个孩子的高度。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

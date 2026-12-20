@@ -1,0 +1,23 @@
+{
+  "requirement": "两个非负整数以十进制字符串给出。返回它们的和，仍用十进制字符串表示。只允许逐位处理，不能直接将整串转成数值或使用大整数库。",
+  "approaches": [
+    {
+      "name": "末尾双指针",
+      "time": "O(m+n)",
+      "space": "O(m+n)",
+      "summary": "从个位往前相加，单独维护进位，最后逆序输出。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "补零对齐",
+      "time": "O(m+n)",
+      "space": "O(m+n)",
+      "summary": "在较短字符串左侧补零，再将等长的两串倒序配对。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

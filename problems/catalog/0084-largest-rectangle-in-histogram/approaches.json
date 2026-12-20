@@ -1,0 +1,23 @@
+{
+  "requirement": "最优目标：单调栈一次扫描，时间复杂度 O(n)",
+  "approaches": [
+    {
+      "name": "两次单调栈（分别求左右首个更矮柱）",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "meetsRequirement": true,
+      "summary": "分别用单调递增栈求出每根柱子左侧与右侧第一个严格更矮的柱子位置 `left[i]`、`right[i]`，面积即 `heights[i] * (right[i] - left[i] - 1)`。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "单调递增栈 + 两端哨兵（一次遍历）",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "首尾各补一个高度 0 作为哨兵，避免判空与末尾清算；当柱子被更矮柱子弹出时，新栈顶即为左边界、当前下标即为右边界，一趟算出最大面积。",
+      "file": "approach-2.py"
+    }
+  ]
+}

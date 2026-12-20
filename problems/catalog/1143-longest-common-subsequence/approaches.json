@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "二维动态规划",
+      "time": "O(m · n)",
+      "space": "O(m · n)",
+      "optimal": false,
+      "summary": "`dp[i][j]` 表示 `text1[:i]` 与 `text2[:j]` 的最长公共子序列长度：末字符相等则 `dp[i-1][j-1] + 1`，否则取 `max(dp[i-1][j], dp[i][j-1])`。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "一维滚动数组动态规划（空间优化）",
+      "time": "O(m · n)",
+      "space": "O(min(m, n))",
+      "optimal": true,
+      "summary": "始终令较短字符串为列维度，用变量 `prev_diag` 暂存左上角 `dp[i-1][j-1]`，将空间压缩至 `O(min(m, n))`。",
+      "file": "approach-2.py"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "core": [
+    {"args":["ababcbacadefegdehijhklij"],"expected":[9,7,8]},
+    {"args":["eccbbbbdec"],"expected":[10]},
+    {"args":["a"],"expected":[1]},
+    {"args":["ab"],"expected":[1,1]},
+    {"args":["abcba"],"expected":[5]},
+    {"args":["aaa"],"expected":[3]},
+    {"args":["abcdef"],"expected":[1,1,1,1,1,1]},
+    {"args":["abca"],"expected":[4]},
+    {"args":["ababab"],"expected":[6]},
+    {"args":["deddedccdcecdeeeeceeecdcddcdchhfgffhjhgigifiggihjjfgfffjfhhfhihfffhffigfiifjjilllkmolmlmlokllklkmlommlmkllmkolkmlprrtsptsqrqrqtstrsttrpqqqpqptxxvwxzyvwwzxyyxyuxxzvuuwuxzwywvxvxvwyxu"],"expected":[29,49,35,29,39]}
+  ],
+  "acm": [
+    {"input":"ababcbacadefegdehijhklij\n","output":"9 7 8\n"},
+    {"input":"eccbbbbdec\n","output":"10\n"},
+    {"input":"a\n","output":"1\n"},
+    {"input":"ab\n","output":"1 1\n"},
+    {"input":"abcba\n","output":"5\n"},
+    {"input":"aaa\n","output":"3\n"},
+    {"input":"abcdef\n","output":"1 1 1 1 1 1\n"},
+    {"input":"abca\n","output":"4\n"},
+    {"input":"ababab\n","output":"6\n"},
+    {"input":"deddedccdcecdeeeeceeecdcddcdchhfgffhjhgigifiggihjjfgfffjfhhfhihfffhffigfiifjjilllkmolmlmlokllklkmlommlmkllmkolkmlprrtsptsqrqrqtstrsttrpqqqpqptxxvwxzyvwwzxyyxyuxxzvuuwuxzwywvxvxvwyxu\n","output":"29 49 35 29 39\n"}
+  ]
+}

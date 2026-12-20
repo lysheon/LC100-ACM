@@ -1,0 +1,23 @@
+{
+  "requirement": "进阶要求：一趟扫描 + 常数空间 O(1) 原地排序",
+  "approaches": [
+    {
+      "name": "两次遍历计数覆写",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "第一遍统计 `0, 1, 2` 各自数量，第二遍按顺序覆写回数组。实现极简单，但需要两趟扫描。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "荷兰国旗三指针一趟扫描",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "维护三段不变量：`[0, p0)` 全为 0、`[p0, i)` 全为 1、`(p2, n-1]` 全为 2。遇到 0 与 `p0` 交换并双指针前进，遇到 2 与 `p2` 交换且 `i` 原地重检。",
+      "file": "approach-2.py"
+    }
+  ]
+}

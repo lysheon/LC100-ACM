@@ -1,0 +1,23 @@
+{
+  "requirement": "版本号由若干个十进制修订号组成，以点分隔。按从左到右的顺序比较每段的数值，忽略前导零，缺少的段视为 0。第一个版本更小、相等或更大时依次返回 −1、0 或 1。",
+  "approaches": [
+    {
+      "name": "逐段扫描",
+      "time": "O(m+n)",
+      "space": "O(1)",
+      "summary": "两个指针各读一段，缺段取零，每次比较后跳过分隔点。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "切分补零",
+      "time": "O(m+n)",
+      "space": "O(m+n)",
+      "summary": "用点切开字符串，按位置配对，不足的位置填零。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

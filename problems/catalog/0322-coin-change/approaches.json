@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "完全背包动态规划（自底向上）",
+      "time": "O(amount · len(coins))",
+      "space": "O(amount)",
+      "optimal": true,
+      "summary": "`dp[a]` 表示凑出金额 `a` 的最少硬币数；外层枚举硬币、内层正序更新 `dp[a] = min(dp[a], dp[a - c] + 1)`，常数小且无递归开销。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "BFS 按层求最少硬币数",
+      "time": "O(amount · len(coins))",
+      "space": "O(amount)",
+      "optimal": false,
+      "summary": "把每个剩余金额视为图节点，每层减去一枚硬币，首次抵达 `0` 的层数即最少硬币数；当硬币面额大、答案步数少时可提前结束。",
+      "file": "approach-2.py"
+    }
+  ]
+}

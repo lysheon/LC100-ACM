@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "merge-sorted-array",
+  "articles": [
+    {
+      "id": 2385610,
+      "slug": "dao-xu-shuang-zhi-zhen-wei-shi-yao-dao-x-xxkp",
+      "title": "倒序双指针：为什么倒序就一定能避免覆盖？（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 972
+    },
+    {
+      "id": 126371,
+      "slug": "88-by-ikaruga",
+      "title": "【合并两个有序数组】从后面开始确定",
+      "author": "Ikaruga",
+      "votes": 830
+    },
+    {
+      "id": 666608,
+      "slug": "he-bing-liang-ge-you-xu-shu-zu-by-leetco-rrb0",
+      "title": "合并两个有序数组",
+      "author": "力扣官方题解",
+      "votes": 814
+    }
+  ]
+}

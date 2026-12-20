@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "top-k-frequent-elements",
+  "articles": [
+    {
+      "id": 3655287,
+      "slug": "tong-pai-xu-on-xian-xing-zuo-fa-pythonja-oqq2",
+      "title": "桶排序，O(n) 线性做法（Python/Java/C++/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 1039
+    },
+    {
+      "id": 11201,
+      "slug": "leetcode-di-347-hao-wen-ti-qian-k-ge-gao-pin-yuan-",
+      "title": "347. 前 K 个高频元素",
+      "author": "程序员吴师兄",
+      "votes": 593
+    },
+    {
+      "id": 1283998,
+      "slug": "c-xiao-bai-you-hao-you-xian-dui-lie-de-j-53ay",
+      "title": "【C++】小白友好【优先队列的基础知识】",
+      "author": "崔宇植",
+      "votes": 430
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "双重 DFS（枚举每个节点作起点）",
+      "time": "O(n²)",
+      "space": "O(h)（递归栈）",
+      "optimal": false,
+      "summary": "外层遍历树中每个节点作为路径起点，内层向下深搜统计和为 `targetSum` 的路径数。思路最直接，但链状树下退化为 `O(n²)`。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "树上前缀和 + 哈希表回溯",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": true,
+      "summary": "维护从根到当前节点路径上的前缀和频次表 `prefix`：当前和为 `cur` 时，累加 `prefix[cur - targetSum]`；离开子树时回溯减 1 避免跨分支串扰。",
+      "file": "approach-2.py"
+    }
+  ]
+}

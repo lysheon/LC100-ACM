@@ -1,0 +1,26 @@
+{
+  "core": [
+    {"args":[[2,1,3]],"expected":true},
+    {"args":[[5,1,4,null,null,3,6]],"expected":false},
+    {"args":[[]],"expected":true},
+    {"args":[[1]],"expected":true},
+    {"args":[[2,2,2]],"expected":false},
+    {"args":[[5,4,6,null,null,3,7]],"expected":false},
+    {"args":[[-2147483648,null,2147483647]],"expected":true},
+    {"args":[[5,1,6,null,null,5,8]],"expected":false},
+    {"args":[[5,4,null,3,null,2,null,1]],"expected":true},
+    {"args":[[-103488,-380986,360410,-746886,-277243,235229,584723,-888809,-391038,-378386,-186655,-78903,264392,435313,846600,null,-852931,-473182,null,null,-342266,-263933,-154182,null,202827,252155,273867,382879,545876,774893,889119,null,-763062,-678830,-421130,null,-323132,null,null,null,-153272,68261,206991,null,null,null,313933,null,null,450580,null,740489,804912,null,969404,null,null,-683142,-625379,-425306,-415599,null,null,null,-123170,57574,74782,null,null,null,313972,null,null,725713,755514,null,838904,915269,973756,null,null,-632114,-505652,null,null,null,null,null,null,null,null,null,null,null,null,674361,null,null,null,null,null,904775,null,null,988127,null,null,-593084,null,null,725331,null,null,null,null,-597464]],"expected":true}
+  ],
+  "acm": [
+    {"input":"3\n2 1 3\n","output":"true\n"},
+    {"input":"7\n5 1 4 null null 3 6\n","output":"false\n"},
+    {"input":"0\n\n","output":"true\n"},
+    {"input":"1\n1\n","output":"true\n"},
+    {"input":"3\n2 2 2\n","output":"false\n"},
+    {"input":"7\n5 4 6 null null 3 7\n","output":"false\n"},
+    {"input":"3\n-2147483648 null 2147483647\n","output":"true\n"},
+    {"input":"7\n5 1 6 null null 5 8\n","output":"false\n"},
+    {"input":"8\n5 4 null 3 null 2 null 1\n","output":"true\n"},
+    {"input":"116\n-103488 -380986 360410 -746886 -277243 235229 584723 -888809 -391038 -378386 -186655 -78903 264392 435313 846600 null -852931 -473182 null null -342266 -263933 -154182 null 202827 252155 273867 382879 545876 774893 889119 null -763062 -678830 -421130 null -323132 null null null -153272 68261 206991 null null null 313933 null null 450580 null 740489 804912 null 969404 null null -683142 -625379 -425306 -415599 null null null -123170 57574 74782 null null null 313972 null null 725713 755514 null 838904 915269 973756 null null -632114 -505652 null null null null null null null null null null null null 674361 null null null null null 904775 null null 988127 null null -593084 null null 725331 null null null null -597464\n","output":"true\n"}
+  ]
+}

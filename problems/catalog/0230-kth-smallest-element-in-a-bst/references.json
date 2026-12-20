@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "kth-smallest-element-in-a-bst",
+  "articles": [
+    {
+      "id": 2952810,
+      "slug": "zhong-xu-bian-li-pythonjavaccgojsrust-by-wc02",
+      "title": "中序遍历（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 503
+    },
+    {
+      "id": 1050055,
+      "slug": "er-cha-sou-suo-shu-zhong-di-kxiao-de-yua-8o07",
+      "title": "二叉搜索树中第K小的元素",
+      "author": "力扣官方题解",
+      "votes": 292
+    },
+    {
+      "id": 1051120,
+      "slug": "gong-shui-san-xie-yi-ti-san-jie-pai-xu-y-8uah",
+      "title": "【宫水三叶】一题三解 :「排序」&「优先队列」&「中序遍历」",
+      "author": "宫水三叶",
+      "votes": 179
+    }
+  ]
+}

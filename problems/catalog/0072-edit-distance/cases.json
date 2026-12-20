@@ -1,0 +1,26 @@
+{
+  "core": [
+    {"args":["horse","ros"],"expected":3},
+    {"args":["intention","execution"],"expected":5},
+    {"args":["","abc"],"expected":3},
+    {"args":["abc",""],"expected":3},
+    {"args":["abc","abc"],"expected":0},
+    {"args":["",""],"expected":0},
+    {"args":["a","b"],"expected":1},
+    {"args":["abc","abcd"],"expected":1},
+    {"args":["abcde","ace"],"expected":2},
+    {"args":["tbpaikgwhvivskjajyyuamxmfhkedyfkcyzbibeogxwnyyemiwbczgazhcpbzwwqdjzsedtcdhwcekgyyhorxfevnpctlvdsbyhthixyknrqldjjzcogfikphdxahyflncuvmhnwhvdeqfsqltkxuk","gbnqvekdsnqoijtctppuqrtwwdqmfmwpptlgifimepxcmxiojfdjnchkjyjqwipuwplxxjwikokktsjbrgxuvgbcotssurphmgpxckzxpqbjkxrxnjwosiazgzhcfcffdikklxfhghxmwvfbdgotxbbcpsoorpgsfuwoctlpqttkzddkmsglrnoyfqgzjzqdrydseued"],"expected":171}
+  ],
+  "acm": [
+    {"input":"horse\nros\n","output":"3\n"},
+    {"input":"intention\nexecution\n","output":"5\n"},
+    {"input":"\nabc\n","output":"3\n"},
+    {"input":"abc\n\n","output":"3\n"},
+    {"input":"abc\nabc\n","output":"0\n"},
+    {"input":"\n\n","output":"0\n"},
+    {"input":"a\nb\n","output":"1\n"},
+    {"input":"abc\nabcd\n","output":"1\n"},
+    {"input":"abcde\nace\n","output":"2\n"},
+    {"input":"tbpaikgwhvivskjajyyuamxmfhkedyfkcyzbibeogxwnyyemiwbczgazhcpbzwwqdjzsedtcdhwcekgyyhorxfevnpctlvdsbyhthixyknrqldjjzcogfikphdxahyflncuvmhnwhvdeqfsqltkxuk\ngbnqvekdsnqoijtctppuqrtwwdqmfmwpptlgifimepxcmxiojfdjnchkjyjqwipuwplxxjwikokktsjbrgxuvgbcotssurphmgpxckzxpqbjkxrxnjwosiazgzhcfcffdikklxfhghxmwvfbdgotxbbcpsoorpgsfuwoctlpqttkzddkmsglrnoyfqgzjzqdrydseued\n","output":"171\n"}
+  ]
+}

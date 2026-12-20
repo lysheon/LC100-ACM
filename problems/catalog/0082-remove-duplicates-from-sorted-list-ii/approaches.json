@@ -1,0 +1,23 @@
+{
+  "requirement": "输入一条按非递减顺序排列的单链表。凡是出现至少两次的值，删除它对应的全部节点，只保留原链表中出现一次的值，返回剩余链表的头节点。",
+  "approaches": [
+    {
+      "name": "前驱跳过重复段",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "遇到相邻相等的节点，记下该值，让前驱直接跨过整组。",
+      "optimal": true,
+      "meetsRequirement": true,
+      "file": "solution.py"
+    },
+    {
+      "name": "统计次数再过滤",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "先统计每个值的次数，第二次遍历只连接计数为一的节点。",
+      "optimal": false,
+      "meetsRequirement": true,
+      "file": "approach-2.py"
+    }
+  ]
+}

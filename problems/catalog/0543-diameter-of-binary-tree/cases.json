@@ -1,0 +1,26 @@
+{
+  "core": [
+    {"args":[[1,2,3,4,5]],"expected":3},
+    {"args":[[1,2]],"expected":1},
+    {"args":[[]],"expected":0},
+    {"args":[[1]],"expected":0},
+    {"args":[[1,2,null,4,5,6,null,null,7,8,null,null,9]],"expected":6},
+    {"args":[[-1,-2,-3]],"expected":2},
+    {"args":[[1,2,null,3,null,4,null,5]],"expected":4},
+    {"args":[[1,2,3,4,5,null,null,6,null,null,7,null,null,null,8]],"expected":5},
+    {"args":[[1,null,2,null,3,null,4]],"expected":3},
+    {"args":[[33,64,78,29,99,null,65,58,59,7,81,27,38,46,5,15,7,40,74,86,42,74,34,75,65,null,27,null,32,6,67,34,54,68,62,null,27,null,null,75,16,19,78,57,46,98,12,null,null,null,null,null,null,null,null,36,86,32,null,62,null,45,68,22,8,5,30,null,null,82,54,22,74,98,20,11,83,null,null,null,83,null,null,58,93,3,31,38,86,null,null,null,null,null,52,null,null,85,49,null,null,15,98,50,63,null,null,48,27,43,98,22,91,61,93,55,14,1,22,null,null,null,null,null,null,84,62,null,null,37,94,null,null,null,null,null,null,47,14,null,null,null,null,42,55,72,26,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,10,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,15,null,null,null,null,null,null,87,1,35]],"expected":19}
+  ],
+  "acm": [
+    {"input":"5\n1 2 3 4 5\n","output":"3\n"},
+    {"input":"2\n1 2\n","output":"1\n"},
+    {"input":"0\n\n","output":"0\n"},
+    {"input":"1\n0\n","output":"0\n"},
+    {"input":"13\n1 2 null 4 5 6 null null 7 8 null null 9\n","output":"6\n"},
+    {"input":"3\n-1 -2 -3\n","output":"2\n"},
+    {"input":"8\n1 2 null 3 null 4 null 5\n","output":"4\n"},
+    {"input":"15\n1 2 3 4 5 null null 6 null null 7 null null null 8\n","output":"5\n"},
+    {"input":"7\n1 null 2 null 3 null 4\n","output":"3\n"},
+    {"input":"194\n33 64 78 29 99 null 65 58 59 7 81 27 38 46 5 15 7 40 74 86 42 74 34 75 65 null 27 null 32 6 67 34 54 68 62 null 27 null null 75 16 19 78 57 46 98 12 null null null null null null null null 36 86 32 null 62 null 45 68 22 8 5 30 null null 82 54 22 74 98 20 11 83 null null null 83 null null 58 93 3 31 38 86 null null null null null 52 null null 85 49 null null 15 98 50 63 null null 48 27 43 98 22 91 61 93 55 14 1 22 null null null null null null 84 62 null null 37 94 null null null null null null 47 14 null null null null 42 55 72 26 null null null null null null null null null null null null null null null null 10 null null null null null null null null null null null null null null null null null null null null 15 null null null null null null 87 1 35\n","output":"19\n"}
+  ]
+}

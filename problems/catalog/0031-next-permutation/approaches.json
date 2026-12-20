@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：原地修改，只使用常数额外空间 O(1)",
+  "approaches": [
+    {
+      "name": "两遍扫描 + 尾部反转",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "从右向左找首个升序对 `nums[i] < nums[i+1]`；再从右向左找首个大于 `nums[i]` 的元素与之交换；最后双指针原地反转 `nums[i+1:]` 使其字典序最小。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "二分查找交换位 + 尾部反转",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": false,
+      "meetsRequirement": true,
+      "summary": "由于 `nums[i+1:]` 必然严格/非严格递减，第二步可用二分查找快速定位最右的大于 `nums[i]` 的位置，再原地反转后缀。",
+      "file": "approach-2.py"
+    }
+  ]
+}

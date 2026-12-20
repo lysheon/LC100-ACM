@@ -1,0 +1,23 @@
+{
+  "requirement": "进阶要求：时间复杂度 O(n)，空间复杂度 O(1)",
+  "approaches": [
+    {
+      "name": "哈希表计数 / 排序取中位数",
+      "time": "O(n)",
+      "space": "O(n)",
+      "optimal": false,
+      "meetsRequirement": false,
+      "summary": "使用 `Counter` 统计各元素频次并取出频次 `> n // 2` 的元素（或排序后取 `nums[n // 2]`），不满足常数空间要求。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "Boyer-Moore 摩尔投票法",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "维护候选众数 `cand` 与票数 `votes`：同阵营 `+1`、不同阵营两两抵消 `-1`，票数归零时换候选。因多数元素过半，最终留下的必是答案。",
+      "file": "approach-2.py"
+    }
+  ]
+}

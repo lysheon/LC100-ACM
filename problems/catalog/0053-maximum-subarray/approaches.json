@@ -1,0 +1,32 @@
+{
+  "requirement": "进阶要求：O(n) 时间 O(1) 空间（Kadane），并掌握 O(n) 分治思想",
+  "approaches": [
+    {
+      "name": "Kadane 动态规划（空间压缩）",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "维护以当前元素结尾的最大子数组和 `cur = max(x, cur + x)`，全局取最大值。思路最简、时间线性且常数空间。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "前缀和 + 历史最小前缀和",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": false,
+      "meetsRequirement": true,
+      "summary": "任意子数组和等于 `prefix[j] - prefix[i]`；遍历时维护当前前缀和与之前最小前缀和，差值最大值即答案。",
+      "file": "approach-2.py"
+    },
+    {
+      "name": "分治法（线段树区间合并思想）",
+      "time": "O(n)",
+      "space": "O(log n)（递归栈）",
+      "optimal": false,
+      "meetsRequirement": true,
+      "summary": "对每个区间维护四元组 `(区间总和, 最大前缀和, 最大后缀和, 最大子段和)`，合并左右区间只需 `O(1)`，可扩展至动态区间查询。",
+      "file": "approach-3.py"
+    }
+  ]
+}

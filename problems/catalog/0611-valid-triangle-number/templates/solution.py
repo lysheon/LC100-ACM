@@ -1,0 +1,2 @@
+def triangleNumber(nums):
+    pass

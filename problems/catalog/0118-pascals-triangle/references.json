@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "pascals-triangle",
+  "articles": [
+    {
+      "id": 2784222,
+      "slug": "jian-dan-ti-jian-dan-zuo-pythonjavaccgoj-z596",
+      "title": "简单题，简单做（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 834
+    },
+    {
+      "id": 53504,
+      "slug": "qu-qiao-jie-fa-cuo-yi-wei-zai-zhu-ge-xiang-jia-28m",
+      "title": "取巧解法：错一位再逐个相加，28ms/12.5MB",
+      "author": "陆诚",
+      "votes": 485
+    },
+    {
+      "id": 510638,
+      "slug": "yang-hui-san-jiao-by-leetcode-solution-lew9",
+      "title": "杨辉三角",
+      "author": "力扣官方题解",
+      "votes": 264
+    }
+  ]
+}

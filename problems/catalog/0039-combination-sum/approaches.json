@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "回溯（枚举可选下标）",
+      "time": "O(n log n + T + S)",
+      "space": "O(n + target / min(candidates))",
+      "optimal": false,
+      "summary": "先排序，保证每个组合内部升序。选中第 `i` 个数后仍从 `i` 继续，可以重复选择但不会换个顺序重复生成。本方法在剩余目标变为负数后才回退。T 是尝试选择的总次数，S 是输出的元素总数。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "排序 + 回溯提前剪枝",
+      "time": "O(n log n + T + S)",
+      "space": "O(n + target / min(candidates))",
+      "optimal": true,
+      "summary": "候选数已经升序排列。一旦 `candidates[i] > remain`，后面的数也都太大，当前循环可以直接结束。T 是尝试选择的总次数，提前停止可以减少 T。S 是输出的元素总数。",
+      "file": "approach-2.py"
+    }
+  ]
+}

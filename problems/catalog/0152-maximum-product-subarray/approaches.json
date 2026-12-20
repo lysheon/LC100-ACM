@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "动态规划（同时维护最大与最小乘积）",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": true,
+      "summary": "负数乘积可能负负得正，因此同步维护以当前位置结尾的最大乘积 `cur_max` 和最小乘积 `cur_min`，遇到负数时二者互换角色。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "前后缀双向累乘（遇 0 重置）",
+      "time": "O(n)",
+      "space": "O(1)",
+      "optimal": false,
+      "summary": "不含 0 的区间内，最大乘积子数组必紧贴左端或右端；从左到右、从右到左各累乘一次（遇 0 重置为 1）即可覆盖所有情况。",
+      "file": "approach-2.py"
+    }
+  ]
+}

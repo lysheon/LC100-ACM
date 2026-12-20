@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "merge-two-sorted-lists",
+  "articles": [
+    {
+      "id": 2373691,
+      "slug": "liang-chong-fang-fa-die-dai-di-gui-pytho-wf75",
+      "title": "两种方法：迭代（尾插法）/ 递归（头插法）Python/Java/C++/C/Go/JS/Rust",
+      "author": "灵茶山艾府",
+      "votes": 2217
+    },
+    {
+      "id": 103891,
+      "slug": "yi-kan-jiu-hui-yi-xie-jiu-fei-xiang-jie-di-gui-by-",
+      "title": "一看就会，一写就废？详解递归",
+      "author": "腐烂的橘子",
+      "votes": 2028
+    },
+    {
+      "id": 226408,
+      "slug": "he-bing-liang-ge-you-xu-lian-biao-by-leetcode-solu",
+      "title": "合并两个有序链表",
+      "author": "力扣官方题解",
+      "votes": 1228
+    }
+  ]
+}

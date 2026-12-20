@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "convert-sorted-array-to-binary-search-tree",
+  "articles": [
+    {
+      "id": 2927064,
+      "slug": "ru-men-di-gui-cong-er-cha-shu-kai-shi-py-inu6",
+      "title": "入门递归，从二叉树开始（Python/Java/C++/C/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 701
+    },
+    {
+      "id": 312607,
+      "slug": "jiang-you-xu-shu-zu-zhuan-huan-wei-er-cha-sou-s-33",
+      "title": "将有序数组转换为二叉搜索树",
+      "author": "力扣官方题解",
+      "votes": 390
+    },
+    {
+      "id": 313508,
+      "slug": "jian-dan-di-gui-bi-xu-miao-dong-by-sweetiee",
+      "title": "简单递归，🤷‍♀️ 必须秒懂！",
+      "author": "Sweetiee 🍬",
+      "votes": 320
+    }
+  ]
+}

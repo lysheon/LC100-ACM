@@ -1,0 +1,6 @@
+[
+  "展开后的右链顺序正是原树的前序遍历，并且每个节点的左指针最终都必须置为 null。",
+  "可以原地迭代处理每个节点：有左子树时，把左子树插入当前节点与原右子树之间，从而只用 O(1) 额外空间。",
+  "维护 cur；若 cur.left 非空，先沿 cur.left 的 right 找到最右节点 prev，再令 prev.right = cur.right、cur.right = cur.left、cur.left = null，最后移动到 cur.right。",
+  "空树无需处理；函数原地修改且无返回值，ACM 模式按层序读入含 null 的树，输出展开后保留结构所需的 null 并删除末尾 null。"
+]

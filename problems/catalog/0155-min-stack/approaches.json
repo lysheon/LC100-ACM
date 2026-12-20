@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：push / pop / top / getMin 均为常数时间 O(1)",
+  "approaches": [
+    {
+      "name": "辅助最小值栈（或元组单栈）",
+      "time": "O(1)",
+      "space": "O(n)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "每个入栈元素同时保存 `(val, 当前栈内最小值)`，出栈时同步弹出，所有操作均严格 `O(1)` 且实现最稳健。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "差值编码单栈（O(1) 额外辅助空间）",
+      "time": "O(1)",
+      "space": "O(n)（无额外辅助栈）",
+      "optimal": false,
+      "meetsRequirement": true,
+      "summary": "栈中仅存 `val - min_val` 差值并单独维护当前 `min_val`：差值为负时代表刷新了最小值，出栈时可反向还原上一个最小值。",
+      "file": "approach-2.py"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "Kahn 算法（入度表 + BFS 拓扑排序）",
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "optimal": true,
+      "summary": "统计每门课入度并将入度为 0 的课程入队；不断弹出课程并减少后继课程入度，若最终弹出总数等于 `numCourses` 则无环可修完。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "三色标记 DFS 判环",
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "optimal": false,
+      "summary": "用 `0=未访问, 1=当前递归栈中, 2=已完成` 三种状态深搜：若访问到状态 `1` 的节点说明存在有向环。",
+      "file": "approach-2.py"
+    }
+  ]
+}

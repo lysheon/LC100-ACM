@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-20",
+  "slug": "binary-tree-level-order-traversal",
+  "articles": [
+    {
+      "id": 2049807,
+      "slug": "bfs-wei-shi-yao-yao-yong-dui-lie-yi-ge-s-xlpz",
+      "title": "BFS 为什么要用队列？一个视频讲透！（Python/Java/C++/Go/JS/Rust）",
+      "author": "灵茶山艾府",
+      "votes": 3314
+    },
+    {
+      "id": 244853,
+      "slug": "bfs-de-shi-yong-chang-jing-zong-jie-ceng-xu-bian-l",
+      "title": "BFS 的使用场景总结：层序遍历、最短路径问题",
+      "author": "nettee",
+      "votes": 3285
+    },
+    {
+      "id": 85075,
+      "slug": "die-dai-di-gui-duo-tu-yan-shi-102er-cha-shu-de-cen",
+      "title": "迭代+递归 多图演示 102.二叉树的层次遍历",
+      "author": "王尼玛",
+      "votes": 422
+    }
+  ]
+}

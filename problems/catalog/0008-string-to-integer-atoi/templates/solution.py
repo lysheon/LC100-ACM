@@ -1,0 +1,2 @@
+def myAtoi(s):
+    pass

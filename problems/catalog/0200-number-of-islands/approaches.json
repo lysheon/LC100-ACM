@@ -1,0 +1,20 @@
+{
+  "approaches": [
+    {
+      "name": "DFS 泛洪淹没",
+      "time": "O(m · n)",
+      "space": "O(m · n)（最坏递归栈）",
+      "optimal": true,
+      "summary": "遍历网格，每遇到 `\"1\"` 岛屿数加 1，并立即 DFS 将相连陆地全部原地置为 `\"0\"` 避免重复计数。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "BFS 队列扩散（防超深递归）",
+      "time": "O(m · n)",
+      "space": "O(min(m, n))（队列峰值）",
+      "optimal": false,
+      "summary": "遇到 `\"1\"` 后在入队前即标记为 `\"0\"`，按层向四邻域扩展，队列峰值空间最多为网格较短边量级。",
+      "file": "approach-2.py"
+    }
+  ]
+}

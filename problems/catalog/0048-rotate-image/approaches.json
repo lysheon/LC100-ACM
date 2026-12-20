@@ -1,0 +1,23 @@
+{
+  "requirement": "题目要求：原地旋转图像，空间复杂度 O(1)",
+  "approaches": [
+    {
+      "name": "先转置再左右翻转",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "optimal": true,
+      "meetsRequirement": true,
+      "summary": "顺时针旋转 90° 等价于「沿主对角线转置 + 每行左右反转」。代码最简洁且几乎不会写错坐标映射。",
+      "file": "approach-1.py"
+    },
+    {
+      "name": "按圈四元原地轮换",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "optimal": false,
+      "meetsRequirement": true,
+      "summary": "只遍历左上角四分之一区域，每次将四个对称位置的元素一次性顺时针轮换到位，每个元素仅被移动一次。",
+      "file": "approach-2.py"
+    }
+  ]
+}
