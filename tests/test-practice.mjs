@@ -41,8 +41,14 @@ for (const [company, { name, frequency }] of Object.entries(rankings)) {
     const prev = rows[i - 1];
     assert.ok(!prev || prev.frequency > p.frequency || (prev.frequency === p.frequency && prev.id < p.id));
   }
-  const medium = codeTopRows(problems.filter(p => p.difficulty === 'medium'), company);
-  assert.deepEqual(medium, rows.filter(p => p.difficulty === 'medium'));
+  const medium = codeTopRows(
+    problems.filter(p => p.difficulty === 'medium'),
+    company,
+  );
+  assert.deepEqual(
+    medium,
+    rows.filter(p => p.difficulty === 'medium'),
+  );
   const queue = { view: 'codetop', company, ids: medium.map(p => p.id) };
   if (medium.length) {
     const nav = problemNavigation(problems, medium[0].id, 'plan', '0', queue);
@@ -52,9 +58,21 @@ for (const [company, { name, frequency }] of Object.entries(rankings)) {
 }
 assert.deepEqual(codeTopRows(problems, 'unknown'), codeTopRows(problems, '0'));
 assert.ok(problems.every(p => !Object.hasOwn(p, 'frequency')));
-for (const q of ['1', '#1', 'LC 1', '两数 之和', 'Two Sum', 'two_sum', 'twoSum',
-  'https://leetcode.cn/problems/two-sum/description/']) {
-  assert.deepEqual(problems.filter(problemMatcher(q)).map(p => p.id), [1], q);
+for (const q of [
+  '1',
+  '#1',
+  'LC 1',
+  '两数 之和',
+  'Two Sum',
+  'two_sum',
+  'twoSum',
+  'https://leetcode.cn/problems/two-sum/description/',
+]) {
+  assert.deepEqual(
+    problems.filter(problemMatcher(q)).map(p => p.id),
+    [1],
+    q,
+  );
 }
 assert.equal(problemNavigation(problems, 1, 'plan').next.id, 49);
 const reviewNav = problemNavigation(problems, 20, 'plan', '0', null, [20, 21]);
@@ -67,7 +85,10 @@ assert.equal(isReviewDue(completed), false);
 assert.equal(isReviewComplete(null), false);
 for (const view of ['plan', 'diff', 'tags', 'flat']) {
   const rows = groupProblems(problems, view).flatMap(g => g.list);
-  assert.deepEqual(new Set(rows.map(p => p.id)), new Set(problems.filter(p => !codeTopExtraIds.has(p.id)).map(p => p.id)));
+  assert.deepEqual(
+    new Set(rows.map(p => p.id)),
+    new Set(problems.filter(p => !codeTopExtraIds.has(p.id)).map(p => p.id)),
+  );
   for (const [i, p] of rows.entries()) {
     const nav = problemNavigation(problems, p.id, view);
     assert.equal(nav.prev?.id, rows[i - 1]?.id);
@@ -112,7 +133,13 @@ assert.equal(store.getListView(), 'codetop');
 assert.equal(store.getListFilters().company, '1');
 assert.equal(store.getListFilters().status, 'solved');
 
-const legacy = { addedAt: 42, fails: 2, lastMode: 'acm', reason: '边界遗漏', note: '先处理空输入\n再移动指针' };
+const legacy = {
+  addedAt: 42,
+  fails: 2,
+  lastMode: 'acm',
+  reason: '边界遗漏',
+  note: '先处理空输入\n再移动指针',
+};
 const merged = legacy.reason + '\n\n' + legacy.note;
 store.importAll({ app: 'hot100', version: 1, data: { hot100_mistakes_v1: JSON.stringify({ 1: legacy }) } });
 assert.equal(store.getProblemSummary(1), merged);
@@ -149,13 +176,27 @@ assert.ok(!compareAcmOutput('1\n2\n', '1\n\n2'));
 assert.ok(!compareAcmOutput('4\n', '5'));
 assert.ok(!compareAcmOutput('4\n', ''));
 
+// 中位数可以写成整数或等值小数。错误结果、额外的行仍须被拒绝。
+assert.ok(!compareAcmOutput('2.0', '2'));
+for (const id of [4, 295]) {
+  const { numericTolerance, acmTests } = await loadProblem(id);
+  const expected = acmTests[0].output;
+  const alternate = id === 4 ? '2' : 'null\nnull\nnull\n1.5\nnull\n2.0';
+  assert.ok(compareAcmOutput(expected, alternate, numericTolerance));
+  assert.ok(!compareAcmOutput(expected, alternate + '1', numericTolerance));
+  assert.ok(!compareAcmOutput(expected, alternate + '\n\n', numericTolerance));
+}
+
 const scripts = [TS_CONSOLE];
 const articles = new Set();
 let hasOfficialSolution = false;
 for (const id of rankedProblemIds) {
   const p = await loadProblem(id);
   const example = problemSample(p, 'acm');
-  assert.ok(p.description.includes('ACM 输入示例：\n```\n' + example.input + '```'), '题面与自测样例不一致 #' + id);
+  assert.ok(
+    p.description.includes('ACM 输入示例：\n```\n' + example.input + '```'),
+    '题面与自测样例不一致 #' + id,
+  );
   assert.equal(problemSample(p, 'core'), p.tests[0]);
   for (const test of p.tests) {
     assert.deepEqual(JSON.parse(caseInput(p, 'core', test)), p.design ? [test.ops, test.params] : test.args);
@@ -163,12 +204,18 @@ for (const id of rankedProblemIds) {
   for (const test of p.acmTests) {
     assert.equal(caseInput(p, 'acm', test), test.input);
     const alternate = test.output.endsWith('\n') ? test.output.slice(0, -1) : test.output + '\n';
-    assert.ok(compareAcmOutput(test.output, alternate, p.numericTolerance ?? null), 'ACM 末尾换行影响判题 #' + id);
+    assert.ok(
+      compareAcmOutput(test.output, alternate, p.numericTolerance ?? null),
+      'ACM 末尾换行影响判题 #' + id,
+    );
   }
-  const {guide,references:ranking,pySolutions}=await loadEditorial(id);
-  const solutionsUpdated=ranking.updated;
+  const { guide, references: ranking, pySolutions } = await loadEditorial(id);
+  const solutionsUpdated = ranking.updated;
   assert.match(solutionsUpdated, /^\d{4}-\d{2}-\d{2}$/);
-  assert.ok(pySolutions.approaches.length>=2 && pySolutions.approaches.every(a=>a.code && a.name && a.time && a.space));
+  assert.ok(
+    pySolutions.approaches.length >= 2 &&
+      pySolutions.approaches.every(a => a.code && a.name && a.time && a.space),
+  );
   assert.ok(guide?.question && guide.reason && guide.example && guide.pitfall, '讲解缺失 #' + id);
   const html = await loadSolutionGuide(p);
   assert.equal(ranking.slug, p.slug);
@@ -186,7 +233,11 @@ for (const id of rankedProblemIds) {
     votes = a.votes;
     const pos = html.indexOf(`https://leetcode.cn/problems/${p.slug}/solutions/${a.id}/${a.slug}/`);
     assert.ok(pos > last && pos < html.indexOf('class="sol-card solution-guide"'));
-    assert.ok(html.includes(escapeHtml(a.title)) && html.includes(escapeHtml(a.author)) && html.includes(a.votes + ' 赞'));
+    assert.ok(
+      html.includes(escapeHtml(a.title)) &&
+        html.includes(escapeHtml(a.author)) &&
+        html.includes(a.votes + ' 赞'),
+    );
     last = pos;
   }
   applyAction('saveProblemSummary', [id, '初稿']);
@@ -196,13 +247,27 @@ for (const id of rankedProblemIds) {
     const core = starterCode(p, 'core', lang);
     const acm = starterCode(p, 'acm', lang);
     assert.ok(core?.trim() && acm?.trim() && core !== acm, `${lang} #${id} 缺少独立的双模式模板`);
-    assert.doesNotMatch(core + '\n' + acm, /^\s*(?:#\s*include|using\s+namespace|import\b|from\s+\w+\s+import|use\s+std|.*\brequire\s*\()/m, `${lang} #${id}`);
-    assert.ok(p.templates.acm.inputFormat && acm.startsWith((lang === 'python' ? '#' : '//') + ' 输入格式：' + p.templates.acm.inputFormat));
-    assert.doesNotMatch(acm.split('\n').slice(1).join('\n'), /\b(?:input|stdin|cin|cout|Scanner|readLine|scanf|print|console|tokens|BufferedReader)\b/);
-    if (['python', 'javascript', 'typescript', 'swift'].includes(lang)) assert.equal(acm.trim().split('\n').length, 1);
+    assert.doesNotMatch(
+      core + '\n' + acm,
+      /^\s*(?:#\s*include|using\s+namespace|import\b|from\s+\w+\s+import|use\s+std|.*\brequire\s*\()/m,
+      `${lang} #${id}`,
+    );
+    assert.ok(
+      p.templates.acm.inputFormat &&
+        acm.startsWith((lang === 'python' ? '#' : '//') + ' 输入格式：' + p.templates.acm.inputFormat),
+    );
+    assert.doesNotMatch(
+      acm.split('\n').slice(1).join('\n'),
+      /\b(?:input|stdin|cin|cout|Scanner|readLine|scanf|print|console|tokens|BufferedReader)\b/,
+    );
+    if (['python', 'javascript', 'typescript', 'swift'].includes(lang))
+      assert.equal(acm.trim().split('\n').length, 1);
     if (NATIVE_LANGS.has(lang) && lang !== 'cpp') {
       const { source, inputs } = await nativeJob(lang, p, core);
-      assert.ok(!source.includes('undefined') && validSubmission({ lang, source, inputs }), `${lang} #${id} 判题程序无效`);
+      assert.ok(
+        !source.includes('undefined') && validSubmission({ lang, source, inputs }),
+        `${lang} #${id} 判题程序无效`,
+      );
     }
   }
   assert.match(starterCode(p, 'acm', 'rust'), /fn main\(/);
@@ -210,7 +275,10 @@ for (const id of rankedProblemIds) {
   const core = starterCode(p, 'core', 'typescript');
   const acm = starterCode(p, 'acm', 'typescript');
   assert.ok(core && acm);
-  scripts.push(`function core${id}() {\n${core}\nreturn ${p.codec ? 'Codec' : p.className || p.functionName};\n}`, acm);
+  scripts.push(
+    `function core${id}() {\n${core}\nreturn ${p.codec ? 'Codec' : p.className || p.functionName};\n}`,
+    acm,
+  );
 }
 assert.equal(articles.size, rankedProblemIds.size * 3);
 assert.ok(hasOfficialSolution);
@@ -237,18 +305,30 @@ for (let i = 0; i < 55; i++) store.recordSampleRun(49, 'core');
 store.recordProblemReview(49, true);
 const record = store.getLearningState().problems[49];
 assert.equal(record.history.length, 58, '确认复习不应截断判题历史');
-assert.deepEqual(submissionHistory(record).map(h => h.outcome), ['fail', 'pass']);
+assert.deepEqual(
+  submissionHistory(record).map(h => h.outcome),
+  ['fail', 'pass'],
+);
 assert.equal(submissionCount(record), 2);
 assert.equal(submissionCount({ ...record, history: [] }), 2, '旧备份或明细超限时沿用累计尝试次数');
 assert.ok(record.history.length <= MAX_HISTORY);
 
 // 一次类型检查覆盖全部模板，每题的核心代码单独隔离。
-const options = { target: ts.ScriptTarget.ES2022, lib: ['lib.es2022.d.ts'], noEmit: true, noResolve: true, skipLibCheck: true };
+const options = {
+  target: ts.ScriptTarget.ES2022,
+  lib: ['lib.es2022.d.ts'],
+  noEmit: true,
+  noResolve: true,
+  skipLibCheck: true,
+};
 const host = ts.createCompilerHost(options);
 const readSource = host.getSourceFile.bind(host);
-host.getSourceFile = (file, ...args) => file === 'templates.ts'
-  ? ts.createSourceFile(file, scripts.join('\n'), options.target)
-  : readSource(file, ...args);
+host.getSourceFile = (file, ...args) =>
+  file === 'templates.ts'
+    ? ts.createSourceFile(file, scripts.join('\n'), options.target)
+    : readSource(file, ...args);
 const diagnostics = ts.getPreEmitDiagnostics(ts.createProgram(['templates.ts'], options, host));
 assert.equal(diagnostics.length, 0, ts.formatDiagnostics(diagnostics, host));
-console.log(`通过 ${rankedProblemIds.size} 题的总结与讲解、${articles.size} 条高赞链接、${Object.keys(LANG_LABEL).length} 种语言的双模式模板、${Object.keys(rankings).length - 1} 家公司的题单和新旧备份兼容性检查`);
+console.log(
+  `通过 ${rankedProblemIds.size} 题的总结与讲解、${articles.size} 条高赞链接、${Object.keys(LANG_LABEL).length} 种语言的双模式模板、${Object.keys(rankings).length - 1} 家公司的题单和新旧备份兼容性检查`,
+);

@@ -13,5 +13,6 @@ export default {
   "design": true,
   "className": "MedianFinder",
   "compare": "exact",
+  "numericTolerance": 0,
   "inputFormat": "第一行 n；随后 n 行，每行为 \"MedianFinder\" / \"addNum num\" / \"findMedian\""
 };
