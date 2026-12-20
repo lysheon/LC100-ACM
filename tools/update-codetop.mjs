@@ -1,10 +1,11 @@
-// 只保留公开频度与 Hot 100 的交集。完成所有分页后才替换站内快照。
+// 只保留公开频度与内置题库的交集。完成所有分页后才替换站内快照。
 import { writeFile, rename, rm } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { problems } from '../problems/index.js';
-import { officialProblemIds } from '../js/studyplan.js';
+import { rankedProblemIds } from '../js/studyplan.js';
 
-const slugs = new Map(problems.filter(p => officialProblemIds.has(p.id)).map(p => [p.id, p.slug]));
+const slugs = new Map(problems.filter(p => rankedProblemIds.has(p.id)).map(p => [p.id, p.slug]));
+if (slugs.size !== rankedProblemIds.size) throw new Error('请先更新题库索引');
 const snapshot = new URL('../js/codetop-data.js', import.meta.url);
 const temporary = new URL(snapshot.href + '.' + process.pid + '.tmp');
 const site = 'https://codetop.cc';
@@ -45,7 +46,9 @@ async function collect(companyId) {
       throw new Error('CodeTop 分页数据缺失或已变化，请稍后重试 ' + url);
     }
     for (const { leetcode, value } of list) {
-      const id = Number(leetcode.frontend_question_id);
+      // 补充题 4 为手撕快排；归并排序等其他练习也指向 912，不能合并它们的频次。
+      const id = leetcode.frontend_question_id === '补充题4' ? 912 : Number(leetcode.frontend_question_id);
+      if (id === 912 && leetcode.frontend_question_id !== '补充题4') continue;
       if (!slugs.has(id) || slugs.get(id) !== leetcode.slug_title) continue;
       if (!Number.isSafeInteger(value) || value < 1 || Object.hasOwn(frequencies, id)) {
         throw new Error('频度异常或题号重复 #' + id + ' ' + url);
@@ -70,7 +73,7 @@ for (const { id, name } of groups) {
   }
   const frequency = await collect(id);
   if (!id && Object.keys(frequency).length !== slugs.size) {
-    throw new Error('CodeTop 总榜与 Hot 100 未完整匹配，保留原快照');
+    throw new Error('CodeTop 总榜与内置题库未完整匹配，保留原快照');
   }
   rankings[id] = { name, frequency };
   console.log(name, Object.keys(frequency).length + '/' + slugs.size);

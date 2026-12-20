@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import ts from 'typescript';
 import { problems, loadProblem } from '../problems/index.js';
-import { officialProblemIds } from '../js/studyplan.js';
+import { rankedProblemIds, officialProblemIds, codeTopExtraIds } from '../js/studyplan.js';
 import { rankings, updated } from '../js/codetop-data.js';
 import { codeTopRows, groupProblems, problemNavigation } from '../js/problem-list.js';
 import { problemMatcher } from '../js/problem-search.js';
@@ -22,18 +22,22 @@ import { snake } from '../js/core/signature.js';
 import { validSubmission } from './local-judge.js';
 import * as store from '../js/store.js';
 
+assert.equal(officialProblemIds.size, 100);
+assert.equal(codeTopExtraIds.size, 21);
+assert.equal(rankedProblemIds.size, 121);
+assert.match(problemNavigation(problems, 103, 'plan').title, /CodeTop/);
 assert.match(updated, /^\d{4}-\d{2}-\d{2}$/);
 assert.equal(snake('mergeKLists'), 'merge_k_lists');
 assert.equal(snake('solveNQueens'), 'solve_n_queens');
 assert.equal(snake('isValidBST'), 'is_valid_bst');
-assert.deepEqual(new Set(Object.keys(rankings[0].frequency).map(Number)), officialProblemIds);
+assert.deepEqual(new Set(Object.keys(rankings[0].frequency).map(Number)), rankedProblemIds);
 assert.ok(Object.keys(rankings).length > 1);
 for (const [company, { name, frequency }] of Object.entries(rankings)) {
   const rows = codeTopRows(problems, company);
   assert.ok(name && rows.length > 0);
   assert.equal(rows.length, Object.keys(frequency).length);
   for (const [i, p] of rows.entries()) {
-    assert.ok(officialProblemIds.has(p.id));
+    assert.ok(rankedProblemIds.has(p.id));
     assert.ok(Number.isSafeInteger(p.frequency) && p.frequency > 0 && p.frequency === frequency[p.id]);
     const prev = rows[i - 1];
     assert.ok(!prev || prev.frequency > p.frequency || (prev.frequency === p.frequency && prev.id < p.id));
@@ -64,7 +68,7 @@ assert.equal(isReviewDue(completed), false);
 assert.equal(isReviewComplete(null), false);
 for (const view of ['plan', 'diff', 'tags', 'flat']) {
   const rows = groupProblems(problems, view).flatMap(g => g.list);
-  assert.deepEqual(new Set(rows.map(p => p.id)), new Set(problems.map(p => p.id)));
+  assert.deepEqual(new Set(rows.map(p => p.id)), new Set(problems.filter(p => !codeTopExtraIds.has(p.id)).map(p => p.id)));
   for (const [i, p] of rows.entries()) {
     const nav = problemNavigation(problems, p.id, view);
     assert.equal(nav.prev?.id, rows[i - 1]?.id);
@@ -149,8 +153,8 @@ assert.ok(!compareAcmOutput('4\n', ''));
 const scripts = [TS_CONSOLE];
 const articles = new Set();
 assert.match(solutionsUpdated, /^\d{4}-\d{2}-\d{2}$/);
-assert.deepEqual(new Set(Object.keys(links).map(Number)), officialProblemIds);
-for (const id of officialProblemIds) {
+assert.deepEqual(new Set(Object.keys(links).map(Number)), rankedProblemIds);
+for (const id of rankedProblemIds) {
   const p = await loadProblem(id);
   const example = problemSample(p, 'acm');
   assert.ok(p.description.includes('ACM 输入示例：\n```\n' + example.input + '```'), '题面与自测样例不一致 #' + id);
@@ -205,9 +209,9 @@ for (const id of officialProblemIds) {
   const core = starterCode(p, 'core', 'typescript');
   const acm = starterCode(p, 'acm', 'typescript');
   assert.ok(core && acm);
-  scripts.push(`function core${id}() {\n${core}\nreturn ${p.className || p.functionName};\n}`, acm);
+  scripts.push(`function core${id}() {\n${core}\nreturn ${p.codec ? 'Codec' : p.className || p.functionName};\n}`, acm);
 }
-assert.equal(articles.size, 300);
+assert.equal(articles.size, rankedProblemIds.size * 3);
 assert.ok(Object.values(links).some(row => row.articles.some(a => a.author === '力扣官方题解')));
 assert.deepEqual(store.getMistakes(), {});
 assert.deepEqual(store.getProgress(), {});
@@ -218,7 +222,7 @@ const withSummaries = store.exportAll();
 store.saveProblemSummary(1, '');
 assert.equal(store.getProblemSummary(1), '');
 store.importAll(withSummaries, { mode: 'replace' });
-for (const id of officialProblemIds) {
+for (const id of rankedProblemIds) {
   assert.equal(store.getProblemSummary(id), `#${id}\n</textarea> & "题目"`);
 }
 store.recordLearningAttempt(1, 'core', 'fail', { lang: 'java' });
@@ -246,4 +250,4 @@ host.getSourceFile = (file, ...args) => file === 'templates.ts'
   : readSource(file, ...args);
 const diagnostics = ts.getPreEmitDiagnostics(ts.createProgram(['templates.ts'], options, host));
 assert.equal(diagnostics.length, 0, ts.formatDiagnostics(diagnostics, host));
-console.log(`通过 ${officialProblemIds.size} 题的总结与讲解、${articles.size} 条高赞链接、${Object.keys(LANG_LABEL).length} 种语言的双模式模板、${Object.keys(rankings).length - 1} 家公司的题单和新旧备份兼容性检查`);
+console.log(`通过 ${rankedProblemIds.size} 题的总结与讲解、${articles.size} 条高赞链接、${Object.keys(LANG_LABEL).length} 种语言的双模式模板、${Object.keys(rankings).length - 1} 家公司的题单和新旧备份兼容性检查`);

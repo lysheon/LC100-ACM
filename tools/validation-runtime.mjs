@@ -1,5 +1,7 @@
 // 与浏览器判题器一致的 Node 端参考答案执行辅助，用于 validator 与负向测试。
 
+import { bindCodec } from '../js/core/codec.js';
+
 export function buildList(values) {
   const dummy = { val: 0, next: null };
   let tail = dummy;
@@ -181,6 +183,7 @@ function contractAfter(args, value, contract, state) {
 }
 
 function serialize(value, kind, args) {
+  if (kind === 'inputList') return listToArray(args[0]);
   if (kind === 'list') return listToArray(value);
   if (kind === 'tree') return treeToArray(value);
   if (kind === 'randomList') return randomListToArray(value);
@@ -193,6 +196,7 @@ function serialize(value, kind, args) {
 
 export function runJavascriptCore(problem, code = problem.solutions.core.javascript) {
   if (problem.design) return runJavascriptDesign(problem, code);
+  code = bindCodec(problem, 'javascript', code);
   let fn;
   try {
     fn = new Function(`${code}\n;return typeof ${problem.functionName} === 'function' ? ${problem.functionName} : null;`)();

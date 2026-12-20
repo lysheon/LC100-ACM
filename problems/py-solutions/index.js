@@ -1,7 +1,8 @@
-// LeetCode Hot100 多解法 Python 题解懒加载索引
-// 按 5 个分片按需加载，保持首屏轻量，单次加载后内存缓存
+// 多解法 Python 题解按分片懒加载，单次加载后内存缓存
+import { codeTopExtraIds } from '../../js/studyplan.js';
 
 const PART_RANGES = [
+  { ids: codeTopExtraIds, load: () => import('./codetop.js') },
   {
     ids: [1, 2, 3, 4, 5, 11, 15, 17, 19, 20, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35],
     load: () => import('./part1.js'),

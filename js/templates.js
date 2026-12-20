@@ -17,6 +17,15 @@ function acmTemplate(problem, lang) {
 }
 
 const typeScriptClasses = {
+  MyQueue: `class MyQueue {
+    push(x: number): void {}
+
+    pop(): number { throw new Error('请实现 pop'); }
+
+    peek(): number { throw new Error('请实现 peek'); }
+
+    empty(): boolean { throw new Error('请实现 empty'); }
+}`,
   LRUCache: `class LRUCache {
     constructor(capacity: number) {}
 
@@ -73,6 +82,7 @@ function tsType(type) {
 
 // 和 JavaScript 共用每道题的参数定义，避免两份签名逐渐不一致。
 function tsCoreTemplate(problem) {
+  if (problem.templates.core.typescript) return problem.templates.core.typescript;
   const doc = problem.templates.core.javascript;
   if (problem.design) return (typeScriptClasses[problem.className] ?? doc) + '\n';
   const fn = signature(problem);

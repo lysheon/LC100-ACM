@@ -92,7 +92,13 @@ const OFFICIAL_SECTIONS = [
 ];
 
 export const officialProblemIds = new Set(OFFICIAL_SECTIONS.flatMap(section => section.problemIds));
-const localIds = problems.map(problem => problem.id).filter(id => !officialProblemIds.has(id));
+// CodeTop 扩展题不改变 Hot100 的 17 个章节，也不挤占用户自建题目分组。
+export const codeTopExtraIds = new Set([
+  912, 88, 92, 103, 143, 415, 82, 93, 165, 704, 69, 232, 43,
+  8, 611, 85, 695, 297, 445, 14, 110,
+]);
+export const rankedProblemIds = new Set([...officialProblemIds, ...codeTopExtraIds]);
+const localIds = problems.map(problem => problem.id).filter(id => !rankedProblemIds.has(id));
 export const STUDY_PLAN_SECTIONS = localIds.length
   ? [...OFFICIAL_SECTIONS, { id: 'local', title: '本地题目', problemIds: localIds }]
   : OFFICIAL_SECTIONS;

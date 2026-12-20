@@ -1,5 +1,5 @@
 // 题库、目录和上一题/下一题共用分组与排序规则。
-import { STUDY_PLAN_SECTIONS } from './studyplan.js';
+import { STUDY_PLAN_SECTIONS, codeTopExtraIds } from './studyplan.js';
 import { rankings } from './codetop-data.js';
 
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
@@ -51,6 +51,7 @@ export function codeTopRows(list, company) {
 }
 
 export function groupProblems(rows, view, company = '0') {
+  if (view !== 'codetop') rows = rows.filter(p => !codeTopExtraIds.has(p.id));
   if (view === 'codetop' || view === 'flat') {
     return [{ key: '', label: '', list: view === 'codetop' ? codeTopRows(rows, company) : rows }];
   }
@@ -103,6 +104,10 @@ export function problemNavigation(problems, currentId, view, company, queue, rev
   }
   if (view === 'codetop' && !Object.hasOwn(rankings[company]?.frequency || {}, currentId)) {
     view = 'plan';
+  }
+  if (view !== 'codetop' && codeTopExtraIds.has(currentId)) {
+    view = 'codetop';
+    company = '0';
   }
   const groups = groupProblems(rows, view, company);
   const label = view === 'codetop' ? 'CodeTop · ' + rankings[company].name : 'Hot100';

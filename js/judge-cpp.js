@@ -6,6 +6,8 @@
 // 每个用例向真实 stdout 打印一行 `@@JUDGE@@{json}`，供远程/本地运行后解析。
 // 本模块不依赖 DOM/Worker，浏览器（js/judge.js）与 Node（tools/validate.mjs）共用。
 
+import { bindCodec } from './core/codec.js';
+
 export const CPP_SENTINEL = '@@JUDGE@@';
 
 // ---------- C++ 运行期 preamble：结构体 / 构造器 / 序列化器 ----------
@@ -345,6 +347,10 @@ function cppString(s) {
 }
 
 function cppLiteral(v, type) {
+  if (type === 'char') {
+    if (typeof v !== 'string' || !/^[01]$/.test(v)) throw new Error('矩阵元素应为字符 0 或 1');
+    return "'" + v + "'";
+  }
   if (type === 'int') return cppInt(v);
   if (type === 'double') return cppDouble(v);
   if (type === 'bool') return v ? 'true' : 'false';
@@ -452,7 +458,7 @@ function resultExpr(problem, argNames) {
   const rk = problem.resultKind || 'plain';
   const fname = problem.functionName;
   const call = `${fname}(${argNames.join(', ')})`;
-  if (rk === 'inputArray') return { capture: false, body: [`${call};`, `__res = __toJson(${argNames[0]});`] };
+  if (rk === 'inputArray' || rk === 'inputList') return { capture: false, body: [`${call};`, `__res = __toJson(${argNames[0]});`] };
   if (rk === 'inputTree') return { capture: false, body: [`${call};`, `__res = __treeJson(${argNames[0]});`] };
   if (rk === 'nodeIndex') {
     return { capture: true, body: [`__res = __toJson(__nodeIndex(${argNames[0]}, __got));`] };
@@ -510,7 +516,9 @@ function cppCoreMain(problem) {
   const maxArgs = Math.max(...tests.map((t) => (t.args || []).length), 0);
   for (let i = 0; i < maxArgs; i++) {
     const kind = spec && spec[i] ? spec[i].kind : 'plain';
-    plainTypes.push(kind === 'plain' ? inferPlainType(tests, (t) => t.args, i) : 'int');
+    // 单次自测可能只有空数组；优先使用题目声明的参数类型。
+    const type = problem.cppArgTypes?.[i];
+    plainTypes.push(type || (kind === 'plain' ? inferPlainType(tests, (t) => t.args, i) : 'int'));
   }
 
   for (const t of tests) {
@@ -574,6 +582,7 @@ function cppDesignMain(problem) {
 // 仅将节点声明放在解答之前，判题器的头文件对解答不可见。
 // 用户代码前加 #line 1 "solution"，编译报错的行号即编辑器行号。
 export function cppCoreSource(problem, code) {
+  code = bindCodec(problem, 'cpp', code);
   const main = problem.design ? cppDesignMain(problem) : cppCoreMain(problem);
   return CPP_NODES + '\n#line 1 "solution"\n' + code + '\n#line 1 "judge_main"\n' + CPP_DRIVER + CPP_HELPERS + main;
 }

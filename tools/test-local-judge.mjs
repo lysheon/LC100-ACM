@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { loadProblem } from '../problems/index.js';
 import { loadPySolutions } from '../problems/py-solutions/index.js';
-import { officialProblemIds } from '../js/studyplan.js';
+import { rankedProblemIds } from '../js/studyplan.js';
 
 const cli = fileURLToPath(new URL('./serve.js', import.meta.url));
 const data = await mkdtemp(join(tmpdir(), 'lc100-judge-test-'));
@@ -278,8 +278,28 @@ func main() {
   assert.match(errors.cases[1].error, /超时/);
   assert.ok(errors.cases[2].pass, JSON.stringify(errors.cases[2]));
 
+  // 原地重排必须检查传入的链表。编解码不得依赖同一对象上缓存的原树。
+  const reorder = await loadProblem(143);
+  const codec = await loadProblem(297);
+  for (const [problem, code] of [
+    [reorder, 'function reorderList(head) { return {val: 1, next: {val: 4}}; }'],
+    [codec, 'class Codec { serialize(root) { this.root = root; return ""; } deserialize() { return this.root ?? null; } }'],
+  ]) {
+    const answer = await judge({ problem, code, mode: 'core', lang: 'javascript' });
+    assert.equal(answer.cases[0].pass, false);
+    const good = await runCustom({ problem, mode: 'core', lang: 'python',
+      input: caseInput(problem, 'core', problem.tests[0]), code: problem.solutions.core.python });
+    assert.equal(good.pass, true);
+  }
+  for (const [id, index] of [[88, 2], [85, 0], [297, 1]]) {
+    const problem = await loadProblem(id);
+    const custom = await runCustom({ problem, mode: 'core', lang: 'cpp',
+      input: caseInput(problem, 'core', problem.tests[index]), code: problem.solutions.core.cpp });
+    assert.equal(custom.pass, true, '#' + id + ' ' + JSON.stringify(custom));
+  }
+
   let checked = 0;
-  for (const id of officialProblemIds) {
+  for (const id of rankedProblemIds) {
     const task = await loadProblem(id);
     const { approaches } = await loadPySolutions(id);
     for (const approach of approaches) {

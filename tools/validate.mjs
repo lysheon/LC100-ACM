@@ -14,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { bindCodec } from '../js/core/codec.js';
 import { compareResult, compareAcmOutput } from '../js/compare.js';
 import { runJavascriptCore } from './validation-runtime.mjs';
 import { cppCoreSource, parseCppJudgeOutput } from '../js/judge-cpp.js';
@@ -451,6 +452,8 @@ for t in __cases:
         __contract_after(__args, __got, __contract, __state)
         if __result_kind == 'nodeIndex':
             __got = __node_index(__args[0], __got)
+        elif __result_kind == 'inputList':
+            __got = __list_to_array(__args[0])
         elif __result_kind == 'inputTree':
             __got = __tree_to_array(__args[0])
         elif __result_kind == 'inputArray':
@@ -465,7 +468,7 @@ print(json.dumps({'results': __results}))
 
 function runPythonCore(p) {
   const payload = JSON.stringify({
-    code: p.solutions.core.python,
+    code: bindCodec(p, 'python', p.solutions.core.python),
     argSpec: p.argSpec || null,
     tests: p.tests,
     functionName: p.functionName,
@@ -549,7 +552,7 @@ function fail(p, msg) {
 
 const ARG_KINDS = new Set(['plain', 'list', 'cycleList', 'tree', 'treeNode', 'skip', 'listArray', 'intersectLists', 'randomList']);
 const COMPARES = new Set(['exact', 'sortedArray', 'multiset', 'nestedMultiset', 'anyOf', 'balancedBst']);
-const RESULT_KINDS = new Set(['plain', 'list', 'tree', 'randomList', 'nodeVal', 'nodeIndex', 'inputTree', 'inputArray']);
+const RESULT_KINDS = new Set(['plain', 'list', 'tree', 'randomList', 'nodeVal', 'nodeIndex', 'inputTree', 'inputList', 'inputArray']);
 const CONTRACT_KEYS = new Set(['preserveRandomListArg', 'deepCopyRandomListArg', 'returnNodeFromTreeArg']);
 const IDENTIFIER = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/;
 const NON_EMPTY_STRING_FIELDS = ['title', 'slug', 'description', 'idea', 'explanation'];

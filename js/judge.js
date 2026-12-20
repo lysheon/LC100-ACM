@@ -5,6 +5,7 @@
 // - 核心代码模式：调用用户函数，结构化比对返回值
 // - ACM 模式：喂 stdin、捕获 stdout，按文本比对
 
+import { bindCodec } from './core/codec.js';
 import { compareResult, compareAcmOutput, fmtValue } from './compare.js';
 import { JUDGE_LIMITS, quotaError, validateJudgeRequest, validateResultValue } from './judge-contract.js';
 import { cppCoreSource, cppAcmSource, parseCppJudgeOutput } from './judge-cpp.js';
@@ -385,6 +386,8 @@ else:
                         __got = __node_index(__args[0], __got)
                     elif __result_kind == 'inputTree':
                         __got = __tree_to_array(__args[0])
+                    elif __result_kind == 'inputList':
+                        __got = __list_to_array(__args[0])
                     elif __result_kind == 'inputArray':
                         __got = __args[0]
                     else:
@@ -647,6 +650,7 @@ function jsCoreSource(problem, code, factory) {
     `      const contractError = __contractAfter(args, got, __contract, before); if (contractError) throw new Error(contractError);\n` +
     `      if (__rk === 'nodeIndex') got = __nodeIndex(args[0], got);\n` +
     `      else if (__rk === 'inputTree') got = __treeToArray(args[0]);\n` +
+    `      else if (__rk === 'inputList') got = __listToArray(args[0]);\n` +
     `      else if (__rk === 'inputArray') got = args[0];\n` +
     `      else got = __serialize(got, __rk);\n` +
     `      const quota = __checkResult(got); if (quota) throw new Error(quota);\n` +
@@ -1162,6 +1166,7 @@ async function runServerScript(lang, source, stdin, onStatus) {
 async function runNode(lang, problem, mode, code, onStatus, nodeStdio) {
   if (mode === 'acm' && nodeStdio) return runStdinProgram(lang, problem, code, onStatus);
   const core = mode === 'core';
+  if (core) code = bindCodec(problem, lang, code);
   const name = problem.design ? problem.className : problem.functionName;
   const driver = core ? jsCoreSource(problem, '', '__entry()') : jsAcmSource(problem, '', '__entry');
   // 核心代码放在文件顶层，允许 import 声明，编译行号直接对应编辑器。
@@ -1208,7 +1213,7 @@ export async function judge({ code, problem, mode, lang, onStatus, nodeStdio = t
   } else {
     const pyPayload = {
       mode,
-      code,
+      code: mode === 'core' ? bindCodec(problem, 'python', code) : code,
       testsJson: JSON.stringify(tests),
       fname: problem.functionName,
       argSpecJson: JSON.stringify(problem.argSpec || null),
@@ -1258,7 +1263,7 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus, no
     } else {
       const pyPayload = {
         mode: 'core',
-        code,
+        code: bindCodec(problem, 'python', code),
         testsJson: JSON.stringify(cp.tests),
         fname: problem.functionName,
         argSpecJson: JSON.stringify(problem.argSpec || null),
@@ -1347,7 +1352,7 @@ export async function debugPython({ code, problem, mode, customInput = '', onSta
     {
       mode: 'debug',
       debugMode: mode,
-      code,
+      code: mode === 'core' ? bindCodec(problem, 'python', code) : code,
       testsJson: JSON.stringify(tests),
       fname: problem.functionName || '',
       argSpecJson: JSON.stringify(problem.argSpec || null),

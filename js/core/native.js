@@ -1,3 +1,4 @@
+import { bindCodec } from './codec.js';
 import { signature } from './signature.js';
 import { encodeCases, decodeCase } from './cases.js';
 import { CPP_SENTINEL } from '../judge-cpp.js';
@@ -15,7 +16,7 @@ export async function nativeJob(lang, problem, code) {
   const sig = signature(problem);
   const { input, graphs } = encodeCases(problem, sig);
   const adapter = await adapters[lang]();
-  const source = adapter.source(sig, code);
+  const source = adapter.source(sig, bindCodec(problem, lang, code));
   function parse(run) {
     const results = [];
     let stdout = [];

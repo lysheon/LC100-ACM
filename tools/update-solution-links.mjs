@@ -2,7 +2,7 @@
 import { writeFile, rename, rm } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { problems } from '../problems/index.js';
-import { officialProblemIds } from '../js/studyplan.js';
+import { rankedProblemIds } from '../js/studyplan.js';
 
 const query = `query questionSolutionArticles($slug: String!) {
   question(titleSlug: $slug) { questionFrontendId titleSlug }
@@ -39,7 +39,7 @@ async function fetchRanking(slug) {
 const links = {};
 const seen = new Set();
 for (const { id, slug } of problems) {
-  if (!officialProblemIds.has(id)) continue;
+  if (!rankedProblemIds.has(id)) continue;
   const { question, questionSolutionArticles } = await fetchRanking(slug);
   if (Number(question?.questionFrontendId) !== id || question?.titleSlug !== slug || questionSolutionArticles?.edges?.length !== 3) {
     throw new Error(`#${id} 题号、路径或题解数量不符，已保留原快照`);
@@ -59,7 +59,7 @@ for (const { id, slug } of problems) {
   links[id] = { slug, articles };
   if (seen.size % 30 === 0) console.log(`已核对 ${seen.size / 3} 题`);
 }
-if (Object.keys(links).length !== officialProblemIds.size) throw new Error('未覆盖全部 Hot100 题目');
+if (Object.keys(links).length !== rankedProblemIds.size) throw new Error('未覆盖全部内置题目');
 const updated = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date());
 const dest = new URL('../js/solution-links.js', import.meta.url);
 const temp = new URL(dest.href + '.' + process.pid + '.tmp');

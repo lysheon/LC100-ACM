@@ -14,8 +14,8 @@ import {
   getListFilters,
   setListFilters,
 } from '../account.js';
-import { getShowTags, setShowTags } from '../studyplan.js';
-import { groupProblems, LIST_QUEUE_KEY } from '../problem-list.js';
+import { codeTopExtraIds, getShowTags, setShowTags } from '../studyplan.js';
+import { codeTopRows, groupProblems, LIST_QUEUE_KEY } from '../problem-list.js';
 import { problemMatcher } from '../problem-search.js';
 export { codeTopRows } from '../problem-list.js';
 import { isReviewDue } from '../review.js';
@@ -69,12 +69,13 @@ export function renderList(container) {
   let mistakes;
   const learning = getLearningState();
   const now = Date.now();
-  const total = problems.length;
-  const solvedCount = problems.filter((p) => problemStatus(p.id, progress) === 'solved').length;
+  const studyRows = problems.filter(p => !codeTopExtraIds.has(p.id));
+  const total = studyRows.length;
+  const solvedCount = studyRows.filter((p) => problemStatus(p.id, progress) === 'solved').length;
   const pct = total ? Math.round((solvedCount / total) * 100) : 0;
 
   const diffStats = DIFF_ORDER.map((d) => {
-    const list = problems.filter((p) => p.difficulty === d);
+    const list = studyRows.filter((p) => p.difficulty === d);
     const solved = list.filter((p) => problemStatus(p.id, progress) === 'solved').length;
     return { d, label: DIFF_LABEL[d], solved, total: list.length };
   });
@@ -111,11 +112,11 @@ export function renderList(container) {
     <section class="hero-band">
       <div class="hero-inner">
         <div class="hero-copy">
-          <h1 class="hero-title">LeetCode <span class="accent-grad">Hot100</span></h1>
+          <h1 class="hero-title"><span id="study-prefix">LeetCode </span><span class="accent-grad" id="list-name">Hot100</span></h1>
         </div>
         <div class="seg" id="list-source" role="group" aria-label="题单排序">
           <button type="button" data-source="study">Hot100</button>
-          <button type="button" data-source="codetop">CodeTop 高频</button>
+          <button type="button" data-source="codetop">CodeTop</button>
         </div>
         <div class="hero-actions">
           <div class="progress-pill" aria-label="完成进度">
@@ -361,19 +362,26 @@ export function renderList(container) {
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', String(active));
     }
+    container.querySelector('#study-prefix').hidden = byFrequency;
+    container.querySelector('#list-name').textContent = byFrequency ? 'CodeTop' : 'Hot100';
     container.querySelector('#study-views').hidden = byFrequency;
     container.querySelector('#company-filter').hidden = !byFrequency;
     container.querySelector('.codetop-meta').hidden = !byFrequency;
     syncResetFiltersBtn();
     matchesQuery = problemMatcher(state.q);
-    const groups = groupProblems(problems.filter(match), state.view, state.company);
+    const source = byFrequency ? codeTopRows(problems, state.company) : studyRows;
+    const completed = source.filter(p => problemStatus(p.id, progress) === 'solved').length;
+    container.querySelector('.progress-pill strong').textContent = completed + ' / ' + source.length;
+    container.querySelector('.progress-pill .mini-bar > div').style.width = (source.length ? Math.round(100 * completed / source.length) : 0) + '%';
+    const filtered = source.filter(match);
+    const groups = byFrequency ? [{ key: '', label: '', list: filtered }] : groupProblems(filtered, state.view);
     visibleRows = groups.flatMap(g => g.list);
     renderPlanIndices(groups);
     if (state.view === 'flat' || byFrequency) {
       const rows = visibleRows;
       if (byFrequency) {
         const solved = rows.filter(p => problemStatus(p.id, progress) === 'solved').length;
-        container.querySelector('#frequency-summary').textContent = rows.length === total ? `共 ${total} 题，按频度降序` : `筛选结果 · 已通过 ${solved} / ${rows.length}`;
+        container.querySelector('#frequency-summary').textContent = rows.length === source.length ? `共 ${source.length} 题，按频度降序` : `筛选结果 · 已通过 ${solved} / ${rows.length}`;
       }
       randomBtn.disabled = !rows.length;
       wrapEl.innerHTML = `<div class="plist">${

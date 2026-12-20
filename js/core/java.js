@@ -169,7 +169,7 @@ function body(sig) {
 }
 
 export function source(sig, code) {
-  const user = code.replace(/^([ \t]*)public(\s+(?:final\s+)?class\s+(?:Solution|LRUCache|MinStack|Trie|MedianFinder)\b)/gm, '$1$2');
+  const user = code.replace(/^([ \t]*)public(\s+(?:final\s+)?class\s+(?:Solution|LRUCache|MinStack|Trie|MedianFinder|MyQueue|Codec)\b)/gm, '$1$2');
   return `${user}
 ${nodeClass(sig)}
 class Main {

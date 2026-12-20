@@ -1,7 +1,7 @@
 // 做题页：题面、题解、个人总结、编辑器与控制台
 
 import { createSummaryEditor } from '../components/summary.js';
-import { officialProblemIds } from '../studyplan.js';
+import { rankedProblemIds } from '../studyplan.js';
 import { caseInput, problemSample, compilerLocation, judge, runCustom, debugPython, isPythonReady, prewarmPython, checkPythonSyntax } from '../judge.js';
 import { compareAcmOutput } from '../compare.js';
 import { createEditor } from '../editor.js';
@@ -164,7 +164,7 @@ export function renderProblem(container, problem) {
           .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
           .join('')}
         <span class="tag limit-tag" title="单组时间限制 5 秒 · 沙箱内存限制 640 MiB">5s · 640M</span>
-        ${officialProblemIds.has(problem.id) ? `<a class="lc-link" href="https://leetcode.cn/problems/${encodeURIComponent(problem.slug)}/" target="_blank" rel="noopener noreferrer" title="在力扣官网查看本题（新标签页打开）"><span>力扣原题</span>${EXT_LINK_SVG}</a>` : ''}
+        ${rankedProblemIds.has(problem.id) ? `<a class="lc-link" href="https://leetcode.cn/problems/${encodeURIComponent(problem.slug)}/" target="_blank" rel="noopener noreferrer" title="在力扣官网查看本题（新标签页打开）"><span>力扣原题</span>${EXT_LINK_SVG}</a>` : ''}
       </div>
       <div class="spacer"></div>
       <div class="seg" id="mode-seg" role="group" aria-label="代码模式">

@@ -1,6 +1,6 @@
 // 右侧滑出抽屉（Drawer）：承载题目速览和数据备份
 
-import { officialProblemIds } from '../studyplan.js';
+import { rankedProblemIds } from '../studyplan.js';
 import { loadProblem } from '../../problems/index.js';
 import { loadSolutionGuide } from './solution-guide.js';
 import { md } from '../md.js';
@@ -107,7 +107,7 @@ export async function openProblemPreviewDrawer(problemId) {
       <div id="drawer-problem-content" class="desc">${md(p.description)}</div>
     `;
     const footerHtml = `
-      ${officialProblemIds.has(p.id) ? `<a class="btn ghost" style="margin-right:auto" href="https://leetcode.cn/problems/${encodeURIComponent(p.slug)}/" target="_blank" rel="noopener noreferrer">力扣原题 ↗</a>` : ''}
+      ${rankedProblemIds.has(p.id) ? `<a class="btn ghost" style="margin-right:auto" href="https://leetcode.cn/problems/${encodeURIComponent(p.slug)}/" target="_blank" rel="noopener noreferrer">力扣原题 ↗</a>` : ''}
       <button type="button" class="btn" data-drawer-close>关闭</button>
       <a class="btn primary" href="#/problem/${p.id}" data-drawer-close>进入做题 →</a>
     `;

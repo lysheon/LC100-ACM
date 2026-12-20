@@ -1,6 +1,13 @@
 // 题库中的 JavaScript JSDoc 是普通题的参数来源。设计题的签名不能从样例值推断，
 // 例如 findMedian 的整数组合也需要返回浮点数。
 const designs = {
+  MyQueue: [
+    ['MyQueue', 'void'],
+    ['push', 'void', 'x:number'],
+    ['pop', 'number'],
+    ['peek', 'number'],
+    ['empty', 'boolean'],
+  ],
   LRUCache: [
     ['LRUCache', 'void', 'capacity:number'],
     ['get', 'number', 'key:number'],
@@ -36,6 +43,10 @@ export function signature(problem) {
     }));
     return { name: problem.className, methods };
   }
+  if (problem.codec) {
+    return { id: problem.id, name: problem.functionName, params: [{ name: 'root', type: 'TreeNode' }],
+      result: 'TreeNode', kind: 'tree', node: 'TreeNode', graph: true };
+  }
   const doc = problem.templates.core.javascript;
   const params = Array.from(doc.matchAll(/@param\s+\{([^}]+)\}\s+(\w+)/g),
     ([, type, name]) => ({ name, type }));
@@ -46,9 +57,9 @@ export function signature(problem) {
     t === result || params.some(p => p.type === t || p.type === t + '[]'));
   const shared = problem.argSpec?.some(s => s.kind === 'intersectLists' || s.kind === 'cycleList');
   return {
-    id: problem.id, name: problem.functionName, params, result, kind, node,
+    id: problem.id, name: problem.functionName, params, result, kind: kind === 'inputList' ? 'list' : kind, node,
     graph: Boolean(node && params.some(p => p.type.startsWith(node))),
-    shared, mutates: kind === 'inputArray' || kind === 'inputTree',
+    shared, mutates: ['inputArray', 'inputTree', 'inputList'].includes(kind),
   };
 }
 
@@ -89,7 +100,7 @@ export function cParams({ type, name }) {
 }
 
 function javaResult(sig) {
-  if ([17, 22].includes(sig.id)) return 'List<String>';
+  if ([17, 22, 93].includes(sig.id)) return 'List<String>';
   if ([94, 199, 54, 438, 763].includes(sig.id)) return 'List<Integer>';
   if (sig.result === 'number[][]' && sig.id !== 56) return 'List<List<Integer>>';
   if (sig.result === 'string[][]') return 'List<List<String>>';

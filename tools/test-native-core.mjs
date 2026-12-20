@@ -1,17 +1,18 @@
 // 可按本机已安装的工具链选择语言，例如 node tools/test-native-core.mjs java go
 import assert from 'node:assert/strict';
 import { loadProblem } from '../problems/index.js';
-import { officialProblemIds } from '../js/studyplan.js';
+import { rankedProblemIds, codeTopExtraIds } from '../js/studyplan.js';
 import { starterCode } from '../js/templates.js';
 import { nativeJob } from '../js/core/native.js';
 import { CPP_SENTINEL } from '../js/judge-cpp.js';
 import { useProjectToolchains, judgeLocally, validSubmission } from './local-judge.js';
 
 useProjectToolchains();
-const langs = process.argv.slice(2);
+const ids = process.argv.includes('--extra') ? codeTopExtraIds : rankedProblemIds;
+const langs = process.argv.slice(2).filter(arg => arg !== '--extra');
 for (const lang of langs.length ? langs : ['c', 'java', 'go', 'rust', 'swift']) {
   let total = 0;
-  for (const id of officialProblemIds) {
+  for (const id of ids) {
     const problem = await loadProblem(id);
     // 仅为签名中用到的类型模拟手动导入，判题器不应注入这些依赖。
     const template = starterCode(problem, 'core', lang);
@@ -36,5 +37,5 @@ for (const lang of langs.length ? langs : ['c', 'java', 'go', 'rust', 'swift']) 
       total++;
     }
   }
-  console.log(lang, officialProblemIds.size, '道题的核心模板编译运行通过，共', total, '个用例');
+  console.log(lang, ids.size, '道题的核心模板编译运行通过，共', total, '个用例');
 }
