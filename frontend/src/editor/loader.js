@@ -39,7 +39,10 @@ function configureMonaco(monaco) {
   for (const defaults of [jsDefaults, tsDefaults]) {
     defaults.setModeConfiguration({
       ...defaults.modeConfiguration,
-      completionItems: false, signatureHelp: false, hovers: false, codeActions: false,
+      completionItems: false,
+      signatureHelp: false,
+      hovers: false,
+      codeActions: false,
     });
   }
   configuredMonaco.add(monaco);
@@ -65,8 +68,8 @@ function loadMonacoFrom(vsBase) {
                 `self.MonacoEnvironment = { baseUrl: '${baseUrl}' };\n` +
                   `importScripts('${vsBase}/base/worker/workerMain.js');`,
               ],
-              { type: 'text/javascript' }
-            )
+              { type: 'text/javascript' },
+            ),
           );
           const worker = new Worker(workerUrl);
           URL.revokeObjectURL(workerUrl);
@@ -84,7 +87,7 @@ function loadMonacoFrom(vsBase) {
             reject(error);
           }
         },
-        reject
+        reject,
       );
     };
 
@@ -117,19 +120,26 @@ function loadMonaco() {
   if (monacoPromise) return monacoPromise;
 
   let skipLocal = false;
-  try { skipLocal = sessionStorage.getItem(MONACO_LOCAL_MISSING_KEY) === '1'; } catch { /* ignore */ }
+  try {
+    skipLocal = sessionStorage.getItem(MONACO_LOCAL_MISSING_KEY) === '1';
+  } catch {
+    /* ignore */
+  }
 
   // 本地 vendor 优先；文件缺失或加载失败时回退 CDN（需联网），并在会话内缓存缺失状态避免重复 404。
-  const attempt = (skipLocal
+  const attempt = skipLocal
     ? loadMonacoFrom(MONACO_CDN)
-    : loadMonacoFrom(MONACO_LOCAL).catch((localError) => {
+    : loadMonacoFrom(MONACO_LOCAL).catch(localError => {
         if (window.monaco) return window.monaco;
-        try { sessionStorage.setItem(MONACO_LOCAL_MISSING_KEY, '1'); } catch { /* ignore */ }
-        return loadMonacoFrom(MONACO_CDN).catch((cdnError) => {
+        try {
+          sessionStorage.setItem(MONACO_LOCAL_MISSING_KEY, '1');
+        } catch {
+          /* ignore */
+        }
+        return loadMonacoFrom(MONACO_CDN).catch(cdnError => {
           throw cdnError || localError;
         });
-      })
-  );
+      });
 
   monacoPromise = attempt;
   attempt.catch(() => {

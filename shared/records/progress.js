@@ -1,4 +1,14 @@
-import { MAX_HISTORY, applyLearningAttempt, applySampleRun, clearLearningMistake, migrateLegacyLearning, normalizeLearningState, setLearningMistake, setLearningSummary, summaryFromMistake } from './learning.js';
+import {
+  MAX_HISTORY,
+  applyLearningAttempt,
+  applySampleRun,
+  clearLearningMistake,
+  migrateLegacyLearning,
+  normalizeLearningState,
+  setLearningMistake,
+  setLearningSummary,
+  summaryFromMistake,
+} from './learning.js';
 import { recordReview, scheduleFirstReview } from './review.js';
 import { PROGRESS_KEY, MISTAKES_KEY, LEARNING_KEY } from './keys.js';
 import { readJson, writeJson, transact, serialize } from './storage.js';
@@ -58,7 +68,12 @@ export function getLearningState() {
 }
 
 // 新接口可区分独立通过和借助通过；旧 recordAttempt 默认按独立作答处理。
-export function recordLearningAttempt(problemId, mode, outcome, { assisted = false, at = Date.now(), lang } = {}) {
+export function recordLearningAttempt(
+  problemId,
+  mode,
+  outcome,
+  { assisted = false, at = Date.now(), lang } = {},
+) {
   const progress = getProgress();
   const p = (progress[problemId] = progress[problemId] || {});
   const m = (p[mode] = p[mode] || { solved: false, attempts: 0 });
@@ -108,7 +123,6 @@ export function problemStatus(problemId, progress = getProgress()) {
   return 'none';
 }
 
-
 export function getMistakes() {
   const mistakes = readJson(MISTAKES_KEY, {});
   return mistakes && typeof mistakes === 'object' && !Array.isArray(mistakes) ? mistakes : {};
@@ -127,7 +141,10 @@ export function addMistake(problemId) {
   const learning = setLearningMistake(current, problemId, { addedAt: at, fails: 0, lastMode: null });
   learning.problems[String(problemId)].review ||= scheduleFirstReview(at);
   attachAssistMap(learning, collectAssistMap(current));
-  const result = transact([[MISTAKES_KEY, serialize(mistakes)], [LEARNING_KEY, serialize(learning)]]);
+  const result = transact([
+    [MISTAKES_KEY, serialize(mistakes)],
+    [LEARNING_KEY, serialize(learning)],
+  ]);
   return result.ok ? { ok: true, changed: true } : result;
 }
 
@@ -137,7 +154,10 @@ export function removeMistake(problemId) {
   delete mistakes[problemId];
   const current = getLearningState();
   const learning = attachAssistMap(clearLearningMistake(current, problemId), collectAssistMap(current));
-  const result = transact([[MISTAKES_KEY, serialize(mistakes)], [LEARNING_KEY, serialize(learning)]]);
+  const result = transact([
+    [MISTAKES_KEY, serialize(mistakes)],
+    [LEARNING_KEY, serialize(learning)],
+  ]);
   return result.ok ? { ok: true, changed: true } : result;
 }
 
@@ -174,7 +194,11 @@ export function getAssistState(problemId) {
 
 export function setAssistState(problemId, state) {
   const assist = normalizeAssist(state);
-  if (!assist) return invalidPreference(LEARNING_KEY, '辅助状态必须是 {assisted:boolean, hintLevel:0-4, revealed:boolean}');
+  if (!assist)
+    return invalidPreference(
+      LEARNING_KEY,
+      '辅助状态必须是 {assisted:boolean, hintLevel:0-4, revealed:boolean}',
+    );
   const learning = getLearningState();
   const id = String(problemId);
   const problem = learning.problems[id] || (learning.problems[id] = emptyProblemEntry());
@@ -192,6 +216,5 @@ export function clearAssistState(problemId) {
   const result = writeJson(LEARNING_KEY, learning);
   return result.ok ? { ok: true, changed: true } : result;
 }
-
 
 export { collectAssistMap, attachAssistMap };

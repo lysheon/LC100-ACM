@@ -11,7 +11,8 @@ import { rankedProblemIds } from '../problems/collections/index.js';
 const cli = fileURLToPath(new URL('../backend/src/server.js', import.meta.url));
 const data = await mkdtemp(join(tmpdir(), 'lc100-judge-test-'));
 const server = spawn(process.execPath, [cli, '0'], {
-  stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, LC100_DATA_DIR: data },
+  stdio: ['ignore', 'pipe', 'inherit'],
+  env: { ...process.env, LC100_DATA_DIR: data },
 });
 const closed = once(server, 'exit');
 const httpFetch = globalThis.fetch;
@@ -30,16 +31,30 @@ try {
   const { judge, runCustom, caseInput } = await import('../judge/engine/index.js');
   const problem = await loadProblem(136);
   const twoSum = await loadProblem(1);
-  const simple = { problem: twoSum, lang: 'python', mode: 'core', code: 'def twoSum(nums, target): return [1, 0]' };
+  const simple = {
+    problem: twoSum,
+    lang: 'python',
+    mode: 'core',
+    code: 'def twoSum(nums, target): return [1, 0]',
+  };
   const reversed = await runCustom({ ...simple, input: '[[2, 7, 11, 15], 9]' });
   assert.equal(reversed.pass, true, '自测与正式判题都接受合法的逆序答案');
   assert.deepEqual(JSON.parse(reversed.expected), [0, 1]);
   const free = await runCustom({ ...simple, input: '[[101, 117], 218]' });
   assert.equal(free.pass, undefined);
   assert.equal(free.expected, undefined);
-  const hidden = await runCustom({ ...simple, exam: true, input: caseInput(twoSum, 'core', twoSum.tests[1]) });
+  const hidden = await runCustom({
+    ...simple,
+    exam: true,
+    input: caseInput(twoSum, 'core', twoSum.tests[1]),
+  });
   assert.equal(hidden.expected, undefined);
-  const group = { problem: await loadProblem(49), lang: 'python', mode: 'core', code: 'def groupAnagrams(strs): return []' };
+  const group = {
+    problem: await loadProblem(49),
+    lang: 'python',
+    mode: 'core',
+    code: 'def groupAnagrams(strs): return []',
+  };
   const first = (await judge(group)).cases[0];
   const retry = await runCustom({ ...group, input: first.input });
   assert.equal(retry.pass, false);
@@ -109,7 +124,8 @@ func main() {
     go: 'func singleNumber(nums []int) int { ans := 0; for _, n := range nums { ans ^= n }; return ans }',
   };
   if (spawnSync('swiftc', ['--version'], { windowsHide: true }).status === 0) {
-    solutions.swift = 'let _ = readLine()\\nprint(readLine()!.split(separator: " ").map { Int($0)! }.reduce(0, ^))';
+    solutions.swift =
+      'let _ = readLine()\\nprint(readLine()!.split(separator: " ").map { Int($0)! }.reduce(0, ^))';
     coreSolutions.swift = 'class Solution { func singleNumber(_ nums: [Int]) -> Int { nums.reduce(0, ^) } }';
   }
   for (const [lang, code] of Object.entries(solutions)) {
@@ -131,16 +147,44 @@ func main() {
   }
   // 解答之前看不到驱动使用的包。两次提交仅相差用户手写的导入行。
   const missing = {
-    python: ['from collections import Counter', 'def singleNumber(nums):\n    return min(Counter(nums), key=Counter(nums).get)'],
-    cpp: ['#include <vector>', 'int singleNumber(std::vector<int>& nums) { int a = 0; for (int v : nums) a ^= v; return a; }'],
-    c: ['#include <stdlib.h>', 'int singleNumber(int *nums, int n) { int a = atoi("0"); while(n) a ^= nums[--n]; return a; }'],
-    java: ['import java.util.HashMap;', 'class Solution { int singleNumber(int[] a) { HashMap<Integer,Integer> m = new HashMap<>(); int n = 0; for (int v:a) n ^= v; return n; } }'],
-    go: ['import "fmt"', 'func singleNumber(nums []int) int { _ = fmt.Sprint(nums); a := 0; for _, v := range nums { a ^= v }; return a }'],
-    rust: ['use std::collections::HashSet;', 'impl Solution { pub fn single_number(nums: Vec<i32>) -> i32 { let _ = HashSet::<i32>::new(); nums.into_iter().fold(0, |a,b| a^b) } }'],
-    javascript: ["import fs from 'node:fs';", 'function singleNumber(nums) { void fs.readFileSync; return nums.reduce((a,b)=>a^b,0) }'],
-    typescript: ["import * as fs from 'fs';", 'function singleNumber(nums: number[]) { void fs.readFileSync; return nums.reduce((a,b)=>a^b,0) }'],
+    python: [
+      'from collections import Counter',
+      'def singleNumber(nums):\n    return min(Counter(nums), key=Counter(nums).get)',
+    ],
+    cpp: [
+      '#include <vector>',
+      'int singleNumber(std::vector<int>& nums) { int a = 0; for (int v : nums) a ^= v; return a; }',
+    ],
+    c: [
+      '#include <stdlib.h>',
+      'int singleNumber(int *nums, int n) { int a = atoi("0"); while(n) a ^= nums[--n]; return a; }',
+    ],
+    java: [
+      'import java.util.HashMap;',
+      'class Solution { int singleNumber(int[] a) { HashMap<Integer,Integer> m = new HashMap<>(); int n = 0; for (int v:a) n ^= v; return n; } }',
+    ],
+    go: [
+      'import "fmt"',
+      'func singleNumber(nums []int) int { _ = fmt.Sprint(nums); a := 0; for _, v := range nums { a ^= v }; return a }',
+    ],
+    rust: [
+      'use std::collections::HashSet;',
+      'impl Solution { pub fn single_number(nums: Vec<i32>) -> i32 { let _ = HashSet::<i32>::new(); nums.into_iter().fold(0, |a,b| a^b) } }',
+    ],
+    javascript: [
+      "import fs from 'node:fs';",
+      'function singleNumber(nums) { void fs.readFileSync; return nums.reduce((a,b)=>a^b,0) }',
+    ],
+    typescript: [
+      "import * as fs from 'fs';",
+      'function singleNumber(nums: number[]) { void fs.readFileSync; return nums.reduce((a,b)=>a^b,0) }',
+    ],
   };
-  if (coreSolutions.swift) missing.swift = ['import Foundation', 'class Solution { func singleNumber(_ nums: [Int]) -> Int { _ = Date(); return nums.reduce(0, ^) } }'];
+  if (coreSolutions.swift)
+    missing.swift = [
+      'import Foundation',
+      'class Solution { func singleNumber(_ nums: [Int]) -> Int { _ = Date(); return nums.reduce(0, ^) } }',
+    ];
   for (const [lang, [header, body]] of Object.entries(missing)) {
     const job = { problem, mode: 'core', lang };
     const failed = await judge({ ...job, code: '\n' + body });
@@ -159,23 +203,50 @@ func main() {
     assert.equal((await runCustom({ ...old, input: '3\n1 2 2' })).output.trim(), '1');
     const failed = await judge({ ...acm, code });
     assert.equal(failed.errorLine, 1, lang + ': ' + JSON.stringify(failed));
-    const absent = await runCustom({ ...acm, input: 'abc', code: "\nconsole.log(fs.readFileSync(0, 'utf8'));" });
+    const absent = await runCustom({
+      ...acm,
+      input: 'abc',
+      code: "\nconsole.log(fs.readFileSync(0, 'utf8'));",
+    });
     assert.equal(absent.errorLine, 2, JSON.stringify(absent));
-    const header = lang === 'javascript' ? "import {createInterface} from 'node:readline';"
-      : "const {createInterface} = require('readline');";
-    const example = await runCustom({ ...acm, input: 'abc\nxyz\n', code:
-      header + "\ncreateInterface({input:process.stdin}).on('line', line => console.log(line.toUpperCase()));" });
+    const header =
+      lang === 'javascript'
+        ? "import {createInterface} from 'node:readline';"
+        : "const {createInterface} = require('readline');";
+    const example = await runCustom({
+      ...acm,
+      input: 'abc\nxyz\n',
+      code:
+        header +
+        "\ncreateInterface({input:process.stdin}).on('line', line => console.log(line.toUpperCase()));",
+    });
     assert.equal(example.output.trim(), 'ABC\nXYZ', JSON.stringify(example));
   }
   const shared = await loadProblem(226);
-  const treeCode = 'impl Solution { pub fn invert_tree(root: Option<Rc<RefCell<TreeNode>>>) -> Option<Rc<RefCell<TreeNode>>> { root } }';
+  const treeCode =
+    'impl Solution { pub fn invert_tree(root: Option<Rc<RefCell<TreeNode>>>) -> Option<Rc<RefCell<TreeNode>>> { root } }';
   const rustTree = { problem: shared, lang: 'rust', mode: 'core', input: '[[1]]' };
   assert.match((await runCustom({ ...rustTree, code: treeCode })).error, /Rc|RefCell/);
-  assert.equal((await runCustom({ ...rustTree, code: 'use std::{cell::RefCell,rc::Rc};\n' + treeCode })).output, '[1]');
-  assert.match((await runCustom({ problem, mode: 'core', lang: 'go', input: '[[1]]',
-    code: 'func singleNumber(a []int) int { _ = lcFmt.Sprint(a); return 1 }' })).error, /lcFmt/);
+  assert.equal(
+    (await runCustom({ ...rustTree, code: 'use std::{cell::RefCell,rc::Rc};\n' + treeCode })).output,
+    '[1]',
+  );
+  assert.match(
+    (
+      await runCustom({
+        problem,
+        mode: 'core',
+        lang: 'go',
+        input: '[[1]]',
+        code: 'func singleNumber(a []int) int { _ = lcFmt.Sprint(a); return 1 }',
+      })
+    ).error,
+    /lcFmt/,
+  );
   const runtime = await judge({
-    problem, lang: 'typescript', mode: 'core',
+    problem,
+    lang: 'typescript',
+    mode: 'core',
     code: 'type Num = number;\nfunction singleNumber(nums: Num[]): Num {\n  throw new Error("oops");\n}',
   });
   assert.equal(runtime.status, 'fail');
@@ -199,7 +270,8 @@ func main() {
     go: 'func singleNumber(nums []int) int {\n return missing\n}',
     rust: 'impl Solution { pub fn single_number(nums: Vec<i32>) -> i32 {\n missing\n} }',
   };
-  if (coreSolutions.swift) invalidCore.swift = 'class Solution { func singleNumber(_ nums: [Int]) -> Int {\n return missing\n} }';
+  if (coreSolutions.swift)
+    invalidCore.swift = 'class Solution { func singleNumber(_ nums: [Int]) -> Int {\n return missing\n} }';
   for (const [lang, code] of Object.entries(invalidCore)) {
     const invalid = await judge({ problem, code, lang, mode: 'core' });
     assert.equal(invalid.status, 'compileError', lang);
@@ -207,37 +279,77 @@ func main() {
     assert.ok(!invalid.error.includes('\uFFFD'), '编译诊断编码异常 ' + lang);
   }
   const stack = await loadProblem(155);
-  const design = await judge({ problem: stack, mode: 'core', lang: 'typescript', code: `class MinStack {
+  const design = await judge({
+    problem: stack,
+    mode: 'core',
+    lang: 'typescript',
+    code: `class MinStack {
     data: number[] = [];
     push(val: number) { this.data.push(val); }
     pop() { this.data.pop(); }
     top() { return this.data.at(-1); }
     getMin() { return Math.min(...this.data); }
-  }` });
+  }`,
+  });
   assert.equal(design.status, 'pass', JSON.stringify(design));
   const stackRun = await runCustom({
-    problem: stack, mode: 'core', lang: 'java', input: '[["MinStack","push","getMin"],[[],[5],[]]]',
+    problem: stack,
+    mode: 'core',
+    lang: 'java',
+    input: '[["MinStack","push","getMin"],[[],[5],[]]]',
     code: 'class MinStack { int val; void push(int n){val=n;} void pop(){} int top(){return val;} int getMin(){return val;} }',
   });
   assert.deepEqual(JSON.parse(stackRun.output), [null, null, 5]);
-  const designSelf = await runCustom({ problem: stack, lang: 'javascript', mode: 'core',
-    input: design.cases[0].input, code: stack.solutions.core.javascript });
+  const designSelf = await runCustom({
+    problem: stack,
+    lang: 'javascript',
+    mode: 'core',
+    input: design.cases[0].input,
+    code: stack.solutions.core.javascript,
+  });
   assert.equal(designSelf.pass, true, '设计题可直接复测判题结果中展示的输入');
-  assert.match((await runCustom({ problem: stack, mode: 'core', lang: 'cpp',
-    input: '[["MinStack","oops"],[[],[]]]', code: '' })).error, /操作无效/);
-  const copy = await judge({ problem: await loadProblem(138), mode: 'core', lang: 'go',
-    code: 'func copyRandomList(head *Node) *Node { return head }' });
+  assert.match(
+    (
+      await runCustom({
+        problem: stack,
+        mode: 'core',
+        lang: 'cpp',
+        input: '[["MinStack","oops"],[[],[]]]',
+        code: '',
+      })
+    ).error,
+    /操作无效/,
+  );
+  const copy = await judge({
+    problem: await loadProblem(138),
+    mode: 'core',
+    lang: 'go',
+    code: 'func copyRandomList(head *Node) *Node { return head }',
+  });
   assert.equal(copy.status, 'fail');
   assert.match(copy.cases[0].error, /深拷贝/);
-  const tree = await judge({ problem: await loadProblem(236), mode: 'core', lang: 'java',
-    code: 'class Solution { TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) { return new TreeNode(root.val); } }' });
+  const tree = await judge({
+    problem: await loadProblem(236),
+    mode: 'core',
+    lang: 'java',
+    code: 'class Solution { TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) { return new TreeNode(root.val); } }',
+  });
   assert.equal(tree.status, 'fail');
   assert.match(tree.cases[0].error, /输入.*节点/);
-  const cycle = await runCustom({ problem: await loadProblem(142), mode: 'core', lang: 'c', input: '[[4,8,4],2]',
-    code: 'ListNode *detectCycle(ListNode *head) { return head->next->next->next; }' });
+  const cycle = await runCustom({
+    problem: await loadProblem(142),
+    mode: 'core',
+    lang: 'c',
+    input: '[[4,8,4],2]',
+    code: 'ListNode *detectCycle(ListNode *head) { return head->next->next->next; }',
+  });
   assert.equal(cycle.output, '2');
   if (coreSolutions.swift) {
-    const invert = await judge({ problem: await loadProblem(226), lang: 'swift', mode: 'core', code: `class Solution {
+    const invert = await judge({
+      problem: await loadProblem(226),
+      lang: 'swift',
+      mode: 'core',
+      code: `class Solution {
       func invertTree(_ root: TreeNode?) -> TreeNode? {
         if let p = root {
           let left = p.left
@@ -246,13 +358,25 @@ func main() {
         }
         return root
       }
-    }` });
+    }`,
+    });
     assert.equal(invert.status, 'pass', JSON.stringify(invert));
   }
-  const mutate = await runCustom({ problem: await loadProblem(283), mode: 'core', lang: 'rust', input: '[[0,2,0,1]]',
-    code: 'impl Solution { pub fn move_zeroes(a: &mut Vec<i32>) { a.sort_by_key(|x| *x == 0); } }' });
+  const mutate = await runCustom({
+    problem: await loadProblem(283),
+    mode: 'core',
+    lang: 'rust',
+    input: '[[0,2,0,1]]',
+    code: 'impl Solution { pub fn move_zeroes(a: &mut Vec<i32>) { a.sort_by_key(|x| *x == 0); } }',
+  });
   assert.deepEqual(JSON.parse(mutate.output), [2, 1, 0, 0]);
-  const custom = await runCustom({ problem, lang: 'go', mode: 'acm', code: solutions.go, input: '3\n5 7 5\n' });
+  const custom = await runCustom({
+    problem,
+    lang: 'go',
+    mode: 'acm',
+    code: solutions.go,
+    input: '3\n5 7 5\n',
+  });
   assert.equal(custom.output.trim(), '7');
 
   const wa = await judge({ problem, code: 'int main() {}', lang: 'cpp', mode: 'acm' });
@@ -262,7 +386,9 @@ func main() {
   assert.equal(ce.errorLine, 2);
 
   const errors = await judge({
-    lang: 'java', mode: 'acm', problem: { acmTests: ['1', '2', '3'].map(input => ({ input, output: 'ok\n' })) },
+    lang: 'java',
+    mode: 'acm',
+    problem: { acmTests: ['1', '2', '3'].map(input => ({ input, output: 'ok\n' })) },
     code: `class Main {
       public static void main(String[] args) throws Exception {
         int choice = System.in.read();
@@ -282,18 +408,35 @@ func main() {
   const codec = await loadProblem(297);
   for (const [problem, code] of [
     [reorder, 'function reorderList(head) { return {val: 1, next: {val: 4}}; }'],
-    [codec, 'class Codec { serialize(root) { this.root = root; return ""; } deserialize() { return this.root ?? null; } }'],
+    [
+      codec,
+      'class Codec { serialize(root) { this.root = root; return ""; } deserialize() { return this.root ?? null; } }',
+    ],
   ]) {
     const answer = await judge({ problem, code, mode: 'core', lang: 'javascript' });
     assert.equal(answer.cases[0].pass, false);
-    const good = await runCustom({ problem, mode: 'core', lang: 'python',
-      input: caseInput(problem, 'core', problem.tests[0]), code: problem.solutions.core.python });
+    const good = await runCustom({
+      problem,
+      mode: 'core',
+      lang: 'python',
+      input: caseInput(problem, 'core', problem.tests[0]),
+      code: problem.solutions.core.python,
+    });
     assert.equal(good.pass, true);
   }
-  for (const [id, index] of [[88, 2], [85, 0], [297, 1]]) {
+  for (const [id, index] of [
+    [88, 2],
+    [85, 0],
+    [297, 1],
+  ]) {
     const problem = await loadProblem(id);
-    const custom = await runCustom({ problem, mode: 'core', lang: 'cpp',
-      input: caseInput(problem, 'core', problem.tests[index]), code: problem.solutions.core.cpp });
+    const custom = await runCustom({
+      problem,
+      mode: 'core',
+      lang: 'cpp',
+      input: caseInput(problem, 'core', problem.tests[index]),
+      code: problem.solutions.core.cpp,
+    });
     assert.equal(custom.pass, true, '#' + id + ' ' + JSON.stringify(custom));
   }
 
@@ -303,7 +446,11 @@ func main() {
     const { approaches } = await loadPySolutions(id);
     for (const approach of approaches) {
       const answer = await judge({ problem: task, lang: 'python', mode: 'core', code: approach.code });
-      assert.equal(answer.status, 'pass', `#${id} ${approach.name} ${answer.error || JSON.stringify(answer.cases.find(c => !c.pass))}`);
+      assert.equal(
+        answer.status,
+        'pass',
+        `#${id} ${approach.name} ${answer.error || JSON.stringify(answer.cases.find(c => !c.pass))}`,
+      );
       checked++;
     }
   }
@@ -312,7 +459,15 @@ func main() {
   const endpoint = base + '/api/judge';
   const invalid = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' };
   assert.equal((await httpFetch(endpoint, invalid)).status, 400);
-  assert.equal((await httpFetch(endpoint, { ...invalid, headers: { ...invalid.headers, Origin: 'https://example.org' } })).status, 403);
+  assert.equal(
+    (
+      await httpFetch(endpoint, {
+        ...invalid,
+        headers: { ...invalid.headers, Origin: 'https://example.org' },
+      })
+    ).status,
+    403,
+  );
 
   let attempts = 0;
   globalThis.fetch = async path => {
@@ -330,8 +485,16 @@ func main() {
     return Response.json({ status: { id: 3 }, stdout: btoa('42') });
   };
   const remote = await import('../judge/engine/index.js?test-remote');
-  assert.equal((await remote.runCustom({ problem, code: 'int main() {}', lang: 'cpp', mode: 'acm', input: '' })).output.trim(), '42');
-  console.log('本地双模式判题通过，覆盖设计题、节点身份、原地修改、自测输入及错误处理', Object.keys(coreSolutions));
+  assert.equal(
+    (
+      await remote.runCustom({ problem, code: 'int main() {}', lang: 'cpp', mode: 'acm', input: '' })
+    ).output.trim(),
+    '42',
+  );
+  console.log(
+    '本地双模式判题通过，覆盖设计题、节点身份、原地修改、自测输入及错误处理',
+    Object.keys(coreSolutions),
+  );
 } finally {
   globalThis.fetch = httpFetch;
   delete globalThis.location;

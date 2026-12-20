@@ -70,8 +70,10 @@ const typeScriptClasses = {
 
 const typeScriptNodes = {
   ListNode: 'constructor(public val = 0, public next: ListNode | null = null) {}',
-  TreeNode: 'constructor(public val = 0, public left: TreeNode | null = null, public right: TreeNode | null = null) {}',
-  RandomNode: 'constructor(public val = 0, public next: RandomNode | null = null, public random: RandomNode | null = null) {}',
+  TreeNode:
+    'constructor(public val = 0, public left: TreeNode | null = null, public right: TreeNode | null = null) {}',
+  RandomNode:
+    'constructor(public val = 0, public next: RandomNode | null = null, public random: RandomNode | null = null) {}',
 };
 
 function tsType(type) {
@@ -91,7 +93,8 @@ function tsCoreTemplate(problem) {
   const declaration = `function ${problem.functionName}(${params.join(', ')}): ${tsType(result)}`;
   const definitions = Object.entries(typeScriptNodes)
     .filter(([name]) => declaration.includes(name))
-    .map(([name, constructor]) => `class ${name} {\n    ${constructor}\n}\n\n`).join('');
+    .map(([name, constructor]) => `class ${name} {\n    ${constructor}\n}\n\n`)
+    .join('');
   const todo = result === 'void' ? '// 请在原数据上修改' : "throw new Error('请实现此函数');";
   return `${definitions}${declaration} {\n    ${todo}\n}\n`;
 }

@@ -3,7 +3,7 @@ import { editorDraft } from '../../../../judge/engine/templates.js';
 import { getDraft, stageDraft, flushDrafts } from '../../services/account.js';
 
 export function mountDraft(workspace) {
-const { problem, state, session, $, runBtn, runStatus, resultsEl, resultEmpty, reportStorage } = workspace;
+  const { problem, state, session, $, runBtn, runStatus, resultsEl, resultEmpty, reportStorage } = workspace;
   // ---------- 代码与草稿 ----------
 
   function legacyInput() {
@@ -63,6 +63,13 @@ const { problem, state, session, $, runBtn, runStatus, resultsEl, resultEmpty, r
     workspace.debug.stopDebug();
   }
 
-
-return { legacyInput, initialCode, stageCurrentDraft, flushDraft, loadEditorDraft, cancelSyntaxCheck, invalidateAsync };
+  return {
+    legacyInput,
+    initialCode,
+    stageCurrentDraft,
+    flushDraft,
+    loadEditorDraft,
+    cancelSyntaxCheck,
+    invalidateAsync,
+  };
 }

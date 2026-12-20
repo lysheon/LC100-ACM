@@ -37,11 +37,11 @@ export function getCustomInput(problemId, mode) {
 
 export function saveCustomInput(problemId, mode, text) {
   const value = String(text);
-  if (byteLength(value) > MAX_CUSTOM_INPUT_BYTES) return { ok: false, error: new Error('自定义输入超过 64 KiB 限制') };
+  if (byteLength(value) > MAX_CUSTOM_INPUT_BYTES)
+    return { ok: false, error: new Error('自定义输入超过 64 KiB 限制') };
   const entries = readCustomInputs();
   entries[customInputId(problemId, mode)] = { text: value, at: Date.now() };
   return writeJson(CUSTOM_INPUTS_KEY, evictCustomInputs(entries));
 }
-
 
 export { normalizeCustomInputEntry, readCustomInputs, evictCustomInputs };

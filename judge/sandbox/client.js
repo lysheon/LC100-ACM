@@ -2,7 +2,10 @@ import { createConnection } from 'node:net';
 import { HttpError } from '../../backend/src/middleware/http.js';
 
 export async function judgeInSandbox(job, signal) {
-  const socket = createConnection({ path: process.env.LC100_JUDGE_SOCKET || '/run/lc100-judge.sock', signal });
+  const socket = createConnection({
+    path: process.env.LC100_JUDGE_SOCKET || '/run/lc100-judge.sock',
+    signal,
+  });
   const chunks = [];
   let size = 0;
   try {
@@ -13,7 +16,11 @@ export async function judgeInSandbox(job, signal) {
       chunks.push(chunk);
     }
     const result = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    if (!result || typeof result !== 'object' || (!Array.isArray(result.runs) && !result.compileError && !result.environmentError)) {
+    if (
+      !result ||
+      typeof result !== 'object' ||
+      (!Array.isArray(result.runs) && !result.compileError && !result.environmentError)
+    ) {
       throw new Error('invalid response');
     }
     return result;

@@ -15,10 +15,13 @@ export { compilerLocation } from '../runners/transport.js';
 export { caseInput, problemSample } from './cases-ui.js';
 
 // 正式提交和自测共用一条执行路径。调用方负责组织用例、决定显示哪些结果。
-async function execute({code,problem,mode,lang,onStatus,nodeStdio}) {
-  if (isNodeLanguage(lang)) return runNode(lang,problem,mode,code,onStatus,nodeStdio);
-  if (NATIVE_LANGS.has(lang)) return mode==='core' ? runNativeCore(lang, problem, code, onStatus) : runStdinProgram(lang, problem, code, onStatus);
-  if (lang === 'python') return runPython(problem,mode,code,onStatus);
+async function execute({ code, problem, mode, lang, onStatus, nodeStdio }) {
+  if (isNodeLanguage(lang)) return runNode(lang, problem, mode, code, onStatus, nodeStdio);
+  if (NATIVE_LANGS.has(lang))
+    return mode === 'core'
+      ? runNativeCore(lang, problem, code, onStatus)
+      : runStdinProgram(lang, problem, code, onStatus);
+  if (lang === 'python') return runPython(problem, mode, code, onStatus);
   return { compileError: '不支持的判题语言' };
 }
 
@@ -29,7 +32,7 @@ export async function judge({ code, problem, mode, lang, onStatus, nodeStdio = t
   }
   const requestError = validateJudgeRequest(code, tests, mode);
   if (requestError) return { status: 'compileError', error: requestError, cases: [] };
-  const raw = await execute({code, problem, mode, lang, onStatus, nodeStdio});
+  const raw = await execute({ code, problem, mode, lang, onStatus, nodeStdio });
   return buildVerdict(raw, problem, mode, tests);
 }
 
@@ -37,7 +40,16 @@ export async function judge({ code, problem, mode, lang, onStatus, nodeStdio = t
 
 // 返回 { output, stdout } 或 { error, stdout }（可能同时有 output+error：ACM 出错时已产生部分输出；
 // stdout 为用户代码的打印输出）
-export async function runCustom({ code, problem, mode, lang, input, onStatus, nodeStdio = true, exam = false }) {
+export async function runCustom({
+  code,
+  problem,
+  mode,
+  lang,
+  input,
+  onStatus,
+  nodeStdio = true,
+  exam = false,
+}) {
   const rawRequestError = validateJudgeRequest(code, [{ input }], 'acm');
   if (rawRequestError) return { error: rawRequestError, stdout: '' };
   if (mode === 'core') {
@@ -47,9 +59,10 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus, no
       if (!Array.isArray(args)) throw new Error('参数必须是最外层为数组的 JSON');
       const arity = problem.tests?.[0]?.args?.length;
       if (!problem.design && Number.isInteger(arity) && args.length !== arity) {
-        const hint = arity === 1 && Array.isArray(problem.tests[0].args[0])
-          ? '单个数组参数还需要外层方括号。请参考「填入样例」。'
-          : '请对照「填入样例」检查参数列表。';
+        const hint =
+          arity === 1 && Array.isArray(problem.tests[0].args[0])
+            ? '单个数组参数还需要外层方括号。请参考「填入样例」。'
+            : '请对照「填入样例」检查参数列表。';
         return { error: `本题需要 ${arity} 个参数，当前收到 ${args.length} 个。${hint}`, stdout: '' };
       }
       test = problem.design ? designCase(problem, args) : { args };
@@ -60,9 +73,14 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus, no
     const cp = { ...problem, tests: [{ ...test, expected: null }] };
     const requestError = validateJudgeRequest(code, cp.tests, 'core');
     if (requestError) return { error: requestError, stdout: '' };
-    const raw = await execute({code, problem:cp, mode, lang, onStatus, nodeStdio});
-    if (raw.timeout) return { error: '执行超时（疑似死循环）' + (lang === 'python' ? '，Python 环境已自动重置' : ''), stdout: '' };
-    if (raw.environmentError || raw.compileError) return { error: raw.environmentError || raw.compileError, errorLine: raw.errorLine, stdout: '' };
+    const raw = await execute({ code, problem: cp, mode, lang, onStatus, nodeStdio });
+    if (raw.timeout)
+      return {
+        error: '执行超时（疑似死循环）' + (lang === 'python' ? '，Python 环境已自动重置' : ''),
+        stdout: '',
+      };
+    if (raw.environmentError || raw.compileError)
+      return { error: raw.environmentError || raw.compileError, errorLine: raw.errorLine, stdout: '' };
     const r = raw.results[0];
     if (!r.ok) return { error: r.error, errorLine: r.errorLine, stdout: r.stdout || '' };
     const valueError = validateResultValue(r.got);
@@ -81,9 +99,14 @@ export async function runCustom({ code, problem, mode, lang, input, onStatus, no
   const cp = { ...problem, acmTests: [{ input, output: '' }] };
   const requestError = validateJudgeRequest(code, cp.acmTests, 'acm');
   if (requestError) return { error: requestError, stdout: '' };
-  const raw = await execute({code, problem:cp, mode, lang, onStatus, nodeStdio});
-  if (raw.timeout) return { error: '执行超时（疑似死循环）' + (lang === 'python' ? '，Python 环境已自动重置' : ''), stdout: '' };
-  if (raw.environmentError || raw.compileError) return { error: raw.environmentError || raw.compileError, errorLine: raw.errorLine, stdout: '' };
+  const raw = await execute({ code, problem: cp, mode, lang, onStatus, nodeStdio });
+  if (raw.timeout)
+    return {
+      error: '执行超时（疑似死循环）' + (lang === 'python' ? '，Python 环境已自动重置' : ''),
+      stdout: '',
+    };
+  if (raw.environmentError || raw.compileError)
+    return { error: raw.environmentError || raw.compileError, errorLine: raw.errorLine, stdout: '' };
   const r = raw.results[0];
   if (!r.ok) return { error: r.error, errorLine: r.errorLine, output: r.stdout, stdout: r.stdout || '' };
   return { output: r.stdout ?? '', stdout: r.stdout ?? '', timeMs: r.timeMs };

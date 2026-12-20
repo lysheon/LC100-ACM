@@ -112,5 +112,16 @@ function serialize(value) {
   return JSON.stringify(value);
 }
 
-
-export { byteLength, storageError, readRaw, writeRaw, removeRaw, parseJson, readJson, writeJson, listNamespace, transact, serialize };
+export {
+  byteLength,
+  storageError,
+  readRaw,
+  writeRaw,
+  removeRaw,
+  parseJson,
+  readJson,
+  writeJson,
+  listNamespace,
+  transact,
+  serialize,
+};

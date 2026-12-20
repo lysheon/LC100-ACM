@@ -17,7 +17,6 @@ function credentials(body) {
   return { name, login: name.toLowerCase() };
 }
 export async function accountHandler(dataDirectory = process.env.LC100_DATA_DIR || defaultDataDirectory()) {
-
   const accounts = await openAccounts(dataDirectory);
 
   function cookieName(req) {
@@ -25,7 +24,10 @@ export async function accountHandler(dataDirectory = process.env.LC100_DATA_DIR 
   }
   function sessionHash(req) {
     const prefix = cookieName(req) + '=';
-    const token = (req.headers.cookie || '').split(/;\s*/).find(item => item.startsWith(prefix))?.slice(prefix.length);
+    const token = (req.headers.cookie || '')
+      .split(/;\s*/)
+      .find(item => item.startsWith(prefix))
+      ?.slice(prefix.length);
     return token && tokenHash(token);
   }
   function currentUser(req) {
@@ -42,20 +44,42 @@ export async function accountHandler(dataDirectory = process.env.LC100_DATA_DIR 
         return json(res, 200, user ? accounts.readSession(user, params) : { user: null });
       }
       if (req.method !== 'POST') throw new HttpError(405, '请求方式无效');
-      const body = await readJsonBody(req, ['login', 'logout', 'password'].includes(path) ? 4096 : MAX_BACKUP_BYTES * 2);
+      const body = await readJsonBody(
+        req,
+        ['login', 'logout', 'password'].includes(path) ? 4096 : MAX_BACKUP_BYTES * 2,
+      );
       if (!body || typeof body !== 'object' || Array.isArray(body)) throw new HttpError(400, '请求格式无效');
       const cookieOptions = hosted ? '; Secure; Path=/' : '; Path=/api/account';
-      const setCookie = (value, age) => res.setHeader('Set-Cookie', cookieName(req) + '=' + value + '; HttpOnly; SameSite=Strict' + cookieOptions + '; Max-Age=' + age);
+      const setCookie = (value, age) =>
+        res.setHeader(
+          'Set-Cookie',
+          cookieName(req) + '=' + value + '; HttpOnly; SameSite=Strict' + cookieOptions + '; Max-Age=' + age,
+        );
       if (path === 'login' || path === 'register') {
         checkLoginRateLimit(req);
         const { name, login } = credentials(body);
         const existing = path === 'login' && accounts.byLogin(login);
         const salt = existing?.salt || randomBytes(16);
-        const digest = await derive(body.password, salt, 64, { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 });
-        if (path === 'login' && (!existing || !timingSafeEqual(existing.digest, digest))) throw new HttpError(401, '用户名或密码错误');
+        const digest = await derive(body.password, salt, 64, {
+          N: 32768,
+          r: 8,
+          p: 3,
+          maxmem: 64 * 1024 * 1024,
+        });
+        if (path === 'login' && (!existing || !timingSafeEqual(existing.digest, digest)))
+          throw new HttpError(401, '用户名或密码错误');
         const fresh = randomBytes(32).toString('hex');
-        const account = accounts.login({existing, login, name, salt, digest, backup:body.backup, previous:hash,
-          token:tokenHash(fresh),expires:Date.now()+sessionAge*1000});
+        const account = accounts.login({
+          existing,
+          login,
+          name,
+          salt,
+          digest,
+          backup: body.backup,
+          previous: hash,
+          token: tokenHash(fresh),
+          expires: Date.now() + sessionAge * 1000,
+        });
         setCookie(fresh, sessionAge);
         return json(res, 200, { user: account });
       }
@@ -67,18 +91,35 @@ export async function accountHandler(dataDirectory = process.env.LC100_DATA_DIR 
       if (path === 'sync') return json(res, 200, accounts.sync(current.id, body));
       if (path === 'password') {
         checkLoginRateLimit(req);
-        if (typeof body.oldPassword !== 'string' || !body.oldPassword) throw new HttpError(400, '请输入当前密码');
+        if (typeof body.oldPassword !== 'string' || !body.oldPassword)
+          throw new HttpError(400, '请输入当前密码');
         if (typeof body.newPassword !== 'string' || !body.newPassword) {
           throw new HttpError(400, '请输入新密码');
         }
         const existing = accounts.credentials(current.id);
         if (!existing) throw new HttpError(401, '登录已失效，请重新登录');
-        const oldDigest = await derive(body.oldPassword, existing.salt, 64, { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 });
+        const oldDigest = await derive(body.oldPassword, existing.salt, 64, {
+          N: 32768,
+          r: 8,
+          p: 3,
+          maxmem: 64 * 1024 * 1024,
+        });
         if (!timingSafeEqual(existing.digest, oldDigest)) throw new HttpError(401, '当前密码不正确');
         const nextSalt = randomBytes(16);
-        const nextDigest = await derive(body.newPassword, nextSalt, 64, { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 });
+        const nextDigest = await derive(body.newPassword, nextSalt, 64, {
+          N: 32768,
+          r: 8,
+          p: 3,
+          maxmem: 64 * 1024 * 1024,
+        });
         const fresh = randomBytes(32).toString('hex');
-        accounts.changePassword({id:current.id,salt:nextSalt,digest:nextDigest,token:tokenHash(fresh),expires:Date.now()+sessionAge*1000});
+        accounts.changePassword({
+          id: current.id,
+          salt: nextSalt,
+          digest: nextDigest,
+          token: tokenHash(fresh),
+          expires: Date.now() + sessionAge * 1000,
+        });
         setCookie(fresh, sessionAge);
         return json(res, 200, { ok: true });
       }
@@ -86,7 +127,8 @@ export async function accountHandler(dataDirectory = process.env.LC100_DATA_DIR 
       setCookie('', 0);
       return json(res, 200, { user: null });
     } catch (error) {
-      if (!res.destroyed) json(res, error.status || 500, { error: error.status ? error.message : '账号服务暂时不可用' });
+      if (!res.destroyed)
+        json(res, error.status || 500, { error: error.status ? error.message : '账号服务暂时不可用' });
     }
   }
   return { handle, currentUser };

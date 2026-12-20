@@ -34,12 +34,14 @@
   --shadow-float: 0 12px 32px -8px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
 
   --radius-control: 12px; /* rounded-xl */
-  --radius-card: 16px;    /* rounded-2xl */
-  --radius-pill: 9999px;  /* rounded-full */
+  --radius-card: 16px; /* rounded-2xl */
+  --radius-pill: 9999px; /* rounded-full */
 
-  --h-topbar: 32px;       /* h-8 */
-  --h-control: 34px;      /* desktop filter control height */
+  --h-topbar: 32px; /* h-8 */
+  --h-control: 34px; /* desktop filter control height */
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Inter', 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
 }

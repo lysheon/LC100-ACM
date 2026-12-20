@@ -1,19 +1,31 @@
 import { escapeHtml } from '../utils/html.js';
 // 共享顶栏：桌面端单行，窄屏下导航和 GitHub 入口移至第二行。
 
-import { accountsAvailable, syncError, user, getLearningState, getMistakes, getThemePref, setThemePref } from '../services/account.js';
+import {
+  accountsAvailable,
+  syncError,
+  user,
+  getLearningState,
+  getMistakes,
+  getThemePref,
+  setThemePref,
+} from '../services/account.js';
 import { isReviewDue } from '../../../shared/records/review.js';
 import { openCmdK } from './cmdk.js';
 import { openDataBackupDrawer } from './drawer.js';
 
-const SUN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
-const MOON_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
-const SEARCH_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
-const BACKUP_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
-const USER_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
-const GITHUB_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>';
-
-
+const SUN_SVG =
+  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+const MOON_SVG =
+  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+const SEARCH_SVG =
+  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
+const BACKUP_SVG =
+  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+const USER_SVG =
+  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+const GITHUB_SVG =
+  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>';
 
 function accountBtnInner() {
   if (!user) return `${USER_SVG}<span>登录</span>`;
@@ -29,7 +41,7 @@ function applyTheme(theme) {
   if (window.monaco) {
     window.monaco.editor.setTheme(theme === 'dark' ? 'vs-dark' : 'vs');
   }
-  document.querySelectorAll('[data-toggle-theme]').forEach((btn) => {
+  document.querySelectorAll('[data-toggle-theme]').forEach(btn => {
     const dark = theme === 'dark';
     btn.innerHTML = dark ? SUN_SVG : MOON_SVG;
     btn.title = dark ? '切换到浅色模式' : '切换到深色模式';
@@ -41,9 +53,7 @@ export const modKey = /Mac|iPhone|iPad/i.test(globalThis.navigator?.platform || 
 
 function reviewCount(mistakes, learning) {
   const now = Date.now();
-  return Object.keys(mistakes).filter((id) =>
-    isReviewDue(learning.problems[String(id)]?.review, now)
-  ).length;
+  return Object.keys(mistakes).filter(id => isReviewDue(learning.problems[String(id)]?.review, now)).length;
 }
 
 export function refreshReviewBadge(container, mistakes = getMistakes(), learning = getLearningState()) {
@@ -56,7 +66,7 @@ export function refreshReviewBadge(container, mistakes = getMistakes(), learning
 
 export function topbarHtml(active) {
   const dueCount = reviewCount(getMistakes(), getLearningState());
-  const current = (name) => (active === name ? ' aria-current="page"' : '');
+  const current = name => (active === name ? ' aria-current="page"' : '');
   const isDark = getThemePref() === 'dark';
 
   return `
@@ -92,9 +102,13 @@ export function topbarHtml(active) {
           <button type="button" class="top-btn icon-only" data-toggle-theme title="${isDark ? '切换到浅色模式' : '切换到深色模式'}" aria-label="${isDark ? '切换到浅色模式' : '切换到深色模式'}">
             ${isDark ? SUN_SVG : MOON_SVG}
           </button>
-          ${!accountsAvailable || user ? `<button type="button" class="top-btn icon-only" data-open-backup title="本地数据导出与导入" aria-label="本地数据备份">
+          ${
+            !accountsAvailable || user
+              ? `<button type="button" class="top-btn icon-only" data-open-backup title="本地数据导出与导入" aria-label="本地数据备份">
             ${BACKUP_SVG}
-          </button>` : ''}
+          </button>`
+              : ''
+          }
           ${accountsAvailable ? `<button type="button" class="top-btn account-trigger${active === 'profile' ? ' active' : ''}" data-open-account title="${escapeHtml(user ? user.name + '的个人看板' : '登录或注册')}">${accountBtnInner()}</button>` : `<a class="top-btn${active === 'profile' ? ' active' : ''}" href="#/profile">看板</a>`}
         </div>
       </header>
@@ -103,10 +117,13 @@ export function topbarHtml(active) {
 
 export function bindTopbar(container) {
   if (document.documentElement.dataset.theme !== getThemePref()) applyTheme(getThemePref());
-  const onClick = (e) => {
+  const onClick = e => {
     if (e.target.closest('[data-open-account]')) {
       if (!user) {
-        const cur = location.hash && location.hash.startsWith('#/') && !location.hash.startsWith('#/login') ? location.hash : '#/';
+        const cur =
+          location.hash && location.hash.startsWith('#/') && !location.hash.startsWith('#/login')
+            ? location.hash
+            : '#/';
         location.hash = '#/login?next=' + encodeURIComponent(cur);
       } else {
         location.hash = '#/profile';

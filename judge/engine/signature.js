@@ -36,7 +36,9 @@ const designs = {
 export function signature(problem) {
   if (problem.design) {
     const methods = designs[problem.className].map(([name, result, ...params]) => ({
-      name, result, params: params.map(p => {
+      name,
+      result,
+      params: params.map(p => {
         const [name, type] = p.split(':');
         return { name, type };
       }),
@@ -44,29 +46,49 @@ export function signature(problem) {
     return { name: problem.className, methods };
   }
   if (problem.codec) {
-    return { id: problem.id, name: problem.functionName, params: [{ name: 'root', type: 'TreeNode' }],
-      result: 'TreeNode', kind: 'tree', node: 'TreeNode', graph: true };
+    return {
+      id: problem.id,
+      name: problem.functionName,
+      params: [{ name: 'root', type: 'TreeNode' }],
+      result: 'TreeNode',
+      kind: 'tree',
+      node: 'TreeNode',
+      graph: true,
+    };
   }
   const doc = problem.templates.core.javascript;
-  const params = Array.from(doc.matchAll(/@param\s+\{([^}]+)\}\s+(\w+)/g),
-    ([, type, name]) => ({ name, type }));
+  const params = Array.from(doc.matchAll(/@param\s+\{([^}]+)\}\s+(\w+)/g), ([, type, name]) => ({
+    name,
+    type,
+  }));
   const result = problem.id === 4 ? 'double' : doc.match(/@returns?\s+\{([^}]+)\}/)?.[1];
   if (!result) throw new Error('题目缺少返回类型');
   const kind = problem.resultKind || 'plain';
-  const node = ['ListNode', 'TreeNode', 'Node'].find(t =>
-    t === result || params.some(p => p.type === t || p.type === t + '[]'));
+  const node = ['ListNode', 'TreeNode', 'Node'].find(
+    t => t === result || params.some(p => p.type === t || p.type === t + '[]'),
+  );
   const shared = problem.argSpec?.some(s => s.kind === 'intersectLists' || s.kind === 'cycleList');
   return {
-    id: problem.id, name: problem.functionName, params, result, kind: kind === 'inputList' ? 'list' : kind, node,
+    id: problem.id,
+    name: problem.functionName,
+    params,
+    result,
+    kind: kind === 'inputList' ? 'list' : kind,
+    node,
     graph: Boolean(node && params.some(p => p.type.startsWith(node))),
-    shared, mutates: ['inputArray', 'inputTree', 'inputList'].includes(kind),
+    shared,
+    mutates: ['inputArray', 'inputTree', 'inputList'].includes(kind),
   };
 }
 
 export const capital = name => name[0].toUpperCase() + name.slice(1);
-export const snake = name => name.replace(/([A-Z])([A-Z][a-z])/g, '$1_$2')
-  .replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
-export const cMethod = (cls, op) => cls[0].toLowerCase() + cls.slice(1) + (op === cls ? 'Create' : capital(op));
+export const snake = name =>
+  name
+    .replace(/([A-Z])([A-Z][a-z])/g, '$1_$2')
+    .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+    .toLowerCase();
+export const cMethod = (cls, op) =>
+  cls[0].toLowerCase() + cls.slice(1) + (op === cls ? 'Create' : capital(op));
 
 const types = {
   java: { number: 'int', double: 'double', boolean: 'boolean', string: 'String', character: 'char' },
@@ -80,7 +102,13 @@ export function typeName(lang, type, sig) {
   if (type === 'void') return 'void';
   if (type.endsWith('[]')) {
     const item = typeName(lang, type.slice(0, -2), sig);
-    return { java: item + '[]', go: '[]' + item, swift: '[' + item + ']', rust: 'Vec<' + item + '>', c: item + '*' }[lang];
+    return {
+      java: item + '[]',
+      go: '[]' + item,
+      swift: '[' + item + ']',
+      rust: 'Vec<' + item + '>',
+      c: item + '*',
+    }[lang];
   }
   if (types[lang][type]) return types[lang][type];
   if (lang === 'c') return 'struct ' + type + '*';
@@ -167,7 +195,9 @@ function methodTemplate(lang, sig, fn, ctor) {
 export function nativeTemplate(problem, lang) {
   const sig = signature(problem);
   const cls = sig.methods ? sig.name : 'Solution';
-  const methods = (sig.methods || [sig]).map((fn, i) => methodTemplate(lang, sig, fn, sig.methods && i === 0));
+  const methods = (sig.methods || [sig]).map((fn, i) =>
+    methodTemplate(lang, sig, fn, sig.methods && i === 0),
+  );
   let body = methods.join('\n\n');
   if (lang === 'c' && sig.methods) {
     body = `typedef struct {\n    int size; // 按需定义字段\n} ${cls};\n\n${body}\n\nvoid ${cMethod(cls, 'free')}(${cls}* obj) {\n    // TODO\n}`;

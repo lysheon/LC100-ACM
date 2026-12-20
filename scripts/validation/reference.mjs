@@ -8,7 +8,7 @@ export async function withLocalJudge(check) {
   globalThis.fetch = async (url, options) => {
     if (url !== '/api/judge' || options?.method !== 'POST') throw new Error('题库校验只允许本地判题');
     const job = JSON.parse(options.body);
-    if (!validSubmission(job)) return Response.json({error:'判题请求无效'}, {status:400});
+    if (!validSubmission(job)) return Response.json({ error: '判题请求无效' }, { status: 400 });
     return Response.json(await judgeLocally(job, options.signal));
   };
   try {

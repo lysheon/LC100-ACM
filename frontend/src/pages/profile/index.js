@@ -19,7 +19,7 @@ import { LANG_LABEL } from '../../../../shared/languages.js';
 import { MAX_HISTORY, submissionCount, submissionHistory } from '../../../../shared/records/learning.js';
 import { topbarHtml, bindTopbar } from '../../components/topbar.js';
 
-const problemMap = new Map(problems.map((p) => [p.id, p]));
+const problemMap = new Map(problems.map(p => [p.id, p]));
 const MODE_LABEL = { core: '核心代码', acm: 'ACM' };
 const OUTCOME_LABEL = { pass: '通过', fail: '未通过', error: '运行错误' };
 const fullDateFmt = new Intl.DateTimeFormat('zh-CN', {
@@ -29,8 +29,6 @@ const fullDateFmt = new Intl.DateTimeFormat('zh-CN', {
   hour: '2-digit',
   minute: '2-digit',
 });
-
-
 
 function dayKey(date) {
   const y = date.getFullYear();
@@ -246,10 +244,13 @@ function buildHeatmapData(byDay, rangeKey) {
 
 function renderHeatmapHtml(hm) {
   return hm.months
-    .map((m) => {
-      const blanks = Array.from({ length: m.leadBlanks }, () => '<span class="hm-blank" aria-hidden="true"></span>').join('');
+    .map(m => {
+      const blanks = Array.from(
+        { length: m.leadBlanks },
+        () => '<span class="hm-blank" aria-hidden="true"></span>',
+      ).join('');
       const cells = m.days
-        .map((day) => {
+        .map(day => {
           const tip = day.total
             ? `${day.key}：提交 ${day.total} 次${day.pass ? `（通过 ${day.pass} 次）` : ''}`
             : `${day.key}：无提交`;
@@ -376,7 +377,7 @@ export function renderProfile(container) {
   `;
 
   const unbindTopbar = bindTopbar(container);
-  const $ = (sel) => container.querySelector(sel);
+  const $ = sel => container.querySelector(sel);
 
   function renderSolvedCard() {
     $('#profile-solved-body').innerHTML = `
@@ -409,7 +410,7 @@ export function renderProfile(container) {
   function populateRangeOptions() {
     rangeSelect.innerHTML =
       '<option value="rolling">过去一年</option>' +
-      stats.sortedYears.map((y) => `<option value="${y}">${y} 年</option>`).join('');
+      stats.sortedYears.map(y => `<option value="${y}">${y} 年</option>`).join('');
     rangeSelect.value = selectedRange;
     if (!customRangeSelect) customRangeSelect = enhanceSelect(rangeSelect);
     else customRangeSelect.sync();
@@ -418,8 +419,10 @@ export function renderProfile(container) {
   function renderHeatmap() {
     const hm = buildHeatmapData(stats.byDay, selectedRange);
     const label = selectedRange === 'rolling' ? '过去一年' : `${selectedRange} 年`;
-    $('#hm-title').innerHTML = `${label}共提交 <strong class="tabular">${hm.rangeSubmissions}</strong> 次 <span class="hm-pass-note tabular">· 完成 ${hm.rangePasses} 次</span>`;
-    $('#hm-meta').textContent = `累计提交天数：${hm.activeDays} · 连续提交：${hm.currentStreak} · 最长连续：${hm.maxStreak}`;
+    $('#hm-title').innerHTML =
+      `${label}共提交 <strong class="tabular">${hm.rangeSubmissions}</strong> 次 <span class="hm-pass-note tabular">· 完成 ${hm.rangePasses} 次</span>`;
+    $('#hm-meta').textContent =
+      `累计提交天数：${hm.activeDays} · 连续提交：${hm.currentStreak} · 最长连续：${hm.maxStreak}`;
     $('#hm-months').innerHTML = renderHeatmapHtml(hm);
     const scrollEl = $('#hm-scroll');
     if (scrollEl) scrollEl.scrollLeft = scrollEl.scrollWidth;
@@ -432,14 +435,16 @@ export function renderProfile(container) {
     const host = $('#profile-recent-list');
     if (!list.length) {
       host.innerHTML = `<div class="empty-tip">${
-        activeTab === 'pass' ? '还没有通过的题目，去<a class="review-next" href="#/">题库</a>开始刷题吧。' : '还没有判题提交记录。'
+        activeTab === 'pass'
+          ? '还没有通过的题目，去<a class="review-next" href="#/">题库</a>开始刷题吧。'
+          : '还没有判题提交记录。'
       }</div>`;
       return;
     }
     const now = Date.now();
     const shown = list.slice(0, visibleCount);
     const rowsHtml = shown
-      .map((item) => {
+      .map(item => {
         const p = problemMap.get(item.id);
         const title = p ? `${p.id}. ${p.title}` : `题目 #${item.id}`;
         const meta = [MODE_LABEL[item.mode], LANG_LABEL[item.lang]].filter(Boolean).join(' · ');
@@ -483,11 +488,11 @@ export function renderProfile(container) {
     renderHeatmap();
   });
 
-  container.querySelectorAll('[data-recent-tab]').forEach((btn) => {
+  container.querySelectorAll('[data-recent-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
       activeTab = btn.dataset.recentTab;
       visibleCount = 20;
-      container.querySelectorAll('[data-recent-tab]').forEach((b) => {
+      container.querySelectorAll('[data-recent-tab]').forEach(b => {
         const on = b === btn;
         b.classList.toggle('active', on);
         b.setAttribute('aria-selected', String(on));
@@ -531,7 +536,7 @@ export function renderProfile(container) {
       pwdStatus.classList.toggle('ok', ok);
       pwdStatus.classList.toggle('err', Boolean(msg) && !ok);
     };
-    pwdForm?.addEventListener('submit', async (event) => {
+    pwdForm?.addEventListener('submit', async event => {
       event.preventDefault();
       if (pwdSubmit.disabled) return;
       const oldPwd = pwdForm.elements.oldPassword.value;
@@ -571,12 +576,13 @@ export function renderProfile(container) {
     });
   }
 
-  const getFingerprint = (s) => `${s.solved}:${s.totalSubmissions}:${s.totalPasses}:${s.mistakeCount}:${s.judgeList[0]?.at || 0}`;
+  const getFingerprint = s =>
+    `${s.solved}:${s.totalSubmissions}:${s.totalPasses}:${s.mistakeCount}:${s.judgeList[0]?.at || 0}`;
   renderAll();
   const initialFp = getFingerprint(stats);
 
   if (isLoggedIn) {
-    refreshRecords().then((ok) => {
+    refreshRecords().then(ok => {
       if (ok && !disposed) {
         const nextStats = computeStats();
         if (getFingerprint(nextStats) !== initialFp) renderAll();

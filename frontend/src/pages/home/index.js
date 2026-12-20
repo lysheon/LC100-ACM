@@ -46,8 +46,6 @@ const STATUS_FILTERS = [
 
 const LIST_SCROLL_KEY = 'hot100_list_scroll_y';
 
-
-
 export function renderList(container) {
   const savedFilters = getListFilters();
   const state = {
@@ -67,15 +65,14 @@ export function renderList(container) {
   const now = Date.now();
   const studyRows = problems.filter(p => !codeTopExtraIds.has(p.id));
   const total = studyRows.length;
-  const solvedCount = studyRows.filter((p) => problemStatus(p.id, progress) === 'solved').length;
+  const solvedCount = studyRows.filter(p => problemStatus(p.id, progress) === 'solved').length;
   const pct = total ? Math.round((solvedCount / total) * 100) : 0;
 
-  const diffStats = DIFF_ORDER.map((d) => {
-    const list = studyRows.filter((p) => p.difficulty === d);
-    const solved = list.filter((p) => problemStatus(p.id, progress) === 'solved').length;
+  const diffStats = DIFF_ORDER.map(d => {
+    const list = studyRows.filter(p => p.difficulty === d);
+    const solved = list.filter(p => problemStatus(p.id, progress) === 'solved').length;
     return { d, label: DIFF_LABEL[d], solved, total: list.length };
   });
-
 
   function statusIcon(id) {
     const st = problemStatus(id, progress);
@@ -94,7 +91,10 @@ export function renderList(container) {
         <div class="status">${statusIcon(p.id)}</div>
         <div class="pid">${p.id}</div>
         <div class="ptitle"><a href="#/problem/${p.id}">${escapeHtml(p.title)}</a></div>
-        <div class="row-tags">${p.tags.slice(0, 2).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
+        <div class="row-tags">${p.tags
+          .slice(0, 2)
+          .map(t => `<span class="tag">${escapeHtml(t)}</span>`)
+          .join('')}</div>
         <div class="row-end">
           ${p.frequency ? `<span class="codetop-frequency tabular">频度 <strong>${p.frequency}</strong></span>` : ''}
           <button type="button" class="row-peek" data-peek="${p.id}" aria-label="速览 ${escapeHtml(p.title)}">速览</button>
@@ -134,11 +134,11 @@ export function renderList(container) {
           <div class="filter-selects">
             <select id="f-diff" aria-label="按难度筛选">
               <option value="">全部难度</option>
-              ${DIFF_ORDER.map((d) => `<option value="${d}">${DIFF_LABEL[d]}</option>`).join('')}
+              ${DIFF_ORDER.map(d => `<option value="${d}">${DIFF_LABEL[d]}</option>`).join('')}
             </select>
             <select id="f-tag" aria-label="按标签筛选">
               <option value="">全部标签</option>
-              ${allTags.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}
+              ${allTags.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}
             </select>
             <select id="f-status" aria-label="按状态筛选">
               ${STATUS_FILTERS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}
@@ -150,8 +150,9 @@ export function renderList(container) {
             </div>
             <div id="company-filter" hidden>
               <select id="f-company" aria-label="按公司筛选">
-                ${Object.entries(rankings).map(([id, entry]) =>
-                  `<option value="${id}">${escapeHtml(entry.name)}</option>`).join('')}
+                ${Object.entries(rankings)
+                  .map(([id, entry]) => `<option value="${id}">${escapeHtml(entry.name)}</option>`)
+                  .join('')}
               </select>
             </div>
           </div>
@@ -180,11 +181,11 @@ export function renderList(container) {
                 <div class="rail-diffs">
                   ${diffStats
                     .map(
-                      (s) => `
+                      s => `
                     <div class="rail-diff-item">
                       <span class="rail-diff-label ${s.d}">${s.label}</span>
                       <span class="rail-diff-val tabular">${s.solved}/${s.total}</span>
-                    </div>`
+                    </div>`,
                     )
                     .join('')}
                 </div>
@@ -246,9 +247,14 @@ export function renderList(container) {
 
   function writeListQueue() {
     try {
-      sessionStorage.setItem(sessionKey(LIST_QUEUE_KEY), JSON.stringify({
-        view: state.view, company: state.company, ids: visibleRows.map(p => p.id),
-      }));
+      sessionStorage.setItem(
+        sessionKey(LIST_QUEUE_KEY),
+        JSON.stringify({
+          view: state.view,
+          company: state.company,
+          ids: visibleRows.map(p => p.id),
+        }),
+      );
     } catch {
       // ignore
     }
@@ -258,7 +264,13 @@ export function renderList(container) {
   function persistFilters() {
     clearTimeout(saveFiltersTimer);
     saveFiltersTimer = null;
-    setListFilters({ q: state.q, diff: state.diff, tag: state.tag, status: state.status, company: state.company });
+    setListFilters({
+      q: state.q,
+      diff: state.diff,
+      tag: state.tag,
+      status: state.status,
+      company: state.company,
+    });
   }
 
   // 搜索结果自动展开，不改动平时的章节折叠偏好。
@@ -272,13 +284,13 @@ export function renderList(container) {
     const searching = Boolean(state.q.trim());
     const set = searching ? collapsedSearch : collapsed;
     const add = !searching && state.view === 'diff' ? !close : close;
-    keys.forEach(key => add ? set.add(key) : set.delete(key));
+    keys.forEach(key => (add ? set.add(key) : set.delete(key)));
     if (!searching) setCollapsedGroups([...collapsed]);
     renderRows();
   }
 
   function groupHtml(key, label, list, chapterIdx = null) {
-    const solved = list.filter((p) => problemStatus(p.id, progress) === 'solved').length;
+    const solved = list.filter(p => problemStatus(p.id, progress) === 'solved').length;
     const groupPct = list.length ? Math.round((solved / list.length) * 100) : 0;
     const isCollapsed = isGroupCollapsed(key);
     const numBadge =
@@ -301,7 +313,7 @@ export function renderList(container) {
           </span>
         </button>
         <div class="pgroup-body" ${isCollapsed ? 'hidden' : ''}>
-          ${list.map((p) => rowHtml(p)).join('')}
+          ${list.map(p => rowHtml(p)).join('')}
         </div>
       </section>`;
   }
@@ -311,7 +323,7 @@ export function renderList(container) {
   function syncToggleGroupsBtn() {
     toggleBtn.hidden = !lastGroupKeys.length;
     if (toggleBtn.hidden) return;
-    const allCollapsed = lastGroupKeys.length > 0 && lastGroupKeys.every((k) => isGroupCollapsed(k));
+    const allCollapsed = lastGroupKeys.length > 0 && lastGroupKeys.every(k => isGroupCollapsed(k));
     toggleBtn.textContent = allCollapsed ? '全部展开' : '全部折叠';
     toggleBtn.setAttribute('aria-expanded', String(!allCollapsed));
   }
@@ -325,7 +337,7 @@ export function renderList(container) {
 
     railNavEl.innerHTML = planGroups
       .map(({ key, label, list, idx }) => {
-        const solved = list.filter((p) => problemStatus(p.id, progress) === 'solved').length;
+        const solved = list.filter(p => problemStatus(p.id, progress) === 'solved').length;
         const done = list.length > 0 && solved === list.length;
         return `
           <button type="button" class="rail-item${done ? ' done' : ''}" data-jump="${escapeHtml(key)}">
@@ -338,7 +350,7 @@ export function renderList(container) {
 
     mobileIndexEl.innerHTML = planGroups
       .map(({ key, label, list, idx }) => {
-        const solved = list.filter((p) => problemStatus(p.id, progress) === 'solved').length;
+        const solved = list.filter(p => problemStatus(p.id, progress) === 'solved').length;
         return `
           <button type="button" class="mobile-idx-pill" data-jump="${escapeHtml(key)}">
             <span class="tabular">${String(idx + 1).padStart(2, '0')}</span>
@@ -368,20 +380,26 @@ export function renderList(container) {
     const source = byFrequency ? codeTopRows(problems, state.company) : studyRows;
     const completed = source.filter(p => problemStatus(p.id, progress) === 'solved').length;
     container.querySelector('.progress-pill strong').textContent = completed + ' / ' + source.length;
-    container.querySelector('.progress-pill .mini-bar > div').style.width = (source.length ? Math.round(100 * completed / source.length) : 0) + '%';
+    container.querySelector('.progress-pill .mini-bar > div').style.width =
+      (source.length ? Math.round((100 * completed) / source.length) : 0) + '%';
     const filtered = source.filter(match);
-    const groups = byFrequency ? [{ key: '', label: '', list: filtered }] : groupProblems(filtered, state.view);
+    const groups = byFrequency
+      ? [{ key: '', label: '', list: filtered }]
+      : groupProblems(filtered, state.view);
     visibleRows = groups.flatMap(g => g.list);
     renderPlanIndices(groups);
     if (state.view === 'flat' || byFrequency) {
       const rows = visibleRows;
       if (byFrequency) {
         const solved = rows.filter(p => problemStatus(p.id, progress) === 'solved').length;
-        container.querySelector('#frequency-summary').textContent = rows.length === source.length ? `共 ${source.length} 题，按频度降序` : `筛选结果 · 已通过 ${solved} / ${rows.length}`;
+        container.querySelector('#frequency-summary').textContent =
+          rows.length === source.length
+            ? `共 ${source.length} 题，按频度降序`
+            : `筛选结果 · 已通过 ${solved} / ${rows.length}`;
       }
       randomBtn.disabled = !rows.length;
       wrapEl.innerHTML = `<div class="plist">${
-        rows.length ? rows.map((p) => rowHtml(p)).join('') : '<div class="empty-tip">没有匹配的题目</div>'
+        rows.length ? rows.map(p => rowHtml(p)).join('') : '<div class="empty-tip">没有匹配的题目</div>'
       }</div>`;
       lastGroupKeys = [];
       syncToggleGroupsBtn();
@@ -393,11 +411,11 @@ export function renderList(container) {
       ? groups.map(({ key, label, list, idx }) => groupHtml(key, label, list, idx)).join('')
       : '<div class="plist"><div class="empty-tip">没有匹配的题目</div></div>';
 
-    wrapEl.querySelectorAll('.pgroup-head').forEach((btn) =>
+    wrapEl.querySelectorAll('.pgroup-head').forEach(btn =>
       btn.addEventListener('click', () => {
         const key = btn.closest('.pgroup').dataset.group;
         toggleSections([key], !isGroupCollapsed(key));
-      })
+      }),
     );
 
     lastGroupKeys = groups.map(g => g.key);
@@ -418,41 +436,48 @@ export function renderList(container) {
     if (state.view !== 'plan' || !('IntersectionObserver' in window)) return;
     const sections = [...wrapEl.querySelectorAll('.pgroup[data-group]')];
     if (!sections.length) return;
-    const setActive = (key) => {
-      railNavEl.querySelectorAll('.rail-item').forEach((item) => {
+    const setActive = key => {
+      railNavEl.querySelectorAll('.rail-item').forEach(item => {
         item.classList.toggle('active', item.dataset.jump === key);
       });
     };
     setActive(sections[0].dataset.group);
     spyObserver = new IntersectionObserver(
-      (entries) => {
+      entries => {
         const visible = entries
-          .filter((e) => e.isIntersecting)
+          .filter(e => e.isIntersecting)
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
         if (visible.length) setActive(visible[0].target.dataset.group);
       },
-      { rootMargin: '-76px 0px -65% 0px', threshold: 0 }
+      { rootMargin: '-76px 0px -65% 0px', threshold: 0 },
     );
-    sections.forEach((sec) => spyObserver.observe(sec));
+    sections.forEach(sec => spyObserver.observe(sec));
   }
 
   function jumpToGroup(key) {
     if (isGroupCollapsed(key)) toggleSections([key], false);
     const target = container.querySelector(`#sec-${CSS.escape(key.replace(':', '-'))}`);
     if (target) {
-      const top = target.getBoundingClientRect().top + window.scrollY - container.querySelector('.topbar-wrap').offsetHeight - 12;
-      window.scrollTo({ top: Math.max(0, top), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      const top =
+        target.getBoundingClientRect().top +
+        window.scrollY -
+        container.querySelector('.topbar-wrap').offsetHeight -
+        12;
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
     }
   }
 
-  const onJumpClick = (e) => {
+  const onJumpClick = e => {
     const btn = e.target.closest('[data-jump]');
     if (btn) jumpToGroup(btn.dataset.jump);
   };
   railNavEl.addEventListener('click', onJumpClick);
   mobileIndexEl.addEventListener('click', onJumpClick);
 
-  showTagsToggle.addEventListener('change', (e) => {
+  showTagsToggle.addEventListener('change', e => {
     state.showTags = e.target.checked;
     setShowTags(state.showTags);
     shellEl.classList.toggle('tags-hidden', !state.showTags);
@@ -473,40 +498,43 @@ export function renderList(container) {
   search.addEventListener('input', updateSearch);
   search.addEventListener('compositionend', updateSearch);
   search.addEventListener('keydown', event => {
-    if (event.isComposing || event.keyCode === 229 || event.key !== 'Enter' || visibleRows.length !== 1) return;
+    if (event.isComposing || event.keyCode === 229 || event.key !== 'Enter' || visibleRows.length !== 1)
+      return;
     event.preventDefault();
     writeListQueue();
     location.hash = '#/problem/' + visibleRows[0].id;
   });
   window.addEventListener('pagehide', flushSearch);
-  diffSel.addEventListener('change', (e) => {
+  diffSel.addEventListener('change', e => {
     state.diff = e.target.value;
     persistFilters();
     renderRows();
   });
-  tagSel.addEventListener('change', (e) => {
+  tagSel.addEventListener('change', e => {
     state.tag = e.target.value;
     persistFilters();
     renderRows();
   });
-  statusSel.addEventListener('change', (e) => {
+  statusSel.addEventListener('change', e => {
     state.status = e.target.value;
     persistFilters();
     renderRows();
   });
-  viewSel.addEventListener('change', (e) => {
+  viewSel.addEventListener('change', e => {
     state.view = e.target.value;
     setListView(state.view);
     renderRows();
   });
 
-  sourceButtons.forEach(button => button.addEventListener('click', () => {
-    const view = button.dataset.source === 'codetop' ? 'codetop' : viewSel.value;
-    if (view === state.view) return;
-    state.view = view;
-    setListView(view);
-    renderRows();
-  }));
+  sourceButtons.forEach(button =>
+    button.addEventListener('click', () => {
+      const view = button.dataset.source === 'codetop' ? 'codetop' : viewSel.value;
+      if (view === state.view) return;
+      state.view = view;
+      setListView(view);
+      renderRows();
+    }),
+  );
   companySel.addEventListener('change', () => {
     state.company = companySel.value;
     persistFilters();
@@ -516,7 +544,7 @@ export function renderList(container) {
   randomBtn.addEventListener('click', () => {
     const rows = visibleRows;
     if (!rows.length) return;
-    const pool = rows.filter((p) => problemStatus(p.id, progress) !== 'solved');
+    const pool = rows.filter(p => problemStatus(p.id, progress) !== 'solved');
     const finalPool = pool.length ? pool : rows;
     const pick = finalPool[Math.floor(Math.random() * finalPool.length)];
     writeListQueue();
@@ -539,11 +567,11 @@ export function renderList(container) {
   });
 
   toggleBtn.addEventListener('click', () => {
-    const allCollapsed = lastGroupKeys.length > 0 && lastGroupKeys.every((k) => isGroupCollapsed(k));
+    const allCollapsed = lastGroupKeys.length > 0 && lastGroupKeys.every(k => isGroupCollapsed(k));
     toggleSections(lastGroupKeys, !allCollapsed);
   });
 
-  const handleRowInteraction = (e) => {
+  const handleRowInteraction = e => {
     const peekBtn = e.target.closest('[data-peek]');
     if (peekBtn) {
       e.stopPropagation();

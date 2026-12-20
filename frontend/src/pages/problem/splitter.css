@@ -11,12 +11,14 @@
 }
 
 .split-gutter::after {
-  content: "";
+  content: '';
   width: 3px;
   height: 36px;
   border-radius: var(--radius-pill);
   background: transparent;
-  transition: background-color 0.15s ease, height 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    height 0.15s ease;
 }
 
 .split-gutter:hover::after,
@@ -55,7 +57,10 @@
   font-size: 11.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .timer-pill:hover {

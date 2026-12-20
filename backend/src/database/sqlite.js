@@ -12,7 +12,9 @@ export async function createSqliteCompat(filePath) {
   let txDepth = 0;
   function wrapStmt(stmt, plucked = false) {
     return {
-      pluck(enable = true) { return wrapStmt(stmt, enable); },
+      pluck(enable = true) {
+        return wrapStmt(stmt, enable);
+      },
       get(...args) {
         const row = stmt.get(...args);
         if (!plucked || row == null) return row;
@@ -22,7 +24,7 @@ export async function createSqliteCompat(filePath) {
       all(...args) {
         const rows = stmt.all(...args);
         if (!plucked) return rows;
-        return rows.map((row) => {
+        return rows.map(row => {
           const keys = Object.keys(row);
           return keys.length ? row[keys[0]] : undefined;
         });
@@ -43,7 +45,11 @@ export async function createSqliteCompat(filePath) {
         raw.exec(sp ? `RELEASE SAVEPOINT ${sp}` : 'COMMIT');
         return out;
       } catch (err) {
-        try { raw.exec(sp ? `ROLLBACK TO SAVEPOINT ${sp}` : 'ROLLBACK'); } catch { /* ignore */ }
+        try {
+          raw.exec(sp ? `ROLLBACK TO SAVEPOINT ${sp}` : 'ROLLBACK');
+        } catch {
+          /* ignore */
+        }
         throw err;
       } finally {
         txDepth--;
@@ -53,9 +59,17 @@ export async function createSqliteCompat(filePath) {
     return run;
   }
   return {
-    pragma(sql) { raw.exec('PRAGMA ' + sql); },
-    exec(sql) { raw.exec(sql); },
-    prepare(sql) { return wrapStmt(raw.prepare(sql)); },
-    transaction(fn) { return makeTx(fn); },
+    pragma(sql) {
+      raw.exec('PRAGMA ' + sql);
+    },
+    exec(sql) {
+      raw.exec(sql);
+    },
+    prepare(sql) {
+      return wrapStmt(raw.prepare(sql));
+    },
+    transaction(fn) {
+      return makeTx(fn);
+    },
   };
 }

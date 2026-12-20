@@ -52,7 +52,8 @@ function nodeDefinition({ node }) {
 
 function nodeHelpers({ node, graph, kind }) {
   let code = '';
-  if (graph) code += `
+  if (graph)
+    code += `
 static int lc_count, (*lc_rows)[3];
 static ${node} **lc_nodes;
 static void lc_graph(void) {
@@ -74,7 +75,8 @@ static int lc_identity(${node} *p) {
     return -1;
 }
 `;
-  if (kind === 'list') code += `
+  if (kind === 'list')
+    code += `
 static void lc_serialize(ListNode *p) {
     ListNode *slow = p, *fast = p;
     while (fast && fast->next) {
@@ -86,7 +88,8 @@ static void lc_serialize(ListNode *p) {
     putchar(']');
 }
 `;
-  if (kind === 'tree' || kind === 'inputTree') code += `
+  if (kind === 'tree' || kind === 'inputTree')
+    code += `
 static void lc_serialize(TreeNode *root) {
     TreeNode **q = lc_alloc(200001, sizeof(*q));
     int n = 1;
@@ -105,7 +108,8 @@ static void lc_serialize(TreeNode *root) {
     free(q);
 }
 `;
-  if (kind === 'randomList') code += `
+  if (kind === 'randomList')
+    code += `
 static void lc_serialize(Node *head) {
     for (int i = 1; i <= lc_count; i++) {
         Node *p = lc_nodes[i];
@@ -148,9 +152,15 @@ function argument(type, name) {
     const value = type === 'number' ? 'lc_num()' : type === 'string' ? 'lc_str()' : 'lc_nodes[lc_num()]';
     return `${t} ${name} = ${value};`;
   }
-  const n = name + 'Size', cols = name + 'Cols';
+  const n = name + 'Size',
+    cols = name + 'Cols';
   if (type === 'number[]') return `int ${n}; int * ${name} = lc_ints(&${n});`;
-  const row = type === 'number[][]' ? `lc_ints(&${cols}[i])` : type === 'ListNode[]' ? 'lc_nodes[lc_num()]' : 'lc_str()';
+  const row =
+    type === 'number[][]'
+      ? `lc_ints(&${cols}[i])`
+      : type === 'ListNode[]'
+        ? 'lc_nodes[lc_num()]'
+        : 'lc_str()';
   return `int ${n} = lc_num();
     ${t} ${name} = lc_alloc(${n}, sizeof(*${name}));
     ${type.endsWith('[][]') ? `int *${cols} = lc_alloc(${n}, sizeof(int));` : ''}
@@ -181,9 +191,12 @@ function designBody(sig) {
   const ctor = sig.methods[0];
   const cases = sig.methods.slice(1).map((m, i) => {
     const call = `${cMethod(sig.name, m.name)}(${['obj', ...args(m)].join(', ')})`;
-    const value = m.result === 'void' ? `${call}; strcpy(result[k], "null");`
-      : m.result === 'boolean' ? `strcpy(result[k], ${call} ? "true" : "false");`
-      : `snprintf(result[k], 48, "${m.result === 'double' ? '%.17g' : '%d'}", ${call});`;
+    const value =
+      m.result === 'void'
+        ? `${call}; strcpy(result[k], "null");`
+        : m.result === 'boolean'
+          ? `strcpy(result[k], ${call} ? "true" : "false");`
+          : `snprintf(result[k], 48, "${m.result === 'double' ? '%.17g' : '%d'}", ${call});`;
     return `case ${i + 1}: { ${decls(m)} ${value} break; }`;
   });
   return `int count = lc_num();
@@ -210,8 +223,14 @@ function body(sig) {
     if (type.endsWith('[][]')) values.push(name + 'Cols');
     return values;
   });
-  if (sig.result.endsWith('[]')) { decls.push('int gotSize = 0;'); args.push('&gotSize'); }
-  if (sig.result.endsWith('[][]')) { decls.push('int *gotCols = NULL;'); args.push('&gotCols'); }
+  if (sig.result.endsWith('[]')) {
+    decls.push('int gotSize = 0;');
+    args.push('&gotSize');
+  }
+  if (sig.result.endsWith('[][]')) {
+    decls.push('int *gotCols = NULL;');
+    args.push('&gotCols');
+  }
   const name = sig.mutates ? 'a0' : 'got';
   const type = sig.mutates ? sig.params[0].type : sig.result;
   let output;

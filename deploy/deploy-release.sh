@@ -24,10 +24,15 @@ cleanup_tmp() {
 }
 trap cleanup_tmp EXIT
 
-rm -rf "${REL_DIR}"
-mkdir -p "${REL_DIR}"
+[[ "$REL_TAG" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]] || { echo "Invalid release tag" >&2; exit 1; }
+mkdir -p "${RELEASES_DIR}"
+mkdir "${REL_DIR}"
 tar -xzf "${TARBALL}" -C "${REL_DIR}"
 printf '%s\n' "${FULL_SHA}" > "${REL_DIR}/.revision"
+
+test -s "$REL_DIR/frontend/dist/index.html"
+test -s "$REL_DIR/problems/generated/index.js"
+test -s "$REL_DIR/shared/generated/judge-contract.js"
 
 # 复用未变化的 node_modules，lockfile 有变更时再重新安装生产依赖
 NEED_NPM_CI=1
@@ -55,8 +60,19 @@ chmod -R a+rX "${REL_DIR}"
 # 切换网站前先用生产沙箱验证标准输入和 Swift 导入，失败时恢复配套运行时。
 sync_runtime() {
   local release="$1"
-  mkdir -p "${SANDBOX_APP}/tools" "${SANDBOX_APP}/js"
-  for file in js/judge-contract.js js/languages.js tools/local-judge.js tools/sandbox-entry.js; do
+  local file
+  local files=()
+  if [ -f "$release/judge/sandbox/entry.js" ]; then
+    files+=(judge/sandbox/entry.js judge/runners/local.js shared/languages.js shared/judge-contract.js
+            shared/generated/languages.js shared/generated/judge-contract.js)
+  else
+    # 首次迁移失败时还原旧版沙箱目录结构。
+    files+=(js/judge-contract.js js/languages.js tools/local-judge.js)
+  fi
+  # 先写依赖，最后替换入口，避免首次升级时入口指向还不存在的模块。
+  files+=(tools/sandbox-entry.js)
+  for file in "${files[@]}"; do
+    mkdir -p "$SANDBOX_APP/$(dirname "$file")"
     install -m 0644 "${release}/${file}" "${SANDBOX_APP}/${file}"
   done
   if [ "${NEED_NPM_CI}" -eq 1 ] && [ -d "${release}/node_modules/typescript" ]; then
@@ -66,18 +82,33 @@ sync_runtime() {
   fi
 }
 
+activate() {
+  ln -sfn "$1" "${BASE_DIR}/current_next"
+  mv -Tf "${BASE_DIR}/current_next" "${CURRENT_LINK}"
+}
+
+# 只有准备改动运行环境时才启用回滚。首次安装没有可恢复的旧版本。
+rollback() {
+  local status=$?
+  trap - ERR
+  if [ -d "$PREV_DIR" ]; then
+    echo "Restoring ${PREV_DIR} after failed release" >&2
+    if [ -d "$SANDBOX_APP" ]; then sync_runtime "$PREV_DIR"; fi
+    if [ "$(readlink -f "$CURRENT_LINK")" = "$REL_DIR" ]; then
+      activate "$PREV_DIR"
+      systemctl restart lc100-web
+    fi
+  fi
+  exit "$status"
+}
+set -E
+trap rollback ERR
 if [ -d "${SANDBOX_APP}" ]; then
   sync_runtime "${REL_DIR}"
-  if [ -n "${PREV_DIR}" ] && ! (cd "${REL_DIR}" && node tools/test-sandbox.mjs); then
-    sync_runtime "${PREV_DIR}"
-    echo "Sandbox check failed. Kept ${PREV_DIR}." >&2
-    exit 1
-  fi
+  (trap - ERR; cd "${REL_DIR}" && node tests/test-sandbox.mjs)
 fi
 
-# 原子切换 current 软链并重启 Web 服务
-ln -sfn "${REL_DIR}" "${BASE_DIR}/current_next"
-mv -Tf "${BASE_DIR}/current_next" "${CURRENT_LINK}"
+activate "${REL_DIR}"
 systemctl restart lc100-web
 
 # 等待本地 8940 端口就绪并检查核心服务状态
@@ -91,6 +122,7 @@ done
 curl -fsS http://127.0.0.1:8940/ >/dev/null
 systemctl is-active --quiet lc100-web
 systemctl is-active --quiet lc100-judge.socket
+trap - ERR
 
 # 保留最近 5 个版本目录，避免磁盘积累
 ACTIVE_REAL="$(readlink -f "${CURRENT_LINK}")"

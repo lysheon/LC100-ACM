@@ -27,8 +27,6 @@ function writeJson(key, value) {
   }
 }
 
-
-
 function statusIcon(st) {
   if (st === 'solved') return '<span class="solved" title="已通过">✓</span>';
   if (st === 'attempted') return '<span class="attempted" title="已尝试">◐</span>';
@@ -51,10 +49,10 @@ export function mountDirectory(currentId, tab, { title, groups, review }) {
   const body = panel.querySelector('.dir-body');
 
   // 分组折叠状态：localStorage 里的已折叠 key 集合；null = 尚未初始化（默认只展开当前所在组）
-  const currentGroupKey = groups.find((g) => g.key && g.list.some((p) => p.id === currentId))?.key ?? null;
+  const currentGroupKey = groups.find(g => g.key && g.list.some(p => p.id === currentId))?.key ?? null;
   let collapsed = readJson(COLLAPSED_KEY, null);
   if (!Array.isArray(collapsed)) {
-    collapsed = groups.filter((g) => g.key && g.key !== currentGroupKey).map((g) => g.key);
+    collapsed = groups.filter(g => g.key && g.key !== currentGroupKey).map(g => g.key);
   }
   const collapsedSet = new Set(collapsed);
 
@@ -75,9 +73,10 @@ export function mountDirectory(currentId, tab, { title, groups, review }) {
   function render() {
     const progress = getProgress();
     body.innerHTML = groups
-      .map((g) => {
-        if (!g.key) return `<div class="dir-group">${g.list.map(p => problemRowHtml(p, progress)).join('')}</div>`;
-        const solved = g.list.filter((p) => problemStatus(p.id, progress) === 'solved').length;
+      .map(g => {
+        if (!g.key)
+          return `<div class="dir-group">${g.list.map(p => problemRowHtml(p, progress)).join('')}</div>`;
+        const solved = g.list.filter(p => problemStatus(p.id, progress) === 'solved').length;
         const isCollapsed = collapsedSet.has(g.key);
         return `
           <div class="dir-group" data-group="${escapeHtml(g.key)}">
@@ -120,7 +119,7 @@ export function mountDirectory(currentId, tab, { title, groups, review }) {
   };
   panel.querySelector('.dir-close').addEventListener('click', close);
 
-  panel.addEventListener('click', (e) => {
+  panel.addEventListener('click', e => {
     // 组头折叠/展开
     const head = e.target.closest('.dir-group-head');
     if (head) {
@@ -139,12 +138,12 @@ export function mountDirectory(currentId, tab, { title, groups, review }) {
   });
 
   // 点击面板外任意处 / Esc 自动收起
-  const onDocClick = (e) => {
+  const onDocClick = e => {
     if (panel.hidden) return;
     if (panel.contains(e.target) || tab.contains(e.target)) return;
     setOpen(false);
   };
-  const onKeydown = (e) => {
+  const onKeydown = e => {
     if (e.key === 'Escape' && !panel.hidden) close();
   };
   document.addEventListener('click', onDocClick, true);

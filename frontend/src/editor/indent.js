@@ -1,5 +1,3 @@
-
-
 const INDENT = '    ';
 
 // 降级 textarea 的 Tab 支持：Tab 插入 4 空格（选中跨行时整体缩进），Shift+Tab 取消缩进
@@ -41,6 +39,5 @@ function handleIndentKeydown(event) {
   // 程序化修改后补发 input，让 onChange 等监听逻辑照常工作
   textarea.dispatchEvent(new Event('input', { bubbles: true }));
 }
-
 
 export { handleIndentKeydown };

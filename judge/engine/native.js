@@ -33,12 +33,17 @@ export async function nativeJob(lang, problem, code) {
         const got = decodeCase(sig, problem.tests[index], graphs[index], value);
         results.push({ ok: true, got, stdout: log });
       } catch (error) {
-        results.push({ ok: false, error: error instanceof SyntaxError ? '判题结果无法解析' : error.message, stdout: log });
+        results.push({
+          ok: false,
+          error: error instanceof SyntaxError ? '判题结果无法解析' : error.message,
+          stdout: log,
+        });
       }
     }
     if (results.length > problem.tests.length) return { compileError: '判题结果数量无效' };
     const error = run.runtimeError || results.find(r => !r.ok)?.error || '程序提前退出，未返回结果';
-    if (!run.ok && results.length === problem.tests.length) results[results.length - 1] = { ok: false, error };
+    if (!run.ok && results.length === problem.tests.length)
+      results[results.length - 1] = { ok: false, error };
     while (results.length < problem.tests.length) {
       results.push({ ok: false, error, stdout: stdout.join('\n') });
       stdout = [];

@@ -1,4 +1,19 @@
-import { LANG_KEY, THEME_KEY, LIST_VIEW_KEY, COLLAPSED_GROUPS_KEY, EDITOR_HEIGHT_KEY, LIST_FILTERS_KEY, ONBOARDING_DISMISSED_KEY, ASSISTANT_KEY, DEFAULT_LIST_VIEW, LIST_VIEWS, DEFAULT_EDITOR_HEIGHT, MIN_EDITOR_HEIGHT, MAX_EDITOR_HEIGHT, LIST_FILTER_FIELDS } from './keys.js';
+import {
+  LANG_KEY,
+  THEME_KEY,
+  LIST_VIEW_KEY,
+  COLLAPSED_GROUPS_KEY,
+  EDITOR_HEIGHT_KEY,
+  LIST_FILTERS_KEY,
+  ONBOARDING_DISMISSED_KEY,
+  ASSISTANT_KEY,
+  DEFAULT_LIST_VIEW,
+  LIST_VIEWS,
+  DEFAULT_EDITOR_HEIGHT,
+  MIN_EDITOR_HEIGHT,
+  MAX_EDITOR_HEIGHT,
+  LIST_FILTER_FIELDS,
+} from './keys.js';
 import { storageError, readRaw, writeRaw, readJson, writeJson } from './storage.js';
 
 export function getLangPref() {
@@ -29,7 +44,8 @@ export function getListView() {
 }
 
 export function setListView(view) {
-  if (!LIST_VIEWS.includes(view)) return invalidPreference(LIST_VIEW_KEY, `列表视图必须是 ${LIST_VIEWS.join('、')} 之一`);
+  if (!LIST_VIEWS.includes(view))
+    return invalidPreference(LIST_VIEW_KEY, `列表视图必须是 ${LIST_VIEWS.join('、')} 之一`);
   return writeRaw(LIST_VIEW_KEY, view);
 }
 
@@ -67,11 +83,16 @@ export function setAssistantConfig(cfg) {
   }
   const { preset, baseUrl, apiKey, model } = cfg;
   const pinned = cfg.pinned === true;
-  if (typeof preset !== 'string' || preset.length > 40) return invalidPreference(ASSISTANT_KEY, '助手预设格式不正确');
-  if (typeof baseUrl !== 'string' || baseUrl.length > 200) return invalidPreference(ASSISTANT_KEY, '助手接口地址格式不正确');
-  if (baseUrl && !/^https?:\/\/\S+$/.test(baseUrl)) return invalidPreference(ASSISTANT_KEY, '助手接口地址必须是 http(s) URL');
-  if (typeof apiKey !== 'string' || apiKey.length > 500) return invalidPreference(ASSISTANT_KEY, '助手 API Key 格式不正确');
-  if (typeof model !== 'string' || model.length > 200) return invalidPreference(ASSISTANT_KEY, '助手模型名格式不正确');
+  if (typeof preset !== 'string' || preset.length > 40)
+    return invalidPreference(ASSISTANT_KEY, '助手预设格式不正确');
+  if (typeof baseUrl !== 'string' || baseUrl.length > 200)
+    return invalidPreference(ASSISTANT_KEY, '助手接口地址格式不正确');
+  if (baseUrl && !/^https?:\/\/\S+$/.test(baseUrl))
+    return invalidPreference(ASSISTANT_KEY, '助手接口地址必须是 http(s) URL');
+  if (typeof apiKey !== 'string' || apiKey.length > 500)
+    return invalidPreference(ASSISTANT_KEY, '助手 API Key 格式不正确');
+  if (typeof model !== 'string' || model.length > 200)
+    return invalidPreference(ASSISTANT_KEY, '助手模型名格式不正确');
   return writeJson(ASSISTANT_KEY, { preset, baseUrl: baseUrl.replace(/\/+$/, ''), apiKey, model, pinned });
 }
 
@@ -86,16 +107,19 @@ export function getEditorHeight() {
 
 export function setEditorHeight(height) {
   if (!Number.isFinite(height) || height < MIN_EDITOR_HEIGHT || height > MAX_EDITOR_HEIGHT) {
-    return invalidPreference(EDITOR_HEIGHT_KEY, `编辑器高度必须在 ${MIN_EDITOR_HEIGHT}-${MAX_EDITOR_HEIGHT} 之间`);
+    return invalidPreference(
+      EDITOR_HEIGHT_KEY,
+      `编辑器高度必须在 ${MIN_EDITOR_HEIGHT}-${MAX_EDITOR_HEIGHT} 之间`,
+    );
   }
   return writeRaw(EDITOR_HEIGHT_KEY, String(height));
 }
 
-
 function normalizeListFilters(value) {
   const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   const filters = {};
-  for (const field of LIST_FILTER_FIELDS) filters[field] = typeof source[field] === 'string' ? source[field] : '';
+  for (const field of LIST_FILTER_FIELDS)
+    filters[field] = typeof source[field] === 'string' ? source[field] : '';
   // 旧版备份和账号没有公司筛选，默认使用 CodeTop 总榜。
   filters.company = typeof source.company === 'string' ? source.company : '0';
   return filters;
@@ -117,6 +141,5 @@ export function getOnboardingDismissed() {
 export function setOnboardingDismissed(value) {
   return writeRaw(ONBOARDING_DISMISSED_KEY, value ? 'true' : 'false');
 }
-
 
 export { invalidPreference, normalizeListFilters };

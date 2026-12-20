@@ -29,11 +29,15 @@ export async function openAccounts(dataDirectory) {
   `);
   const all = db.prepare('SELECT key, value FROM records WHERE user_id=?');
   const get = db.prepare('SELECT value FROM records WHERE user_id=? AND key=?').pluck();
-  const put = db.prepare('INSERT INTO records VALUES(?,?,?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value');
+  const put = db.prepare(
+    'INSERT INTO records VALUES(?,?,?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value',
+  );
   const del = db.prepare('DELETE FROM records WHERE user_id=? AND key=?');
   const seen = db.prepare('INSERT OR IGNORE INTO applied VALUES(?,?)');
   const version = db.prepare('SELECT revision FROM users WHERE id=?').pluck();
-  const sessionUser = db.prepare('SELECT u.id, u.name FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>?');
+  const sessionUser = db.prepare(
+    'SELECT u.id, u.name FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>?',
+  );
   const rows = id => all.all(id).map(row => [row.key, row.value]);
   const snapshot = id => Object.fromEntries(rows(id));
 
@@ -45,30 +49,54 @@ export async function openAccounts(dataDirectory) {
       removeItem: key => del.run(id, key),
       entries: () => rows(id),
     });
-    try { return fn(); } finally { bindRecordStorage(null); }
+    try {
+      return fn();
+    } finally {
+      bindRecordStorage(null);
+    }
   }
 
   function register(login, name, salt, digest, backup) {
-    if (db.prepare('SELECT 1 FROM users WHERE login=?').get(login)) throw new HttpError(409, '该用户名已被使用');
+    if (db.prepare('SELECT 1 FROM users WHERE login=?').get(login))
+      throw new HttpError(409, '该用户名已被使用');
     const id = randomUUID();
-    db.prepare('INSERT INTO users(id,login,name,salt,digest) VALUES(?,?,?,?,?)').run(id, login, name, salt, digest);
+    db.prepare('INSERT INTO users(id,login,name,salt,digest) VALUES(?,?,?,?,?)').run(
+      id,
+      login,
+      name,
+      salt,
+      digest,
+    );
     if (backup) {
-      try { withRecords(id, () => importAll(backup)); }
-      catch (error) { throw new HttpError(400, error.message); }
+      try {
+        withRecords(id, () => importAll(backup));
+      } catch (error) {
+        throw new HttpError(400, error.message);
+      }
     }
     return { id, name };
   }
   const sync = db.transaction((id, body) => {
-    if (!Array.isArray(body.actions) || !body.actions.length || body.actions.length > 32 || !Number.isSafeInteger(body.revision)) {
+    if (
+      !Array.isArray(body.actions) ||
+      !body.actions.length ||
+      body.actions.length > 32 ||
+      !Number.isSafeInteger(body.revision)
+    ) {
       throw new HttpError(400, '同步请求无效');
     }
     const previous = version.get(id);
-    let changed = false, duplicate = false;
+    let changed = false,
+      duplicate = false;
     const rejected = [];
     withRecords(id, () => {
       for (const action of body.actions) {
-        if (!action || typeof action.id !== 'string' || !/^[\da-f-]{36}$/i.test(action.id)) throw new HttpError(400, '操作标识无效');
-        if (!seen.run(id, action.id).changes) { duplicate = true; continue; }
+        if (!action || typeof action.id !== 'string' || !/^[\da-f-]{36}$/i.test(action.id))
+          throw new HttpError(400, '操作标识无效');
+        if (!seen.run(id, action.id).changes) {
+          duplicate = true;
+          continue;
+        }
         try {
           db.transaction(() => applyAction(action.name, action.args))();
           changed = true;
@@ -86,16 +114,19 @@ export async function openAccounts(dataDirectory) {
   });
   const readSession = db.transaction((user, params) => {
     const revision = version.get(user.id);
-    if (params.get('account') === user.id && params.get('since') === String(revision)) return { user, revision };
+    if (params.get('account') === user.id && params.get('since') === String(revision))
+      return { user, revision };
     return { user, revision, entries: snapshot(user.id) };
   });
 
-  const login = db.transaction(({ existing, login, name, salt, digest, backup, previous, token, expires }) => {
-    const owner = existing || register(login, name, salt, digest, backup);
-    db.prepare('DELETE FROM sessions WHERE expires<=? OR token=?').run(Date.now(), previous ?? '');
-    db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(token, owner.id, expires);
-    return { id: owner.id, name: owner.name };
-  });
+  const login = db.transaction(
+    ({ existing, login, name, salt, digest, backup, previous, token, expires }) => {
+      const owner = existing || register(login, name, salt, digest, backup);
+      db.prepare('DELETE FROM sessions WHERE expires<=? OR token=?').run(Date.now(), previous ?? '');
+      db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(token, owner.id, expires);
+      return { id: owner.id, name: owner.name };
+    },
+  );
   const changePassword = db.transaction(({ id, salt, digest, token, expires }) => {
     db.prepare('UPDATE users SET salt=?, digest=? WHERE id=?').run(salt, digest, id);
     db.prepare('DELETE FROM sessions WHERE user_id=?').run(id);

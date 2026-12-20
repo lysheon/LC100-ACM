@@ -5,9 +5,13 @@ export const MAX_HISTORY = 200;
 
 // 每题保留最近的明细。自测、手动复习和正式判题共用历史，但只有判题计入提交。
 export function submissionHistory(entry) {
-  return (entry.history || []).filter(h =>
-    h && h.type !== 'sample' && h.type !== 'review' && Number.isFinite(h.at) &&
-    ['pass', 'fail', 'error'].includes(h.outcome)
+  return (entry.history || []).filter(
+    h =>
+      h &&
+      h.type !== 'sample' &&
+      h.type !== 'review' &&
+      Number.isFinite(h.at) &&
+      ['pass', 'fail', 'error'].includes(h.outcome),
   );
 }
 
@@ -39,11 +43,14 @@ export function summaryFromMistake(mistake) {
 
 export function normalizeLearningState(value) {
   const state = emptyLearningState();
-  if (!value || value.version !== LEARNING_VERSION || !value.problems || typeof value.problems !== 'object') return state;
+  if (!value || value.version !== LEARNING_VERSION || !value.problems || typeof value.problems !== 'object')
+    return state;
   state.revision = Number.isInteger(value.revision) && value.revision >= 0 ? value.revision : 0;
   for (const [id, raw] of Object.entries(value.problems)) {
     if (!raw || typeof raw !== 'object') continue;
-    const history = Array.isArray(raw.history) ? raw.history.filter(item => item && typeof item === 'object').slice(-MAX_HISTORY) : [];
+    const history = Array.isArray(raw.history)
+      ? raw.history.filter(item => item && typeof item === 'object').slice(-MAX_HISTORY)
+      : [];
     state.problems[id] = {
       modes: {
         core: normalizeMode(raw.modes && raw.modes.core),
@@ -54,16 +61,25 @@ export function normalizeLearningState(value) {
       history,
       // 空字符串表示用户已清空总结，不能再用旧笔记填充。
       summary: typeof raw.summary === 'string' ? raw.summary : summaryFromMistake(raw.mistake),
-      mistake: raw.mistake && typeof raw.mistake === 'object' ? {
-        addedAt: finiteTime(raw.mistake.addedAt),
-        fails: Number.isInteger(raw.mistake.fails) && raw.mistake.fails >= 0 ? raw.mistake.fails : 0,
-        lastMode: raw.mistake.lastMode === 'core' || raw.mistake.lastMode === 'acm' ? raw.mistake.lastMode : null,
-      } : null,
-      review: raw.review && typeof raw.review === 'object' ? {
-        stage: Math.max(0, Math.min(3, Number.isInteger(raw.review.stage) ? raw.review.stage : 0)),
-        dueAt: finiteTime(raw.review.dueAt),
-        lastReviewedAt: finiteTime(raw.review.lastReviewedAt),
-      } : null,
+      mistake:
+        raw.mistake && typeof raw.mistake === 'object'
+          ? {
+              addedAt: finiteTime(raw.mistake.addedAt),
+              fails: Number.isInteger(raw.mistake.fails) && raw.mistake.fails >= 0 ? raw.mistake.fails : 0,
+              lastMode:
+                raw.mistake.lastMode === 'core' || raw.mistake.lastMode === 'acm'
+                  ? raw.mistake.lastMode
+                  : null,
+            }
+          : null,
+      review:
+        raw.review && typeof raw.review === 'object'
+          ? {
+              stage: Math.max(0, Math.min(3, Number.isInteger(raw.review.stage) ? raw.review.stage : 0)),
+              dueAt: finiteTime(raw.review.dueAt),
+              lastReviewedAt: finiteTime(raw.review.lastReviewedAt),
+            }
+          : null,
     };
   }
   return state;
@@ -71,15 +87,18 @@ export function normalizeLearningState(value) {
 
 function ensureProblem(state, problemId) {
   const id = String(problemId);
-  return state.problems[id] || (state.problems[id] = {
-    modes: { core: normalizeMode(), acm: normalizeMode() },
-    mastery: null,
-    rounds: 0,
-    history: [],
-    summary: '',
-    mistake: null,
-    review: null,
-  });
+  return (
+    state.problems[id] ||
+    (state.problems[id] = {
+      modes: { core: normalizeMode(), acm: normalizeMode() },
+      mastery: null,
+      rounds: 0,
+      history: [],
+      summary: '',
+      mistake: null,
+      review: null,
+    })
+  );
 }
 
 export function migrateLegacyLearning(progress, mistakes) {
@@ -98,14 +117,18 @@ export function migrateLegacyLearning(progress, mistakes) {
       problem.mistake = {
         addedAt: finiteTime(oldMistake.addedAt),
         fails: Number.isInteger(oldMistake.fails) && oldMistake.fails >= 0 ? oldMistake.fails : 0,
-        lastMode: oldMistake.lastMode === 'core' || oldMistake.lastMode === 'acm' ? oldMistake.lastMode : null,
+        lastMode:
+          oldMistake.lastMode === 'core' || oldMistake.lastMode === 'acm' ? oldMistake.lastMode : null,
       };
     }
   }
   return state;
 }
 
-export function applyLearningAttempt(current, { problemId, mode, outcome, assisted = false, at = Date.now(), lang }) {
+export function applyLearningAttempt(
+  current,
+  { problemId, mode, outcome, assisted = false, at = Date.now(), lang },
+) {
   if (mode !== 'core' && mode !== 'acm') throw new TypeError('mode 必须是 core 或 acm');
   if (!['pass', 'fail', 'error'].includes(outcome)) throw new TypeError('outcome 无效');
   const state = normalizeLearningState(current);
@@ -114,9 +137,16 @@ export function applyLearningAttempt(current, { problemId, mode, outcome, assist
   problem.rounds += 1;
   if (outcome === 'pass') {
     problem.modes[mode].solved = true;
-    if (!assisted || problem.mastery !== 'independent') problem.mastery = assisted ? 'assisted' : 'independent';
+    if (!assisted || problem.mastery !== 'independent')
+      problem.mastery = assisted ? 'assisted' : 'independent';
   }
-  problem.history.push({ at: finiteTime(at, Date.now()), mode, outcome, assisted: Boolean(assisted), ...(lang ? { lang } : {}) });
+  problem.history.push({
+    at: finiteTime(at, Date.now()),
+    mode,
+    outcome,
+    assisted: Boolean(assisted),
+    ...(lang ? { lang } : {}),
+  });
   problem.history = problem.history.slice(-MAX_HISTORY);
   state.revision += 1;
   return state;

@@ -5,7 +5,14 @@ import { rankedProblemIds } from '../../../problems/collections/index.js';
 import { loadProblem } from '../../../problems/index.js';
 import { loadSolutionGuide } from './solution-guide.js';
 import { md } from '../utils/markdown.js';
-import { exportAll, importAll, flushDrafts, syncRecords, user, MAX_BACKUP_BYTES } from '../services/account.js';
+import {
+  exportAll,
+  importAll,
+  flushDrafts,
+  syncRecords,
+  user,
+  MAX_BACKUP_BYTES,
+} from '../services/account.js';
 import { enhanceSelects } from './select.js';
 import { confirmDialog } from './confirm.js';
 import { renderTabbedCodeBlock, bindCodeCopy } from './codeblock.js';
@@ -13,8 +20,6 @@ import { renderTabbedCodeBlock, bindCodeCopy } from './codeblock.js';
 const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
 
 let activeCleanup = null;
-
-
 
 function getRoot() {
   return document.getElementById('drawer-root');
@@ -56,12 +61,12 @@ export function openDrawer({ title, bodyHtml, footerHtml = '', onMount = null })
   `;
 
   const backdrop = root.querySelector('.drawer-backdrop');
-  const onKeydown = (e) => {
+  const onKeydown = e => {
     if (e.key !== 'Escape') return;
     if (document.querySelector('.confirm-backdrop, .cselect.open')) return;
     closeDrawer();
   };
-  const onBackdropClick = (e) => {
+  const onBackdropClick = e => {
     if (e.target === backdrop || e.target.closest('[data-drawer-close]')) closeDrawer();
   };
 
@@ -93,7 +98,7 @@ export async function openProblemPreviewDrawer(problemId) {
     const bodyHtml = `
       <div class="head-tags" style="margin-bottom:14px">
         <span class="diff ${p.difficulty}">${DIFF_LABEL[p.difficulty]}</span>
-        ${p.tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+        ${p.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
       </div>
       <div class="seg" id="drawer-tab-seg" style="margin-bottom:16px">
         <button type="button" data-dtab="desc" class="active">题面</button>
@@ -112,10 +117,20 @@ export async function openProblemPreviewDrawer(problemId) {
     function renderStructuredAnalysis() {
       const hints = Array.isArray(p.hints) ? p.hints : [];
       const tabs = [
-        { id: 'python', label: 'Python3', lang: 'python', code: p.solutions?.core?.python || p.solutions?.acm?.python || '' },
-        { id: 'javascript', label: 'JavaScript', lang: 'javascript', code: p.solutions?.core?.javascript || p.solutions?.acm?.javascript || '' },
+        {
+          id: 'python',
+          label: 'Python3',
+          lang: 'python',
+          code: p.solutions?.core?.python || p.solutions?.acm?.python || '',
+        },
+        {
+          id: 'javascript',
+          label: 'JavaScript',
+          lang: 'javascript',
+          code: p.solutions?.core?.javascript || p.solutions?.acm?.javascript || '',
+        },
         { id: 'cpp', label: 'C++', lang: 'cpp', code: p.solutions?.core?.cpp || p.solutions?.acm?.cpp || '' },
-      ].filter((t) => Boolean(t.code));
+      ].filter(t => Boolean(t.code));
       const codeCardHtml = renderTabbedCodeBlock({ tabs, activeId: solLang, groupId: 'drawer-sol' });
       return `
         <div class="sol-sections">
@@ -139,7 +154,7 @@ export async function openProblemPreviewDrawer(problemId) {
                     <span class="sol-card-title"><span class="sol-step">03</span>关键要点</span>
                   </div>
                   <div class="sol-card-body">
-                    <ol class="sol-hints">${hints.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}</ol>
+                    <ol class="sol-hints">${hints.map(h => `<li>${escapeHtml(h)}</li>`).join('')}</ol>
                   </div>
                 </section>`
               : ''
@@ -166,7 +181,7 @@ export async function openProblemPreviewDrawer(problemId) {
         const content = panel.querySelector('#drawer-problem-content');
 
         const bindSolEvents = () => {
-          content.querySelectorAll('[data-code-tab]').forEach((btn) => {
+          content.querySelectorAll('[data-code-tab]').forEach(btn => {
             btn.addEventListener('click', () => {
               const lang = btn.dataset.codeTab;
               if (!lang || lang === solLang) return;
@@ -178,10 +193,10 @@ export async function openProblemPreviewDrawer(problemId) {
           bindCodeCopy(content);
         };
 
-        seg?.addEventListener('click', async (e) => {
+        seg?.addEventListener('click', async e => {
           const tab = e.target.dataset.dtab;
           if (!tab) return;
-          seg.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.dtab === tab));
+          seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.dtab === tab));
           if (tab === 'desc') {
             content.innerHTML = md(p.description);
           } else {
@@ -268,7 +283,8 @@ export function openDataBackupDrawer() {
         try {
           const payload = JSON.parse(await file.text());
           const mode = modeSelect.value;
-          const desc = mode === 'replace' ? '替换模式会替换当前使用的刷题记录。' : '合并模式会保留未冲突的刷题记录。';
+          const desc =
+            mode === 'replace' ? '替换模式会替换当前使用的刷题记录。' : '合并模式会保留未冲突的刷题记录。';
           const ok = await confirmDialog({
             title: `导入 ${file.name}？`,
             message: desc,

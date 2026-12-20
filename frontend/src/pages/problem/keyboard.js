@@ -1,10 +1,12 @@
-
-
 export function mountKeyboard(workspace) {
-
   // 快捷键
-  const onKeydown = (event) => {
-    if (event.isComposing || event.target.id === 'problem-summary' || event.target.closest('[role="dialog"], dialog')) return;
+  const onKeydown = event => {
+    if (
+      event.isComposing ||
+      event.target.id === 'problem-summary' ||
+      event.target.closest('[role="dialog"], dialog')
+    )
+      return;
     if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
       event.preventDefault();
       event.stopPropagation();
@@ -27,9 +29,9 @@ export function mountKeyboard(workspace) {
   };
   document.addEventListener('keydown', onKeydown, true);
 
-function dispose(){
+  function dispose() {
     document.removeEventListener('keydown', onKeydown, true);
-}
+  }
 
-return { dispose };
+  return { dispose };
 }

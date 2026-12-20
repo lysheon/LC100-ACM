@@ -1,9 +1,16 @@
 import { typeName } from '../../engine/signature.js';
 
 const read = {
-  number: 'num()', string: 'str()', 'number[]': 'ints()', 'number[][]': 'matrix()',
-  'string[]': 'strings()', 'character[][]': 'chars()', ListNode: 'nodes[num()]',
-  TreeNode: 'nodes[num()]', Node: 'nodes[num()]', 'ListNode[]': 'lists()',
+  number: 'num()',
+  string: 'str()',
+  'number[]': 'ints()',
+  'number[][]': 'matrix()',
+  'string[]': 'strings()',
+  'character[][]': 'chars()',
+  ListNode: 'nodes[num()]',
+  TreeNode: 'nodes[num()]',
+  Node: 'nodes[num()]',
+  'ListNode[]': 'lists()',
 };
 
 const helpers = String.raw`
@@ -72,7 +79,8 @@ function nodeClass({ node }) {
 function nodeHelpers(sig) {
   const { node, kind } = sig;
   let code = '';
-  if (sig.graph) code += `
+  if (sig.graph)
+    code += `
   static ${node}[] nodes;
   static int[][] rows;
   static void graph() {
@@ -92,14 +100,16 @@ function nodeHelpers(sig) {
     return -1;
   }
 `;
-  if (sig.params?.some(p => p.type === 'ListNode[]')) code += `
+  if (sig.params?.some(p => p.type === 'ListNode[]'))
+    code += `
   static ListNode[] lists() {
     ListNode[] a = new ListNode[num()];
     for (int i = 0; i < a.length; i++) a[i] = nodes[num()];
     return a;
   }
 `;
-  if (kind === 'list' || kind === 'tree' || kind === 'inputTree') code += `
+  if (kind === 'list' || kind === 'tree' || kind === 'inputTree')
+    code += `
   static Object serialize(${node} head) {
     java.util.List<Integer> result = new java.util.ArrayList<>();
     java.util.List<${node}> q = new java.util.ArrayList<>();
@@ -115,7 +125,8 @@ function nodeHelpers(sig) {
     return result;
   }
 `;
-  if (kind === 'randomList') code += `
+  if (kind === 'randomList')
+    code += `
   static Object serialize(Node head) {
     java.util.Set<Node> orig = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
     for (int i = 1; i < nodes.length; i++) {
@@ -157,11 +168,16 @@ function body(sig) {
     return result;`;
   }
   const decls = sig.params.map(({ type }, i) => `${typeName('java', type)} a${i} = ${read[type]};`);
-  const args = sig.params.map(({ name }, i) => sig.id === 139 && name === 'wordDict' ? `java.util.Arrays.asList(a${i})` : 'a' + i);
+  const args = sig.params.map(({ name }, i) =>
+    sig.id === 139 && name === 'wordDict' ? `java.util.Arrays.asList(a${i})` : 'a' + i,
+  );
   const call = `new Solution().${sig.name}(${args.join(', ')})`;
   const result = sig.mutates ? 'a0' : 'got';
-  const out = ['nodeIndex', 'nodeVal'].includes(sig.kind) ? `identity(${result})`
-    : ['list', 'tree', 'inputTree', 'randomList'].includes(sig.kind) ? `serialize(${result})` : result;
+  const out = ['nodeIndex', 'nodeVal'].includes(sig.kind)
+    ? `identity(${result})`
+    : ['list', 'tree', 'inputTree', 'randomList'].includes(sig.kind)
+      ? `serialize(${result})`
+      : result;
   return `${sig.graph ? 'graph();' : ''}
     ${decls.join('\n    ')}
     ${sig.mutates ? '' : 'var got = '}${call};
@@ -169,7 +185,10 @@ function body(sig) {
 }
 
 export function source(sig, code) {
-  const user = code.replace(/^([ \t]*)public(\s+(?:final\s+)?class\s+(?:Solution|LRUCache|MinStack|Trie|MedianFinder|MyQueue|Codec)\b)/gm, '$1$2');
+  const user = code.replace(
+    /^([ \t]*)public(\s+(?:final\s+)?class\s+(?:Solution|LRUCache|MinStack|Trie|MedianFinder|MyQueue|Codec)\b)/gm,
+    '$1$2',
+  );
   return `${user}
 ${nodeClass(sig)}
 class Main {

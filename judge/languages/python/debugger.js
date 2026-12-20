@@ -39,7 +39,7 @@ export async function debugPython({ code, problem, mode, customInput = '', onSta
       design: false,
       cname: null,
     },
-    onStatus
+    onStatus,
   );
   if (raw.timeout) return { compileError: '调试执行超时（疑似死循环），Python 环境已自动重置' };
   return raw;

@@ -60,18 +60,17 @@ function buildVerdict(raw, problem, mode, tests) {
     }
     return base;
   });
-  const status = cases.every((c) => c.pass) ? 'pass' : 'fail';
+  const status = cases.every(c => c.pass) ? 'pass' : 'fail';
   const verdict = { status, cases };
-  const timed = cases.filter((c) => typeof c.timeMs === 'number');
+  const timed = cases.filter(c => typeof c.timeMs === 'number');
   if (timed.length) verdict.totalTimeMs = timed.reduce((sum, c) => sum + c.timeMs, 0);
   else if (typeof raw.totalTimeMs === 'number') verdict.totalTimeMs = raw.totalTimeMs;
   if (status === 'fail') {
     // 把首个带行号的失败用例（含运行时错误）的行号透出，供视图层定位到编辑器行
-    const withLine = cases.find((c) => !c.pass && typeof c.errorLine === 'number');
+    const withLine = cases.find(c => !c.pass && typeof c.errorLine === 'number');
     verdict.errorLine = withLine ? withLine.errorLine : null;
   }
   return verdict;
 }
-
 
 export { buildVerdict };

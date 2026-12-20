@@ -37,7 +37,10 @@
   cursor: pointer;
   min-width: 0;
   text-align: left;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .cselect-trigger:hover {
@@ -63,7 +66,9 @@
 .cselect-arrow {
   flex-shrink: 0;
   color: var(--text-muted);
-  transition: transform 0.16s ease, color 0.15s ease;
+  transition:
+    transform 0.16s ease,
+    color 0.15s ease;
 }
 
 .cselect.open .cselect-arrow {
@@ -112,7 +117,9 @@
   text-align: left;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.12s ease, color 0.12s ease;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
 }
 
 .cselect-opt:hover,
@@ -149,6 +156,6 @@
   border-radius: 9999px;
 }
 
-html[data-theme="dark"] .cselect-menu::-webkit-scrollbar-thumb {
+html[data-theme='dark'] .cselect-menu::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.16);
 }

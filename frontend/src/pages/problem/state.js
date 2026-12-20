@@ -19,7 +19,6 @@ export function setJudgeModePref(mode) {
   } catch {}
 }
 
-
 export function createState(problem) {
   const savedAssist = getAssistState(problem.id);
   const preferred = getLangPref();
@@ -46,21 +45,23 @@ export function createState(problem) {
     approachIdx: -1,
     running: false,
   };
-return {state,modeKey};
+  return { state, modeKey };
 }
 export function createSession() {
- return {lastSubmission: null,
-lastCustomRun: null,
-editor: null,
-draftTarget: undefined,
-draftTimer: null,
-replacingDraft: false,
-syntaxTimer: null,
-customInputTimer: null,
-disposed: false,
-runToken: 0,
-customToken: 0,
-debugToken: 0,
-syntaxToken: 0,
-routeAtMount: location.hash};
+  return {
+    lastSubmission: null,
+    lastCustomRun: null,
+    editor: null,
+    draftTarget: undefined,
+    draftTimer: null,
+    replacingDraft: false,
+    syntaxTimer: null,
+    customInputTimer: null,
+    disposed: false,
+    runToken: 0,
+    customToken: 0,
+    debugToken: 0,
+    syntaxToken: 0,
+    routeAtMount: location.hash,
+  };
 }

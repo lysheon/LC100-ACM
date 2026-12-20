@@ -14,7 +14,9 @@ async function runNode(lang, problem, mode, code, onStatus, nodeStdio) {
   const name = problem.design ? problem.className : problem.functionName;
   const driver = core ? jsCoreSource(problem, '', '__entry()') : jsAcmSource(problem, '', '__entry');
   // 核心代码放在文件顶层，允许 import 声明，编译行号直接对应编辑器。
-  const body = core ? code : `function __entry(${lang === 'typescript' ? 'input: string, console: Console' : 'input, console'}) {\n${code}\n}`;
+  const body = core
+    ? code
+    : `function __entry(${lang === 'typescript' ? 'input: string, console: Console' : 'input, console'}) {\n${code}\n}`;
   const entry = core ? `() => typeof ${name} === 'function' ? ${name} : null` : '__entry';
   const source = [
     body,

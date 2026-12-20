@@ -1,8 +1,6 @@
 import { escapeHtml } from '../utils/html.js';
 // 轻量内置确认框：替代浏览器原生 window.confirm()，适配浅/深色主题并支持危险操作视觉区分
 
-
-
 export function confirmDialog({
   title = '请确认',
   message = '',
@@ -10,7 +8,7 @@ export function confirmDialog({
   cancelText = '取消',
   danger = false,
 } = {}) {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const prevFocus = document.activeElement;
     const backdrop = document.createElement('div');
     backdrop.className = 'confirm-backdrop';
@@ -38,7 +36,11 @@ export function confirmDialog({
       document.removeEventListener('keydown', onKeydown, true);
       backdrop.remove();
       if (prevFocus && typeof prevFocus.focus === 'function') {
-        try { prevFocus.focus(); } catch { /* ignore */ }
+        try {
+          prevFocus.focus();
+        } catch {
+          /* ignore */
+        }
       }
       resolve(result);
     }
@@ -51,7 +53,7 @@ export function confirmDialog({
       }
     }
 
-    backdrop.addEventListener('click', (e) => {
+    backdrop.addEventListener('click', e => {
       if (e.target === backdrop || e.target.closest('[data-confirm-cancel]')) {
         finish(false);
       } else if (e.target.closest('[data-confirm-ok]')) {

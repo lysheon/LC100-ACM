@@ -1,11 +1,15 @@
 import { snake, typeName } from '../../engine/signature.js';
 
 const reads = {
-  number: 'input.num()', string: 'input.string()', 'number[]': 'input.ints()',
+  number: 'input.num()',
+  string: 'input.string()',
+  'number[]': 'input.ints()',
   'number[][]': '(0..input.num()).map(|_| input.ints()).collect::<Vec<_>>()',
   'string[]': '(0..input.num()).map(|_| input.string()).collect::<Vec<_>>()',
-  'character[][]': '(0..input.num()).map(|_| input.string().chars().collect::<Vec<char>>()).collect::<Vec<_>>()',
-  TreeNode: 'nodes[input.num() as usize].clone()', Node: 'nodes[input.num() as usize].clone()',
+  'character[][]':
+    '(0..input.num()).map(|_| input.string().chars().collect::<Vec<char>>()).collect::<Vec<_>>()',
+  TreeNode: 'nodes[input.num() as usize].clone()',
+  Node: 'nodes[input.num() as usize].clone()',
   'ListNode[]': '(0..input.num()).map(|_| list(&rows, input.num())).collect::<Vec<_>>()',
 };
 
@@ -69,7 +73,8 @@ impl ${node} {
 function nodeHelpers(sig) {
   const { node, kind, shared } = sig;
   if (!node) return '';
-  if (node === 'ListNode' && !shared) return `
+  if (node === 'ListNode' && !shared)
+    return `
 fn list(rows: &[[i32; 3]], mut i: i32) -> Option<Box<ListNode>> {
     let mut vals = Vec::new();
     while i > 0 {
@@ -111,7 +116,8 @@ fn graph(rows: &[[i32; 3]]) -> Vec<Link> {
     nodes
 }
 `;
-  if (kind === 'tree' || kind === 'inputTree') code += `
+  if (kind === 'tree' || kind === 'inputTree')
+    code += `
 fn serialize(root: Link) -> String {
     let mut result = Vec::new();
     let mut queue = std::collections::VecDeque::from([root]);
@@ -130,7 +136,8 @@ fn serialize(root: Link) -> String {
     result.json()
 }
 `;
-  if (kind === 'randomList') code += `
+  if (kind === 'randomList')
+    code += `
 fn copy_result(head: Link, nodes: &[Link], rows: &[[i32; 3]]) -> String {
     let mut originals = std::collections::HashSet::new();
     for i in 1..nodes.len() {
@@ -196,12 +203,17 @@ function body(sig) {
   const call = `Solution::${snake(sig.name)}(${params.join(', ')})`;
   const result = sig.mutates ? 'a0' : 'got';
   let out = result + '.json()';
-  if (sig.kind === 'nodeIndex' || sig.kind === 'nodeVal') out = 'nodes.iter().position(|p| same(p, &got)).map_or(-1, |i| i as i32).json()';
+  if (sig.kind === 'nodeIndex' || sig.kind === 'nodeVal')
+    out = 'nodes.iter().position(|p| same(p, &got)).map_or(-1, |i| i as i32).json()';
   if (sig.kind === 'randomList') out = 'copy_result(got, &nodes, &rows)';
   if (['list', 'tree', 'inputTree'].includes(sig.kind)) out = `serialize(${result})`;
-  return `${sig.graph ? `let mut rows = vec![[0; 3]];
+  return `${
+    sig.graph
+      ? `let mut rows = vec![[0; 3]];
     for _ in 0..input.num() { rows.push([input.num(), input.num(), input.num()]); }
-    ${boxed ? '' : 'let nodes = graph(&rows);'}` : ''}
+    ${boxed ? '' : 'let nodes = graph(&rows);'}`
+      : ''
+  }
     ${decls.join('\n    ')}
     ${sig.mutates ? '' : 'let got = '}${call};
     ${out}`;

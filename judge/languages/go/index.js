@@ -1,9 +1,16 @@
 import { capital, typeName } from '../../engine/signature.js';
 
 const reads = {
-  number: 'lcNum()', string: 'lcStr()', 'number[]': 'lcInts()', 'number[][]': 'lcMatrix()',
-  'string[]': 'lcStrings()', 'character[][]': 'lcChars()',
-  ListNode: 'lcNodes[lcNum()]', TreeNode: 'lcNodes[lcNum()]', Node: 'lcNodes[lcNum()]', 'ListNode[]': 'lcLists()',
+  number: 'lcNum()',
+  string: 'lcStr()',
+  'number[]': 'lcInts()',
+  'number[][]': 'lcMatrix()',
+  'string[]': 'lcStrings()',
+  'character[][]': 'lcChars()',
+  ListNode: 'lcNodes[lcNum()]',
+  TreeNode: 'lcNodes[lcNum()]',
+  Node: 'lcNodes[lcNum()]',
+  'ListNode[]': 'lcLists()',
 };
 
 const helpers = `
@@ -31,7 +38,8 @@ function nodeHelpers(sig) {
   if (!node) return '';
   const fields = node === 'TreeNode' ? 'Left, Right' : node === 'Node' ? 'Next, Random' : 'Next';
   let code = `type ${node} struct { Val int; ${fields} *${node} }\n`;
-  if (sig.graph) code += `
+  if (sig.graph)
+    code += `
 var lcNodes []*${node}
 var lcRows [][3]int
 func lcGraph() {
@@ -51,12 +59,14 @@ func lcIdentity(p *${node}) int {
   return -1
 }
 `;
-  if (sig.params.some(p => p.type === 'ListNode[]')) code += `
+  if (sig.params.some(p => p.type === 'ListNode[]'))
+    code += `
 func lcLists() []*ListNode {
   a := make([]*ListNode, lcNum()); for i := range a { a[i] = lcNodes[lcNum()] }; return a
 }
 `;
-  if (kind === 'list' || kind === 'tree' || kind === 'inputTree') code += `
+  if (kind === 'list' || kind === 'tree' || kind === 'inputTree')
+    code += `
 func lcSerialize(root *${node}) []interface{} {
   result := []interface{}{}
   q := []*${node}{root}
@@ -72,7 +82,8 @@ func lcSerialize(root *${node}) []interface{} {
   return result
 }
 `;
-  if (kind === 'randomList') code += `
+  if (kind === 'randomList')
+    code += `
 func lcSerialize(head *Node) []interface{} {
   orig := make(map[*Node]bool)
   for i := 1; i < len(lcNodes); i++ {
@@ -120,8 +131,11 @@ function body(sig) {
   const decls = sig.params.map(({ type }, i) => `a${i} := ${reads[type]}`);
   const call = `${sig.name}(${sig.params.map((_, i) => 'a' + i).join(', ')})`;
   const result = sig.mutates ? 'a0' : 'got';
-  const out = ['nodeIndex', 'nodeVal'].includes(sig.kind) ? `lcIdentity(${result})`
-    : ['list', 'tree', 'inputTree', 'randomList'].includes(sig.kind) ? `lcSerialize(${result})` : result;
+  const out = ['nodeIndex', 'nodeVal'].includes(sig.kind)
+    ? `lcIdentity(${result})`
+    : ['list', 'tree', 'inputTree', 'randomList'].includes(sig.kind)
+      ? `lcSerialize(${result})`
+      : result;
   return `${sig.graph ? 'lcGraph()' : ''}
   ${decls.join('\n  ')}
   ${sig.mutates ? '' : 'got := '}${call}

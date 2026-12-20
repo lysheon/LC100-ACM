@@ -1,6 +1,5 @@
 export { escapeHtml } from '../../utils/html.js';
 
-
 export function relativeTime(ts) {
   const diff = Math.max(0, Date.now() - Number(ts || 0));
   const sec = Math.floor(diff / 1000);

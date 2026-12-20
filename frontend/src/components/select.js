@@ -8,8 +8,6 @@ const CHEVRON_SVG =
 const CHECK_SVG =
   '<svg class="cselect-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
-
-
 const activeInstances = new Set();
 
 function closeAll(except = null) {
@@ -22,14 +20,14 @@ let globalBound = false;
 function ensureGlobalListeners() {
   if (globalBound) return;
   globalBound = true;
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', e => {
     for (const inst of activeInstances) {
       if (!inst.wrap.contains(e.target)) inst.close();
     }
   });
   document.addEventListener(
     'keydown',
-    (e) => {
+    e => {
       if (e.key !== 'Escape') return;
       let closedAny = false;
       for (const inst of activeInstances) {
@@ -43,7 +41,7 @@ function ensureGlobalListeners() {
         e.stopImmediatePropagation();
       }
     },
-    true
+    true,
   );
 }
 
@@ -89,7 +87,7 @@ export function enhanceSelect(selectEl) {
   function renderOptions() {
     const opts = [...selectEl.options];
     const currentVal = selectEl.value;
-    const selectedOpt = opts.find((o) => o.value === currentVal) || opts[0];
+    const selectedOpt = opts.find(o => o.value === currentVal) || opts[0];
     labelSpan.textContent = selectedOpt ? selectedOpt.textContent : '';
     if (labelAttr) trigger.setAttribute('aria-label', labelSpan.textContent + ' · ' + labelAttr);
 
@@ -119,7 +117,10 @@ export function enhanceSelect(selectEl) {
       menu.classList.add('align-right');
     }
     const opts = [...menu.querySelectorAll('.cselect-opt')];
-    focusIdx = Math.max(0, opts.findIndex((o) => o.classList.contains('selected')));
+    focusIdx = Math.max(
+      0,
+      opts.findIndex(o => o.classList.contains('selected')),
+    );
     menu.querySelector('.cselect-opt.selected')?.scrollIntoView({ block: 'nearest' });
   }
 
@@ -152,13 +153,13 @@ export function enhanceSelect(selectEl) {
     },
   });
 
-  trigger.addEventListener('click', (e) => {
+  trigger.addEventListener('click', e => {
     e.stopPropagation();
     if (isOpen) close();
     else open();
   });
 
-  trigger.addEventListener('keydown', (e) => {
+  trigger.addEventListener('keydown', e => {
     if (e.key === 'Tab' && isOpen) {
       close();
       return;
@@ -184,7 +185,7 @@ export function enhanceSelect(selectEl) {
     }
   });
 
-  menu.addEventListener('click', (e) => {
+  menu.addEventListener('click', e => {
     const opt = e.target.closest('.cselect-opt');
     if (!opt) return;
     commitValue(opt.dataset.val);
@@ -206,6 +207,6 @@ export function enhanceSelect(selectEl) {
 }
 
 export function enhanceSelects(root) {
-  const cleanups = [...root.querySelectorAll('select')].map((el) => enhanceSelect(el));
-  return () => cleanups.forEach((fn) => fn());
+  const cleanups = [...root.querySelectorAll('select')].map(el => enhanceSelect(el));
+  return () => cleanups.forEach(fn => fn());
 }

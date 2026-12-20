@@ -12,7 +12,14 @@ export const LANG_LABEL = {
 };
 
 export type Language = keyof typeof LANG_LABEL;
-export const NATIVE_LANGS: ReadonlySet<Language> = new Set<Language>(['cpp', 'c', 'java', 'go', 'rust', 'swift']);
+export const NATIVE_LANGS: ReadonlySet<Language> = new Set<Language>([
+  'cpp',
+  'c',
+  'java',
+  'go',
+  'rust',
+  'swift',
+]);
 
 // 和 JS 判题器实际捕获的五种输出保持一致，无需为刷题加载整个 DOM 类型库。
 export const TS_CONSOLE = `type Console = Record<'log' | 'error' | 'warn' | 'info' | 'debug', (...values: unknown[]) => void>;
@@ -23,7 +30,9 @@ export function isNodeLanguage(lang: string): lang is 'javascript' | 'typescript
 }
 
 // Monaco 和沙箱共用标准输入输出的类型。声明模块不会引入 fs 或 readline 变量。
-export const TS_NODE = TS_CONSOLE + `
+export const TS_NODE =
+  TS_CONSOLE +
+  `
 declare function require(id: 'fs' | 'node:fs'): typeof import('node:fs');
 declare function require(id: 'readline' | 'node:readline'): typeof import('node:readline');
 declare function require(id: string): any;

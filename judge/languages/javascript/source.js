@@ -88,7 +88,6 @@ function __jsErrorInfo(e) {
 
 const JS_CORE_PREAMBLE = JS_PREAMBLE + JS_CONSOLE_PREAMBLE;
 
-
 // ---------- JavaScript 运行 ----------
 
 function jsCoreSource(problem, code, factory) {
@@ -176,6 +175,5 @@ function jsAcmSource(problem, code, factory) {
     `}\n`
   );
 }
-
 
 export { jsCoreSource, jsDesignSource, jsAcmSource };

@@ -6,9 +6,9 @@
   }
 
   /* Prevent iOS Safari auto-zoom on focus */
-  input[type="search"],
-  input[type="text"],
-  input[type="password"],
+  input[type='search'],
+  input[type='text'],
+  input[type='password'],
   .account-input-wrap input,
   select,
   .cselect-trigger,
@@ -16,12 +16,18 @@
     font-size: 16px;
   }
 
-  .page-shell { padding: 0 14px 48px; }
-  #app.app-wide .page-shell { padding: 0 10px 10px; }
+  .page-shell {
+    padding: 0 14px 48px;
+  }
+  #app.app-wide .page-shell {
+    padding: 0 10px 10px;
+  }
 }
 
 @media (min-width: 768px) and (max-width: 839.98px) {
-  .topbar-actions .kbd-pill { display: none; }
+  .topbar-actions .kbd-pill {
+    display: none;
+  }
 }
 
 @media (max-width: 767.98px) {
@@ -96,7 +102,9 @@
 }
 
 @media (max-width: 374.98px) {
-  .brand-prefix { display: none; }
+  .brand-prefix {
+    display: none;
+  }
 }
 
 @media (max-width: 639.98px) {
@@ -114,7 +122,9 @@
     clip-path: inset(50%);
   }
 
-  .hero-actions { display: contents; }
+  .hero-actions {
+    display: contents;
+  }
   .hero-actions .progress-pill {
     width: 100%;
     order: 1;
@@ -125,8 +135,13 @@
     border: none;
     box-shadow: none;
   }
-  .hero-actions .mini-bar { flex: 1; }
-  #list-shell > .section-stack { padding-top: 14px; gap: 14px; }
+  .hero-actions .mini-bar {
+    flex: 1;
+  }
+  #list-shell > .section-stack {
+    padding-top: 14px;
+    gap: 14px;
+  }
   .plist-row .ptitle a {
     white-space: normal;
     overflow-wrap: anywhere;
@@ -177,15 +192,32 @@
     padding-top: 6px;
   }
 
-  .filter-actions { gap: 5px; }
-  .filter-actions .tool-btn { padding-inline: 8px; }
-  .filter-actions:has(#reset-filters:not([hidden])) #toggle-groups { display: none; }
-  .filter-bar:has(.tool-btn:not([hidden])) .search-field input::placeholder { font-size: 13px; }
-  .filter-bar:not(:has(.tool-btn:not([hidden]))) .search-field { grid-column: 1 / -1; }
-  .filter-bar:not(:has(.tool-btn:not([hidden]))) .filter-actions { display: none; }
-  .codetop-meta { margin-bottom: 0; }
-  .codetop-row .row-end { gap: 5px; }
-  .tags-hidden .plist-row, .plist-row {
+  .filter-actions {
+    gap: 5px;
+  }
+  .filter-actions .tool-btn {
+    padding-inline: 8px;
+  }
+  .filter-actions:has(#reset-filters:not([hidden])) #toggle-groups {
+    display: none;
+  }
+  .filter-bar:has(.tool-btn:not([hidden])) .search-field input::placeholder {
+    font-size: 13px;
+  }
+  .filter-bar:not(:has(.tool-btn:not([hidden]))) .search-field {
+    grid-column: 1 / -1;
+  }
+  .filter-bar:not(:has(.tool-btn:not([hidden]))) .filter-actions {
+    display: none;
+  }
+  .codetop-meta {
+    margin-bottom: 0;
+  }
+  .codetop-row .row-end {
+    gap: 5px;
+  }
+  .tags-hidden .plist-row,
+  .plist-row {
     grid-template-columns: 16px 29px minmax(0, 1fr) auto;
     padding: 11px 10px;
     gap: 6px;
@@ -194,5 +226,4 @@
   .cmdk-chapter {
     display: none;
   }
-
 }

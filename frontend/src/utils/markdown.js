@@ -7,8 +7,6 @@ export { escapeHtml };
 // - > 提示框（首词为 注意/提示/重点/例子 时着色，否则默认样式）
 // 代码块会嗅探语言并打上 data-lang 标记。
 
-
-
 export function renderInline(s) {
   return escapeHtml(s)
     .replace(/\*\*([^*]+)\*\*/g, (_, t) => `<strong>${t}</strong>`)
@@ -17,7 +15,7 @@ export function renderInline(s) {
 
 // 根据代码块内容嗅探语言：优先显式标记（// JavaScript / # Python），其次语法特征；识别不了返回空串（始终展示）
 function detectLang(code) {
-  const first = (code.split('\n').find((l) => l.trim() !== '') || '').trim();
+  const first = (code.split('\n').find(l => l.trim() !== '') || '').trim();
   if (!first) return '';
   if (/^\/\/\s*(javascript|js)\b/i.test(first)) return 'javascript';
   if (/^#\s*python\b/i.test(first)) return 'python';
@@ -27,7 +25,8 @@ function detectLang(code) {
   // C++ 特征（须在 JS 之前判断：// 注释与行尾 { 与 JS 撞车）
   if (first.startsWith('#include')) return 'cpp';
   if (/\bstd::/.test(first)) return 'cpp';
-  if (/^(int|void|auto|template|using)\b.*[({;]/.test(first) && /\b(main|namespace)\b|>>?/.test(first)) return 'cpp';
+  if (/^(int|void|auto|template|using)\b.*[({;]/.test(first) && /\b(main|namespace)\b|>>?/.test(first))
+    return 'cpp';
   // JS 特征：// 注释、function/const/let/var/new、class X {、行尾 {
   if (first.startsWith('//')) return 'javascript';
   if (/\b(function|const|let|var|new)\b/.test(first)) return 'javascript';
@@ -53,21 +52,21 @@ function parseFenceInfo(block) {
 const CALLOUT_TYPES = { 注意: 'warn', 提示: 'tip', 重点: 'important', 例子: 'example' };
 
 function renderTable(tbl) {
-  const rows = tbl.map((r) =>
+  const rows = tbl.map(r =>
     r
       .replace(/^\|/, '')
       .replace(/\|$/, '')
       .split('|')
-      .map((c) => c.trim())
+      .map(c => c.trim()),
   );
   if (!rows.length) return '';
-  const isSep = (row) => row.every((c) => /^:?-{2,}:?$/.test(c));
+  const isSep = row => row.every(c => /^:?-{2,}:?$/.test(c));
   const header = rows[0];
   // 第二行是分隔行（|---|---|）时跳过
   const bodyRows = rows.length > 1 && isSep(rows[1]) ? rows.slice(2) : rows.slice(1);
   return (
-    `<table><thead><tr>${header.map((c) => `<th>${renderInline(c)}</th>`).join('')}</tr></thead>` +
-    `<tbody>${bodyRows.map((r) => `<tr>${r.map((c) => `<td>${renderInline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+    `<table><thead><tr>${header.map(c => `<th>${renderInline(c)}</th>`).join('')}</tr></thead>` +
+    `<tbody>${bodyRows.map(r => `<tr>${r.map(c => `<td>${renderInline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
   );
 }
 
@@ -76,8 +75,13 @@ function renderCallout(lines) {
   const m = first.match(/^(注意|提示|重点|例子)[：:](.*)$/);
   const type = m ? CALLOUT_TYPES[m[1]] : 'tip';
   const title = m ? m[1] : '提示';
-  const contentLines = m ? [m[2].trim(), ...lines.slice(1).map((l) => l.replace(/^>\s?/, ''))] : lines.map((l) => l.replace(/^>\s?/, ''));
-  const inner = contentLines.filter((l) => l !== '').map(renderInline).join('<br>');
+  const contentLines = m
+    ? [m[2].trim(), ...lines.slice(1).map(l => l.replace(/^>\s?/, ''))]
+    : lines.map(l => l.replace(/^>\s?/, ''));
+  const inner = contentLines
+    .filter(l => l !== '')
+    .map(renderInline)
+    .join('<br>');
   return `<div class="callout callout-${type}"><div class="callout-title">${title}</div><div class="callout-body">${inner}</div></div>`;
 }
 
@@ -115,7 +119,7 @@ export function md(src) {
     };
     const flushList = () => {
       if (list.length) {
-        html += `<ul>${list.map((li) => `<li>${renderInline(li)}</li>`).join('')}</ul>`;
+        html += `<ul>${list.map(li => `<li>${renderInline(li)}</li>`).join('')}</ul>`;
         list = [];
       }
     };

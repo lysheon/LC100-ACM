@@ -81,7 +81,11 @@ async function remoteJudge0(lang, source, stdin) {
     if (statusId === 3 || statusId === 4) return { ok: true, stdout, stderr };
     if (statusId === 1 || statusId === 2) return { compileError: '远程判题服务繁忙，请稍后重试' };
     const desc = (data.status && data.status.description) || '未知错误';
-    return { runtimeError: '运行时错误（' + desc + '）' + (stderr ? '：' + stderr.slice(-500) : ''), stdout, stderr };
+    return {
+      runtimeError: '运行时错误（' + desc + '）' + (stderr ? '：' + stderr.slice(-500) : ''),
+      stdout,
+      stderr,
+    };
   } finally {
     clearTimeout(timer);
   }
@@ -104,7 +108,12 @@ async function remoteWandbox(lang, source, stdin) {
     const data = await resp.json();
     if (data.compiler_error) return { compileError: data.compiler_error };
     const stdout = data.program_message || '';
-    if (data.signal) return { timeout: /time/i.test(data.signal), runtimeError: /time/i.test(data.signal) ? null : '运行时错误（' + data.signal + '）', stdout };
+    if (data.signal)
+      return {
+        timeout: /time/i.test(data.signal),
+        runtimeError: /time/i.test(data.signal) ? null : '运行时错误（' + data.signal + '）',
+        stdout,
+      };
     if (data.status !== '0') return { runtimeError: '运行时错误（退出码 ' + data.status + '）', stdout };
     return { ok: true, stdout, stderr: '' };
   } finally {
@@ -129,7 +138,9 @@ async function remoteExec(lang, source, stdin) {
       if (primaryErr?.name === 'AbortError' || fallbackErr?.name === 'AbortError') {
         return { compileError: `${label} 远程编译请求超时，请稍后重试` };
       }
-      return { compileError: `${label} 判题需要联网访问远程编译服务，请检查网络后重试（JavaScript / Python 不受影响）` };
+      return {
+        compileError: `${label} 判题需要联网访问远程编译服务，请检查网络后重试（JavaScript / Python 不受影响）`,
+      };
     }
   }
 }

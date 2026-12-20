@@ -5,7 +5,21 @@ import { CLOCK_SVG } from './icons.js';
 import { visualizeWhitespace, whitespaceMismatch, whitespaceNote, diffPair, resultValue } from './diff.js';
 
 export function mountCustomTest(workspace) {
-const { problem, state, session, $, runBtn, runStatus, resultsEl, resultsHead, resultsBody, resultEmpty, updateResultContext, validRoute, reportStorage } = workspace;
+  const {
+    problem,
+    state,
+    session,
+    $,
+    runBtn,
+    runStatus,
+    resultsEl,
+    resultsHead,
+    resultsBody,
+    resultEmpty,
+    updateResultContext,
+    validRoute,
+    reportStorage,
+  } = workspace;
   // ---------- 自测输入 ----------
 
   function sampleInput() {
@@ -30,15 +44,19 @@ const { problem, state, session, $, runBtn, runStatus, resultsEl, resultsHead, r
     setExpected(!core && ta.value === sampleInput() ? problemSample(problem, state.mode).output : undefined);
     $('#custom-restore').hidden = true;
     $('#custom-expected-wrap').hidden = core;
-    $('#custom-input-hint').textContent = !core ? '标准输入'
-      : problem.design ? '操作序列（JSON 格式 [操作列表, 参数列表]）' : '函数参数（JSON 数组格式）';
+    $('#custom-input-hint').textContent = !core
+      ? '标准输入'
+      : problem.design
+        ? '操作序列（JSON 格式 [操作列表, 参数列表]）'
+        : '函数参数（JSON 数组格式）';
     ta.placeholder = core ? '如 ' + sampleInput() : '输入测试数据，或点击右上角「填入样例」';
   }
 
   function flushCustomInput() {
     clearTimeout(session.customInputTimer);
     if (!customDirty) return;
-    if (reportStorage(saveCustomInput(problem.id, state.mode, $('#custom-input').value), '保存自测输入')) customDirty = false;
+    if (reportStorage(saveCustomInput(problem.id, state.mode, $('#custom-input').value), '保存自测输入'))
+      customDirty = false;
   }
 
   function scheduleCustomInputSave() {
@@ -51,7 +69,6 @@ const { problem, state, session, $, runBtn, runStatus, resultsEl, resultsHead, r
     session.customInputTimer = setTimeout(flushCustomInput, 400);
   }
 
-
   function renderCustomResult({ res, snapshot, input, expected, elapsedMs }, { focus = true } = {}) {
     session.lastCustomRun = { res, snapshot, input, expected, elapsedMs };
     session.lastSubmission = null;
@@ -61,8 +78,12 @@ const { problem, state, session, $, runBtn, runStatus, resultsEl, resultsHead, r
     resultsHead.className = 'verdict-banner';
     const wsOn = snapshot.mode === 'acm' && $('#custom-ws-toggle').checked;
     const hasExpected = expected !== undefined;
-    const passed = !hasExpected || res.error ? undefined : snapshot.mode === 'core'
-      ? res.pass : compareAcmOutput(expected, res.output ?? '', problem.numericTolerance ?? null);
+    const passed =
+      !hasExpected || res.error
+        ? undefined
+        : snapshot.mode === 'core'
+          ? res.pass
+          : compareAcmOutput(expected, res.output ?? '', problem.numericTolerance ?? null);
 
     let bannerCls = 'info';
     let bannerTitle = '自测完成';
@@ -76,9 +97,10 @@ const { problem, state, session, $, runBtn, runStatus, resultsEl, resultsHead, r
       bannerCls = 'fail';
       bannerTitle = '与期望输出不一致';
     }
-    const runMsMeta = typeof elapsedMs === 'number'
-      ? `<span class="verdict-metric tabular">${CLOCK_SVG} 运行时间 <strong>${elapsedMs}ms</strong></span>`
-      : '';
+    const runMsMeta =
+      typeof elapsedMs === 'number'
+        ? `<span class="verdict-metric tabular">${CLOCK_SVG} 运行时间 <strong>${elapsedMs}ms</strong></span>`
+        : '';
     resultsHead.classList.add(bannerCls);
     resultsHead.innerHTML = `
       <div class="verdict-left">
@@ -129,11 +151,16 @@ const { problem, state, session, $, runBtn, runStatus, resultsEl, resultsHead, r
     const input = caseInput(problem, state.mode, test);
     const previous = $('#custom-input').value;
     const expected = $('#custom-expected').value;
-    if (!savedCustom && !previewingCase && (previous !== sampleInput() || (state.mode === 'acm' && filledExpected === undefined))) {
+    if (
+      !savedCustom &&
+      !previewingCase &&
+      (previous !== sampleInput() || (state.mode === 'acm' && filledExpected === undefined))
+    ) {
       savedCustom = { input: previous, expected, filledExpected };
     }
     previewingCase = test !== problemSample(problem, state.mode);
-    $('#custom-restore').hidden = !savedCustom ||
+    $('#custom-restore').hidden =
+      !savedCustom ||
       (savedCustom.input === input && (state.mode !== 'acm' || savedCustom.expected === test.output));
     $('#custom-input').value = input;
     setExpected(state.mode === 'acm' ? test.output : undefined);
@@ -148,11 +175,23 @@ const { problem, state, session, $, runBtn, runStatus, resultsEl, resultsHead, r
     workspace.draft.flushDraft();
     flushCustomInput();
     const input = $('#custom-input').value;
-    const expected = state.mode === 'acm' ? ($('#custom-expected').value || filledExpected) : undefined;
-    const snapshot = Object.freeze({ code: session.editor.getValue(), problem, mode: state.mode, lang: state.lang,
-      nodeStdio: !workspace.draft.legacyInput(), fromCase: previewingCase });
+    const expected = state.mode === 'acm' ? $('#custom-expected').value || filledExpected : undefined;
+    const snapshot = Object.freeze({
+      code: session.editor.getValue(),
+      problem,
+      mode: state.mode,
+      lang: state.lang,
+      nodeStdio: !workspace.draft.legacyInput(),
+      fromCase: previewingCase,
+    });
     if (snapshot.mode === 'core' && !input.trim()) {
-      renderCustomResult({ res: { error: '请填写函数参数（JSON 数组格式）' }, snapshot, input, expected, elapsedMs: null });
+      renderCustomResult({
+        res: { error: '请填写函数参数（JSON 数组格式）' },
+        snapshot,
+        input,
+        expected,
+        elapsedMs: null,
+      });
       return;
     }
     const token = ++session.customToken;
@@ -165,9 +204,14 @@ const { problem, state, session, $, runBtn, runStatus, resultsEl, resultsHead, r
         ...snapshot,
         input,
         exam: state.judgeMode === 'exam',
-        onStatus: (stage) => {
+        onStatus: stage => {
           if (!validRoute(token, session.customToken)) return;
-          const msg = stage === 'loading' ? '加载 Python 环境中…' : stage === 'compiling' ? `${compilerLocation}编译运行中…` : '运行中…';
+          const msg =
+            stage === 'loading'
+              ? '加载 Python 环境中…'
+              : stage === 'compiling'
+                ? `${compilerLocation}编译运行中…`
+                : '运行中…';
           runStatus.textContent = msg;
         },
       });
@@ -177,7 +221,8 @@ const { problem, state, session, $, runBtn, runStatus, resultsEl, resultsHead, r
         if (res.errorLine) session.editor.setError(res.errorLine, res.error);
         else session.editor.clearError();
       }
-      const elapsedMs = typeof res.timeMs === 'number' ? res.timeMs : Math.max(1, Math.round(performance.now() - t0));
+      const elapsedMs =
+        typeof res.timeMs === 'number' ? res.timeMs : Math.max(1, Math.round(performance.now() - t0));
       const known = state.judgeMode === 'exam' && input !== sampleInput() ? undefined : res.expected;
       renderCustomResult({ res, snapshot, input, expected: expected ?? known, elapsedMs });
       reportStorage(recordSampleRun(problem.id, snapshot.mode, { lang: snapshot.lang }), '保存运行记录');
@@ -198,9 +243,12 @@ const { problem, state, session, $, runBtn, runStatus, resultsEl, resultsHead, r
   $('#custom-run').addEventListener('click', runCustomTest);
   $('#custom-input').addEventListener('input', scheduleCustomInputSave);
   $('#custom-ws-toggle').addEventListener('change', () => {
-    if (session.lastCustomRun && !resultsEl.hidden) renderCustomResult(session.lastCustomRun, { focus: false });
+    if (session.lastCustomRun && !resultsEl.hidden)
+      renderCustomResult(session.lastCustomRun, { focus: false });
   });
-  $('#custom-expected').addEventListener('input', () => { filledExpected = undefined; });
+  $('#custom-expected').addEventListener('input', () => {
+    filledExpected = undefined;
+  });
   $('#custom-sample').addEventListener('click', () => loadCase(problemSample(problem, state.mode)));
   function restoreCustomInput() {
     if (!savedCustom) {
@@ -220,6 +268,14 @@ const { problem, state, session, $, runBtn, runStatus, resultsEl, resultsHead, r
     $('#custom-input').focus({ preventScroll: true });
   });
 
-
-return { sampleInput, get previewingCase(){return previewingCase}, syncCustomTest, flushCustomInput, loadCase, restoreCustomInput };
+  return {
+    sampleInput,
+    get previewingCase() {
+      return previewingCase;
+    },
+    syncCustomTest,
+    flushCustomInput,
+    loadCase,
+    restoreCustomInput,
+  };
 }

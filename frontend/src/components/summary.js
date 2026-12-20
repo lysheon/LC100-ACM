@@ -1,4 +1,10 @@
-import { getProblemSummary, saveProblemSummary, refreshRecords, syncRecords, syncError } from '../services/account.js';
+import {
+  getProblemSummary,
+  saveProblemSummary,
+  refreshRecords,
+  syncRecords,
+  syncError,
+} from '../services/account.js';
 
 // 一道题只创建一个编辑器。切换语言、模式或页签时保留输入和光标。
 export function createSummaryEditor(problemId) {
@@ -62,8 +68,8 @@ export function createSummaryEditor(problemId) {
     timer = setTimeout(flush, 400);
   });
   input.addEventListener('blur', flush);
-  retry.addEventListener('click', () => dirty ? flush() : refresh());
-  const onVisibility = () => document.hidden ? flush() : refresh();
+  retry.addEventListener('click', () => (dirty ? flush() : refresh()));
+  const onVisibility = () => (document.hidden ? flush() : refresh());
   document.addEventListener('visibilitychange', onVisibility);
   window.addEventListener('pagehide', flush);
   window.addEventListener('lc100-sync', showSaved);

@@ -72,7 +72,9 @@ else:
 __out
 `;
 
-const PY_DESIGN_HARNESS = PY_ERROR_HELPER + `
+const PY_DESIGN_HARNESS =
+  PY_ERROR_HELPER +
+  `
 import json, time
 __cases = json.loads(__tests_json)
 try:
@@ -112,7 +114,9 @@ else:
 __out
 `;
 
-const PY_ACM_HARNESS = PY_ERROR_HELPER + `
+const PY_ACM_HARNESS =
+  PY_ERROR_HELPER +
+  `
 import json, sys, io, time
 class __LimitedOutput(io.StringIO):
     def __init__(self):
@@ -162,7 +166,6 @@ except Exception as e:
 __out
 `;
 
-
 function pyServerSource({ mode, code, fname, argSpecJson, contractJson, resultKind, cname }) {
   const harness = mode === 'acm' ? PY_ACM_HARNESS : cname ? PY_DESIGN_HARNESS : PY_CORE_HARNESS;
   return (
@@ -178,5 +181,11 @@ function pyServerSource({ mode, code, fname, argSpecJson, contractJson, resultKi
   );
 }
 
-
-export { PY_ERROR_HELPER, PY_CORE_HARNESS, PY_DESIGN_HARNESS, PY_ACM_HARNESS, PY_CHECK_HARNESS, pyServerSource };
+export {
+  PY_ERROR_HELPER,
+  PY_CORE_HARNESS,
+  PY_DESIGN_HARNESS,
+  PY_ACM_HARNESS,
+  PY_CHECK_HARNESS,
+  pyServerSource,
+};

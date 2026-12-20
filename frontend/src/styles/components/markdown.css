@@ -1,16 +1,31 @@
 /* Markdown Typography */
 
-.desc h2, .desc h3, .solution-block h3 {
+.desc h2,
+.desc h3,
+.solution-block h3 {
   margin: 18px 0 8px;
   color: var(--text-primary);
   font-weight: 600;
   letter-spacing: -0.015em;
 }
 
-.desc h3, .solution-block h3 { font-size: 14.5px; }
-.desc p, .solution-block p { margin: 8px 0; color: var(--text-body); }
-.desc ul, .desc ol { padding-left: 20px; margin: 8px 0; }
-.desc li { margin: 4px 0; }
+.desc h3,
+.solution-block h3 {
+  font-size: 14.5px;
+}
+.desc p,
+.solution-block p {
+  margin: 8px 0;
+  color: var(--text-body);
+}
+.desc ul,
+.desc ol {
+  padding-left: 20px;
+  margin: 8px 0;
+}
+.desc li {
+  margin: 4px 0;
+}
 
 .desc code,
 .solution-block code {

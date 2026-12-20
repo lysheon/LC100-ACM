@@ -3,7 +3,7 @@ import { LANG_LABEL } from '../../../../shared/languages.js';
 import { topbarHtml, modKey } from '../../components/topbar.js';
 import { DIFF_LABEL, BUG_SVG, CHEVRON_SVG, EXT_LINK_SVG, RESET_SVG, PLAY_SVG, SUBMIT_SVG } from './icons.js';
 import { escapeHtml } from './format.js';
-export function renderMarkup(container,problem,state){
+export function renderMarkup(container, problem, state) {
   container.innerHTML = `
     ${topbarHtml('list')}
     <div class="page-shell">
@@ -16,9 +16,7 @@ export function renderMarkup(container,problem,state){
       <h1>${problem.id}. ${escapeHtml(problem.title)}</h1>
       <span class="diff ${problem.difficulty}">${DIFF_LABEL[problem.difficulty]}</span>
       <div class="head-tags">
-        ${problem.tags
-          .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
-          .join('')}
+        ${problem.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
         <span class="tag limit-tag" title="单组时间限制 5 秒 · 沙箱内存限制 640 MiB">5s · 640M</span>
         ${rankedProblemIds.has(problem.id) ? `<a class="lc-link" href="https://leetcode.cn/problems/${encodeURIComponent(problem.slug)}/" target="_blank" rel="noopener noreferrer" title="在力扣官网查看本题（新标签页打开）"><span>力扣原题</span>${EXT_LINK_SVG}</a>` : ''}
       </div>
@@ -28,8 +26,9 @@ export function renderMarkup(container,problem,state){
         <button type="button" data-mode="acm">ACM</button>
       </div>
       <select id="lang-seg" aria-label="编程语言">
-        ${Object.entries(LANG_LABEL).map(([id, label]) =>
-          `<option value="${id}">${label}</option>`).join('')}
+        ${Object.entries(LANG_LABEL)
+          .map(([id, label]) => `<option value="${id}">${label}</option>`)
+          .join('')}
       </select>
     </div>
     <div class="mobile-work-tabs" id="mobile-work-tabs" role="tablist" aria-label="做题区域">
@@ -146,5 +145,4 @@ export function renderMarkup(container,problem,state){
     </div>
     </div>
   `;
-
 }

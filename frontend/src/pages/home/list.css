@@ -90,7 +90,7 @@ button.pgroup-head:hover {
   background: var(--surface-subtle);
 }
 
-.pgroup-head[aria-expanded="true"],
+.pgroup-head[aria-expanded='true'],
 div.pgroup-head {
   border-bottom-color: var(--border);
 }
@@ -283,7 +283,10 @@ div.pgroup-head {
   font-size: 12px;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .row-peek:hover {

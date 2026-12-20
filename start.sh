@@ -14,11 +14,12 @@ done
 URL="http://127.0.0.1:$PORT"
 
 if command -v node >/dev/null 2>&1; then
-  CMD=(node tools/serve.js "$PORT")
-elif command -v python3 >/dev/null 2>&1; then
-  CMD=(python3 -m http.server "$PORT" --bind 127.0.0.1)
+  npm run build || exit 1
+  CMD=(node backend/src/server.js "$PORT")
+elif command -v python3 >/dev/null 2>&1 && [ -s frontend/dist/index.html ]; then
+  CMD=(python3 -m http.server "$PORT" --bind 127.0.0.1 --directory frontend/dist)
 else
-  echo "错误：未找到 Python 3 或 Node.js，请先安装其一。"
+  echo "错误：请安装 Node.js 并运行 npm ci。"
   exit 1
 fi
 

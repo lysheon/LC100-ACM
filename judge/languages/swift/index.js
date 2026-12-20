@@ -1,9 +1,15 @@
 import { typeName } from '../../engine/signature.js';
 
 const reads = {
-  number: 'lcNum()', string: 'lcString()', 'number[]': 'lcInts()', 'number[][]': '(0..<lcNum()).map { _ in lcInts() }',
-  'string[]': '(0..<lcNum()).map { _ in lcString() }', 'character[][]': '(0..<lcNum()).map { _ in Array(lcString()) }',
-  ListNode: 'lcNodes[lcNum()]', TreeNode: 'lcNodes[lcNum()]', Node: 'lcNodes[lcNum()]',
+  number: 'lcNum()',
+  string: 'lcString()',
+  'number[]': 'lcInts()',
+  'number[][]': '(0..<lcNum()).map { _ in lcInts() }',
+  'string[]': '(0..<lcNum()).map { _ in lcString() }',
+  'character[][]': '(0..<lcNum()).map { _ in Array(lcString()) }',
+  ListNode: 'lcNodes[lcNum()]',
+  TreeNode: 'lcNodes[lcNum()]',
+  Node: 'lcNodes[lcNum()]',
   'ListNode[]': '(0..<lcNum()).map { _ in lcNodes[lcNum()] }',
 };
 
@@ -68,7 +74,8 @@ public class ${node} {
     }
 }
 `;
-  if (graph) code += `
+  if (graph)
+    code += `
 private var lcNodes: [${node}?] = []
 private var lcRows: [(Int, Int, Int)] = []
 private func lcGraph() {
@@ -90,7 +97,8 @@ private func lcIdentity(_ p: ${node}?) -> Int {
     return lcNodes.firstIndex { $0 === p } ?? -1
 }
 `;
-  if (kind === 'list' || kind === 'tree' || kind === 'inputTree') code += `
+  if (kind === 'list' || kind === 'tree' || kind === 'inputTree')
+    code += `
 private func lcSerialize(_ root: ${node}?) -> Any {
     var q = [root], pos = 0
     var result: [Any] = []
@@ -106,7 +114,8 @@ private func lcSerialize(_ root: ${node}?) -> Any {
     return result
 }
 `;
-  if (kind === 'randomList') code += `
+  if (kind === 'randomList')
+    code += `
 private func lcSerialize(_ head: Node?) -> Any {
     var orig = Set<ObjectIdentifier>()
     for i in 1..<lcNodes.count {
@@ -160,13 +169,18 @@ function body(sig) {
     }
     return result`;
   }
-  const decls = sig.params.map(({ type }, i) =>
-    `${sig.kind === 'inputArray' && !i ? 'var' : 'let'} a${i}: ${typeName('swift', type)} = ${reads[type]}`);
+  const decls = sig.params.map(
+    ({ type }, i) =>
+      `${sig.kind === 'inputArray' && !i ? 'var' : 'let'} a${i}: ${typeName('swift', type)} = ${reads[type]}`,
+  );
   const params = sig.params.map((_, i) => (sig.kind === 'inputArray' && !i ? '&a' : 'a') + i);
   const call = `Solution().${sig.name}(${params.join(', ')})`;
   const result = sig.mutates ? 'a0' : 'got';
-  const out = ['nodeIndex', 'nodeVal'].includes(sig.kind) ? `lcIdentity(${result})`
-    : ['list', 'tree', 'inputTree', 'randomList'].includes(sig.kind) ? `lcSerialize(${result})` : result;
+  const out = ['nodeIndex', 'nodeVal'].includes(sig.kind)
+    ? `lcIdentity(${result})`
+    : ['list', 'tree', 'inputTree', 'randomList'].includes(sig.kind)
+      ? `lcSerialize(${result})`
+      : result;
   return `${sig.graph ? 'lcGraph()' : ''}
     ${decls.join('\n    ')}
     ${sig.mutates ? '' : 'let got = '}${call}

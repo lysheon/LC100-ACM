@@ -8,7 +8,6 @@ const app = document.getElementById('app');
 let cleanup = null;
 let routeSequence = 0;
 
-
 function disposeCurrentView() {
   closeDrawer();
   const dispose = cleanup;
@@ -106,7 +105,7 @@ export async function route() {
     const problemMatch = routePath.match(/^#\/problem\/(\d+)$/);
     if (problemMatch) {
       const id = Number(problemMatch[1]);
-      if (!problems.some((problem) => problem.id === id)) {
+      if (!problems.some(problem => problem.id === id)) {
         commitMessage(sequence, `页面未找到 · ${BASE_TITLE}`, '404', '没有找到这道题目');
         return;
       }
@@ -118,7 +117,9 @@ export async function route() {
         import('../pages/problem/index.js'),
         loadProblem(id),
       ]);
-      commitView(sequence, `${problem.id}. ${problem.title} · ${BASE_TITLE}`, () => renderProblem(app, problem));
+      commitView(sequence, `${problem.id}. ${problem.title} · ${BASE_TITLE}`, () =>
+        renderProblem(app, problem),
+      );
       return;
     }
 

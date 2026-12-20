@@ -23,7 +23,8 @@ function encode(out, type, value) {
     out.push(bytes.length);
     for (const byte of bytes) out.push(byte);
   } else if (type === 'character[]') {
-    if (!array(value).every(c => typeof c === 'string' && [...c].length === 1)) throw new Error('应为单字符数组');
+    if (!array(value).every(c => typeof c === 'string' && [...c].length === 1))
+      throw new Error('应为单字符数组');
     encode(out, 'string', value.join(''));
   } else if (type.endsWith('[]')) {
     out.push(array(value).length);
@@ -79,9 +80,14 @@ function prepareArgs(problem, sig, args) {
     const arg = args[i];
     const s = spec[i] || {};
     switch (s.kind) {
-      case 'skip': break;
-      case 'list': values.push(list(arg)); break;
-      case 'listArray': values.push(array(arg).map(items => list(items))); break;
+      case 'skip':
+        break;
+      case 'list':
+        values.push(list(arg));
+        break;
+      case 'listArray':
+        values.push(array(arg).map(items => list(items)));
+        break;
       case 'cycleList': {
         const pos = integer(args[s.posArg]);
         if (pos < -1 || pos >= array(arg).length) throw new Error('环入口下标超出链表范围');
@@ -103,14 +109,17 @@ function prepareArgs(problem, sig, args) {
         values.push(arg.length ? 1 : 0);
         break;
       }
-      case 'tree': values.push(tree(arg)); break;
+      case 'tree':
+        values.push(tree(arg));
+        break;
       case 'treeNode': {
         const index = nodes.findIndex(row => row[0] === integer(arg));
         if (index < 0) throw new Error('树中找不到指定节点');
         values.push(index + 1);
         break;
       }
-      default: values.push(arg);
+      default:
+        values.push(arg);
     }
   }
   return { nodes, values };
@@ -135,7 +144,9 @@ export function encodeCases(problem, sig) {
       out.push(nodes.length);
       for (const [v, a, b] of nodes) out.push(v, a, b);
     }
-    sig.params.forEach(({ type }, i) => encode(out, type.replace(/^(ListNode|TreeNode|Node)/, 'number'), values[i]));
+    sig.params.forEach(({ type }, i) =>
+      encode(out, type.replace(/^(ListNode|TreeNode|Node)/, 'number'), values[i]),
+    );
   }
   const input = out.join(' ') + '\n';
   if (input.length > JUDGE_LIMITS.inputBytes) throw new Error(quotaError('input', JUDGE_LIMITS.inputBytes));
@@ -145,10 +156,12 @@ export function encodeCases(problem, sig) {
 export function decodeCase(sig, test, nodes, value) {
   if (value && typeof value.error === 'string') throw new Error(value.error);
   if (sig.kind === 'nodeIndex' || sig.kind === 'nodeVal') {
-    if (!Number.isInteger(value) || value < 0 || value > nodes.length) throw new Error('必须返回输入中的节点对象');
+    if (!Number.isInteger(value) || value < 0 || value > nodes.length)
+      throw new Error('必须返回输入中的节点对象');
     if (sig.kind === 'nodeIndex') return value - 1;
     if (sig.node === 'TreeNode' && !value) throw new Error('必须返回输入树中的节点对象');
-    if (sig.shared && value && (!test.args[0].length || value !== 1)) throw new Error('返回的节点不是两条链表的相交起点');
+    if (sig.shared && value && (!test.args[0].length || value !== 1))
+      throw new Error('返回的节点不是两条链表的相交起点');
     return value ? nodes[value - 1][0] : null;
   }
   if (sig.kind === 'tree' || sig.kind === 'inputTree') {

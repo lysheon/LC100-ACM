@@ -9,10 +9,18 @@
   background: var(--surface-subtle);
 }
 
-.callout-tip { border-left-color: var(--emerald); }
-.callout-warn { border-left-color: var(--amber); }
-.callout-important { border-left-color: var(--sky); }
-.callout-example { border-left-color: var(--border-strong); }
+.callout-tip {
+  border-left-color: var(--emerald);
+}
+.callout-warn {
+  border-left-color: var(--amber);
+}
+.callout-important {
+  border-left-color: var(--sky);
+}
+.callout-example {
+  border-left-color: var(--border-strong);
+}
 
 .callout-title {
   font-size: 12.5px;
@@ -21,7 +29,9 @@
   margin-bottom: 4px;
 }
 
-.callout-body p { margin: 4px 0; }
+.callout-body p {
+  margin: 4px 0;
+}
 
 .desc table {
   width: 100%;

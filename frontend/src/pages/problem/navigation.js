@@ -6,14 +6,22 @@ import { ARROW_LEFT_SVG } from './icons.js';
 import { escapeHtml } from './format.js';
 
 export function mountNavigation(workspace) {
-const { problem, session, $ } = workspace;
+  const { problem, session, $ } = workspace;
   let listQueue;
-  try { listQueue = JSON.parse(sessionStorage.getItem(sessionKey(LIST_QUEUE_KEY))); } catch {}
+  try {
+    listQueue = JSON.parse(sessionStorage.getItem(sessionKey(LIST_QUEUE_KEY)));
+  } catch {}
   const reviewIds = session.routeAtMount.endsWith('?review=1') ? readQueue('hot100_review_queue') : null;
-  const navigation = problemNavigation(problems, problem.id, getListView(), getListFilters().company, listQueue, reviewIds);
+  const navigation = problemNavigation(
+    problems,
+    problem.id,
+    getListView(),
+    getListFilters().company,
+    listQueue,
+    reviewIds,
+  );
   const problemHref = id => '#/problem/' + id + (navigation.review ? '?review=1' : '');
   const directory = mountDirectory(problem.id, $('.dir-tab'), navigation);
-
 
   // ---------- 复习闭环 ----------
 
@@ -27,7 +35,6 @@ const { problem, session, $ } = workspace;
     }
   }
 
-
   // 上一题 / 下一题
   const { prev, next } = navigation;
   const navItem = (item, direction) => {
@@ -39,10 +46,9 @@ const { problem, session, $ } = workspace;
   };
   $('#pnav').innerHTML = navItem(prev, '上一题') + navItem(next, '下一题');
 
-
-function dispose(){
+  function dispose() {
     directory.dispose();
-}
+  }
 
-return { navigation, problemHref, prev, next, dispose };
+  return { navigation, problemHref, prev, next, dispose };
 }

@@ -7,7 +7,10 @@ import { loadMonaco } from './loader.js';
 // - setError/clearError：判题报错时在指定行标红并跳转
 // - retry/upgrade：加载失败后可重试，并将降级编辑区中的内容无损升级到 Monaco
 
-export async function createEditor(container, { language, value, onChange, lazy = false, legacyInput = false }) {
+export async function createEditor(
+  container,
+  { language, value, onChange, lazy = false, legacyInput = false },
+) {
   let currentLanguage = language;
   let currentValue = String(value ?? '');
   let currentError = null;
@@ -23,7 +26,9 @@ export async function createEditor(container, { language, value, onChange, lazy 
     inputLib = null;
     if (legacyInput && currentLanguage === 'typescript' && backend) {
       inputLib = backend.monaco.languages.typescript.typescriptDefaults.addExtraLib(
-        'declare const input: string;', 'file:///lc100-legacy.d.ts');
+        'declare const input: string;',
+        'file:///lc100-legacy.d.ts',
+      );
     }
   }
 
@@ -172,7 +177,7 @@ export async function createEditor(container, { language, value, onChange, lazy 
         });
         let wrapped = mount.clientWidth < 500;
         editor.onDidLayoutChange(({ width }) => {
-          if (!width || wrapped === (width < 500)) return;
+          if (!width || wrapped === width < 500) return;
           wrapped = width < 500;
           editor.updateOptions({ wordWrap: wrapped ? 'on' : 'off' });
         });
@@ -185,22 +190,32 @@ export async function createEditor(container, { language, value, onChange, lazy 
           }
           bpDecs = editor.deltaDecorations(
             bpDecs,
-            [...breakpoints].map((ln) => ({
+            [...breakpoints].map(ln => ({
               range: new monaco.Range(ln, 1, ln, 1),
-              options: { isWholeLine: false, glyphMarginClassName: 'debug-bp-dot', glyphMarginHoverMessage: { value: '断点（点击移除）' } },
-            }))
+              options: {
+                isWholeLine: false,
+                glyphMarginClassName: 'debug-bp-dot',
+                glyphMarginHoverMessage: { value: '断点（点击移除）' },
+              },
+            })),
           );
           debugDecs = editor.deltaDecorations(
             debugDecs,
             currentDebugLine && currentDebugLine >= 1 && currentDebugLine <= maxLine
-              ? [{
-                  range: new monaco.Range(currentDebugLine, 1, currentDebugLine, 1),
-                  options: { isWholeLine: true, className: 'debug-active-line', glyphMarginClassName: 'debug-active-arrow' },
-                }]
-              : []
+              ? [
+                  {
+                    range: new monaco.Range(currentDebugLine, 1, currentDebugLine, 1),
+                    options: {
+                      isWholeLine: true,
+                      className: 'debug-active-line',
+                      glyphMarginClassName: 'debug-active-arrow',
+                    },
+                  },
+                ]
+              : [],
           );
         };
-        const mouseDisposable = editor.onMouseDown((e) => {
+        const mouseDisposable = editor.onMouseDown(e => {
           if (e.target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN && e.target.position) {
             const ln = e.target.position.lineNumber;
             if (breakpoints.has(ln)) breakpoints.delete(ln);
@@ -250,7 +265,7 @@ export async function createEditor(container, { language, value, onChange, lazy 
 
   const api = {
     getValue: () => (backend ? backend.editor.getValue() : textarea.value),
-    setValue: (nextValue) => {
+    setValue: nextValue => {
       currentValue = String(nextValue ?? '');
       if (backend) backend.editor.setValue(currentValue);
       else textarea.value = currentValue;
@@ -273,7 +288,7 @@ export async function createEditor(container, { language, value, onChange, lazy 
       else applyFallbackError();
     },
     getBreakpoints: () => new Set(breakpoints),
-    setDebugLine: (line) => {
+    setDebugLine: line => {
       currentDebugLine = line || null;
       if (backend) {
         backend.renderDecorations();

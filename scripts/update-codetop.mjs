@@ -42,7 +42,13 @@ async function collect(companyId) {
     url.searchParams.set('page', page);
     const { count, list } = await getJson(url);
     total ??= count;
-    if (!Number.isSafeInteger(count) || count < 1 || count !== total || !Array.isArray(list) || !list.length) {
+    if (
+      !Number.isSafeInteger(count) ||
+      count < 1 ||
+      count !== total ||
+      !Array.isArray(list) ||
+      !list.length
+    ) {
       throw new Error('CodeTop 分页数据缺失或已变化，请稍后重试 ' + url);
     }
     for (const { leetcode, value } of list) {
@@ -68,7 +74,13 @@ if (!Array.isArray(companies) || !companies.length) throw new Error('CodeTop 公
 const groups = [{ id: 0, name: '全部公司' }, ...companies];
 const rankings = {};
 for (const { id, name } of groups) {
-  if (!Number.isSafeInteger(id) || id < 0 || typeof name !== 'string' || !name.trim() || Object.hasOwn(rankings, id)) {
+  if (
+    !Number.isSafeInteger(id) ||
+    id < 0 ||
+    typeof name !== 'string' ||
+    !name.trim() ||
+    Object.hasOwn(rankings, id)
+  ) {
     throw new Error('CodeTop 公司数据异常');
   }
   const frequency = await collect(id);

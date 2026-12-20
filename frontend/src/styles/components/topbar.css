@@ -76,7 +76,10 @@
   font-weight: 500;
   color: var(--text-body);
   border: 1px solid transparent;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
   white-space: nowrap;
 }
 
@@ -129,7 +132,11 @@
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    color 0.15s ease;
 }
 
 .top-btn:hover {
@@ -162,25 +169,53 @@
   border-color: #e3a825;
 }
 
-.star-art { overflow: visible; }
-.star-shape, .star-glints { transform-origin: center; }
+.star-art {
+  overflow: visible;
+}
+.star-shape,
+.star-glints {
+  transform-origin: center;
+}
 
 /* 入场时轻跳两次后静止，避免写代码时持续分心。 */
 @media (prefers-reduced-motion: no-preference) {
-  .star-shape { animation: star-hop 2s ease-out .35s 2; }
-  .star-glints { animation: star-sparkle 2s ease-out .35s 2; }
+  .star-shape {
+    animation: star-hop 2s ease-out 0.35s 2;
+  }
+  .star-glints {
+    animation: star-sparkle 2s ease-out 0.35s 2;
+  }
   .github-star:is(:hover, :focus-visible) .star-art {
     animation: star-hop 1.35s ease-out;
   }
   @keyframes star-hop {
-    0%, 36%, 100% { transform: none; }
-    12% { transform: translateY(-2px) rotate(-15deg) scale(1.15); }
-    24% { transform: rotate(8deg) scale(.97); }
+    0%,
+    36%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: translateY(-2px) rotate(-15deg) scale(1.15);
+    }
+    24% {
+      transform: rotate(8deg) scale(0.97);
+    }
   }
   @keyframes star-sparkle {
-    0%, 48%, 100% { opacity: 1; transform: none; }
-    9% { opacity: 0; transform: scale(.55); }
-    22% { opacity: 1; transform: scale(1.26); }
+    0%,
+    48%,
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+    9% {
+      opacity: 0;
+      transform: scale(0.55);
+    }
+    22% {
+      opacity: 1;
+      transform: scale(1.26);
+    }
   }
 }
 

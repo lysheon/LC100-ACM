@@ -4,11 +4,11 @@ import { clearDraft, setLangPref } from '../../services/account.js';
 import { referenceLang } from './state.js';
 
 export function mountControls(workspace) {
-const { container, problem, modeKey, state, session, $, runBtn, reportStorage } = workspace;
+  const { container, problem, modeKey, state, session, $, runBtn, reportStorage } = workspace;
   // ---------- 模式 / 语言切换 ----------
 
   function syncSelectors() {
-    container.querySelectorAll('#mode-seg button').forEach((button) => {
+    container.querySelectorAll('#mode-seg button').forEach(button => {
       const active = button.dataset.mode === state.mode;
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', String(active));
@@ -27,19 +27,20 @@ const { container, problem, modeKey, state, session, $, runBtn, reportStorage } 
     workspace.description.renderPanel();
   }
 
-
   // ---------- 事件绑定 ----------
 
-  $('#mode-seg').addEventListener('click', (event) => {
+  $('#mode-seg').addEventListener('click', event => {
     const mode = event.target.dataset.mode;
     if (!mode || mode === state.mode) return;
     workspace.draft.flushDraft();
     workspace.customTest.flushCustomInput();
     state.mode = mode;
-    try { sessionStorage.setItem(modeKey, mode); } catch {}
+    try {
+      sessionStorage.setItem(modeKey, mode);
+    } catch {}
     switchTarget();
   });
-  $('#lang-seg').addEventListener('change', (event) => {
+  $('#lang-seg').addEventListener('change', event => {
     const lang = event.target.value;
     if (!lang || lang === state.lang) return;
     workspace.draft.flushDraft();
@@ -77,10 +78,10 @@ const { container, problem, modeKey, state, session, $, runBtn, reportStorage } 
     const code = workspace.draft.initialCode(true);
     workspace.draft.loadEditorDraft(code);
     // 重置 Node.js 草稿时要保留新版键，防止刷新后重新载入旧版 input 代码。
-    if (session.draftTarget === NODE_DRAFT && workspace.draft.stageCurrentDraft(code)) workspace.draft.flushDraft();
+    if (session.draftTarget === NODE_DRAFT && workspace.draft.stageCurrentDraft(code))
+      workspace.draft.flushDraft();
   });
   runBtn.addEventListener('click', workspace.submission.run);
 
-
-return { syncSelectors };
+  return { syncSelectors };
 }

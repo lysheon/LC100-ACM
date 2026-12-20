@@ -358,7 +358,7 @@ function cppLiteral(v, type) {
   const vec = type.match(/^std::vector<(.+)>$/);
   if (vec) {
     const inner = vec[1];
-    return type + '{' + v.map((x) => cppLiteral(x, inner)).join(', ') + '}';
+    return type + '{' + v.map(x => cppLiteral(x, inner)).join(', ') + '}';
   }
   throw new Error(`不支持的 C++ 参数类型：${type}`);
 }
@@ -383,12 +383,14 @@ function buildArgDecls(problem, args, plainTypes) {
       argNames.push(name);
     } else if (kind === 'cycleList') {
       decls.push(
-        `ListNode* ${name} = __buildCycle(${cppLiteral(args[i], 'std::vector<int>')}, ${cppInt(args[s.posArg])});`
+        `ListNode* ${name} = __buildCycle(${cppLiteral(args[i], 'std::vector<int>')}, ${cppInt(args[s.posArg])});`,
       );
       argNames.push(name);
     } else if (kind === 'tree') {
-      const optVec = 'std::vector<std::optional<int>>{' +
-        args[i].map((x) => (x === null ? 'std::nullopt' : cppInt(x))).join(', ') + '}';
+      const optVec =
+        'std::vector<std::optional<int>>{' +
+        args[i].map(x => (x === null ? 'std::nullopt' : cppInt(x))).join(', ') +
+        '}';
       decls.push(`TreeNode* ${name} = __buildTree(${optVec});`);
       treeVars[i] = name;
       argNames.push(name);
@@ -401,14 +403,16 @@ function buildArgDecls(problem, args, plainTypes) {
       decls.push(`auto ${name} = __buildListArray(${cppLiteral(args[i], 'std::vector<std::vector<int>>')});`);
       argNames.push(name);
     } else if (kind === 'randomList') {
-      const pairs = 'std::vector<std::pair<int,int>>{' +
-        args[i].map((p) => `{${cppInt(p[0])}, ${p[1] === null ? -1 : cppInt(p[1])}}`).join(', ') + '}';
+      const pairs =
+        'std::vector<std::pair<int,int>>{' +
+        args[i].map(p => `{${cppInt(p[0])}, ${p[1] === null ? -1 : cppInt(p[1])}}`).join(', ') +
+        '}';
       decls.push(`RandomNode* ${name} = __buildRandomList(${pairs});`);
       argNames.push(name);
     } else if (kind === 'intersectLists') {
       decls.push(
         `auto __pair${n} = __buildIntersect(${cppLiteral(args[i], 'std::vector<int>')}, ` +
-          `${cppLiteral(args[i + 1], 'std::vector<int>')}, ${cppLiteral(args[i + 2], 'std::vector<int>')});`
+          `${cppLiteral(args[i + 1], 'std::vector<int>')}, ${cppLiteral(args[i + 2], 'std::vector<int>')});`,
       );
       const a = `arg${n++}`;
       const b = `arg${n++}`;
@@ -433,23 +437,19 @@ function contractChecks(problem, argNames) {
   if (c.preserveRandomListArg !== undefined) {
     const v = argNames[c.preserveRandomListArg];
     before.push(`std::string __snap = __randomListJson(${v});`);
-    after.push(
-      `if (__randomListJson(${v}) != __snap) throw __JudgeError("调用后不得修改输入链表");`
-    );
+    after.push(`if (__randomListJson(${v}) != __snap) throw __JudgeError("调用后不得修改输入链表");`);
   }
   if (c.deepCopyRandomListArg !== undefined) {
     const v = argNames[c.deepCopyRandomListArg];
     after.push(
       `{ std::unordered_set<RandomNode*> __orig; for (auto* p : __randomNodes(${v})) __orig.insert(p);`,
       `  for (auto* p : __randomNodes(__got)) if (__orig.count(p)) throw __JudgeError("必须返回由全新节点组成的深拷贝");`,
-      `  __randomListJson(__got); }`
+      `  __randomListJson(__got); }`,
     );
   }
   if (c.returnNodeFromTreeArg !== undefined) {
     const v = argNames[c.returnNodeFromTreeArg];
-    after.push(
-      `if (!__treeContains(${v}, __got)) throw __JudgeError("必须返回输入树中的节点对象");`
-    );
+    after.push(`if (!__treeContains(${v}, __got)) throw __JudgeError("必须返回输入树中的节点对象");`);
   }
   return { before, after };
 }
@@ -458,8 +458,10 @@ function resultExpr(problem, argNames) {
   const rk = problem.resultKind || 'plain';
   const fname = problem.functionName;
   const call = `${fname}(${argNames.join(', ')})`;
-  if (rk === 'inputArray' || rk === 'inputList') return { capture: false, body: [`${call};`, `__res = __toJson(${argNames[0]});`] };
-  if (rk === 'inputTree') return { capture: false, body: [`${call};`, `__res = __treeJson(${argNames[0]});`] };
+  if (rk === 'inputArray' || rk === 'inputList')
+    return { capture: false, body: [`${call};`, `__res = __toJson(${argNames[0]});`] };
+  if (rk === 'inputTree')
+    return { capture: false, body: [`${call};`, `__res = __treeJson(${argNames[0]});`] };
   if (rk === 'nodeIndex') {
     return { capture: true, body: [`__res = __toJson(__nodeIndex(${argNames[0]}, __got));`] };
   }
@@ -488,19 +490,19 @@ function caseBlock(lines) {
   body.push('std::cout.rdbuf(__o1); std::cerr.rdbuf(__o2);');
   for (const l of lines.post) body.push(l);
   body.push(
-    `std::cout << "${CPP_SENTINEL}{\\"ok\\":true,\\"got\\":" << __res << ",\\"stdout\\":" << __jsonEscape(__cap.str()) << "}" << "\\n" << std::flush;`
+    `std::cout << "${CPP_SENTINEL}{\\"ok\\":true,\\"got\\":" << __res << ",\\"stdout\\":" << __jsonEscape(__cap.str()) << "}" << "\\n" << std::flush;`,
   );
   body.push('} catch (const __JudgeError& e) {');
   body.push(
-    `std::cout << "${CPP_SENTINEL}{\\"ok\\":false,\\"error\\":" << __jsonEscape(e.what()) << ",\\"stdout\\":" << __jsonEscape(__cap.str()) << "}" << "\\n" << std::flush;`
+    `std::cout << "${CPP_SENTINEL}{\\"ok\\":false,\\"error\\":" << __jsonEscape(e.what()) << ",\\"stdout\\":" << __jsonEscape(__cap.str()) << "}" << "\\n" << std::flush;`,
   );
   body.push('} catch (const std::exception& e) {');
   body.push(
-    `std::cout << "${CPP_SENTINEL}{\\"ok\\":false,\\"error\\":" << __jsonEscape(std::string("运行时错误: ") + e.what()) << ",\\"stdout\\":" << __jsonEscape(__cap.str()) << "}" << "\\n" << std::flush;`
+    `std::cout << "${CPP_SENTINEL}{\\"ok\\":false,\\"error\\":" << __jsonEscape(std::string("运行时错误: ") + e.what()) << ",\\"stdout\\":" << __jsonEscape(__cap.str()) << "}" << "\\n" << std::flush;`,
   );
   body.push('} catch (...) {');
   body.push(
-    `std::cout << "${CPP_SENTINEL}{\\"ok\\":false,\\"error\\":\\"未知运行时错误\\",\\"stdout\\":" << __jsonEscape(__cap.str()) << "}" << "\\n" << std::flush;`
+    `std::cout << "${CPP_SENTINEL}{\\"ok\\":false,\\"error\\":\\"未知运行时错误\\",\\"stdout\\":" << __jsonEscape(__cap.str()) << "}" << "\\n" << std::flush;`,
   );
   body.push('}');
   body.push('}');
@@ -513,12 +515,12 @@ function cppCoreMain(problem) {
   // 跨用例推断 plain 参数类型（非 plain 的 kind 无需推断，占位即可）
   const spec = problem.argSpec || null;
   const plainTypes = [];
-  const maxArgs = Math.max(...tests.map((t) => (t.args || []).length), 0);
+  const maxArgs = Math.max(...tests.map(t => (t.args || []).length), 0);
   for (let i = 0; i < maxArgs; i++) {
     const kind = spec && spec[i] ? spec[i].kind : 'plain';
     // 单次自测可能只有空数组；优先使用题目声明的参数类型。
     const type = problem.cppArgTypes?.[i];
-    plainTypes.push(type || (kind === 'plain' ? inferPlainType(tests, (t) => t.args, i) : 'int'));
+    plainTypes.push(type || (kind === 'plain' ? inferPlainType(tests, t => t.args, i) : 'int'));
   }
 
   for (const t of tests) {
@@ -555,7 +557,7 @@ function cppDesignMain(problem) {
     });
   }
   for (const op of Object.keys(opTypes)) {
-    opTypes[op] = opTypes[op].map((t) => t || 'int');
+    opTypes[op] = opTypes[op].map(t => t || 'int');
   }
   const cases = [];
   for (const t of tests) {
@@ -584,7 +586,9 @@ function cppDesignMain(problem) {
 export function cppCoreSource(problem, code) {
   code = bindCodec(problem, 'cpp', code);
   const main = problem.design ? cppDesignMain(problem) : cppCoreMain(problem);
-  return CPP_NODES + '\n#line 1 "solution"\n' + code + '\n#line 1 "judge_main"\n' + CPP_DRIVER + CPP_HELPERS + main;
+  return (
+    CPP_NODES + '\n#line 1 "solution"\n' + code + '\n#line 1 "judge_main"\n' + CPP_DRIVER + CPP_HELPERS + main
+  );
 }
 
 // ACM 模式：用户代码即完整程序（自带 main），原样提交

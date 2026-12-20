@@ -3,10 +3,15 @@ name: Build, Test & Deploy
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
-  group: deploy-production
+  group: deploy-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -26,26 +31,44 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Verify manifests, accounts & practice data
+      - name: Check sources, account compatibility and all practice templates
+        run: npm run check
+
+      - name: Build and package verified sources
         run: |
-          npm run check:manifests
-          npm run test:accounts
-          npm run test:practice
+          npm run build
+          npm run test:release
+          bash scripts/package-release.sh "$RUNNER_TEMP/lc100.tar.gz"
+
+      - name: Save release package
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: ${{ runner.temp }}/lc100.tar.gz
+          retention-days: 1
 
   deploy:
     name: Deploy to Production
     needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Package release archive
+      - name: Get verified release
+        uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: /tmp/lc100-verified
+
+      - name: Name release archive
         run: |
           SHORT_SHA="${GITHUB_SHA::7}"
           REL_TAG="$(date -u +%Y%m%d%H%M%S)-${SHORT_SHA}"
           echo "REL_TAG=${REL_TAG}" >> "$GITHUB_ENV"
-          git archive --format=tar.gz -o "/tmp/lc100-${REL_TAG}.tar.gz" HEAD
+          mv /tmp/lc100-verified/lc100.tar.gz "/tmp/lc100-${REL_TAG}.tar.gz"
 
       - name: Configure SSH key
         env:

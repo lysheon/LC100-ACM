@@ -19,7 +19,10 @@ async function fetchRanking(slug) {
     try {
       const response = await fetch('https://leetcode.cn/graphql/', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Referer: `https://leetcode.cn/problems/${slug}/solutions/` },
+        headers: {
+          'Content-Type': 'application/json',
+          Referer: `https://leetcode.cn/problems/${slug}/solutions/`,
+        },
         body: JSON.stringify({ query, operationName: 'questionSolutionArticles', variables: { slug } }),
         signal: AbortSignal.timeout(15000),
       });
@@ -43,15 +46,29 @@ const seen = new Set();
 for (const { id, slug } of problems) {
   if (!rankedProblemIds.has(id)) continue;
   const { question, questionSolutionArticles } = await fetchRanking(slug);
-  if (Number(question?.questionFrontendId) !== id || question?.titleSlug !== slug || questionSolutionArticles?.edges?.length !== 3) {
+  if (
+    Number(question?.questionFrontendId) !== id ||
+    question?.titleSlug !== slug ||
+    questionSolutionArticles?.edges?.length !== 3
+  ) {
     throw new Error(`#${id} 题号、路径或题解数量不符，已保留原快照`);
   }
   let previous = Infinity;
   const articles = questionSolutionArticles.edges.map(({ node }) => {
     const { slug: article, title, topic, author, upvoteCount: votes } = node;
     const name = author?.profile?.realName?.trim() || author?.profile?.userSlug;
-    if (typeof article !== 'string' || !/^[a-z0-9_-]+$/i.test(article) || !Number.isSafeInteger(topic?.id) || topic.id <= 0 ||
-        seen.has(topic.id) || !title?.trim() || !name || !Number.isSafeInteger(votes) || votes < 0 || votes > previous) {
+    if (
+      typeof article !== 'string' ||
+      !/^[a-z0-9_-]+$/i.test(article) ||
+      !Number.isSafeInteger(topic?.id) ||
+      topic.id <= 0 ||
+      seen.has(topic.id) ||
+      !title?.trim() ||
+      !name ||
+      !Number.isSafeInteger(votes) ||
+      votes < 0 ||
+      votes > previous
+    ) {
       throw new Error(`#${id} 题解数据、排序或文章编号异常：${article}，已保留原快照`);
     }
     seen.add(topic.id);
@@ -64,25 +81,25 @@ for (const { id, slug } of problems) {
 if (Object.keys(links).length !== rankedProblemIds.size) throw new Error('未覆盖全部内置题目');
 const updated = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date());
 // 全部排名通过校验后才落盘。先完成暂存，替换中途出错则还原本次已写的文件。
-const plans=[];
-const committed=[];
+const plans = [];
+const committed = [];
 try {
-  for(const p of problems.filter(p=>rankedProblemIds.has(p.id))){
-    const dest=join(catalog,directoryName(p),'references.json');
-    const temp=dest+'.'+process.pid+'.tmp';
-    const previous=await readFile(dest);
-    const source=JSON.stringify({updated,...links[p.id]},null,2)+'\n';
-    plans.push({dest,temp,previous});
-    await writeFile(temp,source,{flag:'wx'});
+  for (const p of problems.filter(p => rankedProblemIds.has(p.id))) {
+    const dest = join(catalog, directoryName(p), 'references.json');
+    const temp = dest + '.' + process.pid + '.tmp';
+    const previous = await readFile(dest);
+    const source = JSON.stringify({ updated, ...links[p.id] }, null, 2) + '\n';
+    plans.push({ dest, temp, previous });
+    await writeFile(temp, source, { flag: 'wx' });
   }
-  for(const item of plans){
-    await rename(item.temp,item.dest);
+  for (const item of plans) {
+    await rename(item.temp, item.dest);
     committed.push(item);
   }
-} catch(error) {
-  for (const {dest,previous} of committed) await writeFile(dest,previous);
+} catch (error) {
+  for (const { dest, previous } of committed) await writeFile(dest, previous);
   throw error;
 } finally {
-  for(const {temp} of plans)await rm(temp,{force:true});
+  for (const { temp } of plans) await rm(temp, { force: true });
 }
-console.log('已更新 '+seen.size+' 条高赞题解链接，日期 '+updated);
+console.log('已更新 ' + seen.size + ' 条高赞题解链接，日期 ' + updated);

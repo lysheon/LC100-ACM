@@ -5,12 +5,15 @@ async function runStdinProgram(lang, problem, code, onStatus) {
   const inputs = problem.acmTests.map(test => test.input || '');
   const batch = await compileAndRun(lang, code, inputs, onStatus);
   if (!batch.runs) return batch;
-  return { results: batch.runs.map(run => ({
-    ok: !!run.ok, stdout: run.stdout || '',
-    errorLine: Number(run.runtimeError?.match(linePatterns[lang])?.[1]) || null,
-    error: run.timeout ? '执行超时（疑似死循环）' : run.runtimeError,
-    ...(typeof run.timeMs === 'number' ? { timeMs: run.timeMs } : {}),
-  })) };
+  return {
+    results: batch.runs.map(run => ({
+      ok: !!run.ok,
+      stdout: run.stdout || '',
+      errorLine: Number(run.runtimeError?.match(linePatterns[lang])?.[1]) || null,
+      error: run.timeout ? '执行超时（疑似死循环）' : run.runtimeError,
+      ...(typeof run.timeMs === 'number' ? { timeMs: run.timeMs } : {}),
+    })),
+  };
 }
 
 async function runCppCore(problem, code, onStatus) {
@@ -39,6 +42,5 @@ async function runNativeCore(lang, problem, code, onStatus) {
     return { compileError: '无法运行核心代码：' + error.message };
   }
 }
-
 
 export { runStdinProgram, runNativeCore };

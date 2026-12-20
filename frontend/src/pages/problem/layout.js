@@ -1,7 +1,11 @@
-import { DEFAULT_EDITOR_HEIGHT, getEditorHeight, setEditorHeight as saveEditorHeight } from '../../services/account.js';
+import {
+  DEFAULT_EDITOR_HEIGHT,
+  getEditorHeight,
+  setEditorHeight as saveEditorHeight,
+} from '../../services/account.js';
 
 export function mountLayout(workspace) {
-const { state, session, $, reportStorage } = workspace;
+  const { state, session, $, reportStorage } = workspace;
   // 两个面板共享可用空间。拖动同一条分隔线，判题结果再长也不会把代码挤出窗口。
   const editorHost = $('#editor-host');
   const resizeEl = $('#editor-resize');
@@ -13,16 +17,21 @@ const { state, session, $, reportStorage } = workspace;
   let preferredHeight = savedHeight === DEFAULT_EDITOR_HEIGHT ? null : savedHeight;
   let resizeStart;
   let previousConsoleHeight;
-  try { previousConsoleHeight = Number(localStorage.getItem('hot100_console_height_v1')); } catch {}
+  try {
+    previousConsoleHeight = Number(localStorage.getItem('hot100_console_height_v1'));
+  } catch {}
 
   function sizeWorkspace() {
     if (workspace.mobile.mobileMedia.matches || !work.clientHeight || state.consoleCollapsed) return;
     const room = work.clientHeight - resizeEl.offsetHeight;
     const toolbar = $('.editor-toolbar').offsetHeight + 2;
     const maxEditor = Math.max(minEditorHeight, room - minResultHeight - toolbar);
-    const nominal = previousConsoleHeight > 0 ? previousConsoleHeight + 44 : Math.min(360, Math.max(248, room * 0.4));
-    const next = Math.round(Math.max(minEditorHeight, Math.min(maxEditor, preferredHeight ?? (room - toolbar - nominal))));
-    work.style.setProperty('--console-size', (room - toolbar - next) + 'px');
+    const nominal =
+      previousConsoleHeight > 0 ? previousConsoleHeight + 44 : Math.min(360, Math.max(248, room * 0.4));
+    const next = Math.round(
+      Math.max(minEditorHeight, Math.min(maxEditor, preferredHeight ?? room - toolbar - nominal)),
+    );
+    work.style.setProperty('--console-size', room - toolbar - next + 'px');
     resizeEl.setAttribute('aria-valuenow', String(next));
     resizeEl.setAttribute('aria-valuemax', String(maxEditor));
   }
@@ -33,7 +42,10 @@ const { state, session, $, reportStorage } = workspace;
   sizeWorkspace();
 
   function persistEditorHeight() {
-    preferredHeight = Math.min(1200, Math.max(minEditorHeight, Number(resizeEl.getAttribute('aria-valuenow'))));
+    preferredHeight = Math.min(
+      1200,
+      Math.max(minEditorHeight, Number(resizeEl.getAttribute('aria-valuenow'))),
+    );
     reportStorage(saveEditorHeight(preferredHeight), '保存编辑器高度');
   }
 
@@ -56,7 +68,9 @@ const { state, session, $, reportStorage } = workspace;
   resizeEl.addEventListener('dblclick', () => {
     preferredHeight = null;
     previousConsoleHeight = 0;
-    try { localStorage.removeItem('hot100_console_height_v1'); } catch {}
+    try {
+      localStorage.removeItem('hot100_console_height_v1');
+    } catch {}
     sizeWorkspace();
     reportStorage(saveEditorHeight(DEFAULT_EDITOR_HEIGHT), '恢复编辑器高度');
   });
@@ -72,7 +86,6 @@ const { state, session, $, reportStorage } = workspace;
     sizeWorkspace();
     persistEditorHeight();
   });
-
 
   // 左右分栏拖拽调宽
   const SPLIT_KEY = 'hot100_split_ratio_v1';
@@ -92,7 +105,7 @@ const { state, session, $, reportStorage } = workspace;
     if (Number.isFinite(savedRatio) && savedRatio >= 30 && savedRatio <= 68) applySplitRatio(savedRatio);
   } catch {}
 
-  const onSplitDown = (event) => {
+  const onSplitDown = event => {
     if (workspace.mobile.mobileMedia.matches || event.button !== 0) return;
     event.preventDefault();
     const rect = pmainEl.getBoundingClientRect();
@@ -100,24 +113,28 @@ const { state, session, $, reportStorage } = workspace;
     splitGutter.setPointerCapture(event.pointerId);
     splitGutter.classList.add('dragging');
   };
-  const onSplitMove = (event) => {
+  const onSplitMove = event => {
     if (!splitDrag || event.pointerId !== splitDrag.pointerId) return;
     const pct = ((event.clientX - splitDrag.left) / splitDrag.width) * 100;
     applySplitRatio(pct);
     session.editor?.layout?.();
   };
-  const onSplitEnd = (event) => {
+  const onSplitEnd = event => {
     if (!splitDrag || event.pointerId !== splitDrag.pointerId) return;
     const pct = applySplitRatio(((event.clientX - splitDrag.left) / splitDrag.width) * 100);
     splitDrag = null;
     splitGutter.classList.remove('dragging');
     if (splitGutter.hasPointerCapture(event.pointerId)) splitGutter.releasePointerCapture(event.pointerId);
-    try { localStorage.setItem(SPLIT_KEY, String(Math.round(pct))); } catch {}
+    try {
+      localStorage.setItem(SPLIT_KEY, String(Math.round(pct)));
+    } catch {}
     session.editor?.layout?.();
   };
   const onSplitDblClick = () => {
     applySplitRatio(46);
-    try { localStorage.removeItem(SPLIT_KEY); } catch {}
+    try {
+      localStorage.removeItem(SPLIT_KEY);
+    } catch {}
     session.editor?.layout?.();
   };
   splitGutter.addEventListener('keydown', event => {
@@ -128,7 +145,9 @@ const { state, session, $, reportStorage } = workspace;
     if (next === undefined) return;
     event.preventDefault();
     const pct = applySplitRatio(next);
-    try { localStorage.setItem(SPLIT_KEY, String(pct)); } catch {}
+    try {
+      localStorage.setItem(SPLIT_KEY, String(pct));
+    } catch {}
     session.editor?.layout?.();
   });
   splitGutter.addEventListener('pointerdown', onSplitDown);
@@ -137,15 +156,14 @@ const { state, session, $, reportStorage } = workspace;
   splitGutter.addEventListener('pointercancel', onSplitEnd);
   splitGutter.addEventListener('dblclick', onSplitDblClick);
 
-
-function dispose(){
+  function dispose() {
     workspaceObserver.disconnect();
     splitGutter.removeEventListener('pointerdown', onSplitDown);
     splitGutter.removeEventListener('pointermove', onSplitMove);
     splitGutter.removeEventListener('pointerup', onSplitEnd);
     splitGutter.removeEventListener('pointercancel', onSplitEnd);
     splitGutter.removeEventListener('dblclick', onSplitDblClick);
-}
+  }
 
-return { editorHost, sizeWorkspace, dispose };
+  return { editorHost, sizeWorkspace, dispose };
 }

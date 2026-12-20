@@ -1,5 +1,3 @@
-
-
 // ---------- 链表/二叉树构造与序列化（Python 版，注入 Pyodide） ----------
 const PY_PREAMBLE = `
 import copy

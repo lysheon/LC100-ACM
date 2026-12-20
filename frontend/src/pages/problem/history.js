@@ -3,7 +3,7 @@ import { getLearningState } from '../../services/account.js';
 import { relativeTime } from './format.js';
 
 export function mountHistory(workspace) {
-const { problem, $ } = workspace;
+  const { problem, $ } = workspace;
   function renderProblemHistory() {
     const host = $('#console-history-list');
     const record = getLearningState().problems[String(problem.id)];
@@ -15,7 +15,7 @@ const { problem, $ } = workspace;
     const OUTCOME_LABEL = { pass: '通过', fail: '未通过', error: '运行错误' };
     host.innerHTML = `<div class="console-history-list">${list
       .slice(0, 30)
-      .map((entry) => {
+      .map(entry => {
         const isSample = entry.type === 'sample';
         const badgeCls = isSample ? 'sample' : entry.outcome || 'error';
         const badgeText = isSample ? '自测' : OUTCOME_LABEL[entry.outcome] || '错误';
@@ -30,6 +30,5 @@ const { problem, $ } = workspace;
       .join('')}</div>`;
   }
 
-
-return { renderProblemHistory };
+  return { renderProblemHistory };
 }

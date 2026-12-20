@@ -6,7 +6,7 @@ import { TARGET_SVG } from './icons.js';
 import { escapeHtml } from './format.js';
 
 export function mountSolution(workspace) {
-const { problem, state, session } = workspace;
+  const { problem, state, session } = workspace;
   let pySolData = undefined; // undefined=未加载, null=无数据, object=已加载
   let pySolLoading = false;
   let guideHtml = '';
@@ -14,37 +14,40 @@ const { problem, state, session } = workspace;
   function ensureSolutions() {
     if (pySolData !== undefined || pySolLoading) return;
     pySolLoading = true;
-    Promise.all([loadPySolutions(problem.id).catch(() => null), loadSolutionGuide(problem).catch(() => '')])
-      .then(([data, guide]) => {
-        if (session.disposed) return;
-        guideHtml = guide;
-        pySolData = data || null;
-        if (pySolData && Array.isArray(pySolData.approaches) && pySolData.approaches.length) {
-          const optIdx = pySolData.approaches.findIndex((a) => a.optimal);
-          state.approachIdx = optIdx >= 0 ? optIdx : 0;
-        }
-        pySolLoading = false;
-        if (state.tab === 'solution' && state.revealed) workspace.description.renderPanel();
-      });
+    Promise.all([
+      loadPySolutions(problem.id).catch(() => null),
+      loadSolutionGuide(problem).catch(() => ''),
+    ]).then(([data, guide]) => {
+      if (session.disposed) return;
+      guideHtml = guide;
+      pySolData = data || null;
+      if (pySolData && Array.isArray(pySolData.approaches) && pySolData.approaches.length) {
+        const optIdx = pySolData.approaches.findIndex(a => a.optimal);
+        state.approachIdx = optIdx >= 0 ? optIdx : 0;
+      }
+      pySolLoading = false;
+      if (state.tab === 'solution' && state.revealed) workspace.description.renderPanel();
+    });
   }
 
   function buildSolutionCodeBlock(activeApproach = null) {
     const mode = state.solMode === 'acm' ? 'acm' : 'core';
     const modeSols = problem.solutions[mode] || {};
     const hasAcm = Boolean(problem.solutions.acm && Object.keys(problem.solutions.acm).length);
-    const pyCode = mode === 'core' && activeApproach?.code ? activeApproach.code : (modeSols.python || '');
+    const pyCode = mode === 'core' && activeApproach?.code ? activeApproach.code : modeSols.python || '';
     const tabs = [
       { id: 'python', label: 'Python3', lang: 'python', code: pyCode },
       { id: 'javascript', label: 'JavaScript', lang: 'javascript', code: modeSols.javascript || '' },
       { id: 'cpp', label: 'C++', lang: 'cpp', code: modeSols.cpp || '' },
       { id: 'java', label: 'Java', lang: 'java', code: modeSols.java || '' },
       { id: 'go', label: 'Go', lang: 'go', code: modeSols.go || '' },
-    ].filter((t) => Boolean(t.code));
+    ].filter(t => Boolean(t.code));
 
-    const activeId = tabs.some((t) => t.id === state.solLang) ? state.solLang : (tabs[0]?.id || 'python');
-    const refNote = activeApproach && (activeId !== 'python' || mode === 'acm')
-      ? '<span class="code-ref-note">独立参考代码</span>'
-      : '';
+    const activeId = tabs.some(t => t.id === state.solLang) ? state.solLang : tabs[0]?.id || 'python';
+    const refNote =
+      activeApproach && (activeId !== 'python' || mode === 'acm')
+        ? '<span class="code-ref-note">独立参考代码</span>'
+        : '';
     const modeToggle = hasAcm
       ? `<div class="code-mode-toggle" role="group" aria-label="题解代码模式">
           <button type="button" data-sol-mode="core" class="${mode === 'core' ? 'active' : ''}" aria-pressed="${mode === 'core'}">核心</button>
@@ -59,7 +62,8 @@ const { problem, state, session } = workspace;
     const approaches = Array.isArray(pySolData?.approaches) ? pySolData.approaches : [];
 
     if (approaches.length) {
-      const activeIdx = state.approachIdx >= 0 && state.approachIdx < approaches.length ? state.approachIdx : 0;
+      const activeIdx =
+        state.approachIdx >= 0 && state.approachIdx < approaches.length ? state.approachIdx : 0;
       const active = approaches[activeIdx];
       const reqBanner = pySolData.requirement
         ? `<div class="sol-req-banner">${TARGET_SVG}<span>${escapeHtml(pySolData.requirement)}</span></div>`
@@ -150,6 +154,5 @@ const { problem, state, session } = workspace;
       </div>`;
   }
 
-
-return { ensureSolutions, solutionHtml };
+  return { ensureSolutions, solutionHtml };
 }

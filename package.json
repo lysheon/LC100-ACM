@@ -15,15 +15,18 @@
     "test:accounts": "node tests/test-accounts.mjs",
     "fetch-vendor": "node scripts/fetch-vendor.mjs",
     "start": "npm run build && node backend/src/server.js",
+    "test:release": "node tests/test-release.mjs",
     "test:browser": "node tests/browser/practice.mjs",
-    "check": "npm run check:manifests && npm run test:practice && npm run test:accounts",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run check:manifests && npm run test:practice && npm run test:accounts",
     "build": "npm run prepare && vite build",
     "dev": "npm run prepare && node backend/src/server.js --dev",
     "lint": "eslint .",
-    "format": "prettier --write frontend backend shared judge scripts tests tools .github vite.config.js eslint.config.js package.json",
-    "format:check": "npm run format -- --check",
+    "format": "prettier --write frontend backend shared judge tests scripts tools problems/index.js problems/collections .github vite.config.js eslint.config.js package.json tsconfig.json",
+    "format:check": "prettier --check frontend backend shared judge tests scripts tools problems/index.js problems/collections .github vite.config.js eslint.config.js package.json tsconfig.json",
     "typecheck": "tsc --project tsconfig.json",
-    "prepare": "npm run typecheck && npm run generate"
+    "prepare": "npm run typecheck && npm run generate",
+    "hooks:install": "git config --local core.hooksPath .githooks",
+    "test": "npm run check && npm run build && npm run test:release && npm run test:browser && npm run test:judge"
   },
   "dependencies": {
     "better-sqlite3": "11.10.0",

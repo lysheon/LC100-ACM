@@ -48,13 +48,30 @@
   cursor: pointer;
 }
 
-.case-tab.pass { color: var(--emerald); }
-.case-tab.fail { color: var(--rose); }
-.case-tab:hover, .case-tab[aria-selected="true"] { border-color: currentColor; }
-.case-tab.pass[aria-selected="true"] { background: var(--emerald-soft); }
-.case-tab.fail[aria-selected="true"] { background: var(--rose-soft); }
-#case-to-input { flex: none; margin-left: auto; color: var(--sky); }
-#case-detail:focus-visible { outline-offset: 0; }
+.case-tab.pass {
+  color: var(--emerald);
+}
+.case-tab.fail {
+  color: var(--rose);
+}
+.case-tab:hover,
+.case-tab[aria-selected='true'] {
+  border-color: currentColor;
+}
+.case-tab.pass[aria-selected='true'] {
+  background: var(--emerald-soft);
+}
+.case-tab.fail[aria-selected='true'] {
+  background: var(--rose-soft);
+}
+#case-to-input {
+  flex: none;
+  margin-left: auto;
+  color: var(--sky);
+}
+#case-detail:focus-visible {
+  outline-offset: 0;
+}
 
 .console-collapse-btn {
   position: absolute;
@@ -71,7 +88,11 @@
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
   cursor: pointer;
   z-index: 2;
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .console-collapse-btn:hover {
@@ -123,7 +144,9 @@
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.14s ease, color 0.14s ease;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
 }
 
 .console-tabs button:hover:not(.active) {
@@ -155,7 +178,10 @@
   background: transparent;
   color: var(--text-body);
   cursor: pointer;
-  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease,
+    border-color 0.14s ease;
 }
 
 .console-icon-btn:hover:not(:disabled) {
@@ -252,9 +278,15 @@
   font-weight: 700;
 }
 
-.verdict-banner.pass .verdict-title { color: var(--emerald); }
-.verdict-banner.fail .verdict-title { color: var(--rose); }
-.verdict-banner.warn .verdict-title { color: var(--amber); }
+.verdict-banner.pass .verdict-title {
+  color: var(--emerald);
+}
+.verdict-banner.fail .verdict-title {
+  color: var(--rose);
+}
+.verdict-banner.warn .verdict-title {
+  color: var(--amber);
+}
 
 .verdict-metric {
   display: inline-flex;

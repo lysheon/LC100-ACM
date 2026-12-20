@@ -2,8 +2,8 @@ import { loadEditorial } from '../../../problems/index.js';
 import { escapeHtml, md, renderInline } from '../utils/markdown.js';
 
 function topSolutions(problem, ranking) {
-  const {updated}=ranking;
-  if (!ranking || ranking.slug !== problem.slug) return '';
+  if (!ranking?.articles?.length || ranking.slug !== problem.slug) return '';
+  const { updated } = ranking;
   return `
     <section class="sol-card top-solutions" aria-label="力扣高赞题解 TOP 3">
       <div class="sol-card-head">
@@ -11,7 +11,9 @@ function topSolutions(problem, ranking) {
         <time datetime="${updated}">更新于 ${updated}</time>
       </div>
       <ol>
-        ${ranking.articles.map(({ id, slug, title, author, votes }, i) => `
+        ${ranking.articles
+          .map(
+            ({ id, slug, title, author, votes }, i) => `
           <li>
             <a href="https://leetcode.cn/problems/${encodeURIComponent(problem.slug)}/solutions/${id}/${encodeURIComponent(slug)}/"
                target="_blank" rel="noopener noreferrer" title="${escapeHtml(title)}（新标签页打开）">
@@ -22,7 +24,9 @@ function topSolutions(problem, ranking) {
               </span>
               <span class="top-votes">${votes} 赞 ↗</span>
             </a>
-          </li>`).join('')}
+          </li>`,
+          )
+          .join('')}
       </ol>
     </section>`;
 }
@@ -32,9 +36,11 @@ export async function loadSolutionGuide(problem) {
   const data = await loadEditorial(problem.id).catch(() => null);
   if (!data) return '';
   const ranking = topSolutions(problem, data.references);
-  const {guide} = data;
+  const { guide } = data;
   if (!guide) return ranking;
-  return ranking + `
+  return (
+    ranking +
+    `
     <section class="sol-card solution-guide">
       <div class="sol-card-head">
         <span class="sol-card-title">${renderInline(guide.question)}</span>
@@ -46,5 +52,6 @@ export async function loadSolutionGuide(problem) {
         <div class="guide-label guide-error">易错点</div>
         ${md(guide.pitfall)}
       </div>
-    </section>`;
+    </section>`
+  );
 }

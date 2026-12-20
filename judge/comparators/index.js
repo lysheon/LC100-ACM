@@ -18,7 +18,7 @@ export function deepEqual(a, b, numericTolerance = 0) {
     const kb = Object.keys(b);
     if (ka.length !== kb.length) return false;
     return ka.every(
-      (k) => Object.prototype.hasOwnProperty.call(b, k) && deepEqual(a[k], b[k], numericTolerance)
+      k => Object.prototype.hasOwnProperty.call(b, k) && deepEqual(a[k], b[k], numericTolerance),
     );
   }
   return false;
@@ -27,7 +27,7 @@ export function deepEqual(a, b, numericTolerance = 0) {
 // 树辅助（balancedBst 策略用）：层序数组 -> 二叉树
 function treeFromLevel(arr) {
   if (!arr.length || arr[0] == null) return null;
-  const nodes = arr.map((v) => (v == null ? null : { val: v, left: null, right: null }));
+  const nodes = arr.map(v => (v == null ? null : { val: v, left: null, right: null }));
   let j = 1;
   for (let i = 0; i < nodes.length; i++) {
     if (!nodes[i]) continue;
@@ -78,7 +78,7 @@ function nestedMultisetEqual(expected, got, numericTolerance) {
 // 核心模式比对策略：nestedMultiset 会在每一层数组递归忽略顺序。
 export function compareResult(expected, got, strategy, numericTolerance = 0) {
   if (strategy === 'anyOf') {
-    return Array.isArray(expected) && expected.some((e) => deepEqual(e, got, numericTolerance));
+    return Array.isArray(expected) && expected.some(e => deepEqual(e, got, numericTolerance));
   }
   if (strategy === 'balancedBst') {
     if (!Array.isArray(expected) || !Array.isArray(got)) return false;
@@ -90,7 +90,7 @@ export function compareResult(expected, got, strategy, numericTolerance = 0) {
   }
   if (strategy === 'sortedArray') {
     if (!Array.isArray(expected) || !Array.isArray(got)) return false;
-    const norm = (arr) => [...arr].sort((x, y) => (x > y ? 1 : x < y ? -1 : 0));
+    const norm = arr => [...arr].sort((x, y) => (x > y ? 1 : x < y ? -1 : 0));
     return deepEqual(norm(expected), norm(got), numericTolerance);
   }
   if (strategy === 'multiset') {
@@ -105,11 +105,11 @@ export function compareResult(expected, got, strategy, numericTolerance = 0) {
 // ACM 统一换行符，忽略行尾水平空白和末尾一个换行，保留行间换行及额外空行。
 // 数值容差默认关闭，只有题目显式配置 numericTolerance 时才启用。
 export function compareAcmOutput(expected, stdout, numericTolerance = null) {
-  const norm = (s) =>
+  const norm = s =>
     String(s)
       .replace(/\r\n?/g, '\n')
       .split('\n')
-      .map((line) => line.replace(/[ \t]+$/g, ''))
+      .map(line => line.replace(/[ \t]+$/g, ''))
       .join('\n')
       .replace(/\n$/, '');
   const a = norm(expected);
@@ -131,7 +131,13 @@ function lineEqual(expected, actual, numericTolerance) {
     if (token === actualTokens[i]) return true;
     const a = Number(token);
     const b = Number(actualTokens[i]);
-    return token !== '' && actualTokens[i] !== '' && Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= numericTolerance;
+    return (
+      token !== '' &&
+      actualTokens[i] !== '' &&
+      Number.isFinite(a) &&
+      Number.isFinite(b) &&
+      Math.abs(a - b) <= numericTolerance
+    );
   });
 }
 

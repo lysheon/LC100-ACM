@@ -110,7 +110,9 @@
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-control);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .account-input-wrap input:focus {
@@ -154,7 +156,7 @@
   cursor: pointer;
 }
 
-.account-copy-card input[type="checkbox"] {
+.account-copy-card input[type='checkbox'] {
   margin-top: 2px;
   accent-color: var(--sky);
 }
@@ -330,7 +332,9 @@
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-control);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .account-pwd-form .account-field input:focus {

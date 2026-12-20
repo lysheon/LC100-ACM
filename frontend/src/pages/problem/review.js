@@ -1,10 +1,16 @@
 import { refreshReviewBadge } from '../../components/topbar.js';
 import { isReviewComplete } from '../../../../shared/records/review.js';
-import { addMistake, removeMistake, isMistake, recordProblemReview, getLearningState } from '../../services/account.js';
+import {
+  addMistake,
+  removeMistake,
+  isMistake,
+  recordProblemReview,
+  getLearningState,
+} from '../../services/account.js';
 import { STAR_SVG, STAR_FILLED_SVG } from './icons.js';
 
 export function mountReview(workspace) {
-const { container, problem, session, $, resultsBody, reportStorage } = workspace;
+  const { container, problem, session, $, resultsBody, reportStorage } = workspace;
   function reviewProgressText(review) {
     if (!review) return '';
     if (isReviewComplete(review)) return '三轮复习已完成';
@@ -64,7 +70,7 @@ const { container, problem, session, $, resultsBody, reportStorage } = workspace
     });
   }
 
-  resultsBody.addEventListener('click', async (event) => {
+  resultsBody.addEventListener('click', async event => {
     const button = event.target.closest('[data-copy-result]');
     if (!button || button.disabled) return;
     const label = button.textContent;
@@ -80,7 +86,6 @@ const { container, problem, session, $, resultsBody, reportStorage } = workspace
       button.disabled = false;
     }, 1400);
   });
-
 
   // ---------- 错题集 ----------
 
@@ -103,6 +108,5 @@ const { container, problem, session, $, resultsBody, reportStorage } = workspace
     updateMistakeBtn();
   });
 
-
-return { reviewBannerHtml, bindReviewBanner, updateMistakeBtn };
+  return { reviewBannerHtml, bindReviewBanner, updateMistakeBtn };
 }

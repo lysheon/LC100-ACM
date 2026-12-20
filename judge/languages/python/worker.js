@@ -10,7 +10,6 @@ const PY_RUN_TIMEOUT = 8000;
 const PY_LOAD_TIMEOUT = 40000;
 const PY_ENV_RETRIES = 1;
 
-
 // ---------- Python 运行（Pyodide Worker，常驻复用） ----------
 
 function pyWorkerSource() {
@@ -100,10 +99,17 @@ export function prewarmPython() {
   pyPrewarmStarted = true;
   runPythonJob(
     {
-      mode: 'check', code: 'pass', testsJson: '[]', fname: null, argSpecJson: 'null', contractJson: 'null',
-      resultKind: 'plain', design: false, cname: null,
+      mode: 'check',
+      code: 'pass',
+      testsJson: '[]',
+      fname: null,
+      argSpecJson: 'null',
+      contractJson: 'null',
+      resultKind: 'plain',
+      design: false,
+      cname: null,
     },
-    null
+    null,
   ).catch(() => {});
 }
 
@@ -111,10 +117,17 @@ export async function checkPythonSyntax(code) {
   if (!pyWorker) return { skipped: true };
   const raw = await runPythonJob(
     {
-      mode: 'check', code, testsJson: '[]', fname: null, argSpecJson: 'null', contractJson: 'null',
-      resultKind: 'plain', design: false, cname: null,
+      mode: 'check',
+      code,
+      testsJson: '[]',
+      fname: null,
+      argSpecJson: 'null',
+      contractJson: 'null',
+      resultKind: 'plain',
+      design: false,
+      cname: null,
     },
-    null
+    null,
   );
   if (raw.timeout || raw.compileError) return { skipped: true };
   return raw;
@@ -127,7 +140,7 @@ function ensurePyWorker() {
   const worker = new Worker(url);
   URL.revokeObjectURL(url);
   pyWorker = worker;
-  worker.onmessage = (e) => {
+  worker.onmessage = e => {
     if (worker !== pyWorker || generation !== pyWorkerGeneration || !pyActive) return;
     const msg = e.data;
     if (msg.jobId !== pyActive.jobId) return;
@@ -144,7 +157,7 @@ function ensurePyWorker() {
       failActive({ compileError: 'Python 运行环境出错：' + msg.error }, true);
     }
   };
-  worker.onerror = (e) => {
+  worker.onerror = e => {
     if (worker !== pyWorker || generation !== pyWorkerGeneration) return;
     e.preventDefault();
     const message = 'Python 运行环境出错：' + (e.message || '未知错误');
@@ -206,11 +219,19 @@ function pumpPythonQueue() {
 }
 
 function runPythonJob(payload, onStatus) {
-  return new Promise((resolve) => {
-    pyQueue.push({ jobId: ++pyJobSeq, payload, onStatus, resolve, timer: null, retries: 0, phase: 'queued', settled: false });
+  return new Promise(resolve => {
+    pyQueue.push({
+      jobId: ++pyJobSeq,
+      payload,
+      onStatus,
+      resolve,
+      timer: null,
+      retries: 0,
+      phase: 'queued',
+      settled: false,
+    });
     pumpPythonQueue();
   });
 }
-
 
 export { runPythonJob };

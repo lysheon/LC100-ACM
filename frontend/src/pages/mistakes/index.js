@@ -3,12 +3,7 @@ import { escapeHtml } from '../../utils/html.js';
 
 import { sessionKey } from '../../services/account.js';
 import { problems } from '../../../../problems/index.js';
-import {
-  getLearningState,
-  getMistakes,
-  recordProblemReview,
-  removeMistake,
-} from '../../services/account.js';
+import { getLearningState, getMistakes, recordProblemReview, removeMistake } from '../../services/account.js';
 import { isReviewComplete, isReviewDue } from '../../../../shared/records/review.js';
 import { topbarHtml, bindTopbar, refreshReviewBadge } from '../../components/topbar.js';
 import { confirmDialog } from '../../components/confirm.js';
@@ -22,12 +17,10 @@ const GROUPS = [
 ];
 const REVIEW_QUEUE_KEY = 'hot100_review_queue';
 
-
-
 function fmtTime(ts) {
   const d = new Date(ts);
   if (!Number.isFinite(d.getTime())) return '时间未知';
-  const p = (n) => String(n).padStart(2, '0');
+  const p = n => String(n).padStart(2, '0');
   return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
@@ -50,10 +43,7 @@ export function renderMistakes(container) {
   let lastGroupIds = {};
 
   function itemHtml({ p, m, learning }, groupId) {
-    const meta = [
-      m.fails > 0 ? `错 ${m.fails} 次` : '手动收录',
-      reviewText(learning.review),
-    ]
+    const meta = [m.fails > 0 ? `错 ${m.fails} 次` : '手动收录', reviewText(learning.review)]
       .filter(Boolean)
       .join(' · ');
     const checked = selectedIds.has(p.id) ? ' checked' : '';
@@ -104,20 +94,23 @@ export function renderMistakes(container) {
     const grouped = Object.fromEntries(GROUPS.map(({ id }) => [id, []]));
 
     const items = problems
-      .filter((p) => mistakes[p.id])
-      .map((p) => ({
+      .filter(p => mistakes[p.id])
+      .map(p => ({
         p,
         m: mistakes[p.id],
         learning: state.problems[String(p.id)] || { mistake: null, review: null },
       }));
 
-    items.forEach((item) => {
+    items.forEach(item => {
       grouped[groupForReview(item.learning.review, now, todayStart, tomorrowStart)].push(item);
     });
     GROUPS.forEach(({ id }) =>
-      grouped[id].sort((a, b) => (a.learning.review?.dueAt || 0) - (b.learning.review?.dueAt || 0) || b.m.addedAt - a.m.addedAt)
+      grouped[id].sort(
+        (a, b) =>
+          (a.learning.review?.dueAt || 0) - (b.learning.review?.dueAt || 0) || b.m.addedAt - a.m.addedAt,
+      ),
     );
-    lastGroupIds = Object.fromEntries(GROUPS.map(({ id }) => [id, grouped[id].map((item) => item.p.id)]));
+    lastGroupIds = Object.fromEntries(GROUPS.map(({ id }) => [id, grouped[id].map(item => item.p.id)]));
 
     for (const id of [...selectedIds]) {
       if (!mistakes[id]) selectedIds.delete(id);
@@ -152,9 +145,9 @@ export function renderMistakes(container) {
                 </div>
               </div>
               <div class="pgroup-body">
-                ${grouped[id].map((item) => itemHtml(item, id)).join('')}
+                ${grouped[id].map(item => itemHtml(item, id)).join('')}
               </div>
-            </section>`
+            </section>`,
               )
               .join('');
     }
@@ -179,7 +172,7 @@ export function renderMistakes(container) {
     const removeButton = event.target.closest('[data-remove]');
     if (removeButton) {
       const pid = Number(removeButton.dataset.remove);
-      const p = problems.find((item) => item.id === pid);
+      const p = problems.find(item => item.id === pid);
       const ok = await confirmDialog({
         title: '移除错题',
         message: `确定从错题集中移除「${p?.title || pid}」吗？`,

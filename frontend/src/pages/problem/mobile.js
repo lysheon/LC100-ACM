@@ -1,7 +1,5 @@
-
-
 export function mountMobile(workspace) {
-const { container, state, session, $ } = workspace;
+  const { container, state, session, $ } = workspace;
   const mobileMedia = window.matchMedia('(max-width: 900px)');
 
   function showMobileTab(tab, { focus = false } = {}) {
@@ -9,7 +7,7 @@ const { container, state, session, $ } = workspace;
     $('.work').dataset.area = tab;
     const mobile = mobileMedia.matches;
     $('#mobile-work-tabs').hidden = !mobile;
-    container.querySelectorAll('[data-mobile-tab]').forEach((button) => {
+    container.querySelectorAll('[data-mobile-tab]').forEach(button => {
       const selected = button.dataset.mobileTab === tab;
       button.setAttribute('aria-selected', String(selected));
       button.tabIndex = selected ? 0 : -1;
@@ -47,7 +45,7 @@ const { container, state, session, $ } = workspace;
     return target;
   }
 
-  $('#mobile-work-tabs').addEventListener('click', (event) => {
+  $('#mobile-work-tabs').addEventListener('click', event => {
     const tab = event.target.dataset.mobileTab;
     if (tab) showMobileTab(tab);
   });
@@ -58,10 +56,9 @@ const { container, state, session, $ } = workspace;
   const onMobileMediaChange = () => showMobileTab(state.mobileTab);
   mobileMedia.addEventListener('change', onMobileMediaChange);
 
-
-function dispose(){
+  function dispose() {
     mobileMedia.removeEventListener('change', onMobileMediaChange);
-}
+  }
 
-return { mobileMedia, showMobileTab, tabDestination, dispose };
+  return { mobileMedia, showMobileTab, tabDestination, dispose };
 }

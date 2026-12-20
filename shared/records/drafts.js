@@ -13,9 +13,11 @@ function draftKeyFromId(id) {
 
 function migrateLegacyDrafts() {
   const legacyResult = readRaw(LEGACY_DRAFTS_KEY);
-  if (!legacyResult.ok || legacyResult.value === null) return legacyResult.ok ? { ok: true, migrated: false } : legacyResult;
+  if (!legacyResult.ok || legacyResult.value === null)
+    return legacyResult.ok ? { ok: true, migrated: false } : legacyResult;
   const legacy = parseJson(legacyResult.value, null);
-  if (!legacy || typeof legacy !== 'object' || Array.isArray(legacy)) return { ok: false, error: new Error('旧草稿数据格式无效') };
+  if (!legacy || typeof legacy !== 'object' || Array.isArray(legacy))
+    return { ok: false, error: new Error('旧草稿数据格式无效') };
   const changes = [];
   for (const [id, code] of Object.entries(legacy)) {
     if (typeof code !== 'string') continue;
@@ -81,7 +83,6 @@ export function flushDrafts(save = saveDraftBatch) {
   return { ...result, flushed: result.ok ? drafts.length : 0 };
 }
 
-
 function collectDrafts() {
   const migration = migrateLegacyDrafts();
   if (!migration.ok) return migration;
@@ -91,11 +92,14 @@ function collectDrafts() {
   for (const [key, value] of Object.entries(result.entries)) {
     if (!key.startsWith(DRAFT_PREFIX)) continue;
     let id;
-    try { id = decodeURIComponent(key.slice(DRAFT_PREFIX.length)); } catch { continue; }
+    try {
+      id = decodeURIComponent(key.slice(DRAFT_PREFIX.length));
+    } catch {
+      continue;
+    }
     drafts[id] = value;
   }
   return { ok: true, drafts };
 }
-
 
 export { draftId, draftKeyFromId, collectDrafts };

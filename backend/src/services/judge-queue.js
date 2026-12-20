@@ -38,7 +38,6 @@ export function releaseJudgeSlot() {
   }
 }
 
-
 export function judgeStatus() {
   return { mode: hosted ? 'sandbox' : 'local', activeJobs, queuedJobs: judgeQueue.length };
 }

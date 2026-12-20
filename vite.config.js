@@ -7,7 +7,16 @@ export default defineConfig({
   build: { target: 'es2022', outDir: 'dist', emptyOutDir: true },
   server: {
     fs: {
-      allow: ['frontend', 'shared', 'judge/engine', 'judge/languages', 'judge/comparators', 'judge/runners', 'problems', 'node_modules'].map(dir => resolve(dir)),
+      allow: [
+        'frontend',
+        'shared',
+        'judge/engine',
+        'judge/languages',
+        'judge/comparators',
+        'judge/runners',
+        'problems',
+        'node_modules',
+      ].map(dir => resolve(dir)),
       deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/runners/local.js', '**/problems/catalog/**'],
     },
   },

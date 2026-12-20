@@ -1,5 +1,3 @@
-
-
 // ---------- 统一判题入口 ----------
 
 // 结果、复制和自测共用同一种格式。单个数组参数也要保留外层参数列表。
@@ -13,6 +11,8 @@ export function problemSample(problem, mode) {
   if (mode === 'core') return problem.tests[0];
   const sample = problem.description?.match(/ACM 输入示例[：:]\s*```(?:text)?\r?\n([\s\S]*?)\r?\n```/);
   const input = sample?.[1].replace(/\r\n/g, '\n');
-  return problem.acmTests.find(t => t.input.replace(/\r\n/g, '\n').replace(/\n$/, '') === input)
-    ?? problem.acmTests[0];
+  return (
+    problem.acmTests.find(t => t.input.replace(/\r\n/g, '\n').replace(/\n$/, '') === input) ??
+    problem.acmTests[0]
+  );
 }

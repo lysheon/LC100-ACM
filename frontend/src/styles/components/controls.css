@@ -16,7 +16,11 @@
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    color 0.15s ease;
 }
 
 .btn:hover:not(:disabled),
@@ -90,7 +94,10 @@ select {
   font-weight: 500;
   cursor: pointer;
   min-width: 0;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
 }
 
 select:hover {
@@ -104,8 +111,8 @@ select:focus {
   box-shadow: var(--sky-ring);
 }
 
-input[type="search"],
-input[type="text"] {
+input[type='search'],
+input[type='text'] {
   height: var(--h-control);
   padding: 0 12px;
   border-radius: var(--radius-control);
@@ -114,23 +121,25 @@ input[type="text"] {
   color: var(--text-primary);
   font-size: 13px;
   min-width: 0;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
-input[type="search"]::placeholder,
-input[type="text"]::placeholder,
+input[type='search']::placeholder,
+input[type='text']::placeholder,
 textarea::placeholder {
   color: var(--text-muted);
 }
 
-input[type="search"]:hover,
-input[type="text"]:hover,
+input[type='search']:hover,
+input[type='text']:hover,
 textarea:hover {
   border-color: var(--border-strong);
 }
 
-input[type="search"]:focus,
-input[type="text"]:focus,
+input[type='search']:focus,
+input[type='text']:focus,
 textarea:focus {
   outline: none;
   border-color: #38bdf8;
@@ -160,7 +169,10 @@ textarea:focus {
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .seg button:hover:not(.active) {

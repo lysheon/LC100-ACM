@@ -12,8 +12,6 @@ let isOpen = false;
 let activeIndex = 0;
 let flatItems = [];
 
-
-
 function statusSvg(id, progress) {
   const st = problemStatus(id, progress);
   if (st === 'solved') {
@@ -133,7 +131,7 @@ export function openCmdK() {
     renderList(input.value);
   });
 
-  input.addEventListener('keydown', (e) => {
+  input.addEventListener('keydown', e => {
     if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Tab') {
       e.preventDefault();
@@ -156,7 +154,7 @@ export function openCmdK() {
     }
   });
 
-  backdrop.addEventListener('click', (e) => {
+  backdrop.addEventListener('click', e => {
     if (e.target === backdrop) {
       closeCmdK();
       return;
@@ -170,7 +168,7 @@ export function openCmdK() {
 }
 
 export function initCmdK() {
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener('keydown', e => {
     if (e.isComposing || e.defaultPrevented) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();

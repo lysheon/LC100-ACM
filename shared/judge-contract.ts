@@ -36,7 +36,7 @@ export function validateJudgeRequest(code: string, tests: readonly JudgeCase[], 
     return quotaError('code', JUDGE_LIMITS.codeBytes);
   }
   for (const test of tests || []) {
-    const input = mode === 'core' ? JSON.stringify(test.args ?? test.params ?? null) : test.input ?? '';
+    const input = mode === 'core' ? JSON.stringify(test.args ?? test.params ?? null) : (test.input ?? '');
     if (utf8Bytes(input) > JUDGE_LIMITS.inputBytes) {
       return quotaError('input', JUDGE_LIMITS.inputBytes);
     }
@@ -44,7 +44,13 @@ export function validateJudgeRequest(code: string, tests: readonly JudgeCase[], 
   return null;
 }
 
-export function validateResultValue(value: unknown, limits: Pick<Record<keyof typeof JUDGE_LIMITS, number>, 'resultBytes' | 'resultDepth' | 'resultNodes'> = JUDGE_LIMITS): string | null {
+export function validateResultValue(
+  value: unknown,
+  limits: Pick<
+    Record<keyof typeof JUDGE_LIMITS, number>,
+    'resultBytes' | 'resultDepth' | 'resultNodes'
+  > = JUDGE_LIMITS,
+): string | null {
   const seen = new Set();
   const stack = [{ value, depth: 0 }];
   let nodes = 0;
@@ -64,7 +70,8 @@ export function validateResultValue(value: unknown, limits: Pick<Record<keyof ty
     if ('then' in item && typeof item.then === 'function') return '不支持 Promise 返回值，请返回同步结果';
     if (seen.has(item)) continue;
     seen.add(item);
-    for (const key of Object.keys(item)) stack.push({ value: (item as Record<string, unknown>)[key], depth: current.depth + 1 });
+    for (const key of Object.keys(item))
+      stack.push({ value: (item as Record<string, unknown>)[key], depth: current.depth + 1 });
   }
   let json;
   try {

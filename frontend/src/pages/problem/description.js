@@ -4,10 +4,9 @@ import { md } from '../../utils/markdown.js';
 import { setAssistState, clearAssistState } from '../../services/account.js';
 
 export function mountDescription(workspace) {
-const { container, problem, state, session, $, panelBody, reportStorage } = workspace;
+  const { container, problem, state, session, $, panelBody, reportStorage } = workspace;
   // ---------- 左侧：题目描述 / 提示 / 题解 / 总结 ----------
   let summaryEditor;
-
 
   function persistAssist() {
     reportStorage(
@@ -16,7 +15,7 @@ const { container, problem, state, session, $, panelBody, reportStorage } = work
         hintLevel: state.hintLevel,
         revealed: state.revealed,
       }),
-      '保存提示状态'
+      '保存提示状态',
     );
   }
 
@@ -65,7 +64,7 @@ const { container, problem, state, session, $, panelBody, reportStorage } = work
   compactHeader.addEventListener('change', placeTags);
 
   function renderPanel() {
-    container.querySelectorAll('.panel-tabs button').forEach((button) => {
+    container.querySelectorAll('.panel-tabs button').forEach(button => {
       const selected = button.dataset.tab === state.tab;
       button.classList.toggle('active', selected);
       button.setAttribute('aria-selected', String(selected));
@@ -83,13 +82,16 @@ const { container, problem, state, session, $, panelBody, reportStorage } = work
       const anchor = hints.length
         ? `<a class="hint-anchor" href="#progressive-hints" id="hint-anchor">没思路？本题有 ${hints.length} 条逐级提示 →</a>`
         : '';
-      const description = state.mode === 'acm' ? problem.description : problem.description.split(/^### ACM 模式输入输出格式\s*$/m, 1)[0];
+      const description =
+        state.mode === 'acm'
+          ? problem.description
+          : problem.description.split(/^### ACM 模式输入输出格式\s*$/m, 1)[0];
       panelBody.innerHTML = `<div class="desc">${anchor}${md(description)}</div>${assistanceHtml()}`;
       placeTags();
-      panelBody.querySelectorAll('.desc h3').forEach((h) => {
+      panelBody.querySelectorAll('.desc h3').forEach(h => {
         if (h.textContent.trim() === '提示') h.textContent = '数据范围';
       });
-      $('#hint-anchor')?.addEventListener('click', (event) => {
+      $('#hint-anchor')?.addEventListener('click', event => {
         event.preventDefault();
         $('#progressive-hints')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
@@ -117,10 +119,13 @@ const { container, problem, state, session, $, panelBody, reportStorage } = work
     workspace.solution.ensureSolutions();
     panelBody.innerHTML = `${workspace.solution.solutionHtml()}${assistanceHtml()}`;
     bindAssistanceActions();
-    panelBody.querySelectorAll('.sol-compare-row').forEach((row) => {
+    panelBody.querySelectorAll('.sol-compare-row').forEach(row => {
       const selectRow = () => {
         const idx = Number(row.dataset.approachIdx);
-        if (Number.isFinite(idx) && (idx !== state.approachIdx || state.solLang !== 'python' || state.solMode !== 'core')) {
+        if (
+          Number.isFinite(idx) &&
+          (idx !== state.approachIdx || state.solLang !== 'python' || state.solMode !== 'core')
+        ) {
           state.approachIdx = idx;
           state.solLang = 'python';
           state.solMode = 'core';
@@ -128,14 +133,14 @@ const { container, problem, state, session, $, panelBody, reportStorage } = work
         }
       };
       row.addEventListener('click', selectRow);
-      row.addEventListener('keydown', (event) => {
+      row.addEventListener('keydown', event => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
           selectRow();
         }
       });
     });
-    panelBody.querySelectorAll('[data-code-tab]').forEach((btn) => {
+    panelBody.querySelectorAll('[data-code-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
         const nextLang = btn.dataset.codeTab;
         if (nextLang && nextLang !== state.solLang) {
@@ -144,7 +149,7 @@ const { container, problem, state, session, $, panelBody, reportStorage } = work
         }
       });
     });
-    panelBody.querySelectorAll('[data-sol-mode]').forEach((btn) => {
+    panelBody.querySelectorAll('[data-sol-mode]').forEach(btn => {
       btn.addEventListener('click', () => {
         const nextMode = btn.dataset.solMode;
         if (nextMode && nextMode !== state.solMode) {
@@ -153,12 +158,11 @@ const { container, problem, state, session, $, panelBody, reportStorage } = work
         }
       });
     });
-    panelBody.querySelector('.sol-collapse-card')?.addEventListener('toggle', (event) => {
+    panelBody.querySelector('.sol-collapse-card')?.addEventListener('toggle', event => {
       state.solCollapseOpen = Boolean(event.currentTarget.open);
     });
     bindCodeCopy(panelBody, () => session.disposed);
   }
-
 
   const panelScroll = { desc: 0, solution: 0, summary: 0 };
   const contentTabs = [...container.querySelectorAll('.panel-tabs button')];
@@ -177,11 +181,11 @@ const { container, problem, state, session, $, panelBody, reportStorage } = work
     target.focus({ preventScroll: true });
   });
 
-function dispose(){
+  function dispose() {
     summaryEditor?.dispose();
 
     compactHeader.removeEventListener('change', placeTags);
-}
+  }
 
-return { renderPanel, dispose };
+  return { renderPanel, dispose };
 }
