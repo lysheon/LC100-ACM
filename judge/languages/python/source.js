@@ -31,7 +31,7 @@ __cases = json.loads(__tests_json)
 try:
     __code_obj = compile(__user_code, '<solution>', 'exec')
 except SyntaxError as e:
-    __out = json.dumps({'compileError': '语法错误: ' + str(e)})
+    __out = json.dumps({'compileError': '语法错误: ' + str(e), 'errorLine': e.lineno})
 else:
     __ns = {}
     try:
@@ -80,7 +80,7 @@ __cases = json.loads(__tests_json)
 try:
     __code_obj = compile(__user_code, '<solution>', 'exec')
 except SyntaxError as e:
-    __out = json.dumps({'compileError': '语法错误: ' + str(e)})
+    __out = json.dumps({'compileError': '语法错误: ' + str(e), 'errorLine': e.lineno})
 else:
     __ns = {}
     try:
@@ -132,7 +132,7 @@ __cases = json.loads(__tests_json)
 try:
     __code_obj = compile(__user_code, '<solution>', 'exec')
 except SyntaxError as e:
-    __out = json.dumps({'compileError': '语法错误: ' + str(e)})
+    __out = json.dumps({'compileError': '语法错误: ' + str(e), 'errorLine': e.lineno})
 else:
     __results = []
     for t in __cases:

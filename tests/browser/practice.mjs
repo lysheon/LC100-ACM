@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
+import { checkEditorScroll } from './editor-scroll.mjs';
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -147,6 +148,7 @@ try {
     assert.equal(await p.locator('.sol-compare-table tbody tr').count(), 2);
     assert.equal(await p.locator('#panel-body a[href*="/solutions/"]').count(), 3);
   }
+  await checkEditorScroll(p);
   assert.deepEqual(errors, []);
   console.log('双模式提交、题单切换、总结持久化和 CodeTop 题解通过');
 } catch (e) {

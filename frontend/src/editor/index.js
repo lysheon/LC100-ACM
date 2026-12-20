@@ -4,7 +4,7 @@ import { loadMonaco } from './loader.js';
 
 // Monaco 编辑器封装：CDN 加载，失败时降级为 textarea（保证离线/断网也能用）
 // - JavaScript 接 TS 语言服务：输入时实时标语法错误（只开语法检查，避免全局变量误报）
-// - setError/clearError：判题报错时在指定行标红并跳转
+// - 后台诊断只标红，主动判题时定位到错误行
 // - retry/upgrade：加载失败后可重试，并将降级编辑区中的内容无损升级到 Monaco
 
 export async function createEditor(
@@ -95,7 +95,7 @@ export async function createEditor(
         endColumn: model.getLineMaxColumn(line),
       },
     ]);
-    editor.revealLineInCenter(line);
+    if (currentError.reveal) editor.revealLineInCenter(line);
   }
 
   async function upgrade() {
@@ -276,8 +276,8 @@ export async function createEditor(
       syncInputType();
       if (backend) backend.monaco.editor.setModelLanguage(backend.model, currentLanguage);
     },
-    setError: (line, message) => {
-      currentError = line ? { line, message } : null;
+    setError: (line, message, { reveal = true } = {}) => {
+      currentError = line ? { line, message, reveal } : null;
       if (backend) applyMonacoError();
       else applyFallbackError();
     },

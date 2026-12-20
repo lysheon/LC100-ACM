@@ -143,8 +143,9 @@ export function renderProblem(container, problem) {
         const result = await checkPythonSyntax(snapshot.code);
         if (!validRoute(token, session.syntaxToken) || !session.editor || state.lang !== snapshot.lang)
           return;
-        if (result && result.ok === false && result.line) session.editor.setError(result.line, result.error);
-        else session.editor.clearError();
+        if (result?.ok === false && result.line) {
+          session.editor.setError(result.line, result.error, { reveal: false });
+        } else session.editor.clearError();
       }, 800);
     },
   }).then(createdEditor => {

@@ -279,6 +279,17 @@ func main() {
     assert.ok(!invalid.error.includes('\uFFFD'), '编译诊断编码异常 ' + lang);
   }
   const stack = await loadProblem(155);
+  for (const [task, mode] of [
+    [problem, 'core'],
+    [problem, 'acm'],
+    [stack, 'core'],
+  ]) {
+    const job = { problem: task, mode, lang: 'python', code: '# start\nif :\n' };
+    const sample = mode === 'core' ? task.tests[0] : task.acmTests[0];
+    const custom = await runCustom({ ...job, input: caseInput(task, mode, sample) });
+    assert.equal(custom.errorLine, 2, JSON.stringify(custom));
+    assert.equal((await judge(job)).errorLine, 2);
+  }
   const design = await judge({
     problem: stack,
     mode: 'core',
