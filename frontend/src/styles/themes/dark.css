@@ -52,12 +52,6 @@ html[data-theme='dark'] .hero-title .accent-grad {
   color: transparent;
 }
 
-html[data-theme='dark'] .brand-mark {
-  background: #2e2e2e;
-  color: #eff1f6;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
 html[data-theme='dark'] .btn.primary {
   background: #eff1f6;
   border-color: #eff1f6;

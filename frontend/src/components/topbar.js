@@ -73,7 +73,7 @@ export function topbarHtml(active) {
     <div class="topbar-wrap">
       <header class="topbar">
         <a class="brand" href="#/" title="题库首页">
-          <span class="brand-mark">LC</span>
+          <span class="brand-mark" aria-hidden="true"></span>
           <span><span class="brand-prefix">LeetCode </span>Hot100</span>
         </a>
         <nav class="nav" aria-label="主导航">

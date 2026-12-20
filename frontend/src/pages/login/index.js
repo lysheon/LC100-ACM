@@ -33,7 +33,7 @@ export function renderLogin(container, { next = '#/' } = {}) {
     <div class="page-shell login-page">
       <section class="login-card" aria-labelledby="login-heading">
         <div class="login-head">
-          <span class="brand-mark login-mark" aria-hidden="true">LC</span>
+          <span class="brand-mark login-mark" aria-hidden="true"></span>
           <h1 id="login-heading" data-login-title>登录 LeetCode Hot100</h1>
         </div>
 

@@ -19,6 +19,8 @@ Hot100 按 17 个专题整理 100 道题。CodeTop 按面试频度排列 121 道
 
 从源码生成启动器时，在项目根目录的 PowerShell 运行 `.\desktop\build.ps1`。生成的 `desktop\dist\LC100-ACM.exe` 可单独分发。
 
+网页和启动器共用 [Hot100 标识](frontend/src/assets/hot100.svg)。修改 SVG 后，在装有 Edge 的开发环境运行 `node scripts/generate-icon.mjs` 更新 `desktop/lc100.ico`，再重新构建启动器。
+
 ### 本机开发
 
 推荐 Node.js 22，已在 Node.js 20.15 上验证。请从仓库根目录运行。
