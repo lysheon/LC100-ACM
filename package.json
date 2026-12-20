@@ -14,10 +14,20 @@
     "test:practice": "node tools/test-practice.mjs",
     "test:accounts": "node tools/test-accounts.mjs",
     "fetch-vendor": "node tools/fetch-vendor.mjs",
-    "start": "node tools/serve.js"
+    "start": "node tools/serve.js",
+    "test:browser": "node tests/browser/practice.mjs",
+    "check": "npm run check:manifests && npm run test:practice && npm run test:accounts"
   },
   "dependencies": {
     "better-sqlite3": "11.10.0",
     "typescript": "5.9.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.4",
+    "globals": "16.5.0",
+    "playwright-core": "1.66.1",
+    "prettier": "3.10.3",
+    "vite": "6.4.6"
   }
 }

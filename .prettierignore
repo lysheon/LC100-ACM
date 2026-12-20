@@ -1,0 +1,11 @@
+node_modules
+vendor
+.data
+.toolchains
+desktop/dist
+frontend/dist
+shared/generated
+problems/catalog
+problems/generated
+problems/rankings
+package-lock.json
