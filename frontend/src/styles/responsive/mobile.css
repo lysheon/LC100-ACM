@@ -1,0 +1,198 @@
+/* ---------- Responsive: Mobile (< 640px) ---------- */
+
+@media (max-width: 639.98px) {
+  :root {
+    --h-control: 38px;
+  }
+
+  /* Prevent iOS Safari auto-zoom on focus */
+  input[type="search"],
+  input[type="text"],
+  input[type="password"],
+  .account-input-wrap input,
+  select,
+  .cselect-trigger,
+  textarea {
+    font-size: 16px;
+  }
+
+  .page-shell { padding: 0 14px 48px; }
+  #app.app-wide .page-shell { padding: 0 10px 10px; }
+}
+
+@media (min-width: 768px) and (max-width: 839.98px) {
+  .topbar-actions .kbd-pill { display: none; }
+}
+
+@media (max-width: 767.98px) {
+  .topbar,
+  #app.app-wide .topbar {
+    padding: 8px 14px 10px;
+    grid-template-columns: minmax(0, 1fr) auto 120px;
+    grid-template-rows: auto auto;
+    row-gap: 8px;
+    column-gap: 8px;
+  }
+
+  .brand {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 13px;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .topbar-actions {
+    grid-column: 2 / -1;
+    grid-row: 1;
+    gap: 2px;
+  }
+
+  .topbar-actions .cmdk-label,
+  .topbar-actions .kbd-pill {
+    display: none;
+  }
+
+  .topbar-actions .top-btn.icon-only,
+  .topbar-actions .cmdk-trigger {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    margin-right: 0;
+  }
+
+  .topbar-actions .account-trigger {
+    height: 28px;
+    margin-left: 2px;
+    padding: 0 7px 0 5px;
+    max-width: 6.5em;
+  }
+
+  .nav {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(max-content, 1fr));
+    gap: 4px;
+    padding: 3px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+  }
+
+  .nav a {
+    height: 30px;
+    padding: 0 6px;
+    font-size: 12.5px;
+    border-radius: 9px;
+  }
+
+  .github-star {
+    grid-column: 3;
+    grid-row: 2;
+    height: 38px;
+    padding: 0;
+  }
+}
+
+@media (max-width: 374.98px) {
+  .brand-prefix { display: none; }
+}
+
+@media (max-width: 639.98px) {
+  .hero-inner {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  /* 品牌已在手机顶栏显示，保留页面标题供屏幕阅读器与跳转链接使用。 */
+  .hero-copy {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .hero-actions { display: contents; }
+  .hero-actions .progress-pill {
+    width: 100%;
+    order: 1;
+    gap: 12px;
+    padding: 0;
+    height: auto;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+  .hero-actions .mini-bar { flex: 1; }
+  #list-shell > .section-stack { padding-top: 14px; gap: 14px; }
+  .plist-row .ptitle a {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+  }
+
+  .codetop-frequency strong {
+    min-width: 0;
+  }
+
+  .filter-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .filter-selects {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .filter-selects select,
+  .filter-selects .cselect,
+  .filter-selects .cselect-trigger {
+    width: 100%;
+  }
+
+  .mode-badges,
+  .row-peek {
+    display: none;
+  }
+
+  .mistake-row {
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .mistake-row .pid {
+    display: none;
+  }
+
+  .mistake-actions {
+    grid-column: 1 / -1;
+    padding-top: 6px;
+  }
+
+  .filter-actions { gap: 5px; }
+  .filter-actions .tool-btn { padding-inline: 8px; }
+  .filter-actions:has(#reset-filters:not([hidden])) #toggle-groups { display: none; }
+  .filter-bar:has(.tool-btn:not([hidden])) .search-field input::placeholder { font-size: 13px; }
+  .filter-bar:not(:has(.tool-btn:not([hidden]))) .search-field { grid-column: 1 / -1; }
+  .filter-bar:not(:has(.tool-btn:not([hidden]))) .filter-actions { display: none; }
+  .codetop-meta { margin-bottom: 0; }
+  .codetop-row .row-end { gap: 5px; }
+  .tags-hidden .plist-row, .plist-row {
+    grid-template-columns: 16px 29px minmax(0, 1fr) auto;
+    padding: 11px 10px;
+    gap: 6px;
+  }
+
+  .cmdk-chapter {
+    display: none;
+  }
+
+}

@@ -1,3 +1,4 @@
+import { escapeHtml } from '../utils/html.js';
 // 题目页左侧跳转目录，分组方式跟随题库视图。
 // - 分组可折叠（状态持久化）；打开时自动展开当前所在组并滚动定位到当前项
 // - fixed 悬浮不占位；点击条目跳转并自动收起；点击面板外任意处或 Esc 收起
@@ -26,13 +27,7 @@ function writeJson(key, value) {
   }
 }
 
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+
 
 function statusIcon(st) {
   if (st === 'solved') return '<span class="solved" title="已通过">✓</span>';

@@ -1,0 +1,45 @@
+/* ---------- Callouts & Tables ---------- */
+
+.callout {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--sky);
+  background: var(--surface-subtle);
+}
+
+.callout-tip { border-left-color: var(--emerald); }
+.callout-warn { border-left-color: var(--amber); }
+.callout-important { border-left-color: var(--sky); }
+.callout-example { border-left-color: var(--border-strong); }
+
+.callout-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.callout-body p { margin: 4px 0; }
+
+.desc table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.desc th,
+.desc td {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.desc th {
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  font-weight: 600;
+}

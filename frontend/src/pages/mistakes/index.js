@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../utils/html.js';
 // 错题集页面：按复习节奏分组，支持批量复习和移除。
 
 import { sessionKey } from '../../services/account.js';
@@ -21,13 +22,7 @@ const GROUPS = [
 ];
 const REVIEW_QUEUE_KEY = 'hot100_review_queue';
 
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+
 
 function fmtTime(ts) {
   const d = new Date(ts);

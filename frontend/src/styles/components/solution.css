@@ -1,0 +1,213 @@
+/* ---------- Structured Solution / Analysis Cards ---------- */
+
+.sol-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sol-card {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+.sol-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sol-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sol-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sky);
+  font-variant-numeric: tabular-nums;
+}
+
+.sol-card-body {
+  font-size: 13.5px;
+  color: var(--text-body);
+  line-height: 1.7;
+}
+
+.sol-card-body > :first-child { margin-top: 0; }
+.sol-card-body > :last-child { margin-bottom: 0; }
+
+.top-solutions .sol-card-head {
+  margin-bottom: 4px;
+}
+
+.top-solutions time,
+.top-author {
+  color: var(--text-body);
+  font-size: 12px;
+}
+
+.top-solutions ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.top-solutions li + li { border-top: 1px solid var(--border); }
+
+.top-solutions a {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.top-solutions li:last-child a { padding-bottom: 0; }
+.top-solutions a:hover { color: var(--sky); }
+.top-rank {
+  background: var(--sky-soft);
+  border-radius: 6px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 22px;
+}
+
+.top-rank, .top-votes {
+  color: var(--sky);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.top-article { overflow-wrap: anywhere; }
+.top-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.top-solutions .sol-card-head,
+.solution-guide .sol-card-head {
+  flex-wrap: wrap;
+}
+
+.solution-guide .sol-card-body {
+  overflow-wrap: anywhere;
+}
+
+.solution-guide .sol-card-body p {
+  margin: 0;
+}
+
+.solution-guide .guide-label {
+  margin: 12px 0 3px;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.solution-guide .guide-trace {
+  padding: 9px 12px;
+  border-left: 2px solid var(--sky-border);
+  background: var(--surface);
+}
+
+.solution-guide .guide-error {
+  color: var(--amber);
+}
+
+.sol-card .code-with-copy pre {
+  margin: 0;
+  background: var(--surface);
+}
+
+.sol-hints {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sol-lang-seg {
+  height: 26px;
+  padding: 2px;
+}
+
+.sol-lang-seg button {
+  padding: 0 8px;
+  font-size: 11.5px;
+}
+
+.desc {
+  line-height: 1.72;
+}
+
+.desc blockquote {
+  margin: 12px 0;
+  padding: 8px 14px;
+  border-left: 3px solid var(--border-strong);
+  background: var(--surface-subtle);
+  border-radius: 0 10px 10px 0;
+  color: var(--text-body);
+}
+
+.panel-body::-webkit-scrollbar,
+.rail-nav::-webkit-scrollbar,
+.cmdk-list::-webkit-scrollbar,
+.drawer-body::-webkit-scrollbar,
+.dir-body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.panel-body::-webkit-scrollbar-track,
+.rail-nav::-webkit-scrollbar-track,
+.cmdk-list::-webkit-scrollbar-track,
+.drawer-body::-webkit-scrollbar-track,
+.dir-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.panel-body::-webkit-scrollbar-thumb,
+.rail-nav::-webkit-scrollbar-thumb,
+.cmdk-list::-webkit-scrollbar-thumb,
+.drawer-body::-webkit-scrollbar-thumb,
+.dir-body::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+.panel-body::-webkit-scrollbar-thumb:hover,
+.rail-nav::-webkit-scrollbar-thumb:hover,
+.cmdk-list::-webkit-scrollbar-thumb:hover,
+.drawer-body::-webkit-scrollbar-thumb:hover,
+.dir-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.5);
+}

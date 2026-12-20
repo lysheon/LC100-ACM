@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../utils/html.js';
 // 个人看板：解答进度环形图、年度提交热力图与最近通过记录
 
 import {
@@ -29,13 +30,7 @@ const fullDateFmt = new Intl.DateTimeFormat('zh-CN', {
   minute: '2-digit',
 });
 
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+
 
 function dayKey(date) {
   const y = date.getFullYear();

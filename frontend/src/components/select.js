@@ -1,3 +1,4 @@
+import { escapeHtml } from '../utils/html.js';
 // 极简自定义下拉组件：彻底替代原生 <select> 渲染，消除跨浏览器双箭头问题
 // 保留原生 <select> 作为无障碍与表单值同步载体，支持键盘导航与点击外部关闭。
 
@@ -7,13 +8,7 @@ const CHEVRON_SVG =
 const CHECK_SVG =
   '<svg class="cselect-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+
 
 const activeInstances = new Set();
 

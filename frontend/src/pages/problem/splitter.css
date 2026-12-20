@@ -1,0 +1,70 @@
+/* ---------- Resizable Split Pane & Minimalist Timer ---------- */
+
+.split-gutter {
+  width: 10px;
+  align-self: stretch;
+  cursor: col-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.split-gutter::after {
+  content: "";
+  width: 3px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  transition: background-color 0.15s ease, height 0.15s ease;
+}
+
+.split-gutter:hover::after,
+.split-gutter.dragging::after {
+  background: var(--border-strong);
+  height: 52px;
+}
+
+@media (max-width: 900px) {
+  .pmain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .split-gutter {
+    display: none;
+  }
+}
+
+.toolbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-body);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.timer-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.timer-pill.running {
+  border-color: var(--sky-border);
+  background: var(--sky-soft);
+  color: var(--sky);
+}

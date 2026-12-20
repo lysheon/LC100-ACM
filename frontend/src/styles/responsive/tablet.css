@@ -1,0 +1,19 @@
+/* ---------- Responsive: Tablet (< 900px) ---------- */
+
+@media (max-width: 900px) {
+  .mobile-work-tabs {
+    display: flex;
+  }
+  .filter-bar {
+    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1fr));
+  }
+  .row-tags {
+    display: none;
+  }
+  .plist-row {
+    grid-template-columns: 20px 38px minmax(0, 1fr) auto auto;
+  }
+  .kbd-hint {
+    display: none;
+  }
+}

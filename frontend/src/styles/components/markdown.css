@@ -1,0 +1,97 @@
+/* Markdown Typography */
+
+.desc h2, .desc h3, .solution-block h3 {
+  margin: 18px 0 8px;
+  color: var(--text-primary);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.desc h3, .solution-block h3 { font-size: 14.5px; }
+.desc p, .solution-block p { margin: 8px 0; color: var(--text-body); }
+.desc ul, .desc ol { padding-left: 20px; margin: 8px 0; }
+.desc li { margin: 4px 0; }
+
+.desc code,
+.solution-block code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.desc pre,
+.solution-block pre {
+  margin: 10px 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-control);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.desc pre code,
+.solution-block pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.code-with-copy {
+  position: relative;
+}
+
+.code-with-copy .copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.hint-anchor {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  color: var(--sky);
+}
+
+.progressive-hints {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.hint-level {
+  padding: 10px 12px;
+  margin: 8px 0;
+  border-radius: var(--radius-control);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.reveal-box {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.problem-storage-warning {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--rose-soft);
+  color: var(--rose);
+  font-size: 13px;
+}
+
+.review-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--sky-soft);
+  color: var(--text-primary);
+  font-size: 13px;
+}

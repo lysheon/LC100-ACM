@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../utils/html.js';
 // 题库列表页：参考力扣 Hot 100 官方 17 章节索引榜单 + 右侧吸顶目录 + 显示标签开关 + 速览抽屉
 
 import { sessionKey } from '../../services/account.js';
@@ -45,13 +46,7 @@ const STATUS_FILTERS = [
 
 const LIST_SCROLL_KEY = 'hot100_list_scroll_y';
 
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+
 
 export function renderList(container) {
   const savedFilters = getListFilters();

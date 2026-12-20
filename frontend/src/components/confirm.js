@@ -1,12 +1,7 @@
+import { escapeHtml } from '../utils/html.js';
 // 轻量内置确认框：替代浏览器原生 window.confirm()，适配浅/深色主题并支持危险操作视觉区分
 
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+
 
 export function confirmDialog({
   title = '请确认',

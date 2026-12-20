@@ -1,3 +1,4 @@
+import { escapeHtml } from '../utils/html.js';
 // 右侧滑出抽屉（Drawer）：承载题目速览和数据备份
 
 import { rankedProblemIds } from '../../../problems/collections/index.js';
@@ -13,13 +14,7 @@ const DIFF_LABEL = { easy: '简单', medium: '中等', hard: '困难' };
 
 let activeCleanup = null;
 
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+
 
 function getRoot() {
   return document.getElementById('drawer-root');

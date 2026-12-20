@@ -1,3 +1,5 @@
+import { escapeHtml } from './html.js';
+export { escapeHtml };
 // 极简 Markdown 渲染，支持的语法：
 // - ``` 代码块（首行可带语言标记 js/python/cpp）
 // - `行内代码`、**加粗**、### 标题、- 列表、空行分段
@@ -5,13 +7,7 @@
 // - > 提示框（首词为 注意/提示/重点/例子 时着色，否则默认样式）
 // 代码块会嗅探语言并打上 data-lang 标记。
 
-export function escapeHtml(s) {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+
 
 export function renderInline(s) {
   return escapeHtml(s)

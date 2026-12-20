@@ -1,3 +1,4 @@
+import { escapeHtml } from '../utils/html.js';
 // 全局 ⌘K / Ctrl+K 命令面板，支持按题号、题名、专题和标签检索。
 
 import { problems } from '../../../problems/index.js';
@@ -11,13 +12,7 @@ let isOpen = false;
 let activeIndex = 0;
 let flatItems = [];
 
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+
 
 function statusSvg(id, progress) {
   const st = problemStatus(id, progress);
