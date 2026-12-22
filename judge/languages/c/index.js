@@ -3,6 +3,8 @@ import { cMethod, typeName } from '../../engine/signature.js';
 const headers = `#include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <stddef.h>
+#include <ctype.h>
 #include <stdint.h>
 #include <limits.h>
 #include <string.h>
@@ -245,11 +247,11 @@ function body(sig) {
 }
 
 export function source(sig, code) {
-  return `${nodeDefinition(sig)}
+  return `${headers}
+${nodeDefinition(sig)}
 #line 1 "solution"
 ${code}
 #line 1 "driver"
-${headers}
 ${helpers}
 ${nodeHelpers(sig)}
 static void lc_test(void) {

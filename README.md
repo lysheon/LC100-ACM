@@ -68,13 +68,30 @@ Monaco Editor 0.52.2 与 Pyodide 0.28.2 优先从 `vendor/` 加载，缺失时�
 | Go | 核心、ACM | `go` 和标准库 |
 | Swift | 核心、ACM | `swiftc` 与 Foundation |
 
-核心代码模式提供函数或类的签名。请手写所需的导入和命名空间，包括签名本身依赖的类型，例如 C++ 的 `vector`、Java 的 `List` 和 Rust 的 `Rc`。判题器负责构造链表、二叉树等输入，以及检查原地修改和节点引用。C 的返回数组需填写 `returnSize`，二维数组还需填写 `returnColumnSizes`。Rust 普通链表使用 `Box`，涉及环或共享节点的题目使用 `Rc<RefCell<_>>`。
+#### 起始代码与标准库
+
+核心代码参考[力扣编译环境](https://support.leetcode.com/hc/en-us/articles/360011833974-What-are-the-environments-for-the-programming-languages)，只需实现给定的函数或类。ACM 参考[牛客笔试模式](https://hr.nowcoder.com/article/486)，提交完整程序，自己处理输入输出。不同考试提供的依赖会有差异，本站各题统一采用下表的基础配置。
+
+| 语言 | 核心代码可直接使用 | ACM 编辑器预填 |
+| --- | --- | --- |
+| C++ | 常用标准库和 `using namespace std;`，含 `vector`、`string`、`function`、`unordered_map`、`sort` 等 | `<iostream>` 和 `using namespace std;` |
+| C | `stdio.h`、`stdlib.h`、`stdbool.h`、`stddef.h`、`ctype.h`、`stdint.h`、`limits.h`、`string.h`、`math.h` | `stdio.h` |
+| Java | `java.util.*` | `java.io.*` 和 `java.util.*` |
+| Python | `List`、`Optional`、`Counter`、`defaultdict`、`deque`、`heapq`、`bisect`、`math`、`cache` 等 | `import sys` |
+| JavaScript / TypeScript | 语言内置对象 | `const fs = require('node:fs');` |
+| Go | 语言内置类型和题目节点 | `bufio`、`os`、缓冲流 `in` 和 `out`、退出时刷新输出 |
+| Rust | 标准预导入项，按签名预填 `Rc` 和 `RefCell` | `use std::io::{self, Read};` |
+| Swift | 预填 `import Foundation` | `import Foundation` |
+
+核心代码中，C、C++、Java、Python 的常用依赖由判题器提供。Rust、Swift 的预填导入和所有语言的 ACM 预填依赖都在编辑器里，删掉后需要自己按需添加。其他库请自行引入。自测和正式提交使用相同规则。
+
+核心代码判题器负责构造链表、二叉树等输入，以及检查原地修改和节点引用。C 的返回数组需填写 `returnSize`，二维数组还需填写 `returnColumnSizes`。Rust 普通链表使用 `Box`，涉及环或共享节点的题目使用 `Rc<RefCell<_>>`。
 
 自测时，普通题输入 JSON 参数数组，例如两数之和可填 `[[2,7,11,15],9]`。设计题输入 `[操作列表,参数列表]`，例如 `[["MinStack","push","top"],[[],[3],[]]]`。
 
-ACM 模式只预留输入格式注释和程序入口，读写逻辑由自己实现。JavaScript 和 TypeScript 使用 Node.js 标准输入，支持 `require` 和顶层 `import`。例如 `const data = require('node:fs').readFileSync(0, 'utf8')`，通过 `console.log` 输出结果。TypeScript 每次提交只编译一次，所有用例复用编译结果。
+ACM 模式提供输入格式注释和程序入口。JavaScript 和 TypeScript 使用 Node.js 标准输入，支持 `require` 和顶层 `import`。在预填的 `fs` 声明下写 `const data = fs.readFileSync(0, 'utf8')` 读取输入，通过 `console.log` 输出结果。TypeScript 每次提交只编译一次，所有用例复用编译结果。
 
-已有草稿保留原文。旧版 JS/TS ACM 草稿仍可用 `input`，点击「旧版 input · 切换」可以保留代码并改用标准输入，重置会清空当前草稿并载入新版模板。其他语言如果曾依赖判题器隐式导入的库，再次提交时需要自行补齐。
+已有草稿保留原文。新建或主动重置时载入新版模板，重置会清空当前草稿。旧版 JS/TS ACM 草稿仍可用 `input`，点击「旧版 input · 切换」可以保留代码并改用标准输入。
 
 仅通过本机静态服务器浏览时，Python、普通 JavaScript 核心代码和旧版 JS ACM 可回退到浏览器执行。使用 Node.js 模块或标准输入需要运行本机判题服务或使用线上网站。使用 `?judge=remote` 会把 C、C++、Rust、Java、Go、Swift 的源码和输入发送到 Judge0，失败后尝试 Wandbox。TypeScript 始终使用本机或本站的判题服务。
 

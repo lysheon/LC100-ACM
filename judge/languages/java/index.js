@@ -189,7 +189,8 @@ export function source(sig, code) {
     /^([ \t]*)public(\s+(?:final\s+)?class\s+(?:Solution|LRUCache|MinStack|Trie|MedianFinder|MyQueue|Codec)\b)/gm,
     '$1$2',
   );
-  return `${user}
+  // 和首行放在同一行，保留 javac 报告的用户代码行号。
+  return `import java.util.*; ${user}
 ${nodeClass(sig)}
 class Main {
 ${helpers}

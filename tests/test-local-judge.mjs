@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { loadProblem, loadPySolutions } from '../problems/index.js';
 import { rankedProblemIds } from '../problems/collections/index.js';
+import { starterCode } from '../judge/engine/templates.js';
 
 const cli = fileURLToPath(new URL('../backend/src/server.js', import.meta.url));
 const data = await mkdtemp(join(tmpdir(), 'lc100-judge-test-'));
@@ -145,15 +146,15 @@ func main() {
     const custom = await runCustom({ problem, code, lang, mode: 'core', input: '[[3,9,3]]' });
     assert.equal(custom.output, '9', lang + ': ' + JSON.stringify(custom));
   }
-  // 解答之前看不到驱动使用的包。两次提交仅相差用户手写的导入行。
-  const missing = {
+  // 核心模式提供常用依赖。保留显式导入的旧答案也必须能直接运行。
+  const provided = {
     python: [
       'from collections import Counter',
-      'def singleNumber(nums):\n    return min(Counter(nums), key=Counter(nums).get)',
+      'def singleNumber(nums: List[int]):\n    return min(Counter(nums), key=Counter(nums).get)',
     ],
     cpp: [
       '#include <vector>',
-      'int singleNumber(std::vector<int>& nums) { int a = 0; for (int v : nums) a ^= v; return a; }',
+      'int singleNumber(vector<int>& nums) { int a = 0; for (int v : nums) a ^= v; return a; }',
     ],
     c: [
       '#include <stdlib.h>',
@@ -163,6 +164,41 @@ func main() {
       'import java.util.HashMap;',
       'class Solution { int singleNumber(int[] a) { HashMap<Integer,Integer> m = new HashMap<>(); int n = 0; for (int v:a) n ^= v; return n; } }',
     ],
+  };
+  for (const [lang, [header, body]] of Object.entries(provided)) {
+    const job = { problem, mode: 'core', lang, code: body };
+    const custom = await runCustom({ ...job, input: '[[3,9,3]]' });
+    assert.equal(custom.output, '9', lang + ': ' + JSON.stringify(custom));
+    for (const code of [body, header + '\n' + body]) {
+      const result = await judge({ ...job, code });
+      assert.equal(result.status, 'pass', lang + ': ' + JSON.stringify(result));
+    }
+  }
+  const islands = await loadProblem(200);
+  const dfs = islands.solutions.core.cpp.slice(islands.solutions.core.cpp.indexOf('int numIslands('));
+  const islandJob = { problem: islands, mode: 'core', lang: 'cpp', code: dfs };
+  assert.equal((await judge(islandJob)).status, 'pass');
+  assert.equal((await runCustom({ ...islandJob, input: JSON.stringify(islands.tests[0].args) })).output, '1');
+
+  // ACM 只使用考生提交的代码，移除模板中的导入必须真实报错。
+  for (const [lang, code] of Object.entries({
+    python: 'print(Counter([1]))',
+    cpp: 'int main() { vector<int> a; }',
+    c: 'int main(void) { return atoi("0"); }',
+    java: 'public class Main { public static void main(String[] a) { new HashMap<>(); } }',
+  })) {
+    const result = await runCustom({ problem, lang, mode: 'acm', code, input: '1\n1\n' });
+    assert.ok(result.error, lang + ' ACM 意外提供了核心模式依赖');
+    assert.equal(result.errorLine, 1, JSON.stringify(result));
+  }
+  for (const lang of Object.keys(solutions)) {
+    const code = starterCode(problem, 'acm', lang);
+    const result = await runCustom({ problem, lang, mode: 'acm', code, input: '' });
+    assert.equal(result.error, undefined, lang + ' ACM 空模板 ' + JSON.stringify(result));
+    assert.equal(result.output, '');
+  }
+
+  const missing = {
     go: [
       'import "fmt"',
       'func singleNumber(nums []int) int { _ = fmt.Sprint(nums); a := 0; for _, v := range nums { a ^= v }; return a }',
@@ -189,7 +225,7 @@ func main() {
     const job = { problem, mode: 'core', lang };
     const failed = await judge({ ...job, code: '\n' + body });
     assert.ok(['fail', 'compileError'].includes(failed.status), lang + ': ' + JSON.stringify(failed));
-    assert.equal(failed.errorLine, lang === 'python' ? 3 : 2, lang + ': ' + JSON.stringify(failed));
+    assert.equal(failed.errorLine, 2, lang + ': ' + JSON.stringify(failed));
     const custom = await runCustom({ ...job, input: '[[3,9,3]]', code: '\n' + body });
     assert.equal(custom.errorLine, failed.errorLine, lang + ': ' + JSON.stringify(custom));
     const ok = await judge({ ...job, code: header + '\n' + body });
@@ -266,6 +302,8 @@ func main() {
   }
   const invalidCore = {
     c: 'int singleNumber(int* nums, int n) {\n return missing;\n}',
+    cpp: 'int singleNumber(vector<int>& nums) {\n return missing;\n}',
+    python: 'def singleNumber(nums):\n    return missing',
     java: 'class Solution {\n int singleNumber(int[] nums) { return missing; }\n}',
     go: 'func singleNumber(nums []int) int {\n return missing\n}',
     rust: 'impl Solution { pub fn single_number(nums: Vec<i32>) -> i32 {\n missing\n} }',
@@ -274,9 +312,10 @@ func main() {
     invalidCore.swift = 'class Solution { func singleNumber(_ nums: [Int]) -> Int {\n return missing\n} }';
   for (const [lang, code] of Object.entries(invalidCore)) {
     const invalid = await judge({ problem, code, lang, mode: 'core' });
-    assert.equal(invalid.status, 'compileError', lang);
+    assert.equal(invalid.status, lang === 'python' ? 'fail' : 'compileError', lang);
     assert.equal(invalid.errorLine, 2, JSON.stringify(invalid));
-    assert.ok(!invalid.error.includes('\uFFFD'), '编译诊断编码异常 ' + lang);
+    const message = invalid.error ?? invalid.cases[0].error;
+    assert.ok(message && !message.includes('\uFFFD'), '诊断编码异常 ' + lang);
   }
   const stack = await loadProblem(155);
   for (const [task, mode] of [

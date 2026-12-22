@@ -41,13 +41,9 @@ export function checkTemplateSyntax(p, fail) {
     );
     if (r.status !== 0) fail(p, `模板 templates.${mode}.python 语法错误: ${(r.stderr || '').slice(0, 300)}`);
     if (hasGxx) {
-      // core 模板需拼上判题 preamble 才有 ListNode/TreeNode 等定义；ACM 模板是完整程序
-      // 只有测试夹具补齐签名依赖，实际判题不添加任何头文件。
+      // 和实际判题共用依赖环境，避免校验脚本替模板补齐缺失的头文件。
       const code = starterCode(p, mode, 'cpp');
-      const source =
-        mode === 'core'
-          ? cppCoreSource(p, '#include <vector>\n#include <string>\nusing namespace std;\n' + code)
-          : code;
+      const source = mode === 'core' ? cppCoreSource(p, code) : code;
       const syntaxError = cppSyntaxCheck(source);
       if (syntaxError) fail(p, `模板 templates.${mode}.cpp 语法错误: ${syntaxError}`);
     }

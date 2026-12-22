@@ -14,14 +14,7 @@ for (const lang of langs.length ? langs : ['c', 'java', 'go', 'rust', 'swift']) 
   let total = 0;
   for (const id of ids) {
     const problem = await loadProblem(id);
-    // 仅为签名中用到的类型模拟手动导入，判题器不应注入这些依赖。
-    const template = starterCode(problem, 'core', lang);
-    const imports = {
-      c: /\bbool\b/.test(template) ? '#include <stdbool.h>\n' : '',
-      java: template.includes('List<') ? 'import java.util.List;\n' : '',
-      rust: template.includes('Rc<') ? 'use std::{rc::Rc, cell::RefCell};\n' : '',
-    };
-    const code = (imports[lang] || '') + template;
+    const code = starterCode(problem, 'core', lang);
     const { source, inputs, parse } = await nativeJob(lang, problem, code);
     assert.ok(validSubmission({ lang, source, inputs }), lang + ' #' + id);
     const batch = await judgeLocally({ lang, source, inputs }, AbortSignal.timeout(120000));

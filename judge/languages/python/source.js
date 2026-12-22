@@ -20,8 +20,24 @@ def __format_error(e):
     return (__etype + ': ' + str(e), __etype, __eline)
 `;
 
+// 在独立的用户命名空间中提供常用工具。保持源码和行号不变，ACM 不调用。
+const PY_CORE_SCOPE = `
+def __core_scope():
+    import array, bisect, collections, functools, heapq, itertools, math, re, typing
+    from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+    from collections import Counter, defaultdict, deque, OrderedDict
+    from functools import cmp_to_key, lru_cache, reduce
+    from heapq import heapify, heappop, heappush, heappushpop, heapreplace, nlargest, nsmallest
+    from itertools import accumulate, chain, combinations, permutations, product
+    from math import ceil, floor, gcd, inf, sqrt
+    from typing import Any, Callable, Deque, Dict, Iterable, List, Optional, Set, Tuple, Union
+    cache = getattr(functools, 'cache', lru_cache(None))
+    return locals()
+`;
+
 const PY_CORE_HARNESS =
   PY_ERROR_HELPER +
+  PY_CORE_SCOPE +
   PY_PREAMBLE +
   `
 import json, time
@@ -33,7 +49,7 @@ try:
 except SyntaxError as e:
     __out = json.dumps({'compileError': '语法错误: ' + str(e), 'errorLine': e.lineno})
 else:
-    __ns = {}
+    __ns = __core_scope()
     try:
         exec(__code_obj, __ns)
     except Exception as e:
@@ -74,6 +90,7 @@ __out
 
 const PY_DESIGN_HARNESS =
   PY_ERROR_HELPER +
+  PY_CORE_SCOPE +
   `
 import json, time
 __cases = json.loads(__tests_json)
@@ -82,7 +99,7 @@ try:
 except SyntaxError as e:
     __out = json.dumps({'compileError': '语法错误: ' + str(e), 'errorLine': e.lineno})
 else:
-    __ns = {}
+    __ns = __core_scope()
     try:
         exec(__code_obj, __ns)
     except Exception as e:
@@ -183,6 +200,7 @@ function pyServerSource({ mode, code, fname, argSpecJson, contractJson, resultKi
 
 export {
   PY_ERROR_HELPER,
+  PY_CORE_SCOPE,
   PY_CORE_HARNESS,
   PY_DESIGN_HARNESS,
   PY_ACM_HARNESS,

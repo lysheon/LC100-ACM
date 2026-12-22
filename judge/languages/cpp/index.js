@@ -12,7 +12,7 @@ export const CPP_SENTINEL = '@@JUDGE@@';
 
 // ---------- C++ 运行期 preamble：结构体 / 构造器 / 序列化器 ----------
 
-const CPP_DRIVER = `#include <iostream>
+const CPP_CORE_HEADERS = `#include <iostream>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -24,7 +24,31 @@ const CPP_DRIVER = `#include <iostream>
 #include <type_traits>
 #include <unordered_set>
 #include <cstdio>
+#include <algorithm>
+#include <array>
+#include <bitset>
+#include <cctype>
+#include <climits>
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <iomanip>
+#include <iterator>
+#include <limits>
+#include <list>
+#include <map>
+#include <memory>
+#include <numeric>
+#include <set>
+#include <stack>
+#include <tuple>
+#include <unordered_map>
+using namespace std;
+`;
 
+const CPP_DRIVER = `
 class __JudgeError : public std::runtime_error {
  public:
   explicit __JudgeError(const std::string& msg) : std::runtime_error(msg) {}
@@ -581,13 +605,20 @@ function cppDesignMain(problem) {
   return 'int main() {\n' + cases.join('\n') + '\nreturn 0;\n}\n';
 }
 
-// 仅将节点声明放在解答之前，判题器的头文件对解答不可见。
+// 核心代码提供常用标准库与节点。ACM 按编辑器里的完整源码编译。
 // 用户代码前加 #line 1 "solution"，编译报错的行号即编辑器行号。
 export function cppCoreSource(problem, code) {
   code = bindCodec(problem, 'cpp', code);
   const main = problem.design ? cppDesignMain(problem) : cppCoreMain(problem);
   return (
-    CPP_NODES + '\n#line 1 "solution"\n' + code + '\n#line 1 "judge_main"\n' + CPP_DRIVER + CPP_HELPERS + main
+    CPP_CORE_HEADERS +
+    CPP_NODES +
+    '\n#line 1 "solution"\n' +
+    code +
+    '\n#line 1 "judge_main"\n' +
+    CPP_DRIVER +
+    CPP_HELPERS +
+    main
   );
 }
 

@@ -32,7 +32,7 @@ npm run validate -- 103
 2. 普通题设置 `functionName`。在 `templates/solution.js` 中用 JSDoc 写清参数和返回类型，保留 Python 和 C++ 模板。其他语言按签名和参数类型生成。链表、二叉树和原地修改还需设置对应的 `argSpec`、`resultKind` 或 `judgeContract`。新设计类题额外检查 [签名定义](../judge/engine/signature.js)、[模板生成](../judge/engine/templates.js) 和各语言的调用方式。
 3. 在 `cases.json` 中，普通题的 `core` 每项含 `args` 与 `expected`。设计题使用等长的 `ops`、`params` 和 `expected`，先执行构造函数。每个 `acm` 用例都有字符串 `input` 和 `output`。第一组用例用于页面自测样例，要与题面一致。
 4. ACM 默认忽略行尾水平空白与最后一个换行。中间的行和额外空行仍需匹配。仅当题意需要时才配置 `numericTolerance`。例如第 4 题设为 0，允许 `2` 和 `2.0` 两种等值写法。
-5. 为 Python、JavaScript、C++ 提供两种模式的可执行参考答案。起始模板不预填导入，完整答案自行引入依赖。JS 的 ACM 答案从 Node.js 标准输入读取。
+5. 为 Python、JavaScript、C++ 提供两种模式的可执行参考答案。遵循[起始代码与标准库](../README.md#起始代码与标准库)的统一配置，避免按解法添加特定依赖。ACM 参考答案须包含完整导入和读写逻辑，JS 从 Node.js 标准输入读取。
 6. 为内置题提供至少两种 Python 解法和三篇对应的高赞链接。普通自建题如果没有力扣原文，可让 `references.json` 保留对应的 `slug`、日期 `updated` 和空的 `articles` 数组。没有链接时页面会隐藏排名卡片。
 7. 在 [题单定义](../problems/collections/index.js) 管理归属。Hot100 对应固定的 100 道题。只进 CodeTop 的题登记到 `codeTopExtraIds` 并补齐排名快照。未登记的自建题进入「本地题目」分组。调整题单规模时，同步核对 `tests/test-practice.mjs`、`tests/browser/practice.mjs` 的题数和进度断言。
 8. 运行 `npm run generate`、`npm run check` 和 `npm run validate -- 题号`。改动语言适配或通用判题逻辑时再运行 [完整回归](architecture.md#写代码和运行检查)。

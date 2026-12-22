@@ -2,12 +2,18 @@ import { NATIVE_LANGS, isNodeLanguage } from '../../shared/languages.js';
 import { nativeTemplate, signature } from './signature.js';
 
 // 脚本语言直接从文件顶层执行。每道题只保存一份输入格式。
+const nodeInput = "const fs = require('node:fs');";
 const entryPoints = {
-  c: 'int main(void) {\n\n    return 0;\n}',
-  cpp: 'int main() {\n\n    return 0;\n}',
-  java: 'public class Main {\n    public static void main(String[] args) throws Exception {\n\n    }\n}',
-  go: 'package main\n\nfunc main() {\n\n}',
-  rust: 'fn main() {\n\n}',
+  c: '#include <stdio.h>\n\nint main(void) {\n\n    return 0;\n}',
+  cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n\n    return 0;\n}',
+  java: 'import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n\n    }\n}',
+  python: 'import sys',
+  javascript: nodeInput,
+  typescript: nodeInput,
+  // Go 不允许未使用的导入。只建立标准流，不读取数据或输出答案。
+  go: 'package main\n\nimport (\n\t"bufio"\n\t"os"\n)\n\nvar in = bufio.NewReader(os.Stdin)\nvar out = bufio.NewWriter(os.Stdout)\n\nfunc main() {\n\tdefer out.Flush()\n\n}',
+  rust: 'use std::io::{self, Read};\n\nfn main() {\n\n}',
+  swift: 'import Foundation',
 };
 
 function acmTemplate(problem, lang) {
@@ -102,7 +108,12 @@ function tsCoreTemplate(problem) {
 export function starterCode(problem, mode, lang) {
   if (mode === 'acm') return acmTemplate(problem, lang);
   if (lang === 'typescript') return tsCoreTemplate(problem);
-  return problem.templates.core[lang] ?? (NATIVE_LANGS.has(lang) ? nativeTemplate(problem, lang) : '');
+  const code = problem.templates.core[lang] ?? (NATIVE_LANGS.has(lang) ? nativeTemplate(problem, lang) : '');
+  if (lang === 'rust' && code.includes('Rc<RefCell<')) {
+    return 'use std::cell::RefCell;\nuse std::rc::Rc;\n\n' + code;
+  }
+  if (lang === 'swift') return 'import Foundation\n\n' + code;
+  return code;
 }
 
 // 草稿键单独区分新旧读入方式，刷题统计、自测输入仍共用 acm 模式。

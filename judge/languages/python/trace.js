@@ -1,8 +1,9 @@
 import { PY_PREAMBLE } from './nodes.js';
-import { PY_ERROR_HELPER } from './source.js';
+import { PY_CORE_SCOPE, PY_ERROR_HELPER } from './source.js';
 
 const PY_DEBUG_HARNESS =
   PY_ERROR_HELPER +
+  PY_CORE_SCOPE +
   PY_PREAMBLE +
   `
 import json, sys, io, types
@@ -109,7 +110,7 @@ else:
             sys.settrace(__tracer)
             exec(__code_obj, {})
         else:
-            __ns = {}
+            __ns = __core_scope()
             exec(__code_obj, __ns)
             __fn = __ns.get(__fname)
             if not callable(__fn):

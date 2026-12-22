@@ -16,7 +16,7 @@ import { loadEditorial } from '../problems/index.js';
 import { escapeHtml } from '../frontend/src/utils/markdown.js';
 import { applyAction } from '../shared/records/account-actions.js';
 import { starterCode, editorDraft, NODE_DRAFT } from '../judge/engine/templates.js';
-import { LANG_LABEL, NATIVE_LANGS, TS_CONSOLE } from '../shared/languages.js';
+import { LANG_LABEL, NATIVE_LANGS, TS_NODE } from '../shared/languages.js';
 import { nativeJob } from '../judge/engine/native.js';
 import { snake } from '../judge/engine/signature.js';
 import { validSubmission } from '../judge/runners/local.js';
@@ -106,6 +106,13 @@ store.bindRecordStorage({
 });
 const old = store.exportAll();
 const sample = await loadProblem(1);
+for (const lang of Object.keys(LANG_LABEL)) {
+  for (const mode of ['core', 'acm']) {
+    for (const saved of ['old draft', ''])
+      assert.equal(editorDraft(sample, mode, lang, () => saved).code, saved);
+    assert.equal(editorDraft(sample, mode, lang, () => null).code, starterCode(sample, mode, lang));
+  }
+}
 for (const lang of ['javascript', 'typescript']) {
   const read = () => editorDraft(sample, 'acm', lang, store.getDraft);
   assert.equal(read().target, NODE_DRAFT);
@@ -207,7 +214,18 @@ for (const id of [4, 295]) {
   assert.ok(!compareAcmOutput(expected, alternate + '\n\n', numericTolerance));
 }
 
-const scripts = [TS_CONSOLE];
+const scripts = [TS_NODE];
+const acmHeaders = {
+  c: '#include <stdio.h>',
+  cpp: '#include <iostream>\nusing namespace std;',
+  java: 'import java.io.*;\nimport java.util.*;',
+  go: 'package main\n\nimport (\n\t"bufio"\n\t"os"\n)',
+  python: 'import sys',
+  javascript: "const fs = require('node:fs');",
+  typescript: "const fs = require('node:fs');",
+  rust: 'use std::io::{self, Read};',
+  swift: 'import Foundation',
+};
 const articles = new Set();
 let hasOfficialSolution = false;
 for (const id of rankedProblemIds) {
@@ -267,21 +285,29 @@ for (const id of rankedProblemIds) {
     const core = starterCode(p, 'core', lang);
     const acm = starterCode(p, 'acm', lang);
     assert.ok(core?.trim() && acm?.trim() && core !== acm, `${lang} #${id} 缺少独立的双模式模板`);
-    assert.doesNotMatch(
-      core + '\n' + acm,
-      /^\s*(?:#\s*include|using\s+namespace|import\b|from\s+\w+\s+import|use\s+std|.*\brequire\s*\()/m,
-      `${lang} #${id}`,
-    );
+    const entry = acm.split('\n').slice(2).join('\n');
+    assert.ok(entry.startsWith(acmHeaders[lang] + '\n'), lang + ' ACM 依赖 #' + id);
+    if (lang === 'swift') {
+      assert.ok(core.startsWith('import Foundation\n'));
+    } else if (lang === 'rust' && core.includes('Rc<RefCell<')) {
+      assert.ok(core.startsWith('use std::cell::RefCell;\nuse std::rc::Rc;\n'));
+    } else {
+      assert.doesNotMatch(
+        core,
+        /^\s*(?:#\s*include|using\s+namespace|import\b|from\s+\w+\s+import|use\s+std|.*\brequire\s*\()/m,
+        `${lang} #${id}`,
+      );
+    }
     assert.ok(
       p.templates.acm.inputFormat &&
         acm.startsWith((lang === 'python' ? '#' : '//') + ' 输入格式：' + p.templates.acm.inputFormat),
     );
     assert.doesNotMatch(
-      acm.split('\n').slice(1).join('\n'),
-      /\b(?:input|stdin|cin|cout|Scanner|readLine|scanf|print|console|tokens|BufferedReader)\b/,
+      entry,
+      /\b(?:input|stdin|cin|cout|Scanner|readLine|scanf|print|console|tokens|BufferedReader|readFileSync|Fscan)\b/,
     );
     if (['python', 'javascript', 'typescript', 'swift'].includes(lang))
-      assert.equal(acm.trim().split('\n').length, 1);
+      assert.equal(entry.trim(), acmHeaders[lang]);
     if (NATIVE_LANGS.has(lang) && lang !== 'cpp') {
       const { source, inputs } = await nativeJob(lang, p, core);
       assert.ok(
@@ -297,7 +323,7 @@ for (const id of rankedProblemIds) {
   assert.ok(core && acm);
   scripts.push(
     `function core${id}() {\n${core}\nreturn ${p.codec ? 'Codec' : p.className || p.functionName};\n}`,
-    acm,
+    `function acm${id}() {\n${acm}\n}`,
   );
 }
 assert.equal(articles.size, rankedProblemIds.size * 3);
