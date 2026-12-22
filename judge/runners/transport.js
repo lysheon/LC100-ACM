@@ -1,4 +1,5 @@
 import { isNodeLanguage } from '../../shared/languages.js';
+import { cppDiagnostics } from '../languages/cpp/diagnostics.js';
 
 // ---------- 编译判题 ----------
 const remoteRequested = () => new URLSearchParams(globalThis.location?.search).get('judge') === 'remote';
@@ -66,8 +67,7 @@ async function compileAndRun(lang, source, inputs, onStatus) {
     const diagnostic = String(batch.compileError).trim();
     const lines = diagnostic.split('\n');
     const line = diagnostic.match(linePatterns[lang])?.[1];
-    const diagnostics =
-      lang === 'cpp' ? lines.filter(text => /solution:\d+|main\.cpp:\d+|error/.test(text)) : lines;
+    const diagnostics = lang === 'cpp' ? cppDiagnostics(lines) : lines;
     return {
       compileError: (diagnostics.length ? diagnostics : lines).slice(0, 10).join('\n'),
       errorLine: Number(line) || null,

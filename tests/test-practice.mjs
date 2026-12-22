@@ -7,6 +7,7 @@ import { rankings, updated } from '../problems/rankings/codetop.js';
 import { codeTopRows, groupProblems, problemNavigation } from '../frontend/src/pages/home/problem-list.js';
 import { problemMatcher } from '../frontend/src/pages/home/problem-search.js';
 import { caseInput, problemSample } from '../judge/engine/index.js';
+import { cppDiagnostics } from '../judge/languages/cpp/diagnostics.js';
 import { compareAcmOutput } from '../judge/comparators/index.js';
 import { MAX_HISTORY, submissionCount, submissionHistory } from '../shared/records/learning.js';
 import { isReviewComplete, isReviewDue, recordReview } from '../shared/records/review.js';
@@ -164,6 +165,25 @@ assert.equal(store.getProblemSummary(1), '');
 assert.throws(() => applyAction('saveProblemSummary', [1, {}]));
 assert.throws(() => applyAction('saveProblemSummary', [0, 'test']));
 store.importAll(current, { mode: 'replace' });
+
+// LC 200 的签名用到两次 vector。GCC 在不同平台使用直引号或弯引号。
+const cppError = 'solution:4:16: error: ‘vector’ was not declared in this scope';
+const suggestions = cppDiagnostics([
+  cppError,
+  'solution:4:16: note: suggested alternatives:',
+  '                 from solution:1:',
+  '/usr/include/c++/bits/stl_vector.h:423:9: note:   ‘std::vector’',
+  '/usr/include/c++/vector:87:13: note:   ‘std::pmr::vector’',
+  "bits/stl_vector.h:460:11: note:   'std::vector'",
+  "bits/stringfwd.h:77:33: note:   'std::string' {aka 'std::basic_string<char>'}",
+]);
+assert.equal(suggestions.length, 2);
+assert.match(suggestions[0], /std::vector、std::string.+using namespace std;/);
+assert.equal(suggestions[1], cppError);
+const headerNote = "solution:3:1: note: 'std::function' is defined in header '<functional>'";
+assert.match(cppDiagnostics([headerNote])[0], /std::function.+#include <functional>/);
+const typo = "solution:8:9: error: 'island' was not declared in this scope";
+assert.deepEqual(cppDiagnostics([typo]), [typo]);
 
 // 末行可以不换行，但不能合并行或多印空行。
 assert.ok(compareAcmOutput('4\n', '4'));
