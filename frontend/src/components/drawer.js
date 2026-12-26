@@ -6,7 +6,7 @@ import { loadProblem } from '../../../problems/index.js';
 import { loadSolutionGuide } from './solution-guide.js';
 import { md } from '../utils/markdown.js';
 import {
-  exportAll,
+  exportBackup,
   importAll,
   flushDrafts,
   syncRecords,
@@ -227,7 +227,8 @@ export function openDataBackupDrawer() {
       <div style="display:flex;flex-direction:column;gap:14px;margin-top:18px">
         <div class="card" style="padding:16px">
           <div class="card-title">导出备份</div>
-          <div class="card-subtitle" style="margin-bottom:12px">下载当前全部进度、总结、错题与草稿</div>
+          <div class="card-subtitle">下载当前进度、提交历史、总结、错题与草稿</div>
+          <label style="display:block;margin:12px 0"><input type="checkbox" id="drawer-include-code" checked> 包含历史代码</label>
           <button type="button" class="btn primary" id="drawer-export-btn">导出 JSON 备份</button>
         </div>
         <div class="card" style="padding:16px">
@@ -253,11 +254,14 @@ export function openDataBackupDrawer() {
         tip.textContent = msg;
       };
 
-      panel.querySelector('#drawer-export-btn').addEventListener('click', () => {
+      panel.querySelector('#drawer-export-btn').addEventListener('click', async event => {
+        const button = event.currentTarget;
+        button.disabled = true;
         try {
           const saved = flushDrafts();
           if (!saved.ok) throw saved.error;
-          const blob = new Blob([JSON.stringify(exportAll(), null, 2)], { type: 'application/json' });
+          const data = await exportBackup(panel.querySelector('#drawer-include-code').checked);
+          const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
           a.download = `lc100-acm-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -266,6 +270,8 @@ export function openDataBackupDrawer() {
           showTip('已导出备份文件。');
         } catch (err) {
           showTip(`导出失败：${err?.message || '无法读取本地数据'}`, true);
+        } finally {
+          button.disabled = false;
         }
       });
 

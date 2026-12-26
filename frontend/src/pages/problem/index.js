@@ -154,6 +154,7 @@ export function renderProblem(container, problem) {
       return;
     }
     session.editor = createdEditor;
+    workspace.history.openFromLink();
     if (!workspace.mobile.mobileMedia.matches || state.mobileTab === 'code') session.editor.layout?.();
   });
 
@@ -163,6 +164,7 @@ export function renderProblem(container, problem) {
     workspace.draft.invalidateAsync();
 
     workspace.description.dispose();
+    workspace.history.dispose();
     workspace.draft.flushDraft();
 
     workspace.navigation.dispose();

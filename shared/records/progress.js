@@ -1,5 +1,5 @@
 import {
-  MAX_HISTORY,
+  appendHistory,
   applyLearningAttempt,
   applySampleRun,
   clearLearningMistake,
@@ -11,7 +11,8 @@ import {
 } from './learning.js';
 import { recordReview, scheduleFirstReview } from './review.js';
 import { PROGRESS_KEY, MISTAKES_KEY, LEARNING_KEY } from './keys.js';
-import { readJson, writeJson, transact, serialize } from './storage.js';
+import { readJson, readRaw, writeJson, transact, serialize } from './storage.js';
+import { submissionKey, submissionMeta, submissionDetail } from './submissions.js';
 import { invalidPreference } from './preferences.js';
 
 export function getProgress() {
@@ -72,8 +73,10 @@ export function recordLearningAttempt(
   problemId,
   mode,
   outcome,
-  { assisted = false, at = Date.now(), lang } = {},
+  { assisted = false, at = Date.now(), lang, submission } = {},
 ) {
+  const meta = submission && submissionMeta(submission, { lang, mode, outcome });
+  const detail = meta && submissionDetail(submission, meta);
   const progress = getProgress();
   const p = (progress[problemId] = progress[problemId] || {});
   const m = (p[mode] = p[mode] || { solved: false, attempts: 0 });
@@ -83,7 +86,15 @@ export function recordLearningAttempt(
   let mistakes = getMistakes();
   const current = getLearningState();
   const assistMap = collectAssistMap(current);
-  let learning = applyLearningAttempt(current, { problemId, mode, outcome, assisted, at, lang });
+  let learning = applyLearningAttempt(current, {
+    problemId,
+    mode,
+    outcome,
+    assisted,
+    at,
+    lang,
+    submission: meta,
+  });
   if (outcome === 'fail') {
     const existing = mistakes[problemId];
     mistakes[problemId] = existing
@@ -97,11 +108,20 @@ export function recordLearningAttempt(
     learning.problems[String(problemId)].review ||= scheduleFirstReview(at);
   }
   attachAssistMap(learning, assistMap);
-  return transact([
+  const changes = [
     [PROGRESS_KEY, serialize(progress)],
     [MISTAKES_KEY, serialize(mistakes)],
     [LEARNING_KEY, serialize(learning)],
-  ]);
+  ];
+  if (meta) {
+    const key = submissionKey(problemId, meta.id);
+    if (readRaw(key).value !== null) throw new Error('提交已存在');
+    changes.push([key, serialize(detail)]);
+  }
+  const removed = current.problems[problemId]?.history[0]?.submission;
+  if (removed && learning.problems[problemId].history[0]?.submission?.id !== removed.id)
+    changes.push([submissionKey(problemId, removed.id), null]);
+  return transact(changes);
 }
 
 export function recordSampleRun(problemId, mode, { at = Date.now(), lang } = {}) {
@@ -181,8 +201,7 @@ export function recordProblemReview(problemId, passed, at = Date.now()) {
   const problem = learning.problems[String(problemId)];
   if (!problem) return { ok: false, error: new Error('没有该题的学习记录') };
   problem.review = recordReview(problem.review, Boolean(passed), at);
-  problem.history.push({ at, type: 'review', outcome: passed ? 'pass' : 'fail' });
-  problem.history = problem.history.slice(-MAX_HISTORY);
+  appendHistory(problem, { at, type: 'review', outcome: passed ? 'pass' : 'fail' });
   learning.revision += 1;
   return writeJson(LEARNING_KEY, learning);
 }

@@ -55,7 +55,19 @@ try {
   const otherLogin = await request('login', first);
   const aId = a.body.user.id;
   const op = (name, ...args) => ({ id: randomUUID(), name, args });
-  const attempt = op('recordLearningAttempt', 1, 'core', 'pass', { at: 1000, lang: 'javascript' });
+  const submission = {
+    id: randomUUID(),
+    code: 'const submitted = 7;',
+    status: 'pass',
+    passed: 4,
+    total: 4,
+    timeMs: 0,
+  };
+  const attempt = op('recordLearningAttempt', 1, 'core', 'pass', {
+    at: 1000,
+    lang: 'javascript',
+    submission,
+  });
   const job = {
     account: aId,
     revision: 0,
@@ -152,6 +164,25 @@ try {
   assert.equal(progress[4].core.attempts, 2);
   const history = JSON.parse(readA.entries.hot100_learning_v2).problems['1'].history;
   assert.equal(history.length, 2);
+  const meta = history.find(item => item.submission)?.submission;
+  assert.equal(meta.id, submission.id);
+  assert.equal(meta.timeMs, 0);
+  assert.ok(!JSON.stringify(readA.entries).includes('const submitted'), '账号同步不应下载所有历史代码');
+  const detailPath = (account, problem = 1) =>
+    'submission?account=' + account + '&problem=' + problem + '&id=' + submission.id;
+  assert.equal((await request(detailPath(aId))).status, 401);
+  assert.equal((await request(detailPath(aId), undefined, b.cookie)).status, 409);
+  assert.equal((await request(detailPath(b.body.user.id), undefined, b.cookie)).status, 404);
+  assert.equal((await request(detailPath(aId, 2), undefined, a.cookie)).status, 404);
+  assert.equal((await request(detailPath(aId) + 'broken', undefined, a.cookie)).status, 400);
+  assert.deepEqual((await request(detailPath(aId), undefined, otherLogin.cookie)).body, {
+    code: submission.code,
+  });
+  const backupPath = 'backup?account=' + aId;
+  assert.equal((await request(backupPath, undefined, b.cookie)).status, 409);
+  const full = (await request(backupPath, undefined, a.cookie)).body;
+  assert.deepEqual(Object.values(full.data.submissions), [{ code: submission.code }]);
+  assert.equal((await request(backupPath + '&code=0', undefined, a.cookie)).body.data.submissions, undefined);
   assert.ok(history.some(item => item.lang === 'cpp' && item.outcome === 'fail'));
   assert.ok(Object.values(readA.entries).includes('answer A'));
   assert.ok(Object.hasOwn(JSON.parse(readA.entries.hot100_mistakes_v1), '1'));
@@ -174,12 +205,23 @@ try {
   await exited;
   await start(port);
   assert.deepEqual((await request('session', undefined, a.cookie)).body, readA);
+  assert.equal((await request(detailPath(aId), undefined, a.cookie)).body.code, submission.code);
+  const restored = await request('register', {
+    username: '从备份恢复',
+    password: randomUUID(),
+    backup: full,
+  });
+  assert.equal(restored.status, 200);
+  assert.equal(
+    (await request(detailPath(restored.body.user.id), undefined, restored.cookie)).body.code,
+    submission.code,
+  );
   assert.equal((await request('logout', { account: aId }, a.cookie)).status, 200);
   assert.equal((await request('session', undefined, a.cookie)).body.user, null);
   assert.equal((await request('sync', job, a.cookie)).status, 401);
   const again = await request('login', first);
   assert.deepEqual((await request('session', undefined, again.cookie)).body.entries, readA.entries);
-  console.log('通过游客迁移、总结跨设备同步、账号隔离、并发与重试、退出登录和重启持久化校验');
+  console.log('通过游客迁移、提交历史与代码隔离、备份、总结跨设备同步、并发与重试、退出登录和重启持久化校验');
 } finally {
   if (server) {
     server.kill();

@@ -81,7 +81,7 @@ export function renderMarkup(container, problem, state) {
               <div class="console-tabs" id="console-tabs" role="tablist" aria-label="运行控制台">
                 <button type="button" role="tab" id="console-tab-result" data-console-tab="result" aria-controls="console-pane-result" class="active" aria-selected="true">执行结果</button>
                 <button type="button" role="tab" id="console-tab-input" data-console-tab="input" aria-controls="console-pane-input" aria-selected="false">自测输入</button>
-                <button type="button" role="tab" id="console-tab-history" data-console-tab="history" aria-controls="console-pane-history" aria-selected="false">提交记录</button>
+                <button type="button" role="tab" id="console-tab-history" data-console-tab="history" aria-controls="console-pane-history" aria-selected="false">提交历史</button>
                 <button type="button" role="tab" id="console-tab-debug" data-console-tab="debug" aria-controls="console-pane-debug" aria-selected="false">调试器</button>
               </div>
               <div class="console-actions">

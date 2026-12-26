@@ -1,6 +1,7 @@
-import { NODE_DRAFT } from '../../../../judge/engine/templates.js';
+import { NODE_DRAFT, starterCode } from '../../../../judge/engine/templates.js';
+import { isNodeLanguage } from '../../../../shared/languages.js';
 import { confirmDialog } from '../../components/confirm.js';
-import { clearDraft, setLangPref } from '../../services/account.js';
+import { clearDraft, getDraft, setLangPref } from '../../services/account.js';
 import { referenceLang } from './state.js';
 
 export function mountControls(workspace) {
@@ -16,15 +17,49 @@ export function mountControls(workspace) {
     $('#lang-seg').value = state.lang;
   }
 
-  function switchTarget() {
+  function switchTarget(draft = null) {
     workspace.draft.invalidateAsync();
     state.solMode = state.mode;
     state.solLang = referenceLang(state.lang);
     syncSelectors();
-    if (session.editor) workspace.draft.loadEditorDraft(workspace.draft.initialCode());
+    if (session.editor) workspace.draft.loadEditorDraft(workspace.draft.initialCode(false, draft));
     workspace.debug.updateHint();
     workspace.customTest.syncCustomTest();
     workspace.description.renderPanel();
+  }
+
+  function submissionDraft({ lang, mode, submission }) {
+    const node = mode === 'acm' && isNodeLanguage(lang);
+    const target = node && !submission.legacyInput ? NODE_DRAFT : mode;
+    const current = state.lang === lang && session.draftTarget === target;
+    const code = current
+      ? session.editor.getValue()
+      : (getDraft(problem.id, target, lang) ??
+        (submission.legacyInput ? '' : starterCode(problem, mode, lang)));
+    return { target, code, current };
+  }
+
+  function restoreSubmission(entry, code) {
+    if (session.disposed || !session.editor || state.running) return false;
+    if (!workspace.draft.flushDraft()) return false;
+    const draft = submissionDraft(entry);
+    if (!draft.current) {
+      workspace.customTest.flushCustomInput();
+      state.mode = entry.mode;
+      state.lang = entry.lang;
+      reportStorage(setLangPref(state.lang), '保存语言偏好');
+      try {
+        sessionStorage.setItem(modeKey, state.mode);
+      } catch {}
+      switchTarget(draft);
+    } else {
+      workspace.draft.invalidateAsync();
+    }
+    session.editor.replaceCode(code);
+    if (!workspace.draft.stageCurrentDraft() || !workspace.draft.flushDraft()) return false;
+    workspace.mobile.showMobileTab('code');
+    requestAnimationFrame(() => session.editor?.focus());
+    return true;
   }
 
   // ---------- 事件绑定 ----------
@@ -83,5 +118,5 @@ export function mountControls(workspace) {
   });
   runBtn.addEventListener('click', workspace.submission.run);
 
-  return { syncSelectors };
+  return { syncSelectors, submissionDraft, restoreSubmission };
 }

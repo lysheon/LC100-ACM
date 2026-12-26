@@ -1,34 +1,49 @@
-import { LANG_LABEL } from '../../../../shared/languages.js';
-import { getLearningState } from '../../services/account.js';
-import { relativeTime } from './format.js';
+import { submissionHistory } from '../../../../shared/records/learning.js';
+import { getLearningState, refreshRecords, user } from '../../services/account.js';
+import { mountSubmissionList } from '../../components/submission-list.js';
+import { openSubmission } from './submission-detail.js';
 
 export function mountHistory(workspace) {
-  const { problem, $ } = workspace;
-  function renderProblemHistory() {
-    const host = $('#console-history-list');
-    const record = getLearningState().problems[String(problem.id)];
-    const list = Array.isArray(record?.history) ? [...record.history].reverse() : [];
-    if (!list.length) {
-      host.innerHTML = '<div class="console-empty">暂无本题提交或自测记录。</div>';
-      return;
-    }
-    const OUTCOME_LABEL = { pass: '通过', fail: '未通过', error: '运行错误' };
-    host.innerHTML = `<div class="console-history-list">${list
-      .slice(0, 30)
-      .map(entry => {
-        const isSample = entry.type === 'sample';
-        const badgeCls = isSample ? 'sample' : entry.outcome || 'error';
-        const badgeText = isSample ? '自测' : OUTCOME_LABEL[entry.outcome] || '错误';
-        const modeText = entry.type === 'review' ? '复习确认' : entry.mode === 'acm' ? 'ACM' : '核心代码';
-        const langText = entry.lang ? ` · ${LANG_LABEL[entry.lang] || entry.lang}` : '';
-        return `<div class="console-history-row">
-          <span class="account-outcome ${badgeCls}">${badgeText}</span>
-          <span class="console-history-meta">${modeText}${langText}</span>
-          <span class="console-history-time tabular">${relativeTime(entry.at)}</span>
-        </div>`;
-      })
-      .join('')}</div>`;
+  const { problem, state, session, $ } = workspace;
+  const list = mountSubmissionList($('#console-history-list'), { onOpen });
+  let dialog;
+  let request = 0;
+
+  function onOpen(item) {
+    dialog?.close();
+    dialog = openSubmission(workspace, item);
   }
 
-  return { renderProblemHistory };
+  function entries() {
+    const record = getLearningState().problems[problem.id];
+    return submissionHistory(record)
+      .reverse()
+      .sort((a, b) => b.at - a.at);
+  }
+
+  function renderProblemHistory() {
+    const token = ++request;
+    const current = entries();
+    list.update(current);
+    if (!user) return;
+    refreshRecords().then(ok => {
+      if (!ok || session.disposed || token !== request || state.consoleTab !== 'history') return;
+      const next = entries();
+      if (JSON.stringify(current) !== JSON.stringify(next)) list.update(next);
+    });
+  }
+
+  function openFromLink() {
+    const params = new URLSearchParams(session.routeAtMount.split('?')[1]);
+    const id = params.get('submission');
+    if (!id && !params.has('history')) return;
+    history.replaceState(null, '', '#/problem/' + problem.id);
+    session.routeAtMount = location.hash;
+    workspace.mobile.showMobileTab('result');
+    workspace.console.setConsoleTab('history');
+    const item = id && entries().find(entry => entry.submission?.id === id);
+    if (item) onOpen(item);
+  }
+
+  return { renderProblemHistory, openFromLink, dispose: () => dialog?.close() };
 }

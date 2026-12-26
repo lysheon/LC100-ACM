@@ -43,6 +43,23 @@ export async function accountHandler(dataDirectory = process.env.LC100_DATA_DIR 
         const params = new URL(req.url, 'http://localhost').searchParams;
         return json(res, 200, user ? accounts.readSession(user, params) : { user: null });
       }
+      if ((path === 'submission' || path === 'backup') && req.method === 'GET') {
+        const current = hash && accounts.sessionUser(hash);
+        if (!current) throw new HttpError(401, '请先登录');
+        const params = new URL(req.url, 'http://localhost').searchParams;
+        if (params.get('account') !== current.id) throw new HttpError(409, '账号已切换，请刷新页面');
+        let detail;
+        try {
+          if (path === 'backup')
+            return json(res, 200, accounts.backup(current.id, params.get('code') !== '0'));
+          detail = accounts.submission(current.id, Number(params.get('problem')), params.get('id'));
+        } catch (error) {
+          if (error.code) throw error;
+          throw new HttpError(400, error.message);
+        }
+        if (!detail) throw new HttpError(404, '这次提交没有保存代码');
+        return json(res, 200, detail);
+      }
       if (req.method !== 'POST') throw new HttpError(405, '请求方式无效');
       const body = await readJsonBody(
         req,

@@ -265,6 +265,21 @@ export async function createEditor(
 
   const api = {
     getValue: () => (backend ? backend.editor.getValue() : textarea.value),
+    focus: () => (backend ? backend.editor : textarea).focus(),
+    // 载入历史版本是一次可撤销的编辑，不重建当前文档。
+    replaceCode: code => {
+      if (!backend) {
+        textarea.value = code;
+        emitChange();
+        return;
+      }
+      const { editor, model } = backend;
+      editor.pushUndoStop();
+      editor.executeEdits('submission', [{ range: model.getFullModelRange(), text: code }]);
+      editor.pushUndoStop();
+      editor.setPosition({ lineNumber: 1, column: 1 });
+      editor.setScrollTop(0);
+    },
     setValue: nextValue => {
       currentValue = String(nextValue ?? '');
       if (backend) backend.editor.setValue(currentValue);

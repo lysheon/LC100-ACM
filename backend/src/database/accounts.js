@@ -1,7 +1,8 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { bindRecordStorage, importAll } from '../../../shared/records/index.js';
+import { bindRecordStorage, exportAll, importAll } from '../../../shared/records/index.js';
+import { getSubmission, SUBMISSION_PREFIX } from '../../../shared/records/submissions.js';
 import { applyAction } from '../../../shared/records/account-actions.js';
 import { HttpError } from '../middleware/http.js';
 import { createSqliteCompat } from './sqlite.js';
@@ -27,7 +28,7 @@ export async function openAccounts(dataDirectory) {
       user_id TEXT NOT NULL REFERENCES users(id), id TEXT NOT NULL, PRIMARY KEY(user_id, id)
     ) WITHOUT ROWID;
   `);
-  const all = db.prepare('SELECT key, value FROM records WHERE user_id=?');
+  const all = db.prepare('SELECT key, value FROM records WHERE user_id=? AND key NOT GLOB ?');
   const get = db.prepare('SELECT value FROM records WHERE user_id=? AND key=?').pluck();
   const put = db.prepare(
     'INSERT INTO records VALUES(?,?,?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value',
@@ -38,7 +39,7 @@ export async function openAccounts(dataDirectory) {
   const sessionUser = db.prepare(
     'SELECT u.id, u.name FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>?',
   );
-  const rows = id => all.all(id).map(row => [row.key, row.value]);
+  const rows = id => all.all(id, SUBMISSION_PREFIX + '*').map(row => [row.key, row.value]);
   const snapshot = id => Object.fromEntries(rows(id));
 
   // SQLite 事务与 store 的操作均同步，切换存储只覆盖这次调用。
@@ -141,5 +142,8 @@ export async function openAccounts(dataDirectory) {
     changePassword: data => changePassword.immediate(data),
     sync: (id, body) => sync.immediate(id, body),
     readSession,
+    submission: (id, problemId, submissionId) =>
+      withRecords(id, () => getSubmission(problemId, submissionId)),
+    backup: db.transaction((id, includeCode) => withRecords(id, () => exportAll({ includeCode }))),
   };
 }

@@ -1,4 +1,10 @@
-import { emptyLearningState, migrateLegacyLearning, normalizeLearningState } from './learning.js';
+import {
+  appendHistory,
+  emptyLearningState,
+  migrateLegacyLearning,
+  normalizeLearningState,
+  submissionHistory,
+} from './learning.js';
 import {
   PROGRESS_KEY,
   LEGACY_DRAFTS_KEY,
@@ -21,7 +27,8 @@ import {
   MAX_CUSTOM_INPUT_BYTES,
   LIST_FILTER_FIELDS,
 } from './keys.js';
-import { byteLength, parseJson, writeJson, listNamespace, transact, serialize } from './storage.js';
+import { byteLength, parseJson, readJson, listNamespace, transact, serialize } from './storage.js';
+import { indexedSubmissions, submissionDetail, SUBMISSION_PREFIX } from './submissions.js';
 import {
   getLangPref,
   getThemePref,
@@ -36,7 +43,7 @@ import { getProgress, collectAssistMap, attachAssistMap, getLearningState, getMi
 import { draftId, draftKeyFromId, collectDrafts } from './drafts.js';
 import { normalizeCustomInputEntry, readCustomInputs, evictCustomInputs } from './custom-input.js';
 
-export function exportAll() {
+export function exportAll({ includeCode = true } = {}) {
   const draftResult = collectDrafts();
   if (!draftResult.ok) throw draftResult.error;
   const payload = {
@@ -60,6 +67,18 @@ export function exportAll() {
       customInputs: readCustomInputs(),
     },
   };
+  if (includeCode) {
+    const details = {};
+    let size = byteLength(serialize(payload));
+    for (const key of indexedSubmissions(payload.data.learning).keys()) {
+      const detail = readJson(key, null);
+      if (!detail) continue;
+      size += byteLength(serialize(detail)) + key.length + 4;
+      if (size > MAX_BACKUP_BYTES) throw new Error('备份超过 5 MiB，可取消勾选「包含历史代码」后重试');
+      details[key] = detail;
+    }
+    if (Object.keys(details).length) payload.data.submissions = details;
+  }
   validateSize(payload);
   return payload;
 }
@@ -100,7 +119,7 @@ function v2Changes(payload) {
     typeof data !== 'object' ||
     Array.isArray(data) ||
     !dataKeys.every(key => Object.hasOwn(data, key)) ||
-    Object.keys(data).some(key => !dataKeys.includes(key) && key !== 'customInputs')
+    Object.keys(data).some(key => !dataKeys.includes(key) && key !== 'customInputs' && key !== 'submissions')
   ) {
     throw new Error('version 2 data schema 不正确');
   }
@@ -169,16 +188,24 @@ function v2Changes(payload) {
     typeof data.learning.problems !== 'object'
   )
     throw new Error('learning 格式不正确');
+  const learning = attachAssistMap(normalizeLearningState(data.learning), collectAssistMap(data.learning));
+  const index = indexedSubmissions(learning);
   const changes = [
     [LANG_KEY, preferences.lang],
     [THEME_KEY, preferences.theme],
     [PROGRESS_KEY, serialize(data.progress)],
     [MISTAKES_KEY, serialize(data.mistakes)],
-    [
-      LEARNING_KEY,
-      serialize(attachAssistMap(normalizeLearningState(data.learning), collectAssistMap(data.learning))),
-    ],
+    [LEARNING_KEY, serialize(learning)],
   ];
+  if (data.submissions !== undefined) {
+    if (!data.submissions || typeof data.submissions !== 'object' || Array.isArray(data.submissions))
+      throw new Error('提交历史格式无效');
+    for (const [key, detail] of Object.entries(data.submissions)) {
+      const meta = index.get(key);
+      if (!meta) throw new Error('历史代码缺少对应的提交记录');
+      changes.push([key, serialize(submissionDetail(detail, meta))]);
+    }
+  }
   if (preferences.listView !== undefined) changes.push([LIST_VIEW_KEY, preferences.listView]);
   if (preferences.collapsedGroups !== undefined)
     changes.push([COLLAPSED_GROUPS_KEY, serialize([...new Set(preferences.collapsedGroups)])]);
@@ -292,19 +319,65 @@ function v1Changes(payload) {
   return changes;
 }
 
+// 旧备份整体覆盖 learning 时，不应丢失备份之后新产生的提交。按提交 ID 去重，
+// 继续沿用每题历史上限，并保留历史明细截断前的累计次数。
+function mergeSubmissions(current, next, progress) {
+  for (const [id, previous] of Object.entries(current?.problems || {})) {
+    const saved = submissionHistory(previous).filter(h => h.submission);
+    if (!saved.length) continue;
+    const target = (next.problems[id] ??= previous);
+    const known = new Set(target.history.map(entry => entry.submission?.id));
+    const missing = saved.filter(h => !known.has(h.submission.id));
+    if (missing.length) {
+      const merged = [...target.history, ...missing].sort((a, b) => a.at - b.at);
+      target.history = [];
+      for (const entry of merged) appendHistory(target, entry);
+    }
+    const history = submissionHistory(target);
+    const record = (progress[id] ??= {});
+    for (const mode of ['core', 'acm']) {
+      const attempts = Math.max(
+        previous.modes[mode].attempts,
+        target.modes[mode].attempts,
+        history.filter(h => h.mode === mode).length,
+      );
+      const solved = previous.modes[mode].solved || target.modes[mode].solved;
+      target.modes[mode] = { attempts, solved };
+      if (attempts || solved) record[mode] = target.modes[mode];
+    }
+    target.rounds = Math.max(target.rounds, target.modes.core.attempts + target.modes.acm.attempts);
+  }
+}
+
 export function importAll(payload, { mode = 'merge' } = {}) {
   if (mode !== 'merge' && mode !== 'replace') throw new Error('导入模式必须是 merge 或 replace');
   validateSize(payload);
   const incoming = payload?.version === 2 ? v2Changes(payload) : v1Changes(payload);
   const incomingMap = new Map(incoming);
-  const changes = [];
+  // 账号的普通快照不含源码键。替换学习记录时显式移除不再被引用的代码。
+  if (incomingMap.has(LEARNING_KEY) || mode === 'replace') {
+    const current = readJson(LEARNING_KEY, null);
+    const learning = parseJson(incomingMap.get(LEARNING_KEY), null);
+    if (mode === 'merge' && learning) {
+      const progress = parseJson(incomingMap.get(PROGRESS_KEY), null) ?? getProgress();
+      mergeSubmissions(current, learning, progress);
+      incomingMap.set(LEARNING_KEY, serialize(learning));
+      incomingMap.set(PROGRESS_KEY, serialize(progress));
+    }
+    const next = indexedSubmissions(learning);
+    for (const key of incomingMap.keys()) {
+      if (key.startsWith(SUBMISSION_PREFIX) && !next.has(key)) incomingMap.delete(key);
+    }
+    for (const key of indexedSubmissions(current).keys()) {
+      if (!incomingMap.has(key) && (mode === 'replace' || !next.has(key))) incomingMap.set(key, null);
+    }
+  }
   if (mode === 'replace') {
     const current = listNamespace();
     if (!current.ok) throw current.error;
-    for (const key of Object.keys(current.entries)) if (!incomingMap.has(key)) changes.push([key, null]);
+    for (const key of Object.keys(current.entries)) if (!incomingMap.has(key)) incomingMap.set(key, null);
   }
-  changes.push(...incoming);
-  const result = transact(changes);
+  const result = transact(incomingMap);
   if (!result.ok) {
     const error = new Error(`导入失败：${result.error.message}`);
     error.cause = result.error;
@@ -315,5 +388,6 @@ export function importAll(payload, { mode = 'merge' } = {}) {
 }
 
 export function resetLearningState() {
-  return writeJson(LEARNING_KEY, emptyLearningState());
+  const removed = [...indexedSubmissions(getLearningState()).keys()].map(key => [key, null]);
+  return transact([...removed, [LEARNING_KEY, serialize(emptyLearningState())]]);
 }

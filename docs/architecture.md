@@ -29,6 +29,7 @@
 
 - `backend/src/server.js` 分发请求。网页通过同源的 `/api/account/*` 同步操作，前后端共用 `shared/records/` 的读写和备份规则。草稿使用题号、模式、语言区分，旧版 JS/TS 的 input 草稿和 Node.js 标准输入草稿保留独立标识。总结跟随账号和题号。
 - 账号数据库独立于安装目录。开发时可给进程指定 `LC100_DATA_DIR`。测试服务使用临时目录。变更记录字段时要同步检查旧备份、游客迁移、并发重试和跨设备同步。
+- 正式提交在点击时固定代码版本和时间，判题完成后通过 `recordLearningAttempt` 一次写入进度、历史摘要和独立的源码记录。账号会话和冲突同步只返回摘要。打开详情时通过 `GET /api/account/submission` 按当前账号、题号、提交 ID 取回源码，完整导出使用 `GET /api/account/backup`。旧记录不依赖源码键。每题保留 200 条明细，自测与复习优先淘汰，过期源码和索引同步移除。
 - `judge/engine/index.js` 统一调度自测和正式提交。`languages/` 处理语言差异，JS 与 TS 共用 Node.js 执行入口，TS 先做类型检查与编译。`comparators/` 负责判断输出是否相等。修改比较规则时要同时验证自测和正式判题。
 - `judge/runners/transport.js` 处理浏览器端请求。后端的 `routes/judge.js` 和 `services/judge-queue.js` 负责校验与排队。本机调用 `judge/runners/local.js`，托管服务通过 `judge/sandbox/` 把任务交给隔离进程。本机判题会执行提交的代码，只用于可信环境。
 

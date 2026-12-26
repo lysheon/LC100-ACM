@@ -18,10 +18,10 @@ import { enhanceSelect } from '../../components/select.js';
 import { LANG_LABEL } from '../../../../shared/languages.js';
 import { MAX_HISTORY, submissionCount, submissionHistory } from '../../../../shared/records/learning.js';
 import { topbarHtml, bindTopbar } from '../../components/topbar.js';
+import { mountSubmissionList } from '../../components/submission-list.js';
 
 const problemMap = new Map(problems.map(p => [p.id, p]));
 const MODE_LABEL = { core: '核心代码', acm: 'ACM' };
-const OUTCOME_LABEL = { pass: '通过', fail: '未通过', error: '运行错误' };
 const fullDateFmt = new Intl.DateTimeFormat('zh-CN', {
   year: 'numeric',
   month: '2-digit',
@@ -157,7 +157,7 @@ function computeStats() {
         byDay.set(key, rec);
       }
 
-      const item = { id, at: h.at, mode: h.mode, lang: h.lang, outcome: h.outcome };
+      const item = { ...h, problemId: id };
       judgeList.push(item);
       if (isPass) passedList.push(item);
     }
@@ -269,8 +269,9 @@ function renderHeatmapHtml(hm) {
 export function renderProfile(container) {
   let stats = computeStats();
   let selectedRange = 'rolling';
-  let activeTab = 'pass';
+  let activeTab = location.hash === '#/profile?tab=submissions' ? 'all' : 'pass';
   let visibleCount = 20;
+  let historyList;
   let disposed = false;
 
   const displayName = user ? user.name : '本地访客';
@@ -357,7 +358,7 @@ export function renderProfile(container) {
         </div>
       </section>
 
-      <section class="card profile-recent-card" aria-label="最近通过题目">
+      <section class="card profile-recent-card" aria-label="最近通过与提交历史">
         <div class="profile-recent-head">
           <div class="profile-recent-tabs" role="tablist" aria-label="提交列表切换">
             <button type="button" role="tab" data-recent-tab="pass" aria-selected="true" class="active">
@@ -366,12 +367,13 @@ export function renderProfile(container) {
               <span class="profile-tab-count tabular" id="tab-count-pass">0</span>
             </button>
             <button type="button" role="tab" data-recent-tab="all" aria-selected="false">
-              <span>判题记录</span>
+              <span>提交历史</span>
               <span class="profile-tab-count tabular" id="tab-count-all">0</span>
             </button>
           </div>
         </div>
         <div class="profile-recent-list" id="profile-recent-list"></div>
+        <div id="profile-submissions" hidden></div>
       </section>
     </div>
   `;
@@ -431,34 +433,39 @@ export function renderProfile(container) {
   function renderRecentList() {
     $('#tab-count-pass').textContent = String(stats.passedList.length);
     $('#tab-count-all').textContent = String(stats.judgeList.length);
-    const list = activeTab === 'pass' ? stats.passedList : stats.judgeList;
     const host = $('#profile-recent-list');
+    const history = $('#profile-submissions');
+    host.hidden = activeTab !== 'pass';
+    history.hidden = activeTab !== 'all';
+    if (activeTab === 'all') {
+      historyList ??= mountSubmissionList(history, { profile: true });
+      historyList.update(
+        stats.judgeList.map(item => ({
+          ...item,
+          title: item.problemId + '. ' + (problemMap.get(item.problemId)?.title ?? '未知题目'),
+        })),
+      );
+      return;
+    }
+    const list = stats.passedList;
     if (!list.length) {
-      host.innerHTML = `<div class="empty-tip">${
-        activeTab === 'pass'
-          ? '还没有通过的题目，去<a class="review-next" href="#/">题库</a>开始刷题吧。'
-          : '还没有判题提交记录。'
-      }</div>`;
+      host.innerHTML =
+        '<div class="empty-tip">还没有通过的题目，去<a class="review-next" href="#/">题库</a>开始刷题吧。</div>';
       return;
     }
     const now = Date.now();
     const shown = list.slice(0, visibleCount);
     const rowsHtml = shown
       .map(item => {
-        const p = problemMap.get(item.id);
-        const title = p ? `${p.id}. ${p.title}` : `题目 #${item.id}`;
+        const p = problemMap.get(item.problemId);
+        const title = p ? `${p.id}. ${p.title}` : `题目 #${item.problemId}`;
         const meta = [MODE_LABEL[item.mode], LANG_LABEL[item.lang]].filter(Boolean).join(' · ');
-        const outcomeBadge =
-          activeTab === 'all'
-            ? `<span class="account-outcome ${escapeHtml(item.outcome)}">${escapeHtml(OUTCOME_LABEL[item.outcome] || item.outcome)}</span>`
-            : '';
         const exact = fullDateFmt.format(new Date(item.at));
         return `
-          <a class="profile-recent-row" href="#/problem/${item.id}">
+          <a class="profile-recent-row" href="#/problem/${item.problemId}">
             <span class="profile-recent-title">${escapeHtml(title)}</span>
             <span class="profile-recent-meta">
               ${meta ? `<span class="profile-recent-tag">${escapeHtml(meta)}</span>` : ''}
-              ${outcomeBadge}
               <time class="profile-recent-time tabular" title="${escapeHtml(exact)}">${escapeHtml(relativeTime(item.at, now))}</time>
             </span>
           </a>`;
@@ -489,8 +496,11 @@ export function renderProfile(container) {
   });
 
   container.querySelectorAll('[data-recent-tab]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.recentTab === activeTab);
+    btn.setAttribute('aria-selected', String(btn.dataset.recentTab === activeTab));
     btn.addEventListener('click', () => {
       activeTab = btn.dataset.recentTab;
+      history.replaceState(null, '', activeTab === 'all' ? '#/profile?tab=submissions' : '#/profile');
       visibleCount = 20;
       container.querySelectorAll('[data-recent-tab]').forEach(b => {
         const on = b === btn;

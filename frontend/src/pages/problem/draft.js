@@ -10,8 +10,9 @@ export function mountDraft(workspace) {
     return session.draftTarget === 'acm' && isNodeLanguage(state.lang);
   }
 
-  function initialCode(reset = false) {
-    const { target, code } = editorDraft(problem, state.mode, state.lang, reset ? () => null : getDraft);
+  function initialCode(reset = false, draft = null) {
+    const { target, code } =
+      draft ?? editorDraft(problem, state.mode, state.lang, reset ? () => null : getDraft);
     session.draftTarget = target;
     $('#legacy-input').hidden = !legacyInput();
     return code;

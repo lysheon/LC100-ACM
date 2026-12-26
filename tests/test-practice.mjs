@@ -10,6 +10,8 @@ import { caseInput, problemSample } from '../judge/engine/index.js';
 import { cppDiagnostics } from '../judge/languages/cpp/diagnostics.js';
 import { compareAcmOutput } from '../judge/comparators/index.js';
 import { MAX_HISTORY, submissionCount, submissionHistory } from '../shared/records/learning.js';
+import { getSubmission, submissionKey } from '../shared/records/submissions.js';
+import { captureSubmission } from '../frontend/src/pages/problem/submission.js';
 import { isReviewComplete, isReviewDue, recordReview } from '../shared/records/review.js';
 import { loadSolutionGuide } from '../frontend/src/components/solution-guide.js';
 import { loadEditorial } from '../problems/index.js';
@@ -358,6 +360,92 @@ assert.deepEqual(
 assert.equal(submissionCount(record), 2);
 assert.equal(submissionCount({ ...record, history: [] }), 2, '旧备份或明细超限时沿用累计尝试次数');
 assert.ok(record.history.length <= MAX_HISTORY);
+
+// 正式提交与草稿、样例、自测和复习相互独立。代码应与提交那一刻完全相同。
+const testRows = new Map();
+store.bindRecordStorage({
+  getItem: key => testRows.get(key) ?? null,
+  setItem: (key, value) => testRows.set(key, value),
+  removeItem: key => testRows.delete(key),
+  entries: () => testRows.entries(),
+});
+const snapshot = { code: '// 原样保存 </code>\n\n', nodeStdio: true };
+const wrong = {
+  status: 'fail',
+  totalTimeMs: 0,
+  cases: [{ pass: true }, { pass: false, input: '[1]', expected: '1', got: '0' }],
+};
+assert.equal(captureSubmission(snapshot, { status: 'unavailable' }), undefined);
+const exercise = captureSubmission(snapshot, wrong);
+assert.equal(exercise.status, 'wrongAnswer');
+assert.equal(exercise.passed, 1);
+assert.equal(exercise.timeMs, 0);
+assert.equal(exercise.actual, '0');
+const exam = captureSubmission({ ...snapshot, exam: true }, wrong);
+assert.ok(!('input' in exam || 'expected' in exam || 'actual' in exam));
+const runtime = captureSubmission(snapshot, {
+  status: 'fail',
+  cases: [{ error: 'ValueError', errorLine: 4 }],
+});
+assert.equal(runtime.status, 'runtimeError');
+assert.equal(runtime.errorLine, 4);
+assert.equal(captureSubmission(snapshot, { status: 'timeout' }).status, 'timeout');
+assert.equal(captureSubmission(snapshot, { status: 'compileError', error: 'syntax' }).error, 'syntax');
+const firstId = exercise.id;
+for (const lang of Object.keys(LANG_LABEL)) {
+  for (const mode of ['core', 'acm']) {
+    const submission = captureSubmission({ ...snapshot, nodeStdio: false }, wrong);
+    assert.ok(store.recordLearningAttempt(103, mode, 'fail', { lang, submission }).ok);
+    const last = store.getLearningState().problems[103].history.at(-1).submission;
+    assert.equal(last.id, submission.id);
+    assert.equal(!!last.legacyInput, mode === 'acm' && ['javascript', 'typescript'].includes(lang));
+    assert.ok(!Object.hasOwn(last, 'code'));
+    assert.equal(getSubmission(103, last.id).code, snapshot.code);
+  }
+}
+assert.ok(store.recordLearningAttempt(1, 'core', 'fail', { lang: 'python', submission: exercise }).ok);
+assert.ok(store.saveDraft(1, 'core', 'python', 'new draft').ok);
+assert.equal(getSubmission(1, firstId).code, snapshot.code);
+assert.throws(() => store.recordLearningAttempt(1, 'core', 'fail', { lang: 'python', submission: exercise }));
+assert.equal(store.getProgress()[1].core.attempts, 1);
+const archive = store.exportAll();
+const indexOnly = store.exportAll({ includeCode: false });
+assert.equal(indexOnly.data.submissions, undefined);
+const later = captureSubmission(
+  { ...snapshot, code: 'print(1)' },
+  { status: 'pass', cases: [{ pass: true }] },
+);
+store.recordLearningAttempt(1, 'acm', 'pass', { lang: 'python', submission: later });
+store.importAll(archive, { mode: 'merge' });
+store.importAll(archive, { mode: 'merge' });
+assert.equal(submissionHistory(store.getLearningState().problems[1]).length, 2);
+assert.equal(getSubmission(1, later.id).code, 'print(1)');
+assert.equal(store.getProgress()[1].acm.solved, true);
+store.importAll({ app: 'hot100', version: 1, data: { hot100_progress_v1: '{}' } });
+assert.equal(submissionCount(store.getLearningState().problems[1]), 2);
+assert.equal(getSubmission(1, later.id).code, 'print(1)');
+store.importAll(indexOnly, { mode: 'replace' });
+assert.equal(getSubmission(1, later.id), null);
+assert.equal(getSubmission(1, firstId), null);
+store.importAll(archive, { mode: 'replace' });
+assert.equal(getSubmission(1, firstId).actual, '0');
+assert.equal(store.getDraft(1, 'core', 'python'), 'new draft');
+const invalidBackup = structuredClone(archive);
+invalidBackup.data.submissions.hot100_learning_v2 = { code: 'bad' };
+assert.throws(() => store.importAll(invalidBackup));
+for (let n = 0; n < MAX_HISTORY + 3; n++) store.recordSampleRun(1, 'acm');
+assert.equal(submissionHistory(store.getLearningState().problems[1]).length, 1);
+assert.ok(getSubmission(1, firstId));
+for (let n = 0; n < MAX_HISTORY; n++) {
+  const submission = captureSubmission(snapshot, wrong);
+  store.recordLearningAttempt(1, 'core', 'fail', { lang: 'python', submission });
+}
+const retained = store.getLearningState().problems[1];
+assert.equal(submissionHistory(retained).length, MAX_HISTORY);
+assert.equal(submissionCount(retained), MAX_HISTORY + 1);
+assert.ok(!testRows.has(submissionKey(1, firstId)), '应同时清除淘汰的代码');
+store.resetLearningState();
+assert.ok(![...testRows.keys()].some(key => key.startsWith('hot100_submission_v1:')));
 
 // 一次类型检查覆盖全部模板，每题的核心代码单独隔离。
 const options = {

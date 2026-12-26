@@ -1,5 +1,6 @@
 import * as store from '../../../shared/records/index.js';
 import { actionNames, applyAction } from '../../../shared/records/account-actions.js';
+import { getSubmission } from '../../../shared/records/submissions.js';
 export * from '../../../shared/records/index.js';
 
 export let user = null;
@@ -227,6 +228,25 @@ export const recordAttempt = (id, mode, outcome) => recordLearningAttempt(id, mo
 export const recordProblemReview = (id, passed, at = Date.now()) =>
   actions.recordProblemReview(id, passed, at);
 export const flushDrafts = () => store.flushDrafts(actions.saveDraftBatch);
+
+export async function loadSubmission(problemId, id) {
+  // 先查当前浏览器刚提交的内容，断网或同步未完成时也能回看。
+  const local = getSubmission(problemId, id);
+  if (local || !user) return local;
+  try {
+    return await api('submission?' + new URLSearchParams({ account: user.id, problem: problemId, id }));
+  } catch (error) {
+    if (error.status === 404) return null;
+    throw error;
+  }
+}
+
+export async function exportBackup(includeCode) {
+  if (!user || !includeCode) return store.exportAll({ includeCode });
+  await syncRecords();
+  return api('backup?account=' + user.id);
+}
+
 export function importAll(payload, options = {}) {
   const result = actions.importAll(payload, options);
   if (!result.ok) throw result.error;

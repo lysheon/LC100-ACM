@@ -4,15 +4,29 @@ export const LEARNING_VERSION = 2;
 export const MAX_HISTORY = 200;
 
 // 每题保留最近的明细。自测、手动复习和正式判题共用历史，但只有判题计入提交。
-export function submissionHistory(entry) {
-  return (entry.history || []).filter(
-    h =>
-      h &&
-      h.type !== 'sample' &&
-      h.type !== 'review' &&
-      Number.isFinite(h.at) &&
-      ['pass', 'fail', 'error'].includes(h.outcome),
+function isSubmission(h) {
+  return (
+    h &&
+    h.type !== 'sample' &&
+    h.type !== 'review' &&
+    Number.isFinite(h.at) &&
+    Math.abs(h.at) <= 8640000000000000 &&
+    ['pass', 'fail', 'error'].includes(h.outcome)
   );
+}
+
+export function submissionHistory(entry) {
+  return (entry?.history || []).filter(isSubmission);
+}
+
+// 优先淘汰自测和复习事件，即使持续自测也不能挤掉正式提交。
+export function appendHistory(problem, entry) {
+  const history = problem.history;
+  history.push(entry);
+  if (history.length > MAX_HISTORY) {
+    const index = history.findIndex(h => !isSubmission(h));
+    history.splice(Math.max(0, index), 1);
+  }
 }
 
 export function submissionCount(entry, history = submissionHistory(entry)) {
@@ -127,7 +141,7 @@ export function migrateLegacyLearning(progress, mistakes) {
 
 export function applyLearningAttempt(
   current,
-  { problemId, mode, outcome, assisted = false, at = Date.now(), lang },
+  { problemId, mode, outcome, assisted = false, at = Date.now(), lang, submission },
 ) {
   if (mode !== 'core' && mode !== 'acm') throw new TypeError('mode 必须是 core 或 acm');
   if (!['pass', 'fail', 'error'].includes(outcome)) throw new TypeError('outcome 无效');
@@ -140,14 +154,14 @@ export function applyLearningAttempt(
     if (!assisted || problem.mastery !== 'independent')
       problem.mastery = assisted ? 'assisted' : 'independent';
   }
-  problem.history.push({
+  appendHistory(problem, {
     at: finiteTime(at, Date.now()),
     mode,
     outcome,
     assisted: Boolean(assisted),
     ...(lang ? { lang } : {}),
+    ...(submission ? { submission } : {}),
   });
-  problem.history = problem.history.slice(-MAX_HISTORY);
   state.revision += 1;
   return state;
 }
@@ -156,8 +170,7 @@ export function applySampleRun(current, { problemId, mode, at = Date.now(), lang
   if (mode !== 'core' && mode !== 'acm') throw new TypeError('mode 必须是 core 或 acm');
   const state = normalizeLearningState(current);
   const problem = ensureProblem(state, problemId);
-  problem.history.push({ at: finiteTime(at, Date.now()), type: 'sample', mode, ...(lang ? { lang } : {}) });
-  problem.history = problem.history.slice(-MAX_HISTORY);
+  appendHistory(problem, { at: finiteTime(at, Date.now()), type: 'sample', mode, ...(lang ? { lang } : {}) });
   state.revision += 1;
   return state;
 }

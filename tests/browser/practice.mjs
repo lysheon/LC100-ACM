@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { checkEditorScroll } from './editor-scroll.mjs';
+import { checkSubmissions, checkOlderSubmissions } from './submissions.mjs';
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -29,7 +30,7 @@ try {
   });
   const p = await browser.newPage({ viewport: { width: 1430, height: 880 } });
   const errors = [];
-  p.on('pageerror', e => errors.push(e.message));
+  p.on('pageerror', e => errors.push(p.url() + '\n' + (e.stack || e.message)));
   p.setDefaultTimeout(11000);
   const post = async (name, data) => {
     const r = await p.request.post(base + '/api/account/' + name, { data, headers: { Origin: base } });
@@ -116,6 +117,7 @@ try {
   await click('#custom-sample');
   await verify('#custom-run', '自测通过');
   await verify('#run-btn', '全部通过 (8/8)');
+  await checkSubmissions(p, base, solution);
   await click('#content-tab-solution');
   if (await p.locator('#reveal-btn').isVisible()) await click('#reveal-btn');
   await wait('.sol-compare-table');
@@ -149,6 +151,7 @@ try {
     assert.equal(await p.locator('#panel-body a[href*="/solutions/"]').count(), 3);
   }
   await checkEditorScroll(p);
+  await checkOlderSubmissions(p, base, post, user.id, op);
   assert.deepEqual(errors, []);
   console.log('双模式提交、题单切换、总结持久化和 CodeTop 题解通过');
 } catch (e) {

@@ -1,0 +1,407 @@
+/* 题目控制台与个人看板可用宽度不同，以列表自身的宽度折行。 */
+.submission-list {
+  container-type: inline-size;
+  min-width: 0;
+  color: var(--text-body);
+  font-size: 12.5px;
+}
+.submission-filters,
+.submission-pages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 3px 0 8px;
+}
+.submission-filters :is(input, select) {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--surface);
+  color: var(--text-body);
+  height: 30px;
+  padding: 0 23px 0 8px;
+  background-position: right 5px center;
+  cursor: pointer;
+  font-size: 12px;
+  min-width: 0;
+}
+.submission-filters input {
+  flex: 1;
+  max-width: 280px;
+  padding: 0 10px;
+  cursor: text;
+}
+.submission-count {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.submission-columns {
+  display: grid;
+  grid-template-columns:
+    minmax(66px, 0.95fr) minmax(126px, 1.75fr) minmax(55px, 0.8fr) minmax(60px, 0.9fr)
+    90px 37px;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  width: 100%;
+  padding: 5px 9px;
+  color: var(--text-muted);
+  font-size: 12px;
+  background: var(--surface-subtle);
+  border-radius: 7px;
+}
+.across-problems .submission-columns {
+  grid-template-columns: minmax(140px, 2fr) 88px minmax(135px, 1.4fr) 78px 85px 105px 39px;
+}
+.submission-row {
+  min-height: 40px;
+  padding-block: 8px;
+  border: none;
+  background: none;
+  color: var(--text-body);
+  font-size: inherit;
+  font-family: inherit;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border);
+}
+.submission-row:is(button, a) {
+  cursor: pointer;
+}
+.submission-row:is(button, a):hover {
+  background: var(--surface-hover);
+}
+.submission-row:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: -2px;
+}
+.submission-title {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-weight: 600;
+}
+.submission-outcome {
+  color: var(--rose);
+  font-weight: 650;
+}
+.submission-outcome.pass {
+  color: var(--emerald);
+}
+.submission-outcome.error {
+  color: var(--amber);
+}
+.submission-row time,
+.submission-language span,
+.submission-legacy {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.submission-legacy {
+  font-size: 11px;
+  text-align: right;
+}
+.submission-chevron {
+  font-size: 18px;
+  color: var(--text-muted);
+  text-align: right;
+  line-height: 1;
+}
+.submission-row:is(button, a):hover :is(.submission-chevron, .submission-title) {
+  color: var(--sky);
+}
+.submission-empty,
+.submission-note {
+  margin: 0;
+  padding: 24px 12px;
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 13px;
+}
+.submission-empty button {
+  background: none;
+  border: none;
+  color: var(--sky);
+  cursor: pointer;
+}
+.submission-pages {
+  justify-content: center;
+  padding: 10px 0;
+  gap: 12px;
+}
+
+@container (max-width: 750px) {
+  .across-problems .submission-columns:not(.submission-row) {
+    display: none;
+  }
+  .across-problems .submission-row {
+    grid-template-columns: auto 1fr auto auto auto 36px;
+  }
+  .submission-title {
+    grid-column: 1/-1;
+  }
+}
+@container (max-width: 538px) {
+  .submission-columns:not(.submission-row),
+  .submission-count {
+    display: none;
+  }
+  .submission-row,
+  .across-problems .submission-row {
+    grid-template-columns: auto minmax(0, 1fr) auto 40px;
+    gap: 3px 8px;
+    padding-inline: 5px;
+  }
+  .submission-language {
+    grid-column: 2/4;
+  }
+  .submission-tests {
+    grid-column: 1/2;
+  }
+  .submission-tests,
+  .submission-runtime {
+    color: var(--text-muted);
+    font-size: 11px;
+  }
+  .submission-row time {
+    grid-column: 3/5;
+    text-align: right;
+  }
+  .submission-chevron,
+  .submission-legacy {
+    grid-column: 4;
+    grid-row: 1;
+  }
+  .across-problems :is(.submission-chevron, .submission-legacy) {
+    grid-row: 2;
+  }
+  .submission-filters input {
+    flex: 1 0 100%;
+    max-width: 100%;
+  }
+  .submission-filters select {
+    flex: 1;
+    padding: 0 18px 0 6px;
+    background-position: right 3px center;
+  }
+}
+
+/* 提交详情 */
+body:has(.submission-dialog[open]) {
+  overflow: hidden;
+}
+.submission-dialog {
+  width: min(840px, 94vw);
+  max-width: none;
+  max-height: min(88dvh, 940px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.2);
+  padding: 0;
+  background: var(--surface);
+  color: var(--text-body);
+  font: 14px/1.6 var(--font-sans);
+}
+.submission-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.submission-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.4);
+}
+.submission-dialog > header,
+.submission-dialog > footer,
+.submission-code-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 20px;
+  flex-shrink: 0;
+}
+.submission-dialog > header {
+  padding-bottom: 4px;
+}
+.submission-dialog h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--text-primary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.submission-close {
+  margin-left: auto;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 22px/1 var(--font-sans);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.submission-close:hover {
+  background: var(--surface-hover);
+}
+.submission-overview {
+  padding: 2px 20px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.submission-overview > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 15px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.submission-overview > div + div {
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+.submission-overview strong {
+  font-size: 17px;
+}
+.submission-overview time {
+  margin-left: auto;
+}
+.submission-content {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 0 20px 18px;
+}
+.submission-failure {
+  margin: 14px 0 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 13px;
+  font-size: 13px;
+}
+.submission-failure summary {
+  cursor: pointer;
+  color: var(--rose);
+  font-weight: 600;
+}
+.submission-failure > div {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 10px;
+  margin: 7px 0 0;
+  color: var(--text-muted);
+}
+.submission-failure pre,
+.submission-plain-diff pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-body);
+  font: 12.5px/1.6 var(--font-mono);
+  max-height: 120px;
+  overflow: auto;
+}
+.submission-code-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  padding: 11px 0;
+  font-size: 13px;
+}
+.submission-code-head strong {
+  margin-right: auto;
+}
+.submission-code-head [aria-pressed='true'] {
+  color: var(--sky);
+  background: var(--sky-soft);
+}
+.submission-code {
+  display: flex;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  padding: 14px 15px;
+  white-space: pre;
+  overflow-x: auto;
+  font: 13px/1.7 var(--font-mono);
+  tab-size: 4;
+}
+.submission-code > span {
+  color: var(--text-muted);
+  margin-right: 18px;
+  text-align: right;
+  user-select: none;
+}
+.submission-code code {
+  font: inherit;
+  padding-right: 14px;
+}
+.submission-diff {
+  height: min(49dvh, 540px);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.submission-diff:has(.submission-note) {
+  height: auto;
+}
+.submission-plain-diff {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px;
+}
+.submission-plain-diff pre {
+  max-height: 45dvh;
+}
+.submission-dialog > footer {
+  border-top: 1px solid var(--border);
+}
+.submission-dialog > footer span {
+  margin-right: auto;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+@media (max-width: 600px) {
+  .submission-dialog {
+    width: 96vw;
+    max-height: 92dvh;
+  }
+  .submission-dialog > header,
+  .submission-dialog > footer,
+  .submission-overview,
+  .submission-content {
+    padding-inline: 12px;
+  }
+  .submission-overview time {
+    margin-left: 0;
+  }
+  .submission-dialog > footer {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .submission-dialog > footer span {
+    flex: 1 0 100%;
+  }
+  .submission-code-head {
+    flex-wrap: wrap;
+  }
+  .submission-code-head strong {
+    font-size: 12px;
+  }
+  .submission-code {
+    padding: 10px;
+    font-size: 12px;
+  }
+  .submission-code > span {
+    margin-right: 10px;
+  }
+}

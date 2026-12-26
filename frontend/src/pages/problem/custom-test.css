@@ -141,41 +141,6 @@
   }
 }
 
-/* History Tab */
-
-.console-history-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.console-history-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  background: var(--surface-subtle);
-  font-size: 12.5px;
-}
-
-.console-history-meta {
-  color: var(--text-body);
-  flex: 1;
-  min-width: 0;
-}
-
-.console-history-time {
-  color: var(--text-muted);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.account-outcome.sample {
-  background: var(--sky-soft);
-  color: var(--sky);
-}
-
 /* Debugger Tab */
 
 .debug-panel-inner {
