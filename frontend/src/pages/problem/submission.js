@@ -99,7 +99,8 @@ export function mountSubmission(workspace) {
         reportStorage(saved, '保存提交历史');
         workspace.review.updateMistakeBtn();
       }
-      if (!session.disposed && state.consoleTab === 'history') workspace.history.renderProblemHistory();
+      if (!session.disposed && (state.consoleTab === 'history' || state.tab === 'submissions'))
+        workspace.history.renderProblemHistory();
       await syncRecords().catch(() => {});
     } catch (err) {
       if (!validRoute(token, session.runToken)) return;
