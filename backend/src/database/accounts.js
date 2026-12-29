@@ -11,6 +11,8 @@ export async function openAccounts(dataDirectory) {
   mkdirSync(dataDirectory, { recursive: true, mode: 0o700 });
   const db = await createSqliteCompat(join(dataDirectory, 'accounts.sqlite3'));
   db.pragma('journal_mode = WAL');
+  db.pragma('synchronous = NORMAL');
+  db.pragma('busy_timeout = 5000');
   db.pragma('foreign_keys = ON');
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -20,6 +22,8 @@ export async function openAccounts(dataDirectory) {
     CREATE TABLE IF NOT EXISTS sessions (
       token TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), expires INTEGER NOT NULL
     );
+    CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
+    CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires);
     CREATE TABLE IF NOT EXISTS records (
       user_id TEXT NOT NULL REFERENCES users(id), key TEXT NOT NULL, value TEXT NOT NULL,
       PRIMARY KEY(user_id, key)

@@ -12,7 +12,9 @@ export async function handleJudge(req, res) {
   if (req.headers['content-type']?.split(';')[0] !== 'application/json')
     return json(res, 415, { error: '需要 JSON 请求' });
   const controller = new AbortController();
-  res.once('close', () => controller.abort());
+  res.once('close', () => {
+    if (!res.writableEnded) controller.abort();
+  });
   const timer = setTimeout(() => controller.abort(new Error('整次判题超时')), 120000);
   let acquired = false;
   try {

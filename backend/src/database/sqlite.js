@@ -46,7 +46,7 @@ export async function createSqliteCompat(filePath) {
         return out;
       } catch (err) {
         try {
-          raw.exec(sp ? `ROLLBACK TO SAVEPOINT ${sp}` : 'ROLLBACK');
+          raw.exec(sp ? `ROLLBACK TO SAVEPOINT ${sp}; RELEASE SAVEPOINT ${sp}` : 'ROLLBACK');
         } catch {
           /* ignore */
         }
