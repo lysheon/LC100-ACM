@@ -113,13 +113,15 @@ systemctl restart lc100-web
 
 # 等待本地 8940 端口就绪并检查核心服务状态
 for _ in $(seq 1 20); do
-  if curl -fsS http://127.0.0.1:8940/ >/dev/null 2>&1; then
+  if curl -fsS http://127.0.0.1:8940/api/health >/dev/null 2>&1; then
     break
   fi
   sleep 0.5
 done
 
 curl -fsS http://127.0.0.1:8940/ >/dev/null
+health="$(curl -fsS http://127.0.0.1:8940/api/health)"
+printf '%s' "$health" | grep -q '"ok":true'
 systemctl is-active --quiet lc100-web
 systemctl is-active --quiet lc100-judge.socket
 trap - ERR
