@@ -1,27 +1,56 @@
-# macOS & OS
+# macOS & Windows OS files
 .DS_Store
+.AppleDouble
 ._*
 Thumbs.db
+ehthumbs.db
+Desktop.ini
 
-# Dependencies & large third-party offline bundles
+# Dependencies & large offline bundles
 node_modules/
 vendor/
 .toolchains/
 .data/
+.venv/
+venv/
 /desktop/dist/
 /frontend/dist/
 /shared/generated/
 /problems/generated/
 
+# Local databases & release archives
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+accounts.sqlite3*
+lc100*.tar.gz
+*.tar.gz
+
+# Build caches
+*.tsbuildinfo
+.vite/
+.cache/
+.eslintcache
+
 # Logs & test artifacts
 *.log
 npm-debug.log*
+*.tmp
+*.bak
+*.orig
+test-results/
+playwright-report/
+blob-report/
+.playwright/
 .playwright-mcp/
 coverage/
 
 # Python cache
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Environment & local secrets
 .env
@@ -31,5 +60,7 @@ __pycache__/
 # Editor & IDE
 .vscode/
 .idea/
+.claude/settings.local.json
 *.swp
 *.swo
+*~
