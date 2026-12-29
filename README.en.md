@@ -192,26 +192,7 @@ Run `npm run update:solutions` to refresh `problems/catalog/<id>-<slug>/referenc
 - Guests can browse the problem bank. Entering a problem or the mistake set redirects to `#/login` to sign in or create an account. Registration can migrate legacy guest records still kept in the browser.
 - Records are stored at `LC100-ACM/accounts.sqlite3` in the OS app-data directory (Windows: `%LOCALAPPDATA%\LC100-ACM`). Passwords are stored using per-account salt + scrypt. Signing into the same service in another browser restores progress and drafts. Click the topbar username for the `#/profile` dashboard (change password / sign out).
 - After sign-in, the topbar provides a backup button to export the current account's data. To back up the whole account database, stop the service first and copy the database directory. Use `LC100_DATA_DIR` to override the storage location.
-- Local judging runs code as the system user running the service. Account isolation is intended for trusted users sharing a local machine. Exposing compile/run to untrusted users requires an isolated execution sandbox.
-
-#### 🌐 Multi-user Deployment
-
-Nginx terminates HTTPS and proxies to `lc100-web` on loopback. Accounts and records live at `/var/lib/lc100-acm/accounts.sqlite3`; app releases live in `/opt/lc100-acm/releases/`. Trusted origins are configured in `/etc/lc100-acm/site.env` as `LC100_PUBLIC_ORIGINS` (comma-separated for multiple HTTPS origins).
-
-Hosted judging requires sign-in. Each submission launches an isolated gVisor sandbox over a Unix socket, loading only the toolchain and the submission. The sandbox has no network, is limited to 1 CPU core, 640 MiB RAM and 125 s max execution. Use `systemctl status lc100-web lc100-judge.socket lc100-certificate.timer` to check the site, judge socket and certificate renewal. Service configs are in `deploy/`.
-
-The release script syncs the sandbox entry and shared modules. Read [Release & Rollback](docs/architecture.md#发布与回滚) before deploying.
-
----
-
-## ⌨️ Shortcuts
-
-| Shortcut | Action |
-| --- | --- |
-| `Ctrl + K` / `⌘ + K` | Open global command palette to search problems |
-| `Ctrl + Enter` / `⌘ + Enter` | Run judge on the problem page |
-| `Alt + ←` / `Alt + →` | Previous / next problem in the current list queue |
-| `Esc` | Close command palette, right drawer or left directory |
+- Local judging runs code as the system user running the service. Account isolation is intended for trusted users sharing a local machine. Exposing compile/run to untrusted users requires an isolated execution sandbox. See [Architecture](docs/architecture.md#发布与回滚) for deployment and rollback.
 
 ---
 
