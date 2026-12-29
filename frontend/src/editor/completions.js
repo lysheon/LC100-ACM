@@ -80,7 +80,11 @@ const LANG_DATA = {
       val left right next prev
     `),
     snippets: [
-      { label: 'for', body: 'for (int ${1:i} = 0; ${1:i} < ${2:n}; ++${1:i}) {\n    ${0}\n}', doc: 'for 循环' },
+      {
+        label: 'for',
+        body: 'for (int ${1:i} = 0; ${1:i} < ${2:n}; ++${1:i}) {\n    ${0}\n}',
+        doc: 'for 循环',
+      },
       { label: 'forr', body: 'for (auto& ${1:x} : ${2:container}) {\n    ${0}\n}', doc: '范围 for 循环' },
       {
         label: 'fastio',
@@ -107,7 +111,11 @@ const LANG_DATA = {
     `),
     members: words(`val left right next prev data size len capacity`),
     snippets: [
-      { label: 'for', body: 'for (int ${1:i} = 0; ${1:i} < ${2:n}; ++${1:i}) {\n    ${0}\n}', doc: 'for 循环' },
+      {
+        label: 'for',
+        body: 'for (int ${1:i} = 0; ${1:i} < ${2:n}; ++${1:i}) {\n    ${0}\n}',
+        doc: 'for 循环',
+      },
       { label: 'if', body: 'if (${1:cond}) {\n    ${0}\n}', doc: 'if 分支' },
     ],
   },
