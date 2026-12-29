@@ -1,4 +1,5 @@
 import { TS_NODE } from '../../../shared/languages.js';
+import { registerCompletions } from './completions.js';
 
 const MONACO_CDN = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs';
 // 本地自托管的 Monaco（vendor/monaco/vs），离线可用；缺失或加载失败时回退 CDN。
@@ -35,16 +36,17 @@ function configureMonaco(monaco) {
     skipLibCheck: true,
   });
   tsDefaults.addExtraLib(TS_NODE, 'file:///lc100-node.d.ts');
-  // 只有当前文档的单词能进入候选列表。保留语言服务的语法诊断。
+  // 启用 JS/TS 原生智能补全、参数提示与悬浮文档；保留现有语法诊断。
   for (const defaults of [jsDefaults, tsDefaults]) {
     defaults.setModeConfiguration({
       ...defaults.modeConfiguration,
-      completionItems: false,
-      signatureHelp: false,
-      hovers: false,
+      completionItems: true,
+      signatureHelp: true,
+      hovers: true,
       codeActions: false,
     });
   }
+  registerCompletions(monaco);
   configuredMonaco.add(monaco);
 }
 
