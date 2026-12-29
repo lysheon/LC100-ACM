@@ -20,10 +20,18 @@ try {
   const get = path => fetch(base + path, { signal: AbortSignal.timeout(10000) });
   assert.equal((await (await get('/api/health')).json()).ok, true);
   assert.equal((await (await get('/api/account/session')).json()).user, null);
-  const html = await (await get('/')).text();
+  const rootRes = await get('/');
+  assert.equal(rootRes.headers.get('cache-control'), 'no-cache');
+  assert.equal(rootRes.headers.get('x-content-type-options'), 'nosniff');
+  const html = await rootRes.text();
   const assets = Array.from(html.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g), m => m[1]);
   assert.ok(assets.some(path => path.endsWith('.js')) && assets.some(path => path.endsWith('.css')));
-  for (const path of assets) assert.equal((await get(path)).status, 200, path);
+  for (const path of assets) {
+    const res = await get(path);
+    assert.equal(res.status, 200, path);
+    assert.match(res.headers.get('cache-control') || '', /immutable/);
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  }
   for (const path of [
     '/backend/src/server.js',
     '/shared/languages.ts',

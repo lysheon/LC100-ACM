@@ -32,10 +32,13 @@ export async function serveAsset(req, res, path) {
   const info = await stat(file);
   if (!info.isFile()) return res.writeHead(404).end();
   const etag = 'W/"' + info.size + '-' + info.mtimeMs + '"';
-  res.setHeader(
-    'Cache-Control',
-    path.startsWith('/vendor/') ? 'public, max-age=604800, immutable' : 'no-cache',
-  );
+  let cacheControl = 'no-cache';
+  if (path.startsWith('/assets/')) cacheControl = 'public, max-age=31536000, immutable';
+  else if (path.startsWith('/vendor/')) cacheControl = 'public, max-age=604800, immutable';
+  res.setHeader('Cache-Control', cacheControl);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'same-origin');
   res.setHeader('ETag', etag);
   if (req.headers['if-none-match'] === etag) return res.writeHead(304).end();
   res.writeHead(200, {
