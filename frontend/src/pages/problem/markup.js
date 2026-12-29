@@ -41,6 +41,7 @@ export function renderMarkup(container, problem, state) {
         <div class="panel-tabs" role="tablist" aria-label="题目内容">
           <button type="button" role="tab" id="content-tab-desc" aria-controls="panel-body" data-tab="desc" class="active">题目描述</button>
           <button type="button" role="tab" id="content-tab-solution" aria-controls="panel-body" data-tab="solution">题解</button>
+          <button type="button" role="tab" id="content-tab-submissions" aria-controls="panel-body" data-tab="submissions">提交记录</button>
           <button type="button" role="tab" id="content-tab-summary" aria-controls="panel-body" data-tab="summary">总结</button>
         </div>
         <div class="panel-body" id="panel-body" role="tabpanel" aria-labelledby="content-tab-desc" tabindex="0"></div>

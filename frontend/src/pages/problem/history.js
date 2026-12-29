@@ -6,6 +6,8 @@ import { openSubmission } from './submission-detail.js';
 export function mountHistory(workspace) {
   const { problem, state, session, $ } = workspace;
   const list = mountSubmissionList($('#console-history-list'), { onOpen });
+  let panelList;
+  let panelHost;
   let dialog;
   let request = 0;
 
@@ -21,16 +23,39 @@ export function mountHistory(workspace) {
       .sort((a, b) => b.at - a.at);
   }
 
+  function updateLists(items) {
+    list.update(items);
+    if (panelHost?.isConnected) panelList?.update(items);
+    else {
+      panelHost = null;
+      panelList = null;
+    }
+  }
+
   function renderProblemHistory() {
     const token = ++request;
     const current = entries();
-    list.update(current);
+    updateLists(current);
     if (!user) return;
     refreshRecords().then(ok => {
-      if (!ok || session.disposed || token !== request || state.consoleTab !== 'history') return;
+      if (
+        !ok ||
+        session.disposed ||
+        token !== request ||
+        (state.consoleTab !== 'history' && state.tab !== 'submissions')
+      )
+        return;
       const next = entries();
-      if (JSON.stringify(current) !== JSON.stringify(next)) list.update(next);
+      if (JSON.stringify(current) !== JSON.stringify(next)) updateLists(next);
     });
+  }
+
+  function mountPanelHistory(container) {
+    if (panelHost !== container) {
+      panelHost = container;
+      panelList = mountSubmissionList(container, { onOpen });
+    }
+    renderProblemHistory();
   }
 
   function openFromLink() {
@@ -45,5 +70,5 @@ export function mountHistory(workspace) {
     if (item) onOpen(item);
   }
 
-  return { renderProblemHistory, openFromLink, dispose: () => dialog?.close() };
+  return { renderProblemHistory, mountPanelHistory, openFromLink, dispose: () => dialog?.close() };
 }

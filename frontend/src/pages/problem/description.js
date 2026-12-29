@@ -77,6 +77,11 @@ export function mountDescription(workspace) {
       return;
     }
     summaryEditor?.flush();
+    if (state.tab === 'submissions') {
+      panelBody.innerHTML = '<div id="panel-submissions-list"></div>';
+      workspace.history.mountPanelHistory($('#panel-submissions-list'));
+      return;
+    }
     if (state.tab === 'desc') {
       const hints = Array.isArray(problem.hints) ? problem.hints.slice(0, 4) : [];
       const anchor = hints.length
@@ -164,7 +169,7 @@ export function mountDescription(workspace) {
     bindCodeCopy(panelBody, () => session.disposed);
   }
 
-  const panelScroll = { desc: 0, solution: 0, summary: 0 };
+  const panelScroll = { desc: 0, solution: 0, submissions: 0, summary: 0 };
   const contentTabs = [...container.querySelectorAll('.panel-tabs button')];
   function selectContentTab(tab) {
     if (tab === state.tab) return;
