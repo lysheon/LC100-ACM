@@ -12,7 +12,7 @@ using Microsoft.Win32;
 
 internal static class Launcher
 {
-    private const string Site = "https://139.129.50.102:80/";
+    private const string Site = "https://lc100acm.online/";
     private const string BrowserChoice =
         @"HKEY_CURRENT_USER\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice";
 
